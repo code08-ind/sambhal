@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family (Dark) — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-dark-surface relative pb-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="px-page-margin pt-section pb-gutter-lg flex items-center justify-between gap-gutter-md">
+      <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Family</h1>
+
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Family vault settings" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-dark-card text-dark-on-card shrink-0 transition-transform duration-tap ease-tap active:scale-95">
+        <i data-lucide="settings" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+      <!-- Garg Family Vault Card -->
+      <section aria-label="Family vault overview">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-card">
+              Garg family vault
+            </h2>
+            <span class="inline-flex items-center gap-1 rounded-full bg-plus-badge text-on-plus-badge px-gutter-sm py-0.5 font-label text-label-md shrink-0">
+              <i data-lucide="star" class="w-3 h-3 fill-on-plus-badge" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Family</span>
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <!-- Overlapping stack of initials avatars -->
+              <div class="flex items-center -space-x-2">
+                <span data-design-text-token="label-md" class="w-9 h-9 rounded-full bg-dark-covered-bg text-dark-brand-text ring-2 ring-dark-card flex items-center justify-center font-label text-label-md">
+                  AG
+                </span>
+                <span data-design-text-token="label-md" class="w-9 h-9 rounded-full bg-dark-expiring-bg text-dark-on-expiring-bg ring-2 ring-dark-card flex items-center justify-center font-label text-label-md">
+                  SG
+                </span>
+                <span data-design-text-token="label-md" class="w-9 h-9 rounded-full bg-dark-covered-bg text-dark-on-covered-bg ring-2 ring-dark-card flex items-center justify-center font-label text-label-md">
+                  RG
+                </span>
+                <span data-design-text-token="label-md" class="w-9 h-9 rounded-full bg-dark-tile text-dark-on-tile ring-2 ring-dark-card flex items-center justify-center font-label text-label-md tabular-nums">
+                  +1
+                </span>
+              </div>
+
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">
+                4 members · 52 shared items
+              </p>
+            </div>
+
+            <button type="button" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-covered-bg text-dark-brand-text px-gutter-lg py-gutter-sm font-label text-label-md shrink-0 transition-transform duration-tap ease-tap active:scale-95">
+              <i data-lucide="user-plus" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Invite</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Members List -->
+      <section aria-label="Vault members" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-baseline justify-between px-1">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">
+            Members
+          </h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">
+            Gets reminders
+          </span>
+        </div>
+
+        <div class="bg-dark-card text-dark-on-card rounded-xl px-card-pad py-gutter-xs divide-y divide-dark-outline">
+          <!-- Member 1: Amit Garg -->
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span data-design-text-token="label-md" class="w-10 h-10 rounded-full bg-dark-covered-bg text-dark-brand-text flex items-center justify-center font-label text-label-md shrink-0">
+                AG
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card truncate">Amit Garg</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Owner</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Amit Garg gets reminders" class="w-11 h-6 rounded-full bg-dark-brand-text p-0.5 flex items-center justify-end shrink-0">
+              <span class="w-5 h-5 rounded-full bg-dark-surface"></span>
+            </button>
+          </div>
+
+          <!-- Member 2: Sunita Garg -->
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span data-design-text-token="label-md" class="w-10 h-10 rounded-full bg-dark-expiring-bg text-dark-on-expiring-bg flex items-center justify-center font-label text-label-md shrink-0">
+                SG
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card truncate">Sunita Garg</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Member · Simple Mode · Helped by Amit</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Sunita Garg gets reminders" class="w-11 h-6 rounded-full bg-dark-brand-text p-0.5 flex items-center justify-end shrink-0">
+              <span class="w-5 h-5 rounded-full bg-dark-surface"></span>
+            </button>
+          </div>
+
+          <!-- Member 3: Rohan Garg -->
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span data-design-text-token="label-md" class="w-10 h-10 rounded-full bg-dark-covered-bg text-dark-on-covered-bg flex items-center justify-center font-label text-label-md shrink-0">
+                RG
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card truncate">Rohan Garg</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Member</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="Rohan Garg gets reminders" class="w-11 h-6 rounded-full bg-dark-outline p-0.5 flex items-center justify-start shrink-0">
+              <span class="w-5 h-5 rounded-full bg-dark-on-surface-variant"></span>
+            </button>
+          </div>
+
+          <!-- Member 4: Priya Garg -->
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span data-design-text-token="label-md" class="w-10 h-10 rounded-full bg-dark-tile text-dark-on-tile flex items-center justify-center font-label text-label-md shrink-0">
+                PG
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card truncate">Priya Garg</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Invited</span>
+              </div>
+            </div>
+            <span data-component-id="chip-expiring" data-component-type="chip" data-component-variant="action" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-expiring-bg text-dark-on-expiring-bg px-gutter-md py-gutter-xs font-label text-label-md shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-dark-expiring-dot" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">Pending</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stat Row of Two Tiles -->
+      <section aria-label="Vault statistics" class="grid grid-cols-2 gap-gutter-md items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-dark-card text-dark-on-card rounded-xl p-card-pad h-full flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+              Shared items
+            </h2>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-dark-on-card tabular-nums">
+              52
+            </p>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+            across 4 members
+          </p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-dark-card text-dark-on-card rounded-xl p-card-pad h-full flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+              Expiring this month
+            </h2>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-dark-on-card tabular-nums">
+              4
+            </p>
+          </div>
+          <div>
+            <span data-component-id="chip-expiring" data-component-type="chip" data-component-variant="action" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-expiring-bg text-dark-on-expiring-bg px-gutter-md py-gutter-xs font-label text-label-md">
+              <span class="w-1.5 h-1.5 rounded-full bg-dark-expiring-dot shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">needs action</span>
+            </span>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Floating Bottom Navigation Bar + Separate 56px Brand '+' Button -->
+    <div class="mt-gutter-lg px-4 z-50 flex items-center gap-gutter-md">
+      <nav aria-label="Primary navigation" class="flex-1 h-[72px] rounded-dock bg-dark-dock text-dark-on-dock px-gutter-sm flex items-center justify-between">
+        <a href="#home" aria-label="Home" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-dark-on-dock transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="home" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+
+        <a href="#items" aria-label="Items" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-dark-on-dock transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="layers" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+
+        <a href="#calendar" aria-label="Calendar" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-dark-on-dock transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="calendar" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+
+        <!-- Active tab: Family -->
+        <a href="#family" aria-current="page" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-dock-active text-dark-on-dock-active px-gutter-md py-gutter-sm font-label text-label-md">
+          <i data-lucide="users" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Family</span>
+        </a>
+      </nav>
+
+      <button data-component-id="button-icon-brand" data-component-type="button" data-component-variant="icon" type="button" aria-label="Add new bill or warranty" class="w-14 h-14 shrink-0 rounded-full bg-gradient-to-br from-brand-start to-brand-end text-on-brand flex items-center justify-center transition-transform duration-tap ease-tap active:scale-95">
+        <i data-lucide="plus" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+      </button>
+    </div>
+
+  </div>
+
+
+</body></html>

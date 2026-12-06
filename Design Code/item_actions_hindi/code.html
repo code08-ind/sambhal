@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="hi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>चीज़ के विकल्प — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+  <style>
+    body { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface relative overflow-hidden flex flex-col justify-end" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Dimmed Item Detail Backdrop -->
+    <div aria-hidden="true" class="absolute inset-0 pointer-events-none select-none px-page-margin pt-section flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <span class="w-12 h-12 rounded-full bg-card inline-flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-5 h-5 text-on-card" stroke-width="1.75"></i>
+        </span>
+        <span class="w-12 h-12 rounded-full bg-card inline-flex items-center justify-center">
+          <i data-lucide="more-horizontal" class="w-5 h-5 text-on-card" stroke-width="1.75"></i>
+        </span>
+      </div>
+      <div class="bg-card rounded-xl p-card-pad flex items-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-lg bg-tile"></div>
+        <div class="flex flex-col gap-2">
+          <span class="h-4 w-40 rounded-full bg-on-surface/20"></span>
+          <span class="h-3 w-28 rounded-full bg-on-surface/10"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dark Overlay Scrim -->
+    <div aria-hidden="true" class="absolute inset-0 bg-on-surface/45 z-10"></div>
+
+    <!-- White Bottom Sheet -->
+    <section role="dialog" aria-modal="true" aria-labelledby="item-actions-title" class="relative z-20 bg-card text-on-card rounded-t-dock px-page-margin pt-gutter-md pb-section flex flex-col gap-gutter-sm">
+      <div class="w-9 h-1 rounded-full bg-outline mx-auto mb-1" aria-hidden="true"></div>
+
+      <!-- Sheet Header -->
+      <div class="flex items-center justify-between gap-gutter-md pb-1">
+        <h1 id="item-actions-title" data-design-text-token="hi-headline-sm" class="text-hi-headline-sm text-on-card">
+          LG वॉशिंग मशीन
+        </h1>
+        <button type="button" aria-label="विकल्प बंद करें" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-tile text-on-tile shrink-0">
+          <i data-lucide="x" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Primary Actions -->
+      <div class="flex flex-col">
+        <button type="button" class="w-full py-2 px-gutter-sm rounded-lg flex items-center gap-gutter-md text-left hover:bg-tile">
+          <i data-lucide="pencil" class="w-5 h-5 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="hi-body-md" class="text-hi-body-md font-medium text-on-card">जानकारी बदलें</span>
+        </button>
+
+        <button type="button" class="w-full py-2 px-gutter-sm rounded-lg flex items-center gap-gutter-md text-left hover:bg-tile">
+          <i data-lucide="shield-plus" class="w-5 h-5 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="hi-body-md" class="text-hi-body-md font-medium text-on-card">कवरेज जोड़ें</span>
+        </button>
+
+        <button type="button" class="w-full py-2 px-gutter-sm rounded-lg flex items-center gap-gutter-md text-left hover:bg-tile">
+          <i data-lucide="wrench" class="w-5 h-5 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="hi-body-md" class="text-hi-body-md font-medium text-on-card">सर्विस रिकॉर्ड जोड़ें</span>
+        </button>
+
+        <button type="button" class="w-full py-2 px-gutter-sm rounded-lg flex items-center gap-gutter-md text-left hover:bg-tile">
+          <i data-lucide="share-2" class="w-5 h-5 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="hi-body-md" class="text-hi-body-md font-medium text-on-card">रीसेल PDF शेयर करें</span>
+        </button>
+
+        <button type="button" class="w-full py-2 px-gutter-sm rounded-lg flex items-center gap-gutter-md text-left hover:bg-tile">
+          <i data-lucide="users" class="w-5 h-5 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="hi-body-md" class="text-hi-body-md font-medium text-on-card">फ़ैमिली वॉल्ट में ले जाएँ</span>
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="h-px bg-outline my-1" aria-hidden="true"></div>
+
+      <!-- Lifecycle & Destructive Actions -->
+      <div class="flex flex-col">
+        <button type="button" class="w-full py-1.5 px-gutter-sm rounded-lg flex items-center gap-gutter-md text-left hover:bg-tile">
+          <i data-lucide="badge-indian-rupee" class="w-5 h-5 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <div class="flex flex-col">
+            <span data-design-text-token="hi-body-md" class="text-hi-body-md font-medium text-on-card">बिक गया मार्क करें</span>
+            <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">इस चीज़ के रिमाइंडर बंद हो जाएँगे</span>
+          </div>
+        </button>
+
+        <button type="button" class="w-full py-1.5 px-gutter-sm rounded-lg flex items-center gap-gutter-md text-left hover:bg-tile">
+          <i data-lucide="gift" class="w-5 h-5 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <div class="flex flex-col">
+            <span data-design-text-token="hi-body-md" class="text-hi-body-md font-medium text-on-card">किसी को दे दिया मार्क करें</span>
+            <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">इस चीज़ के रिमाइंडर बंद हो जाएँगे</span>
+          </div>
+        </button>
+
+        <button type="button" class="w-full py-1.5 px-gutter-sm rounded-lg flex items-center gap-gutter-md text-left hover:bg-tile">
+          <i data-lucide="recycle" class="w-5 h-5 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <div class="flex flex-col">
+            <span data-design-text-token="hi-body-md" class="text-hi-body-md font-medium text-on-card">हटा दिया मार्क करें</span>
+            <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">इस चीज़ के रिमाइंडर बंद हो जाएँगे</span>
+          </div>
+        </button>
+
+        <button type="button" class="w-full py-2 px-gutter-sm rounded-lg flex items-center gap-gutter-md text-left hover:bg-tile">
+          <i data-lucide="archive" class="w-5 h-5 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="hi-body-md" class="text-hi-body-md font-medium text-on-card">आर्काइव करें</span>
+        </button>
+
+        <button type="button" class="w-full py-2 px-gutter-sm rounded-lg flex items-center gap-gutter-md text-left bg-expired-bg/60 mt-1">
+          <i data-lucide="trash-2" class="w-5 h-5 text-on-expired-bg shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="hi-body-md" class="text-hi-body-md font-semibold text-on-expired-bg">चीज़ हटाएँ</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

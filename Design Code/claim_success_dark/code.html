@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claim kit ready (Dark) — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-dark-surface relative overflow-hidden flex flex-col justify-end" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Dimmed Step 2 Screen Backdrop (visual shapes only behind scrim) -->
+    <div aria-hidden="true" class="absolute inset-0 pointer-events-none select-none">
+      <div class="px-page-margin pt-section pb-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="w-12 h-12 rounded-full bg-dark-card inline-flex items-center justify-center">
+            <i data-lucide="arrow-left" class="w-5 h-5 text-dark-on-card" stroke-width="1.75"></i>
+          </span>
+          <div class="flex flex-col gap-1">
+            <span class="h-5 w-32 rounded-full bg-dark-on-surface/20"></span>
+            <span class="h-3 w-40 rounded-full bg-dark-on-surface/15"></span>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-gutter-xs">
+          <span class="h-1.5 rounded-full bg-brand-start"></span>
+          <span class="h-1.5 rounded-full bg-brand-start"></span>
+          <span class="h-1.5 rounded-full bg-brand-start"></span>
+        </div>
+      </div>
+      <div class="px-page-margin flex flex-col gap-gutter-md">
+        <div class="bg-dark-card rounded-xl p-card-pad h-44"></div>
+        <div class="bg-dark-card rounded-xl p-card-pad h-36"></div>
+      </div>
+    </div>
+
+    <!-- Dark Overlay Scrim rgba(0,0,0,0.6) -->
+    <div aria-hidden="true" class="absolute inset-0 bg-black/60 z-10"></div>
+
+    <!-- Dark Success Bottom Sheet (radius 32) -->
+    <section role="dialog" aria-modal="true" aria-labelledby="claim-ready-title" class="relative z-20 bg-dark-card text-dark-on-card rounded-t-dock px-page-margin pt-gutter-md pb-section flex flex-col gap-gutter-lg">
+      <!-- 36x4 Grab Handle -->
+      <div class="w-9 h-1 rounded-full bg-dark-outline mx-auto" aria-hidden="true"></div>
+
+      <!-- 64px Brand-Gradient Circle with Solid White Check Mark + Title & Subtitle -->
+      <div class="flex flex-col items-center text-center gap-gutter-md pt-gutter-xs">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center">
+          <i data-lucide="check" class="w-7 h-7 text-on-brand" stroke-width="2.25" aria-hidden="true"></i>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <h1 id="claim-ready-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-card">
+            Claim kit ready
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty max-w-[270px] mx-auto text-center">
+            Send it to LG service. We&#39;ll remind you to follow up.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tonal Teal Full-Width Row: Add follow-up reminder -->
+      <button type="button" class="w-full rounded-xl bg-dark-covered-bg text-dark-brand-text p-gutter-lg flex items-center justify-between gap-gutter-md transition-transform duration-tap ease-tap active:scale-[0.99]">
+        <div class="flex items-center gap-gutter-sm">
+          <i data-lucide="calendar-plus" class="w-5 h-5 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="title-md" class="font-title text-title-md">Add follow-up reminder</span>
+        </div>
+        <i data-lucide="chevron-right" class="w-5 h-5 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+      </button>
+
+      <!-- 2x2 Grid of Share Buttons -->
+      <div class="grid grid-cols-2 gap-gutter-sm items-stretch">
+        <button type="button" class="bg-dark-tile text-dark-on-tile rounded-xl p-gutter-md flex items-center gap-gutter-sm text-left transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <div class="w-9 h-9 rounded-full bg-dark-card flex items-center justify-center shrink-0">
+            <i data-lucide="message-circle" class="w-4 h-4 text-dark-on-card" stroke-width="1.75" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-tile">WhatsApp</span>
+        </button>
+
+        <button type="button" class="bg-dark-tile text-dark-on-tile rounded-xl p-gutter-md flex items-center gap-gutter-sm text-left transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <div class="w-9 h-9 rounded-full bg-dark-card flex items-center justify-center shrink-0">
+            <i data-lucide="mail" class="w-4 h-4 text-dark-on-card" stroke-width="1.75" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-tile">Email</span>
+        </button>
+
+        <button type="button" class="bg-dark-tile text-dark-on-tile rounded-xl p-gutter-md flex items-center gap-gutter-sm text-left transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <div class="w-9 h-9 rounded-full bg-dark-card flex items-center justify-center shrink-0">
+            <i data-lucide="phone" class="w-4 h-4 text-dark-on-card" stroke-width="1.75" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-tile">Call LG</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant tabular-nums">1800-315-9999</span>
+          </div>
+        </button>
+
+        <button type="button" class="bg-dark-tile text-dark-on-tile rounded-xl p-gutter-md flex items-center gap-gutter-sm text-left transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <div class="w-9 h-9 rounded-full bg-dark-card flex items-center justify-center shrink-0">
+            <i data-lucide="share-2" class="w-4 h-4 text-dark-on-card" stroke-width="1.75" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-tile">Share PDF</span>
+        </button>
+      </div>
+
+      <!-- Light Primary Done Pill -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full rounded-full bg-dark-primary text-dark-on-primary py-4 font-title text-title-md text-center transition-transform duration-tap ease-tap active:scale-[0.99]">
+        <span data-design-text-token="title-md">Done</span>
+      </button>
+
+    </section>
+
+  </div>
+
+
+</body></html>

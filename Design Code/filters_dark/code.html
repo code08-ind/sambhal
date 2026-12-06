@@ -1,0 +1,297 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Filters (Dark) — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-dark-surface relative overflow-hidden flex flex-col justify-end" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Dimmed Items Screen Behind Sheet -->
+    <div aria-hidden="true" class="absolute inset-0 px-page-margin pt-section flex flex-col gap-gutter-md opacity-45 pointer-events-none select-none">
+      <div class="flex items-center justify-between">
+        <p class="font-headline text-headline-lg-mobile text-dark-on-surface">Items</p>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-full bg-dark-card flex items-center justify-center">
+            <i data-lucide="search" class="w-4 h-4 text-dark-on-card" stroke-width="1.75"></i>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-dark-card flex items-center justify-center">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-dark-on-card" stroke-width="1.75"></i>
+          </div>
+        </div>
+      </div>
+      <div class="bg-dark-card rounded-xl p-card-pad flex items-center gap-gutter-md">
+        <div class="w-14 h-14 rounded-lg bg-dark-tile"></div>
+        <div class="flex flex-col gap-1">
+          <p class="font-title text-title-md text-dark-on-card">LG Washing Machine</p>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">722 days left</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrim -->
+    <div aria-hidden="true" class="absolute inset-0 bg-dark-dock/60"></div>
+
+    <!-- Bottom Sheet -->
+    <section role="dialog" aria-modal="true" aria-labelledby="sheet-title" class="relative z-10 bg-dark-card text-dark-on-card rounded-t-xl px-page-margin pt-gutter-md pb-8 flex flex-col gap-gutter-lg mt-12">
+      <!-- Drag Handle -->
+      <div class="flex justify-center">
+        <span class="w-10 h-1 rounded-full bg-dark-outline" aria-hidden="true"></span>
+      </div>
+
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-gutter-md">
+        <h1 id="sheet-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-card">
+          Filters
+        </h1>
+        <button type="button" data-design-text-token="label-md" class="font-label text-label-md text-dark-brand-text">
+          Reset
+        </button>
+      </div>
+
+      <!-- Status -->
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Status</h2>
+        <div class="flex items-center flex-wrap gap-gutter-sm">
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">All</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Covered</span>
+          </button>
+          <button type="button" aria-pressed="true" class="rounded-full bg-dark-primary text-dark-on-primary px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Expiring</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Expired</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Category</h2>
+        <div class="flex items-center flex-wrap gap-gutter-sm">
+          <button type="button" aria-pressed="true" class="rounded-full bg-dark-primary text-dark-on-primary px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Appliances</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Electronics</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Vehicle</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Furniture</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Gadgets</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Home services</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Insurance</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Documents</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Room -->
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Room</h2>
+        <div class="flex items-center flex-wrap gap-gutter-sm">
+          <button type="button" aria-pressed="true" class="rounded-full bg-dark-primary text-dark-on-primary px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Kitchen</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Living room</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Bedroom</span>
+          </button>
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">Utility area</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vault -->
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Vault</h2>
+        <div role="tablist" aria-label="Vault" class="bg-dark-tile rounded-full p-1 grid grid-cols-3 gap-1">
+          <button type="button" role="tab" aria-selected="false" class="rounded-full text-dark-on-surface-variant py-2 font-label text-label-md text-center">
+            <span data-design-text-token="label-md">Me</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="rounded-full text-dark-on-surface-variant py-2 font-label text-label-md text-center">
+            <span data-design-text-token="label-md">Family</span>
+          </button>
+          <button type="button" role="tab" aria-selected="true" class="rounded-full bg-dark-primary text-dark-on-primary py-2 font-label text-label-md text-center">
+            <span data-design-text-token="label-md">Both</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sort by -->
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant pb-1">Sort by</h2>
+        <div class="divide-y divide-dark-outline">
+          <label class="py-gutter-sm flex items-center justify-between gap-gutter-md cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Expiry soonest</span>
+            <input type="radio" name="sort" checked class="w-5 h-5 bg-dark-tile text-dark-brand-text border-dark-outline focus:ring-0">
+          </label>
+          <label class="py-gutter-sm flex items-center justify-between gap-gutter-md cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Recently added</span>
+            <input type="radio" name="sort" class="w-5 h-5 bg-dark-tile text-dark-brand-text border-dark-outline focus:ring-0">
+          </label>
+          <label class="py-gutter-sm flex items-center justify-between gap-gutter-md cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Price</span>
+            <input type="radio" name="sort" class="w-5 h-5 bg-dark-tile text-dark-brand-text border-dark-outline focus:ring-0">
+          </label>
+        </div>
+      </div>
+
+      <!-- Sticky Primary Button -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full rounded-full bg-dark-primary text-dark-on-primary py-4 font-title text-title-md text-center tabular-nums transition-transform duration-tap ease-tap active:scale-[0.99]">
+        <span data-design-text-token="title-md">Show 6 items</span>
+      </button>
+
+    </section>
+
+  </div>
+
+
+</body></html>

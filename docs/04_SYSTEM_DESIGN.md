@@ -1,0 +1,285 @@
+# Sambhal: System Design
+
+| | |
+| --- | --- |
+| Version | 1.0 (draft) |
+| Date | 5 December 2026 |
+| Related docs | 02_DB_DESIGN.md, 03_API_DESIGN.md, 05_TECH_STACK.md |
+
+---
+
+## 1. Goals and constraints
+
+| Goal | How the design meets it |
+| --- | --- |
+| Works offline, fast on low-end phones | Full local copy in SQLite; UI reads only from the local database |
+| Reminders never missed | Scheduled on the device; server push as a backup |
+| Private and secure | RLS on every table, private file bucket, short-lived signed URLs, secrets only on the server |
+| Near-zero running cost at launch | Supabase Free, Cloudflare Free (Workers, Email Routing, R2 allowance), Expo free plan |
+| One developer can run it | Managed services only; no servers to patch |
+| Room to grow | Postgres scales vertically to hundreds of thousands of users; files on R2 scale without limit |
+
+Constraints: individual publisher; Supabase Free limits (500 MB database, 1 GB files, 50,000 MAU, 5 GB egress, pauses after a week without activity, no backups); Google Play's closed-test rule for new personal accounts.
+
+## 2. Architecture
+
+```mermaid
+flowchart LR
+  subgraph Phone["Phone app (Expo, React Native)"]
+    UI[Screens<br/>Standard + Simple Mode]
+    LDB[(SQLite<br/>local copy)]
+    OB[Outbox]
+    SCN[Scanner + on-device OCR]
+    LN[Local notifications]
+    UI <--> LDB
+    UI --> OB
+    SCN --> LDB
+    LDB --> LN
+  end
+
+  subgraph CF["Cloudflare"]
+    WEB[Next.js site + dashboard<br/>Workers]
+    EW[Email Worker]
+    R2[(R2 bucket<br/>documents)]
+    R2B[(R2 bucket<br/>backups)]
+  end
+
+  subgraph SB["Supabase (Mumbai)"]
+    AUTH[Auth]
+    PG[(Postgres + RLS)]
+    EF[Edge Functions]
+    CRON[pg_cron jobs]
+  end
+
+  subgraph EXT["Outside services"]
+    AI[AI vision model]
+    PUSH[Expo push<br/>FCM / APNs]
+    RC[RevenueCat<br/>Play Billing / App Store]
+    GH[GitHub Actions]
+  end
+
+  OB -- sync-push / sync-pull --> EF
+  UI -- sign in --> AUTH
+  UI -- signed PUT/GET --> R2
+  EF <--> PG
+  EF -- sign URLs --> R2
+  EF --> AI
+  CRON --> EF
+  EF --> PUSH
+  PUSH --> LN
+  RC -- webhook --> EF
+  UI -- purchase --> RC
+  EW -- HMAC webhook --> EF
+  EW --> R2
+  WEB --> AUTH
+  WEB --> PG
+  WEB --> EF
+  GH -- nightly pg_dump --> R2B
+```
+
+### Component responsibilities
+
+| Component | Responsibility | Holds state? |
+| --- | --- | --- |
+| Phone app | UI, local database, scanning, OCR, local reminders, outbox, PDF building | Yes (full copy of the user's vaults) |
+| Supabase Auth | Accounts, sessions, Google, Apple and email sign-in | Yes |
+| Postgres | Source of truth for rows, membership, entitlements, usage | Yes |
+| Edge Functions | Sync, signed URLs, AI calls, invites, webhooks, export, deletion | No |
+| pg_cron | Triggers scheduled functions | No |
+| Cloudflare R2 | Files, OCR text, claim kits, exports, backups | Yes |
+| Email Worker | Receives forwarded bills, stores raw email and attachments, calls the inbound webhook | No |
+| Next.js site | Home page, legal pages, web dashboard | No |
+| RevenueCat | Store purchases and subscription state | Yes (mirrored to `entitlements`) |
+| Expo push | Delivers push notifications to FCM and APNs | No |
+| GitHub Actions | CI, nightly backup, scheduled health checks | No |
+
+## 3. Key flows
+
+### 3.1 Add a bill by scanning
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant App
+  participant DB as SQLite
+  participant EF as Edge Functions
+  participant R2
+  participant AI
+
+  U->>App: Tap + then Scan
+  App->>App: Native scanner (ML Kit / VisionKit), compress to PDF
+  App->>App: On-device OCR, rule-based field guess
+  alt Plus, or free quota left, and AI consent given
+    App->>EF: files-upload-url
+    EF-->>App: Signed PUT URL
+    App->>R2: PUT file
+    App->>EF: ai-extract(document_id)
+    EF->>R2: Read file
+    EF->>AI: Image + JSON schema
+    AI-->>EF: Fields + confidence
+    EF-->>App: Fields
+  end
+  App->>U: Review screen (low-confidence fields highlighted)
+  U->>App: Save
+  App->>DB: Insert item, document, coverages
+  App->>App: Schedule local reminders
+  App->>EF: sync-push (in background)
+```
+
+If the phone is offline, the item and reminders are saved locally at once. The file upload and AI step run later; AI suggestions then show as an "Improve with AI" card on the item.
+
+### 3.2 Forwarded email bill
+
+1. The user forwards an order email to `name@sambhal.yourdomain.com`.
+2. Cloudflare Email Routing hands it to the Email Worker (free up to 100,000 events a day).
+3. The Worker parses it with `postal-mime`, stores the raw email and attachments in R2, and calls `/webhook-inbound` with an HMAC signature.
+4. The function checks the sender against the user's verified addresses, consent and quota, then creates a **draft** item (`source = 'email'`) with its documents.
+5. Push: "New bill from Croma: LG washing machine. Review?" The draft syncs to the phone; the user confirms in one tap.
+
+### 3.3 Reminders
+
+```mermaid
+flowchart TD
+  A[Coverage or renewal saved on phone] --> B[Phone schedules local notifications<br/>for each offset, respecting quiet hours]
+  A --> C[Row syncs to server]
+  C --> D[cron-plan-reminders, daily 02:30 IST<br/>creates reminder rows for next 14 days<br/>for every member with gets_reminders]
+  D --> E[cron-reminders every 15 min<br/>sends due rows via Expo push]
+  E --> F{Device already showed<br/>the local one?}
+  F -- yes --> G[App suppresses duplicate<br/>using the reminder key]
+  F -- no --> H[Notification shown]
+```
+
+- The local notification ID and the server reminder share one key (`{target_id}:{offset}`), so the app can drop a duplicate push.
+- Server push matters for reinstalls, new devices, and family members who did not create the item.
+
+### 3.4 Sync
+
+- **Push**: outbox batches of 200, retried with exponential backoff (2 s, 4 s, 8 s, up to 5 minutes).
+- **Pull**: `server_seq` cursor, pages of 500.
+- **Triggers**: app open, resume, every 60 s in the foreground, after a push, and on a silent push hint after another family member's change.
+- **Files** upload separately and resume after network loss; a document shows "Waiting to upload" until done.
+- Conflict rules are in 02_DB_DESIGN.md section 7.
+
+### 3.5 Claim Mode
+
+1. The user taps "Claim warranty"; the app reads coverage status from SQLite.
+2. Optional fault photo is added as a `photo` document.
+3. The app builds the claim kit PDF **on the device** when the documents are local (fast, works offline); otherwise it calls `/claim-kit`.
+4. The share sheet sends it by WhatsApp, email or call script; a `claim_events` row records the channel.
+
+### 3.6 Family sharing
+
+1. The owner calls `/vault-invite`; the app shows a link and a QR code.
+2. The invitee opens the link (the app's universal link) and calls `/vault-join`.
+3. The next pull returns the whole vault to the new member's phone.
+4. Changes by any member bump `server_seq`; other members get a silent push hint and pull.
+
+### 3.7 Purchases
+
+1. The app shows the paywall from RevenueCat offerings (Plus and Family, monthly and yearly).
+2. The store handles payment; RevenueCat validates the receipt.
+3. RevenueCat calls `/webhook-revenuecat`; `entitlements` updates; the app refreshes `/me`.
+4. The app also reads entitlements from the RevenueCat SDK directly, so features unlock even before the webhook lands.
+
+## 4. Data protection
+
+| Layer | Control |
+| --- | --- |
+| Transport | TLS everywhere; certificate pinning not used in v1 (Expo update compatibility); revisit for v2 |
+| At rest, server | Supabase Postgres encryption at rest; R2 encryption at rest |
+| At rest, phone | Database and files in app-private storage; tokens in Keychain/Keystore; app lock with biometrics |
+| Access | RLS on every table; vault-scoped file keys; 10-minute signed URLs |
+| Secrets | Supabase function secrets and Cloudflare secrets; never in the app bundle or the repo |
+| AI | Only with consent; provider plan that does not train on API data; no images kept after processing |
+| Logs | No document content, OCR text, names, phone numbers or emails in logs; request IDs only |
+| Abuse | Rate limits; email sender allow-list; file type and size checks |
+| Optional E2E (v2) | Per-item client-side encryption; server features (AI, email) then unavailable for that item |
+
+## 5. Reliability and failure modes
+
+| Failure | Effect | Handling |
+| --- | --- | --- |
+| No internet | Sync, AI, email intake pause | App fully usable; outbox and file queue resume later |
+| Supabase project paused (free tier, a week of no activity) | Sync fails | Unlikely once real users are active; `cron-health` and an external uptime check (free tier) alert; un-pause from the dashboard |
+| Supabase outage | Sync, sign-in fail | Local app keeps working; users already signed in are unaffected |
+| R2 outage | Uploads and downloads fail | Files kept on device and retried; local copies still open |
+| AI provider down or slow | Extraction fails | Timeout at 20 s; fall back to on-device fields; "Try AI again" button |
+| Push not delivered | Missed server reminder | Local notification already scheduled on the device |
+| Bad app release | Crashes | EAS Update rollback within minutes; staged Play rollout (10%, 50%, 100%) |
+| Bad migration | Data errors | Forward-only, backward-compatible migrations; nightly backups; restore drill |
+| Lost phone | Data on device | Everything synced is restorable after sign-in; app lock protects the lost phone |
+
+### Targets
+
+| Measure | Target |
+| --- | --- |
+| API availability (monthly) | 99.5% (limited by managed services) |
+| Recovery point objective | 24 hours (nightly backup); near zero for data still on devices |
+| Recovery time objective | 4 hours |
+
+## 6. Scalability
+
+| Stage | Users | Change |
+| --- | --- | --- |
+| Launch | Up to about 6,000 | Supabase Free, Cloudflare Free |
+| Upgrade trigger hit | Database above 400 MB, MAU above 40,000, egress above 4 GB a month, or first paying users | Move to Supabase Pro |
+| 100,000+ | Larger Supabase compute; read replica for the web dashboard if needed; partition `reminders` and `audit_log` by month |
+
+Why this holds up:
+
+- Most reads happen on the phone, so the server mostly handles sync traffic.
+- Files go straight between the phone and R2 using signed URLs; they never pass through Supabase, so Supabase egress stays low.
+- Sync pulls use the `(vault_id, server_seq)` index and return only changes.
+
+### Rough load at 10,000 daily active users (estimate)
+
+| Traffic | Estimate |
+| --- | --- |
+| Sync pulls | About 10 per user per day, so about 100,000 a day, most returning nothing |
+| Sync pushes | About 3 per user per day, so about 30,000 a day |
+| File uploads | About 0.5 per user per day at 400 KB, so about 2 GB a day to R2 |
+| AI calls | Mostly paid users; a few thousand a day |
+
+These are planning numbers to check against real analytics after launch.
+
+## 7. Observability
+
+| What | Tool |
+| --- | --- |
+| Crashes and errors (app, web, functions) | Sentry (free tier) |
+| Product analytics (opt-in only) | PostHog (free tier) |
+| Function logs | Supabase logs, with request IDs and no personal data |
+| Database size, MAU, egress | `cron-health` job, emails the owner when an upgrade trigger is near |
+| Uptime | External uptime monitor (free tier) on `/me` health endpoint and the website |
+| Reminder delivery | Daily count of sent, failed and skipped reminders in `cron-health` |
+
+## 8. Environments
+
+| Environment | Supabase | Cloudflare | App |
+| --- | --- | --- | --- |
+| Local | Supabase CLI in Docker | Wrangler dev | Expo dev build |
+| Staging | Second free Supabase project | Staging Worker and bucket | EAS internal builds, `staging` update channel |
+| Production | Main project (Mumbai) | Production Worker and bucket | Play closed test, then production; `production` update channel |
+
+The Supabase free plan allows 2 active projects, which covers staging and production.
+
+## 9. Compliance (DPDP Act readiness)
+
+- Notice before sign-up in English and Hindi; consent records with notice version.
+- Purpose-limited processing: AI and email ingestion only with their own consents.
+- Data principal rights: export and delete in app and on the web.
+- Breach plan: who decides, how to tell users and the Data Protection Board, within the legal time limit.
+- Grievance contact published on the website.
+- Most DPDP Rules duties apply from 13 May 2027; Sambhal is built to them from the first release.
+
+## 10. Decisions log
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Backend | Supabase | Managed Postgres with auth and RLS; free start; can self-host later |
+| File storage | Cloudflare R2 | Supabase Free has 1 GB of files; R2 charges no egress |
+| Web hosting | Cloudflare Workers | Vercel's free plan forbids commercial use |
+| Email bills | Forwarding address | Gmail API access needs a yearly third-party security assessment |
+| Sync | Custom (`server_seq` cursor + outbox) | Simple, free, fits the data model; PowerSync can replace it later |
+| Purchases | App only, through RevenueCat | One payment path to build and test |
+| Publisher | Individual account | No company for now; adds Google Play's 12-tester, 14-day test |

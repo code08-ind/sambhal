@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="hi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ऐप डाउनलोड करें — संभाल वेब</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+  <style>
+    body { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] w-full flex">
+
+    <!-- Left Sidebar -->
+    <aside class="w-60 bg-card border-r border-outline flex flex-col justify-between p-5 shrink-0">
+      <div class="flex flex-col gap-6">
+        <a href="#" class="inline-flex items-center gap-2.5 px-2 pt-1">
+          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center text-white">
+            <i data-lucide="shield-check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <span class="text-hi-headline-sm text-on-card">संभाल</span>
+        </a>
+
+        <nav aria-label="साइडबार" class="flex flex-col gap-1">
+          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3 py-2.5 text-hi-body-md">
+            <i data-lucide="package" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span>चीज़ें</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3 py-2.5 text-hi-body-md">
+            <i data-lucide="calendar" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span>कैलेंडर</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3 py-2.5 text-hi-body-md">
+            <i data-lucide="users" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span>परिवार</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3 py-2.5 text-hi-body-md">
+            <i data-lucide="settings" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span>सेटिंग्स</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-outline flex items-center gap-3 px-2">
+        <span class="w-9 h-9 rounded-full bg-brand-tint text-on-brand-tint flex items-center justify-center text-hi-label-md shrink-0">AG</span>
+        <div class="flex flex-col min-w-0">
+          <span class="text-hi-body-sm font-semibold text-on-card truncate">अमित गर्ग</span>
+          <span class="text-[12px] text-on-surface-variant truncate">गर्ग फ़ैमिली वॉल्ट</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="h-20 bg-surface border-b border-outline px-8 flex items-center justify-between gap-6 shrink-0">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-on-surface-variant absolute left-4 top-1/2 -translate-y-1/2" stroke-width="1.75" aria-hidden="true"></i>
+          <input type="search" placeholder="चीज़ें, स्टोर, सीरियल खोजें" aria-label="चीज़ें, स्टोर, सीरियल खोजें" class="w-full rounded-full bg-card border border-outline pl-10 pr-4 py-2.5 text-hi-body-md text-on-card placeholder:text-on-surface-variant">
+        </div>
+        <button type="button" class="rounded-full bg-primary text-on-primary px-5 py-2.5 text-hi-label-md inline-flex items-center gap-2 shrink-0">
+          <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span>चीज़ जोड़ें</span>
+        </button>
+      </header>
+
+      <!-- Centred Card -->
+      <main class="flex-1 flex items-center justify-center p-12">
+        <section class="w-full max-w-[520px] bg-card text-on-card rounded-xl p-10 shadow-[0_2px_8px_rgba(17,18,20,0.06)] flex flex-col items-center text-center gap-6">
+
+          <!-- Phone Illustration -->
+          <div class="w-16 h-16 rounded-2xl bg-brand-tint text-on-brand-tint flex items-center justify-center">
+            <i data-lucide="smartphone" class="w-8 h-8" stroke-width="1.75" aria-hidden="true"></i>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <h1 data-design-text-token="hi-headline-sm" class="text-hi-headline-sm text-on-card">
+              स्कैनिंग ऐप में काम करती है
+            </h1>
+            <p data-design-text-token="hi-body-md" class="text-hi-body-md text-on-surface-variant max-w-sm">
+              बिल स्कैन करने, रिमाइंडर पाने और प्लान मैनेज करने के लिए अपने फ़ोन का उपयोग करें।
+            </p>
+          </div>
+
+          <!-- QR Code to Download -->
+          <div class="bg-white border border-outline rounded-xl p-4 flex flex-col items-center gap-2">
+            <svg viewBox="0 0 120 120" class="w-32 h-32" aria-label="संभाल ऐप डाउनलोड करने का QR कोड" role="img">
+              <rect x="4" y="4" width="32" height="32" rx="4" fill="none" stroke="#111214" stroke-width="4"></rect>
+              <rect x="13" y="13" width="14" height="14" rx="2" fill="#111214"></rect>
+              <rect x="84" y="4" width="32" height="32" rx="4" fill="none" stroke="#111214" stroke-width="4"></rect>
+              <rect x="93" y="13" width="14" height="14" rx="2" fill="#111214"></rect>
+              <rect x="4" y="84" width="32" height="32" rx="4" fill="none" stroke="#111214" stroke-width="4"></rect>
+              <rect x="13" y="93" width="14" height="14" rx="2" fill="#111214"></rect>
+              <rect x="44" y="8" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="60" y="8" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="48" y="24" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="68" y="24" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="8" y="48" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="24" y="48" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="48" y="48" width="24" height="24" rx="4" fill="#0E7C6B"></rect>
+              <rect x="88" y="48" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="104" y="48" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="12" y="64" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="92" y="64" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="48" y="88" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="64" y="88" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="88" y="88" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="104" y="88" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="56" y="104" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="76" y="104" width="8" height="8" rx="1" fill="#111214"></rect>
+              <rect x="96" y="104" width="8" height="8" rx="1" fill="#111214"></rect>
+            </svg>
+            <span class="text-hi-body-sm text-[#5B5F66]">अपने फ़ोन के कैमरे से स्कैन करें</span>
+          </div>
+
+          <!-- Google Play & App Store Buttons -->
+          <div class="flex items-center justify-center gap-3">
+            <a href="#" class="inline-flex items-center gap-2.5 rounded-lg bg-[#111214] text-white px-4 py-2.5">
+              <i data-lucide="play" class="w-4 h-4 fill-white" stroke-width="1.75" aria-hidden="true"></i>
+              <div class="flex flex-col text-left leading-tight">
+                <span class="text-[10px] text-white/75">GET IT ON</span>
+                <span class="text-[13px] font-semibold">Google Play</span>
+              </div>
+            </a>
+            <a href="#" class="inline-flex items-center gap-2.5 rounded-lg bg-[#111214] text-white px-4 py-2.5">
+              <i data-lucide="smartphone" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <div class="flex flex-col text-left leading-tight">
+                <span class="text-[10px] text-white/75">Download on the</span>
+                <span class="text-[13px] font-semibold">App Store</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Ghost Action -->
+          <button type="button" class="text-hi-label-md text-brand-text py-1">
+            इसके बजाय PDF अपलोड करें
+          </button>
+
+        </section>
+      </main>
+
+    </div>
+
+  </div>
+
+
+</body></html>

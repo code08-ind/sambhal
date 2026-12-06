@@ -1,0 +1,81 @@
+# Sambhal: Design images
+
+Screenshots of every Sambhal screen, exported from the Google Stitch project on 5 December 2026 (mismatch fixes re-exported on 6 December), for use as visual reference while building the app.
+
+- **Source of truth for rules:** `../docs/06_DESIGN_DOC.md` (tokens, type, spacing, components, theme and language rules). Build from the tokens, not by colour-picking these images.
+- **Live designs:** https://stitch.google.com/projects/15366964742358407206 (open a screen's "⋮" menu, then View Code, to see its HTML/Tailwind).
+- **Status and notes:** `../docs/Progress.md`, `../docs/Project Notes.md`.
+- **Clickable flows:** `../prototype/` (see its README).
+
+## Folder layout
+
+One folder per screen, named exactly as the screen is named in Stitch. Each folder holds up to three PNG files:
+
+| File | What it shows |
+| --- | --- |
+| `English.png` | Light theme, English |
+| `Hindi.png` | Light theme, Hindi |
+| `Dark.png` | Dark theme, English |
+
+Hindi + dark has no separate image: build it by combining the Hindi strings with the dark tokens (Design Doc section 3.5). Test every screen in all four combinations.
+
+Exceptions:
+
+- `Launch/` also has `Animation - 0ms.png` and `Animation - 400ms.png` (keyframes of the launch animation; motion notes are written on the 0 ms frame). No dark launch: the launch screen is always the green brand gradient.
+- `Home - High contrast/` has English and Hindi only. High contrast is a separate theme; apply Design Doc section 2.3 to all screens in code.
+
+## Image sizes
+
+- **Mobile screens:** iPhone width 390 pt. Most images are 2x (780 px wide). Screens taller than the phone (scrolling pages such as Home, Items, Calendar, Insights, Add renewal) were captured whole and scaled to fit 1860 px tall, so they are narrower (488 to 776 px wide). Measure spacing from the Design Doc, not from pixels.
+- **Web screens (`Web - ...`):** designed at 1440 x 1024; saved at 800 x 568 (scaled down by the capture tool). Open the screen in Stitch for full size.
+- A small round link button in the bottom-right corner of every mobile image is a Stitch preview control, not part of the design.
+
+## Screens by area
+
+| Area | Folders |
+| --- | --- |
+| Pre-login and onboarding | Launch, Welcome, Sign up, Log in, Verify email, Choose mode, What do you own, Allow notifications, App locked |
+| Main tabs | Home, Home - Empty, Home - High contrast, Offline, Items, Items - Empty, Filters, Calendar, Calendar - List view, Family, Search, Search - No results, Notifications, Push notification |
+| Add a bill | Add Sheet, Scanner, Share to Sambhal, Review Details, Upload error, Duplicate warning, Manual entry, Saved toast, Saved - LG, Email drafts, Voice add |
+| Items and coverage | Item Detail, Edit item, Item actions, Add coverage, Add coverage - Return window, Service history, Add service record, Resale handover, Item - Reminder recipients, Item - Move vault |
+| Renewals and reminders | Renewals, Add renewal, Renewal Detail, Reminder timing, Reminder timing - LG, Settings - Reminders |
+| Claim Mode | Claim Step 1, Claim Step 2, Claim Success, Claim Tracking, Claim - Warranty expired |
+| Family | Family - Invite, Family - Accept invite, Family - Member, Family - Leave vault |
+| Settings and account | Settings, Theme, Privacy and consents, Export data, Delete account dialog, Sign out, Paywall, Manage plan, Insights |
+| Simple Mode | Simple Mode Home, Simple Mode - My things, Simple Mode - Help |
+| Web dashboard | Web - Home page, Web - Log in, Web - Items, Web - Get the app |
+
+## Key flows (screen order)
+
+- **Add a bill:** Home → Add Sheet → Scanner → Review Details → Saved - LG → (Change) Reminder timing - LG → Home
+- **Claim warranty:** Items → Item Detail → Claim Step 1 → Claim Step 2 → Claim Success → Claim Tracking
+- **Invite family:** Family → Family - Invite → Family - Accept invite → Family → Family - Member
+
+`Saved toast` and `Reminder timing` show the same patterns for other items (boAt earbuds, car insurance).
+
+## Example data
+
+All screens use one data set (today is 5 Dec 2026, user Amit Garg). See "Example data convention" in `../docs/Project Notes.md`; use the same values in seed data and tests.
+
+## Fixed on 6 Dec 2026
+
+Fourteen data and copy mismatches found during the first export were fixed in Stitch and the affected images were re-saved:
+
+- Launch, Welcome: sample chip now says 722 days.
+- Allow notifications: sample rows now say today / 11 days / 20 days.
+- Home - Empty, Family - Accept invite: rupee receipt artwork and icon (no dollar signs); invite avatars no longer clip.
+- Resale handover: invoice preview is now the Sony Bravia bill from Reliance Digital (₹57,990).
+- Hindi screens (Item - Reminder recipients, Item - Move vault, Service history, Add service record, Duplicate warning, Voice add, Manage plan, Resale handover): Hindi month names.
+- Settings: profile shows amit.k@gmail.com.
+- Manual entry: example is now a new item, Havells Room Heater (Croma, 4 Dec 2026, ₹3,499, 2 years, Bedroom).
+- Items: LG washing machine is under a "Utility area" group.
+- Renewals: Passport sits under "Later", not February 2027.
+- Home, Offline, High contrast: "Renewals due … this month"; week strip shows 1 due on Sat 5 and 0 on the other days.
+- Web - Log in, Share to Sambhal: email is amit.k@gmail.com everywhere.
+- Web - Items: Voltas AC store is Vijay Sales.
+- `Claim Step 1/Dark.png` is now exported.
+
+## Still to handle in code
+
+1. Home's "Renewals due 2 this month" counts car insurance and PUC; Renewals also lists the RO purifier service on 16 Dec. Compute counts from real data and decide whether services count as renewals.
+2. All Hindi copy needs a native-speaker review before release (see Progress.md).

@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice add — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin pt-section pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <button type="button" aria-label="Close" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-card text-on-card shrink-0">
+        <i data-lucide="x" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+      </button>
+
+      <!-- Language Toggle -->
+      <div role="group" aria-label="Voice language" class="bg-card rounded-full p-1 inline-flex items-center gap-1 border border-outline">
+        <button type="button" class="rounded-full bg-primary text-on-primary px-3 py-1 font-label text-label-md">EN</button>
+        <span class="text-on-surface-variant text-label-md px-0.5" aria-hidden="true">|</span>
+        <button type="button" class="rounded-full px-3 py-1 font-label text-label-md text-on-surface-variant">हिं</button>
+      </div>
+
+      <!-- Yellow Plus Badge -->
+      <span class="inline-flex items-center gap-1 rounded-full bg-plus-badge text-on-plus-badge px-gutter-sm py-1 font-label text-label-md shrink-0">
+        <i data-lucide="star" class="w-3 h-3 fill-on-plus-badge" stroke-width="1.75" aria-hidden="true"></i>
+        <span>Plus</span>
+      </span>
+    </header>
+
+    <!-- Main Listening & Transcript -->
+    <main class="flex flex-col items-center gap-section my-auto py-6">
+
+      <!-- Big Green Gradient Microphone with Sound-wave Rings -->
+      <div class="relative flex items-center justify-center w-44 h-44" aria-label="Listening">
+        <span class="absolute inset-0 rounded-full bg-covered-dot/15"></span>
+        <span class="absolute inset-4 rounded-full bg-covered-dot/25"></span>
+        <span class="absolute inset-8 rounded-full bg-covered-dot/35"></span>
+        <div class="relative w-24 h-24 rounded-full bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center text-on-brand shadow-lg">
+          <i data-lucide="mic" class="w-10 h-10" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <!-- Live Transcript Bubble -->
+      <div class="w-full bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-sm shadow-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-covered-dot" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Listening…</span>
+        </div>
+        <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-card">
+          “Bought a Sony TV from Reliance Digital yesterday for 54,990 with 1 year warranty”
+        </p>
+      </div>
+
+      <!-- Parsed Fields as Chips -->
+      <section aria-label="Detected details" class="w-full flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant px-1">
+          Detected details
+        </span>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-card text-on-card border border-outline px-gutter-md py-2 font-body text-body-sm">
+            <i data-lucide="tv" class="w-3.5 h-3.5 text-brand-text" stroke-width="1.75" aria-hidden="true"></i>
+            <span>Sony TV</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-card text-on-card border border-outline px-gutter-md py-2 font-body text-body-sm">
+            <i data-lucide="store" class="w-3.5 h-3.5 text-brand-text" stroke-width="1.75" aria-hidden="true"></i>
+            <span>Reliance Digital</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-card text-on-card border border-outline px-gutter-md py-2 font-body text-body-sm tabular-nums">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-text" stroke-width="1.75" aria-hidden="true"></i>
+            <span>4 Dec 2026</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-card text-on-card border border-outline px-gutter-md py-2 font-body text-body-sm tabular-nums">
+            <i data-lucide="indian-rupee" class="w-3.5 h-3.5 text-brand-text" stroke-width="1.75" aria-hidden="true"></i>
+            <span>₹54,990</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-covered-bg text-on-covered-bg px-gutter-md py-2 font-label text-label-md tabular-nums">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+            <span>1 year warranty</span>
+          </span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Buttons -->
+    <footer class="grid grid-cols-2 gap-gutter-sm">
+      <button type="button" class="rounded-full bg-card text-on-card border border-outline py-3.5 px-gutter-lg font-label text-label-md inline-flex items-center justify-center gap-gutter-xs">
+        <i data-lucide="rotate-ccw" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        <span>Try again</span>
+      </button>
+      <button type="button" class="rounded-full bg-primary text-on-primary py-3.5 px-gutter-lg font-label text-label-md inline-flex items-center justify-center gap-gutter-xs">
+        <i data-lucide="check" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        <span>Looks right</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

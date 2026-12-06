@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload error (Dark) — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-dark-surface relative pb-6 flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div>
+      <!-- Contextual Header -->
+      <header class="px-page-margin pt-section pb-gutter-md flex items-center gap-gutter-md">
+        <button data-component-id="button-icon-dark" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to add bill" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-dark-card text-dark-on-card shrink-0 transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="arrow-left" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">
+            Check details
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-expired-bg">
+            Couldn&#39;t read this photo
+          </p>
+        </div>
+      </header>
+
+      <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+        <!-- Red Outlined Error Card in Bill Preview Area -->
+        <section aria-label="Bill photo error" class="rounded-xl bg-dark-expired-bg border-2 border-dark-expired-dot p-card-pad flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-full bg-dark-card text-dark-on-expired-bg flex items-center justify-center shrink-0">
+            <i data-lucide="image-off" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-expired-bg text-balance">
+              This photo is too blurry to read
+            </h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-expired-bg text-pretty">
+              Hold steady in bright light so the store name, date, and amount are clear.
+            </p>
+          </div>
+
+          <div class="w-full grid grid-cols-2 gap-gutter-sm pt-1">
+            <button type="button" class="w-full rounded-full bg-dark-primary text-dark-on-primary py-3 px-gutter-md font-label text-label-md text-center transition-transform duration-tap ease-tap active:scale-[0.98]">
+              <span data-design-text-token="label-md">Retake photo</span>
+            </button>
+            <button type="button" class="w-full rounded-full bg-dark-card text-dark-on-card py-3 px-gutter-md font-label text-label-md text-center transition-transform duration-tap ease-tap active:scale-[0.98]">
+              <span data-design-text-token="label-md">Type details instead</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Empty Form Card Ready for Manual Entry -->
+        <section aria-label="Item details" class="bg-dark-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <label for="item-name" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">
+              Item name
+            </label>
+            <input id="item-name" type="text" placeholder="e.g. LG Washing Machine" class="w-full h-14 rounded-lg bg-dark-tile border-0 px-gutter-lg font-body text-body-md text-dark-on-tile placeholder:text-dark-on-surface-variant focus:ring-2 focus:ring-dark-brand-text">
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="flex flex-col gap-1">
+              <label for="item-brand" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">
+                Brand
+              </label>
+              <input id="item-brand" type="text" placeholder="e.g. LG" class="w-full h-14 rounded-lg bg-dark-tile border-0 px-gutter-lg font-body text-body-md text-dark-on-tile placeholder:text-dark-on-surface-variant focus:ring-2 focus:ring-dark-brand-text">
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="item-store" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">
+                Store
+              </label>
+              <input id="item-store" type="text" placeholder="e.g. Croma" class="w-full h-14 rounded-lg bg-dark-tile border-0 px-gutter-lg font-body text-body-md text-dark-on-tile placeholder:text-dark-on-surface-variant focus:ring-2 focus:ring-dark-brand-text">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="flex flex-col gap-1">
+              <label for="item-date" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">
+                Purchase date
+              </label>
+              <input id="item-date" type="text" placeholder="DD MMM YYYY" class="w-full h-14 rounded-lg bg-dark-tile border-0 px-gutter-lg font-body text-body-md text-dark-on-tile placeholder:text-dark-on-surface-variant focus:ring-2 focus:ring-dark-brand-text">
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="item-price" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">
+                Price
+              </label>
+              <div class="relative flex items-center">
+                <span data-design-text-token="body-md" class="absolute left-gutter-lg font-body text-body-md text-dark-on-surface-variant">₹</span>
+                <input id="item-price" type="text" placeholder="0" class="w-full h-14 rounded-lg bg-dark-tile border-0 pl-8 pr-gutter-lg font-body text-body-md text-dark-on-tile placeholder:text-dark-on-surface-variant focus:ring-2 focus:ring-dark-brand-text">
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Sticky Footer with Cancel & Save Pills -->
+    <footer class="mt-gutter-lg px-page-margin grid grid-cols-2 gap-gutter-md">
+      <button type="button" class="w-full rounded-full bg-dark-card text-dark-on-card py-4 font-title text-title-md text-center transition-transform duration-tap ease-tap active:scale-[0.99]">
+        <span data-design-text-token="title-md">Cancel</span>
+      </button>
+      <button type="button" disabled class="w-full rounded-full bg-dark-outline text-dark-on-surface-variant py-4 font-title text-title-md text-center cursor-not-allowed">
+        <span data-design-text-token="title-md">Save</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

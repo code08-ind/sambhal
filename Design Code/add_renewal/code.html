@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add renewal — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface pb-8 flex flex-col justify-between gap-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div>
+      <!-- Contextual Header -->
+      <header class="px-page-margin pt-section pb-gutter-md flex items-center justify-between gap-gutter-md">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-card text-on-card shrink-0 transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="arrow-left" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+
+        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface text-center flex-1">
+          Add renewal
+        </h1>
+
+        <div class="w-12 h-12 shrink-0" aria-hidden="true"></div>
+      </header>
+
+      <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+        <!-- What is it? Type Grid -->
+        <section aria-label="What is it?" class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">
+            What is it?
+          </h2>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" aria-pressed="true" class="rounded-xl bg-primary text-on-primary p-gutter-md flex items-center gap-gutter-sm text-left">
+              <i data-lucide="car" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Vehicle insurance</span>
+            </button>
+            <button type="button" aria-pressed="false" class="rounded-xl bg-card text-on-card p-gutter-md flex items-center gap-gutter-sm text-left">
+              <i data-lucide="gauge" class="w-4 h-4 shrink-0 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">PUC</span>
+            </button>
+            <button type="button" aria-pressed="false" class="rounded-xl bg-card text-on-card p-gutter-md flex items-center gap-gutter-sm text-left">
+              <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Health insurance</span>
+            </button>
+            <button type="button" aria-pressed="false" class="rounded-xl bg-card text-on-card p-gutter-md flex items-center gap-gutter-sm text-left">
+              <i data-lucide="wrench" class="w-4 h-4 shrink-0 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Servicing</span>
+            </button>
+            <button type="button" aria-pressed="false" class="rounded-xl bg-card text-on-card p-gutter-md flex items-center gap-gutter-sm text-left">
+              <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">AMC</span>
+            </button>
+            <button type="button" aria-pressed="false" class="rounded-xl bg-card text-on-card p-gutter-md flex items-center gap-gutter-sm text-left">
+              <i data-lucide="repeat" class="w-4 h-4 shrink-0 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Subscription</span>
+            </button>
+            <button type="button" aria-pressed="false" class="rounded-xl bg-card text-on-card p-gutter-md flex items-center gap-gutter-sm text-left">
+              <i data-lucide="id-card" class="w-4 h-4 shrink-0 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">ID document</span>
+            </button>
+            <button type="button" aria-pressed="false" class="rounded-xl bg-card text-on-card p-gutter-md flex items-center gap-gutter-sm text-left">
+              <i data-lucide="calendar-plus" class="w-4 h-4 shrink-0 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Other</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Details Form Card -->
+        <section aria-label="Renewal details" class="bg-card text-on-card rounded-xl px-card-pad py-gutter-xs divide-y divide-outline">
+          <div class="py-gutter-md flex flex-col gap-1">
+            <label for="renewal-name" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Name</label>
+            <input id="renewal-name" type="text" value="Car insurance" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-card focus:ring-0">
+          </div>
+
+          <button type="button" class="w-full py-gutter-md flex items-center justify-between gap-gutter-sm text-left">
+            <div class="flex flex-col gap-1 min-w-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">For</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-card tabular-nums">Honda City · MH 12 AB 3456</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+
+          <div class="py-gutter-md flex flex-col gap-1">
+            <label for="renewal-provider" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Provider</label>
+            <input id="renewal-provider" type="text" value="ACKO" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-card focus:ring-0">
+          </div>
+
+          <div class="py-gutter-md flex flex-col gap-1">
+            <label for="renewal-policy" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Policy number</label>
+            <input id="renewal-policy" type="text" value="ACK-2291-77" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-card tabular-nums focus:ring-0">
+          </div>
+
+          <div class="py-gutter-md grid grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="renewal-amount" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Amount</label>
+              <input id="renewal-amount" type="text" value="₹ 14,850" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-card tabular-nums focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="renewal-date" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Next due date</label>
+              <input id="renewal-date" type="text" value="16 Dec 2026" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-card tabular-nums focus:ring-0">
+            </div>
+          </div>
+        </section>
+
+        <!-- Repeats Section -->
+        <section aria-label="Repeats" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-card">Repeats</h2>
+
+          <div role="tablist" aria-label="Repeat frequency" class="bg-tile rounded-full p-1 grid grid-cols-2 gap-1">
+            <button type="button" role="tab" aria-selected="false" class="rounded-full text-on-surface-variant py-2 font-label text-label-md text-center">
+              <span data-design-text-token="label-md">One time</span>
+            </button>
+            <button type="button" role="tab" aria-selected="true" class="rounded-full bg-primary text-on-primary py-2 font-label text-label-md text-center">
+              <span data-design-text-token="label-md">Every N</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md">
+            <!-- Stepper -->
+            <div class="inline-flex items-center gap-gutter-sm bg-tile rounded-full p-1">
+              <button type="button" aria-label="Decrease interval" class="w-8 h-8 rounded-full bg-card text-on-card flex items-center justify-center">
+                <i data-lucide="minus" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-card px-gutter-sm tabular-nums">1</span>
+              <button type="button" aria-label="Increase interval" class="w-8 h-8 rounded-full bg-card text-on-card flex items-center justify-center">
+                <i data-lucide="plus" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <!-- Unit Chips -->
+            <div class="flex items-center gap-gutter-xs flex-wrap">
+              <button type="button" class="rounded-full bg-tile text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md">
+                <span data-design-text-token="label-md">Days</span>
+              </button>
+              <button type="button" class="rounded-full bg-tile text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md">
+                <span data-design-text-token="label-md">Months</span>
+              </button>
+              <button type="button" class="rounded-full bg-primary text-on-primary px-gutter-md py-gutter-xs font-label text-label-md">
+                <span data-design-text-token="label-md">Years</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reminders Card -->
+        <section aria-label="Reminders" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-card">Reminders</h2>
+            <a href="#edit-reminders" data-design-text-token="label-md" class="font-label text-label-md text-brand-text">Edit</a>
+          </div>
+          <div class="flex items-center flex-wrap gap-gutter-sm">
+            <span data-design-text-token="label-md" class="rounded-full bg-brand-tint text-on-brand-tint px-gutter-md py-gutter-xs font-label text-label-md tabular-nums">15 days</span>
+            <span data-design-text-token="label-md" class="rounded-full bg-brand-tint text-on-brand-tint px-gutter-md py-gutter-xs font-label text-label-md tabular-nums">3 days</span>
+            <span data-design-text-token="label-md" class="rounded-full bg-brand-tint text-on-brand-tint px-gutter-md py-gutter-xs font-label text-label-md">On the day</span>
+          </div>
+        </section>
+
+        <!-- Attach document Tile -->
+        <section aria-label="Attach document">
+          <a href="#attach-doc" class="bg-card text-on-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-full bg-tile flex items-center justify-center shrink-0">
+                <i data-lucide="file-text" class="w-5 h-5 text-on-tile" stroke-width="1.75" aria-hidden="true"></i>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Attach document</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-card tabular-nums">Policy 2026-27.pdf</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          </a>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="px-page-margin grid grid-cols-2 gap-gutter-md">
+      <button type="button" class="w-full rounded-full bg-card text-on-card py-4 font-title text-title-md text-center transition-transform duration-tap ease-tap active:scale-[0.99]">
+        <span data-design-text-token="title-md">Cancel</span>
+      </button>
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full rounded-full bg-primary text-on-primary py-4 font-title text-title-md text-center transition-transform duration-tap ease-tap active:scale-[0.99]">
+        <span data-design-text-token="title-md">Save renewal</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

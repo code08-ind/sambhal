@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="hi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Insights — संभाल</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+  <style>
+    body { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface pb-10" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="px-page-margin pt-section pb-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-md">
+        <button type="button" aria-label="वापस जाएँ" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-card text-on-card shrink-0">
+          <i data-lucide="arrow-left" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+        <h1 data-design-text-token="hi-headline-sm" class="text-hi-headline-sm text-on-surface">
+          इनसाइट्स
+        </h1>
+      </div>
+
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-card border border-outline px-gutter-sm py-1 text-hi-label-md text-on-card shrink-0">
+        <span>पूरे इनसाइट्स</span>
+        <span class="rounded-full bg-plus-badge text-on-plus-badge px-1.5 py-0.5 text-[11px] leading-none font-semibold">Plus</span>
+      </span>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+      <!-- Segmented Control -->
+      <div role="tablist" aria-label="समय अवधि" class="bg-card rounded-full p-1 grid grid-cols-2 gap-1 border border-outline">
+        <button type="button" role="tab" aria-selected="false" class="rounded-full py-2 text-hi-label-md text-on-surface-variant">
+          इस साल
+        </button>
+        <button type="button" role="tab" aria-selected="true" class="rounded-full py-2 text-hi-label-md bg-primary text-on-primary">
+          अब तक
+        </button>
+      </div>
+
+      <!-- Free User Note -->
+      <div class="bg-tile rounded-xl px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm border border-outline">
+        <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">
+          फ़्री प्लान में सिर्फ़ इस साल का डेटा दिखता है · पूरे इतिहास के लिए अपग्रेड करें
+        </span>
+      </div>
+
+      <!-- Hero Stat Card -->
+      <section aria-label="कुल खर्च" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-1">
+        <span data-design-text-token="hi-label-md" class="text-hi-label-md text-on-surface-variant">
+          कुल दर्ज मूल्य
+        </span>
+        <p data-design-text-token="hi-display-lg-mobile" class="text-hi-display-lg-mobile text-on-card tabular-nums">
+          ₹4,82,300
+        </p>
+        <p data-design-text-token="hi-body-md" class="text-hi-body-md text-on-surface-variant tabular-nums">
+          38 चीज़ों पर खर्च
+        </p>
+      </section>
+
+      <!-- By Category -->
+      <section aria-label="कैटेगरी के अनुसार खर्च" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">कैटेगरी के अनुसार</h2>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between text-hi-body-sm">
+              <span class="text-on-card">उपकरण</span>
+              <span class="text-on-card font-semibold tabular-nums">₹2,18,400</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-tile overflow-hidden">
+              <div class="h-full rounded-full bg-brand-start" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between text-hi-body-sm">
+              <span class="text-on-card">इलेक्ट्रॉनिक्स</span>
+              <span class="text-on-card font-semibold tabular-nums">₹1,52,900</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-tile overflow-hidden">
+              <div class="h-full rounded-full bg-brand-text/70" style="width: 70%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between text-hi-body-sm">
+              <span class="text-on-card">फ़र्नीचर</span>
+              <span class="text-on-card font-semibold tabular-nums">₹64,000</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-tile overflow-hidden">
+              <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 29%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between text-hi-body-sm">
+              <span class="text-on-card">गैजेट्स</span>
+              <span class="text-on-card font-semibold tabular-nums">₹47,000</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-tile overflow-hidden">
+              <div class="h-full rounded-full bg-on-surface-variant/40" style="width: 22%"></div>
+            </div>
+          </div>
+        </div>
+
+        <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant pt-1 border-t border-outline">
+          कुल खर्च का 45% हिस्सा उपकरणों पर हुआ है।
+        </p>
+      </section>
+
+      <!-- By Year -->
+      <section aria-label="साल के अनुसार खर्च" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">साल के अनुसार</h2>
+
+        <div class="grid grid-cols-4 gap-gutter-sm items-end h-36 pt-4">
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <span class="text-[11px] font-medium text-on-surface-variant tabular-nums">₹96,500</span>
+            <div class="w-full max-w-[36px] rounded-t-lg bg-on-surface-variant/35" style="height: 59%"></div>
+            <span class="text-hi-label-md text-on-surface-variant tabular-nums">2023</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <span class="text-[11px] font-medium text-on-surface-variant tabular-nums">₹1,41,800</span>
+            <div class="w-full max-w-[36px] rounded-t-lg bg-brand-text/70" style="height: 87%"></div>
+            <span class="text-hi-label-md text-on-surface-variant tabular-nums">2024</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <span class="text-[11px] font-semibold text-on-card tabular-nums">₹1,63,200</span>
+            <div class="w-full max-w-[36px] rounded-t-lg bg-brand-start" style="height: 100%"></div>
+            <span class="text-hi-label-md text-on-card font-semibold tabular-nums">2025</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <span class="text-[11px] font-medium text-on-surface-variant tabular-nums">₹80,800</span>
+            <div class="w-full max-w-[36px] rounded-t-lg bg-on-surface-variant/35" style="height: 50%"></div>
+            <span class="text-hi-label-md text-on-surface-variant tabular-nums">2026</span>
+          </div>
+        </div>
+
+        <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant pt-1 border-t border-outline tabular-nums">
+          2025 में सबसे ज़्यादा ₹1,63,200 खर्च हुआ।
+        </p>
+      </section>
+
+      <!-- Top Stores -->
+      <section aria-label="प्रमुख स्टोर" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">प्रमुख स्टोर</h2>
+
+        <div class="divide-y divide-outline">
+          <div class="py-2.5 flex items-center justify-between">
+            <span class="text-hi-body-md text-on-card">Croma</span>
+            <span class="text-hi-title-md text-on-card tabular-nums">₹1,74,000</span>
+          </div>
+          <div class="py-2.5 flex items-center justify-between">
+            <span class="text-hi-body-md text-on-card">Amazon</span>
+            <span class="text-hi-title-md text-on-card tabular-nums">₹1,21,300</span>
+          </div>
+          <div class="py-2.5 flex items-center justify-between">
+            <span class="text-hi-body-md text-on-card">Reliance Digital</span>
+            <span class="text-hi-title-md text-on-card tabular-nums">₹98,000</span>
+          </div>
+          <div class="py-2.5 flex items-center justify-between">
+            <span class="text-hi-body-md text-on-surface-variant">अन्य</span>
+            <span class="text-hi-title-md text-on-surface-variant tabular-nums">₹89,000</span>
+          </div>
+        </div>
+
+        <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant pt-1 border-t border-outline">
+          61% खरीदारी Croma और Amazon से हुई है।
+        </p>
+      </section>
+
+      <!-- Coverage Summary -->
+      <section aria-label="कवरेज सारांश" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">कवरेज सारांश</h2>
+
+        <div class="h-3.5 w-full rounded-full overflow-hidden flex gap-0.5" role="img" aria-label="29 कवर्ड, 3 समाप्त होने वाली, 6 समाप्त">
+          <div class="h-full bg-covered-dot" style="width: 76.3%"></div>
+          <div class="h-full bg-expiring-dot" style="width: 7.9%"></div>
+          <div class="h-full bg-expired-dot" style="width: 15.8%"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-hi-body-sm tabular-nums">
+          <span class="inline-flex items-center gap-1.5 text-on-card">
+            <span class="w-2.5 h-2.5 rounded-full bg-covered-dot" aria-hidden="true"></span>
+            29 कवर्ड
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-on-card">
+            <span class="w-2.5 h-2.5 rounded-full bg-expiring-dot" aria-hidden="true"></span>
+            3 जल्द खत्म
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-on-card">
+            <span class="w-2.5 h-2.5 rounded-full bg-expired-dot" aria-hidden="true"></span>
+            6 खत्म
+          </span>
+        </div>
+
+        <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant pt-1 border-t border-outline tabular-nums">
+          38 में से 29 चीज़ें अभी कवर्ड हैं।
+        </p>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

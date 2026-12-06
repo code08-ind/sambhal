@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sambhal Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm product walkthrough, like a designer presenting a phone on a desk.
+   IDEA: the phone is the page; flows sit beside it like a test script.
+   PICTURE: the live phone screen, 35-55% of the first view.
+   COLOUR and TYPE: Sambhal tokens - warm paper #F3F3F1, ink #111214, green #23854A -> #0F6B3A; Inter.
+   LAYOUT: script left, phone right; on phones the phone comes first. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F3F3F1,#0F1011);--card:light-dark(#FFFFFF,#1A1B1D);--tile:light-dark(#F7F7F5,#232427);
+  --ink:light-dark(#111214,#F2F2F0);--sub:light-dark(#5B5F66,#A3A6AB);--line:light-dark(#E6E6E3,#2E3033);
+  --g1:#23854A;--g2:#0F6B3A;--tint:light-dark(#E3F4EF,#173328);--tintInk:light-dark(#0A6457,#3DD6AE)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,4vw,56px);align-items:start}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.lede{color:var(--sub);margin:0 0 24px;max-width:60ch}
+.flows{display:grid;gap:12px}
+.flow{background:var(--card);border-radius:24px;padding:18px 20px;border:2px solid transparent;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.flow:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+.flow.on{border-color:var(--g1)}
+.flow h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.flow p{margin:0 0 10px;color:var(--sub);font-size:14px}
+.num{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+ol.steps li{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--tile);color:var(--sub)}
+ol.steps li.done{background:var(--tint);color:var(--tintInk)}
+ol.steps li.now{background:var(--ink);color:var(--bg)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--tint);color:var(--tintInk);border-color:transparent}
+.note{font-size:13px;color:var(--sub);margin-top:16px;max-width:60ch}
+.stage{position:sticky;top:24px;display:grid;justify-items:center;gap:12px}
+.phone{width:min(360px,86vw);border-radius:48px;padding:12px;background:#111214;box-shadow:0 30px 60px -20px rgba(17,18,20,.45)}
+.screen{position:relative;border-radius:38px;overflow:hidden;overflow-y:auto;max-height:min(760px,78vh);background:#F3F3F1;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.cv{position:relative}
+.screen img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.hot{position:absolute;border:0;padding:0;margin:0;background:transparent;cursor:pointer;border-radius:14px}
+.hot:focus-visible{outline:3px solid #23854A;outline-offset:-3px}
+.show .hot{background:rgba(35,133,74,.18);box-shadow:inset 0 0 0 2px rgba(35,133,74,.55)}
+.hot.next{box-shadow:0 0 0 3px #F5B400,0 0 0 9px rgba(245,180,0,.28);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 3px #F5B400,0 0 0 14px rgba(245,180,0,0)}}
+@media (prefers-reduced-motion:reduce){.hot.next{animation:none}}
+.caption{font-size:14px;color:var(--sub);text-align:center;min-height:22px}
+.caption b{color:var(--ink)}
+.nav{display:flex;gap:10px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section>
+    <h1>Sambhal, clickable</h1>
+    <p class="lede">Twenty-two English screens from the Stitch designs, linked into the three key flows. Pick a flow and tap the highlighted spot on the phone, or explore freely from Home.</p>
+    <div class="flows" id="flows"></div>
+    <div class="tools">
+      <button class="btn" id="back" type="button">← Back</button>
+      <button class="btn" id="home" type="button">Start over at Home</button>
+      <button class="btn" id="show" type="button" aria-pressed="false">Show all tap areas</button>
+    </div>
+    <p class="note">Screens are still images exported from Google Stitch on 5–6 Dec 2026 (light theme, English). Scroll inside the phone for longer screens. Example data only.</p>
+  </section>
+  <aside class="stage">
+    <div class="phone"><div class="screen" id="screen"><div class="cv"><img id="img" alt=""><div id="hots"></div></div></div></div>
+    <p class="caption" id="cap" aria-live="polite"></p>
+  </aside>
+</main>
+<script>
+{
+const S={
+ 'home':{t:'Home',w:712,h:1860,h_:[[588,45,675,130,'notifications'],[37,820,674,970,'saved-toast'],[37,986,674,1171,'reminder'],[225,1700,305,1780,'items'],[345,1700,425,1780,'calendar'],[465,1700,545,1780,'family'],[580,1690,682,1792,'add-sheet']]},
+ 'items':{t:'Items',w:718,h:1860,h_:[[37,893,681,1107,'item-detail'],[37,1414,681,1628,'claim-expired'],[594,44,681,132,'add-sheet'],[45,1680,125,1770,'home'],[345,1680,425,1770,'calendar'],[468,1680,550,1770,'family'],[586,1672,688,1776,'add-sheet']]},
+ 'item-detail':{t:'Item Detail',w:780,h:1816,h_:[[40,48,136,144,'items'],[40,1660,740,1768,'claim1']]},
+ 'add-sheet':{t:'Add Sheet',w:780,h:1768,h_:[[0,0,780,690,'home'],[644,764,740,860,'home'],[40,892,378,1172,'scanner'],[40,1196,378,1476,'manual']]},
+ 'scanner':{t:'Scanner',w:780,h:1768,h_:[[40,48,128,136,'home'],[318,1576,462,1720,'review'],[572,1604,740,1692,'review']]},
+ 'review':{t:'Review Details',w:780,h:1828,h_:[[40,48,136,144,'scanner'],[40,1672,378,1780,'home'],[402,1672,740,1780,'saved-lg']]},
+ 'saved-lg':{t:'Saved - LG',w:736,h:1860,h_:[[528,60,632,135,'reminder-lg'],[634,60,690,135,'home'],[38,193,128,283,'home'],[38,1712,698,1814,'claim1']]},
+ 'reminder-lg':{t:'Reminder timing - LG',w:780,h:1768,h_:[[668,606,740,678,'saved-lg'],[40,1596,740,1704,'home']]},
+ 'saved-toast':{t:'Saved toast',w:780,h:1768,h_:[[495,55,665,115,'reminder'],[670,55,725,115,'home'],[40,168,136,264,'home']]},
+ 'reminder':{t:'Reminder timing',w:780,h:1768,h_:[[668,544,740,616,'saved-toast'],[40,1596,740,1704,'home']]},
+ 'manual':{t:'Manual entry',w:780,h:1780,h_:[[40,48,136,144,'add-sheet'],[40,1644,378,1756,'home'],[402,1644,740,1756,'home']]},
+ 'notifications':{t:'Notifications',w:780,h:1768,h_:[[40,48,136,144,'home'],[40,228,740,472,'saved-toast'],[40,488,740,696,'reminder']]},
+ 'claim1':{t:'Claim Step 1',w:780,h:1768,h_:[[40,48,136,144,'item-detail'],[40,1612,378,1720,'item-detail'],[402,1612,740,1720,'claim2']]},
+ 'claim2':{t:'Claim Step 2',w:780,h:1768,h_:[[40,48,136,144,'claim1'],[40,1612,378,1720,'claim1'],[402,1612,740,1720,'claim-success']]},
+ 'claim-success':{t:'Claim Success',w:780,h:1768,h_:[[40,1612,740,1720,'claim-tracking']]},
+ 'claim-tracking':{t:'Claim Tracking',w:780,h:1768,h_:[[40,48,136,144,'item-detail']]},
+ 'claim-expired':{t:'Claim - Warranty expired',w:780,h:1768,h_:[[40,48,136,144,'items'],[40,1596,740,1704,'items']]},
+ 'family':{t:'Family',w:780,h:1768,h_:[[530,330,700,394,'family-invite'],[40,722,600,858,'family-member'],[50,1490,135,1630,'home'],[175,1490,265,1630,'items'],[300,1490,390,1630,'calendar'],[636,1503,748,1615,'add-sheet']]},
+ 'family-invite':{t:'Family - Invite',w:780,h:1768,h_:[[0,0,780,470,'family'],[668,536,740,608,'family'],[40,1448,740,1536,'family-accept'],[40,1552,740,1640,'family-accept']]},
+ 'family-accept':{t:'Family - Accept invite',w:780,h:1768,h_:[[40,1520,740,1608,'family'],[300,1636,480,1692,'family']]},
+ 'family-member':{t:'Family - Member',w:780,h:1768,h_:[[40,48,136,144,'family']]},
+ 'calendar':{t:'Calendar',w:744,h:1860,h_:[[615,46,706,137,'add-sheet'],[38,1100,706,1260,'reminder'],[45,1680,130,1810,'home'],[160,1680,240,1810,'items'],[485,1680,570,1810,'family'],[608,1692,714,1798,'add-sheet']]}
+};
+const F=[
+ {id:'add',t:'Add a bill',d:'Scan a Croma invoice, check what AI filled, save, set a reminder.',p:[['home','add-sheet'],['add-sheet','scanner'],['scanner','review'],['review','saved-lg'],['saved-lg','reminder-lg'],['reminder-lg','home'],['home',null]]},
+ {id:'claim',t:'Claim a warranty',d:'Washing machine stopped. Build a claim kit and track it.',p:[['home','items'],['items','item-detail'],['item-detail','claim1'],['claim1','claim2'],['claim2','claim-success'],['claim-success','claim-tracking'],['claim-tracking',null]]},
+ {id:'invite',t:'Invite family',d:'Share the vault by QR or link, accept, manage a member.',p:[['home','family'],['family','family-invite'],['family-invite','family-accept'],['family-accept','family'],['family','family-member'],['family-member',null]]}
+];
+const $=id=>document.getElementById(id);
+let cur='home',hist=[],flow=null,step=0,show=false;
+function store(k,v){try{v===undefined?null:localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function renderFlows(){
+  $('flows').innerHTML=F.map((f,i)=>`<button class="flow${flow===f?' on':''}" data-f="${i}" type="button"><h2><span class="num">${i+1}</span>${f.t}</h2><p>${f.d}</p><ol class="steps">${f.p.map((s,j)=>`<li class="${flow===f?(j<step?'done':j===step?'now':''):''}">${S[s[0]].t}</li>`).join('')}</ol></button>`).join('');
+}
+function go(id,push=true){
+  if(!S[id])id='home';
+  if(push&&id!==cur)hist.push(cur);
+  cur=id;
+  const s=S[id];
+  $('img').src='img/'+id+'.jpg';$('img').alt=s.t+' screen';
+  const nx=flow&&flow.p[step]&&flow.p[step][0]===id?flow.p[step][1]:null;
+  let marked=false;
+  $('hots').innerHTML=s.h_.map(([x1,y1,x2,y2,to])=>{const m=!marked&&to===nx;if(m)marked=true;return `<button class="hot${m?' next':''}" type="button" data-to="${to}" aria-label="Go to ${S[to].t}" style="left:${x1/s.w*100}%;top:${y1/s.h*100}%;width:${(x2-x1)/s.w*100}%;height:${(y2-y1)/s.h*100}%"></button>`}).join('');
+  $('screen').scrollTop=0;
+  const last=flow&&step===flow.p.length-1&&flow.p[step][1]===null;
+  $('cap').innerHTML=flow?(last?`<b>${flow.t}</b> complete. Pick another flow or keep exploring.`:`<b>${flow.t}</b> · step ${step+1} of ${flow.p.length} · tap the yellow spot`):`<b>${s.t}</b> · free explore`;
+  renderFlows();
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+}
+$('flows').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;flow=F[+b.dataset.f];step=0;hist=[];go(flow.p[0][0],false)});
+$('hots').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const to=b.dataset.to;if(flow){const s=flow.p[step];if(s&&s[0]===cur&&s[1]===to)step++;else if(!flow.p.some(x=>x[0]===to)){flow=null;step=0}}go(to)});
+$('back').addEventListener('click',()=>{if(!hist.length)return;const p=hist.pop();if(flow&&step>0&&flow.p[step-1][0]===p)step--;go(p,false)});
+$('home').addEventListener('click',()=>{flow=null;step=0;hist=[];go('home',false)});
+$('show').addEventListener('click',()=>{show=!show;$('show').setAttribute('aria-pressed',show);$('screen').classList.toggle('show',show);store('sp-show',show?'1':'0')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Backspace'&&e.target===document.body))$('back').click()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur)go(h)});
+if(load('sp-show')==='1')$('show').click();
+go(location.hash.slice(1)||'home',false);
+}
+</script>
+</body>
+</html>

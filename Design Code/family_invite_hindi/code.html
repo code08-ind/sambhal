@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="hi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family - Invite — संभाल</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+  <style>
+    body { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="h-[844px] max-w-[390px] mx-auto bg-surface relative overflow-hidden">
+
+    <!-- Dimmed Family Screen Background -->
+    <div aria-hidden="true" class="opacity-45 pointer-events-none select-none">
+      <header class="px-page-margin pt-section pb-gutter-lg flex items-center justify-between gap-gutter-md">
+        <span class="text-hi-headline-lg text-on-surface">परिवार</span>
+        <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-card text-on-card">
+          <i data-lucide="settings" class="w-5 h-5" stroke-width="1.75"></i>
+        </span>
+      </header>
+      <div class="px-page-margin flex flex-col gap-gutter-lg">
+        <div class="bg-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-hi-headline-sm text-on-card">गर्ग फ़ैमिली वॉल्ट</span>
+            <span class="rounded-full bg-plus-badge text-on-plus-badge px-gutter-sm py-0.5 text-hi-label-md shrink-0">फ़ैमिली</span>
+          </div>
+          <p class="text-hi-body-sm text-on-surface-variant">4 सदस्य · 52 साझा चीज़ें</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrim -->
+    <div class="absolute inset-0 bg-on-surface/40"></div>
+
+    <!-- Bottom Sheet -->
+    <section role="dialog" aria-modal="true" aria-labelledby="invite-sheet-title" class="absolute inset-x-0 bottom-0 bg-card text-on-card rounded-t-xl px-page-margin pt-gutter-md pb-6 flex flex-col gap-gutter-md shadow-2xl">
+      <!-- Drag Handle -->
+      <div class="flex justify-center">
+        <span class="w-10 h-1 rounded-full bg-outline" aria-hidden="true"></span>
+      </div>
+
+      <!-- Sheet Header -->
+      <div class="flex items-start justify-between gap-gutter-md">
+        <h1 id="invite-sheet-title" data-design-text-token="hi-headline-sm" class="text-hi-headline-sm text-on-card">
+          गर्ग फ़ैमिली वॉल्ट में आमंत्रित करें
+        </h1>
+        <button type="button" aria-label="बंद करें" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-tile text-on-tile shrink-0">
+          <i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- White QR Code Card -->
+      <div class="bg-card border border-outline rounded-xl p-gutter-md flex flex-col items-center gap-gutter-sm">
+        <div class="relative w-36 h-36 bg-white rounded-lg p-2 flex items-center justify-center">
+          <svg viewBox="0 0 120 120" class="w-full h-full" aria-label="गर्ग फ़ैमिली वॉल्ट से जुड़ने का QR कोड" role="img">
+            <rect x="4" y="4" width="32" height="32" rx="4" fill="none" stroke="#111214" stroke-width="4"></rect>
+            <rect x="13" y="13" width="14" height="14" rx="2" fill="#111214"></rect>
+            <rect x="84" y="4" width="32" height="32" rx="4" fill="none" stroke="#111214" stroke-width="4"></rect>
+            <rect x="93" y="13" width="14" height="14" rx="2" fill="#111214"></rect>
+            <rect x="4" y="84" width="32" height="32" rx="4" fill="none" stroke="#111214" stroke-width="4"></rect>
+            <rect x="13" y="93" width="14" height="14" rx="2" fill="#111214"></rect>
+            <rect x="44" y="6" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="54" y="6" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="68" y="6" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="44" y="16" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="60" y="16" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="72" y="16" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="48" y="26" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="64" y="26" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="6" y="44" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="16" y="44" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="30" y="44" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="84" y="44" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="98" y="44" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="108" y="44" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="6" y="56" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="22" y="56" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="88" y="56" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="104" y="56" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="12" y="68" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="28" y="68" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="84" y="68" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="96" y="68" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="108" y="68" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="44" y="84" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="58" y="84" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="72" y="84" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="88" y="84" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="104" y="84" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="48" y="96" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="64" y="96" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="80" y="96" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="96" y="96" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="108" y="96" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="44" y="108" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="58" y="108" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="74" y="108" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="92" y="108" width="6" height="6" rx="1" fill="#111214"></rect>
+            <rect x="106" y="108" width="6" height="6" rx="1" fill="#111214"></rect>
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-start to-brand-end ring-4 ring-white flex items-center justify-center text-on-brand shadow-sm">
+              <i data-lucide="shield-check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            </div>
+          </div>
+        </div>
+        <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">
+          संभाल ऐप से स्कैन करें
+        </p>
+      </div>
+
+      <!-- Invite Link Pill -->
+      <div class="bg-tile rounded-full pl-gutter-lg pr-gutter-xs py-gutter-xs flex items-center justify-between gap-gutter-sm border border-outline">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-tile">
+          sambhal.in/j/GARG-7Q4K
+        </span>
+        <button type="button" class="inline-flex items-center gap-gutter-xs rounded-full bg-card text-on-card border border-outline px-gutter-md py-1.5 text-hi-label-md shrink-0">
+          <i data-lucide="copy" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+          <span>कॉपी</span>
+        </button>
+      </div>
+
+      <!-- Role Segmented Control -->
+      <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="hi-label-md" class="text-hi-label-md text-on-surface-variant">भूमिका</span>
+        <div role="radiogroup" aria-label="आमंत्रण भूमिका" class="bg-tile rounded-full p-1 grid grid-cols-3 gap-1">
+          <button type="button" role="radio" aria-checked="false" class="rounded-full py-2 text-hi-label-md text-on-surface-variant">
+            एडमिन
+          </button>
+          <button type="button" role="radio" aria-checked="true" class="rounded-full py-2 text-hi-label-md bg-card text-on-card shadow-sm">
+            सदस्य
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="rounded-full py-2 text-hi-label-md text-on-surface-variant">
+            व्यूअर
+          </button>
+        </div>
+        <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">
+          सदस्य चीज़ें जोड़ और संपादित कर सकते हैं
+        </p>
+      </div>
+
+      <!-- Expiry & Seats Caption -->
+      <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant text-center tabular-nums">
+        लिंक 7 दिन में खत्म होगा · 6 में से 4 जगह भरी हैं
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col gap-gutter-sm">
+        <button type="button" class="w-full rounded-full bg-brand-tint text-on-brand-tint py-3 px-gutter-lg text-hi-label-md inline-flex items-center justify-center gap-gutter-sm">
+          <i data-lucide="message-circle" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          <span>WhatsApp पर शेयर करें</span>
+        </button>
+        <button type="button" class="w-full rounded-full bg-primary text-on-primary py-3 px-gutter-lg text-hi-label-md inline-flex items-center justify-center gap-gutter-sm">
+          <i data-lucide="share" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          <span>लिंक शेयर करें</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

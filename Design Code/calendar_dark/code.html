@@ -1,0 +1,409 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar (Dark) — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-dark-surface relative pb-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="px-page-margin pt-section pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Calendar</h1>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search calendar" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-dark-card text-dark-on-card transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="search" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Add reminder" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-dark-card text-dark-on-card transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="plus" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+      <!-- Segmented Pill: Month / List -->
+      <div role="tablist" aria-label="Calendar view" class="bg-dark-card rounded-full p-1 grid grid-cols-2 gap-1">
+        <button role="tab" aria-selected="true" type="button" class="rounded-full bg-dark-primary text-dark-on-primary py-gutter-sm font-label text-label-md text-center">
+          <span data-design-text-token="label-md">Month</span>
+        </button>
+        <button role="tab" aria-selected="false" type="button" class="rounded-full text-dark-on-surface-variant py-gutter-sm font-label text-label-md text-center">
+          <span data-design-text-token="label-md">List</span>
+        </button>
+      </div>
+
+      <!-- Dark Month Card -->
+      <section aria-label="December 2026 calendar" class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-card">
+            December 2026
+          </h2>
+          <button type="button" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-tile text-dark-on-tile px-gutter-md py-gutter-xs font-label text-label-md">
+            <span data-design-text-token="label-md">This month</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-dark-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Weekday Row (Monday first) -->
+        <div class="grid grid-cols-7 text-center">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">M</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">T</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">W</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">T</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">F</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">S</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">S</span>
+        </div>
+
+        <!-- Calendar Days Grid (Dec 1, 2026 is Tuesday) -->
+        <div class="grid grid-cols-7 gap-y-1 text-center">
+          <!-- Row 1: Mon empty, Tue 1 .. Sun 6 -->
+          <div class="flex flex-col items-center py-0.5"><span class="w-10 h-10"></span></div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">1</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">2</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">3</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">4</button>
+          </div>
+          <!-- 5 Dec: Today (brand gradient + solid white number + red dot) -->
+          <div class="flex flex-col items-center gap-0.5 py-0.5">
+            <button type="button" aria-current="date" class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-start to-brand-end text-on-brand flex items-center justify-center font-body text-body-sm tabular-nums">5</button>
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-expired-dot" aria-label="Urgent item due"></span>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">6</button>
+          </div>
+
+          <!-- Row 2: 7 .. 13 (amber dot on 12) -->
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">7</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">8</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">9</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">10</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">11</button>
+          </div>
+          <div class="flex flex-col items-center gap-0.5 py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">12</button>
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-expiring-dot" aria-label="Expiring item due"></span>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">13</button>
+          </div>
+
+          <!-- Row 3: 14 .. 20 (16 selected #F2F2F0 fill + #111214 number + amber dot) -->
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">14</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">15</button>
+          </div>
+          <div class="flex flex-col items-center gap-0.5 py-0.5">
+            <button type="button" aria-selected="true" class="w-10 h-10 rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center font-body text-body-sm tabular-nums">16</button>
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-expiring-dot" aria-label="3 items due"></span>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">17</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">18</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">19</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">20</button>
+          </div>
+
+          <!-- Row 4: 21 .. 27 (green dot on 22) -->
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">21</button>
+          </div>
+          <div class="flex flex-col items-center gap-0.5 py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">22</button>
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-covered-dot" aria-label="Covered renewal"></span>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">23</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">24</button>
+          </div>
+          <div class="flex flex-col items-center gap-0.5 py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">25</button>
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-expiring-dot" aria-label="Expiring warranty"></span>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">26</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">27</button>
+          </div>
+
+          <!-- Row 5: 28 .. 31 (green dot on 28) -->
+          <div class="flex flex-col items-center gap-0.5 py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">28</button>
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-covered-dot" aria-label="Covered renewal"></span>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">29</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">30</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5">
+            <button type="button" class="w-10 h-10 rounded-full flex items-center justify-center font-body text-body-sm text-dark-on-card tabular-nums">31</button>
+          </div>
+          <div class="flex flex-col items-center py-0.5"><span class="w-10 h-10"></span></div>
+          <div class="flex flex-col items-center py-0.5"><span class="w-10 h-10"></span></div>
+          <div class="flex flex-col items-center py-0.5"><span class="w-10 h-10"></span></div>
+        </div>
+      </section>
+
+      <!-- Due on 16 Dec Section -->
+      <section aria-label="Due on 16 Dec" class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface tabular-nums">
+            Due on 16 Dec
+          </h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">
+            3 items
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Due Card 1 -->
+          <a href="#car-insurance" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex items-center gap-gutter-md transition-transform duration-tap ease-tap active:scale-[0.99]">
+            <div class="w-11 h-11 rounded-full bg-dark-tile flex items-center justify-center shrink-0">
+              <i data-lucide="car" class="w-5 h-5 text-dark-on-tile" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card truncate">
+                Car insurance renewal
+              </h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">
+                Honda City · ACKO
+              </p>
+            </div>
+            <span data-design-text-token="label-md" class="rounded-full bg-dark-primary text-dark-on-primary px-gutter-md py-gutter-xs font-label text-label-md tabular-nums shrink-0">
+              16 Dec
+            </span>
+          </a>
+
+          <!-- Due Card 2 -->
+          <a href="#ro-purifier" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex items-center gap-gutter-md transition-transform duration-tap ease-tap active:scale-[0.99]">
+            <div class="w-11 h-11 rounded-full bg-dark-tile flex items-center justify-center shrink-0">
+              <i data-lucide="droplets" class="w-5 h-5 text-dark-on-tile" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">
+                RO water purifier service
+              </h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">
+                Kent · every 6 months
+              </p>
+            </div>
+            <span data-design-text-token="label-md" class="rounded-full bg-dark-primary text-dark-on-primary px-gutter-md py-gutter-xs font-label text-label-md tabular-nums shrink-0">
+              16 Dec
+            </span>
+          </a>
+
+          <!-- Due Card 3 -->
+          <a href="#puc-renewal" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex items-center gap-gutter-md transition-transform duration-tap ease-tap active:scale-[0.99]">
+            <div class="w-11 h-11 rounded-full bg-dark-tile flex items-center justify-center shrink-0">
+              <i data-lucide="car" class="w-5 h-5 text-dark-on-tile" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card truncate">
+                PUC renewal
+              </h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">
+                Honda City
+              </p>
+            </div>
+            <span data-design-text-token="label-md" class="rounded-full bg-dark-primary text-dark-on-primary px-gutter-md py-gutter-xs font-label text-label-md tabular-nums shrink-0">
+              16 Dec
+            </span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Bottom Navigation Bar + Separate 56px Brand '+' Button -->
+    <div class="mt-gutter-lg px-4 z-50 flex items-center gap-gutter-md">
+      <nav aria-label="Primary navigation" class="flex-1 h-[72px] rounded-dock bg-dark-dock text-dark-on-dock px-gutter-sm flex items-center justify-between">
+        <a href="#home" aria-label="Home" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-dark-on-dock transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="home" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+
+        <a href="#items" aria-label="Items" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-dark-on-dock transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="layers" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+
+        <!-- Active tab: Calendar -->
+        <a href="#calendar" aria-current="page" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-dock-active text-dark-on-dock-active px-gutter-md py-gutter-sm font-label text-label-md">
+          <i data-lucide="calendar" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Calendar</span>
+        </a>
+
+        <a href="#family" aria-label="Family" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-dark-on-dock transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="users" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+      </nav>
+
+      <button data-component-id="button-icon-brand" data-component-type="button" data-component-variant="icon" type="button" aria-label="Add new bill or warranty" class="w-14 h-14 shrink-0 rounded-full bg-gradient-to-br from-brand-start to-brand-end text-on-brand flex items-center justify-center transition-transform duration-tap ease-tap active:scale-95">
+        <i data-lucide="plus" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+      </button>
+    </div>
+
+  </div>
+
+
+</body></html>

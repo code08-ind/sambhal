@@ -1,0 +1,390 @@
+# Sambhal: API Design
+
+| | |
+| --- | --- |
+| Version | 1.0 (draft) |
+| Date | 5 December 2026 |
+| Base URL (functions) | `https://<project>.supabase.co/functions/v1` |
+| Base URL (data) | `https://<project>.supabase.co/rest/v1` (PostgREST, via supabase-js) |
+| Auth | Supabase Auth JWT in `Authorization: Bearer <token>` |
+| Related docs | 02_DB_DESIGN.md, 04_SYSTEM_DESIGN.md |
+
+---
+
+## 1. API surfaces
+
+| Surface | Used by | Purpose |
+| --- | --- | --- |
+| **PostgREST** (supabase-js) | Web dashboard; app for simple reads | Direct table reads and writes, always under row-level security |
+| **Edge Functions** (`/functions/v1/*`) | App, web, workers | Anything that needs server logic: sync, signed URLs, AI, invites, billing, export, deletion |
+| **Webhooks in** | RevenueCat, Cloudflare Email Worker | Subscription changes, forwarded bills |
+| **Scheduled functions** | Supabase cron (`pg_cron` + `pg_net`) | Daily reminders, purge, usage resets |
+
+The phone app writes through **sync** (section 4), never row by row, so offline edits and online edits follow one path.
+
+## 2. Conventions
+
+### 2.1 Requests
+
+- JSON bodies, UTF-8. Field names in `snake_case`, matching the database.
+- Dates as `YYYY-MM-DD`; timestamps as ISO 8601 UTC (`2026-12-05T09:30:00Z`).
+- Money in paise as integers (`price_paise: 4599900`).
+- Every request sends `X-App-Version` (for example `android/1.2.0+45`) and `Accept-Language` (`en` or `hi`).
+- Writes that could be retried send `Idempotency-Key: <uuid>`. The server stores keys for 24 hours and returns the first response for repeats.
+
+### 2.2 Versioning
+
+- Edge Functions are versioned in the path: `/functions/v1/sync-push`. Breaking changes ship as a new function (`sync-push-v2`); the old one stays for at least 90 days.
+- The server returns `426 Upgrade Required` with `min_version` when an app is too old to sync safely.
+
+### 2.3 Errors
+
+All errors use one shape:
+
+```json
+{
+  "error": {
+    "code": "quota_exceeded",
+    "message": "You have used all 5 AI scans this month.",
+    "message_hi": "इस महीने के सभी 5 AI स्कैन इस्तेमाल हो चुके हैं।",
+    "details": { "metric": "ai_extract", "limit": 5, "resets_on": "2027-01-01" },
+    "request_id": "req_01JF3..."
+  }
+}
+```
+
+| HTTP | `code` | Meaning |
+| --- | --- | --- |
+| 400 | `invalid_request` | Body failed validation; `details.fields` lists problems |
+| 401 | `unauthenticated` | Missing or expired token |
+| 403 | `forbidden` | Signed in but not allowed (not a vault member, viewer trying to write) |
+| 403 | `consent_required` | Feature needs a consent the user has not given (`details.purpose`) |
+| 402 | `plan_required` | Feature needs Plus or Family (`details.entitlement`) |
+| 404 | `not_found` | Row does not exist or is not visible |
+| 409 | `conflict` | Sync conflict or duplicate (see section 4) |
+| 413 | `too_large` | File over 20 MB |
+| 422 | `unprocessable` | Valid shape, impossible request (for example `ends_on` before `starts_on`) |
+| 426 | `upgrade_required` | App version below the minimum |
+| 429 | `rate_limited` / `quota_exceeded` | Too many requests, or a monthly plan limit reached |
+| 500 | `internal` | Unexpected server error; safe to retry with the same idempotency key |
+| 503 | `unavailable` | Upstream (AI, R2) down; retry with backoff |
+
+Validation uses shared Zod schemas from `packages/shared`, so the app, web and functions reject the same inputs.
+
+### 2.4 Rate limits
+
+| Scope | Limit |
+| --- | --- |
+| Per user, all functions | 120 requests per minute |
+| `sync-push` | 30 per minute |
+| `files-upload-url` | 60 per minute |
+| `ai-extract` | 10 per minute, plus monthly quota |
+| `vault-invite` | 20 per day |
+| Auth (email code) | 5 codes per hour per email (Supabase setting) |
+
+Limits are counted in Postgres (`usage_counters`, plus a short-window counter table). Responses include `RateLimit-Remaining` and `RateLimit-Reset` headers.
+
+## 3. Authentication
+
+| Method | Flow |
+| --- | --- |
+| Google | Native Google sign-in on device, then `supabase.auth.signInWithIdToken({ provider: 'google' })` |
+| Apple (iOS) | Native Apple sign-in, then `signInWithIdToken({ provider: 'apple' })` |
+| Email code | `signInWithOtp({ email })`, then `verifyOtp({ email, token, type: 'email' })` |
+
+- Access tokens last 1 hour; refresh tokens rotate and are stored in Keychain or Keystore through `expo-secure-store`.
+- The web dashboard uses cookie sessions (`@supabase/ssr`) limited to the Sambhal subdomain, `HttpOnly`, `Secure`, `SameSite=Lax`.
+- Every Edge Function creates a Supabase client **with the caller's JWT**, so RLS applies. The service role is used only for server-only tables, after the function has checked access itself.
+
+## 4. Sync API
+
+### 4.1 `POST /sync-push`
+
+Sends local changes. Up to 200 changes per call.
+
+Request:
+
+```json
+{
+  "device_id": "5b1c...",
+  "schema_version": 3,
+  "changes": [
+    {
+      "table": "items",
+      "op": "upsert",
+      "base_seq": 0,
+      "row": {
+        "id": "01939a2e-...",
+        "vault_id": "a7f2...",
+        "name": "LG washing machine",
+        "brand": "LG",
+        "purchase_date": "2026-11-28",
+        "price_paise": 3299000,
+        "source": "scan",
+        "updated_at": "2026-12-05T09:30:00Z"
+      }
+    },
+    { "table": "coverages", "op": "delete", "base_seq": 81233, "row": { "id": "...", "updated_at": "2026-12-05T09:31:00Z" } }
+  ]
+}
+```
+
+- `table` must be one of: `profiles`, `items`, `documents`, `coverages`, `renewals`, `service_events`, `claims`, `claim_events`.
+- `op: "delete"` sets `deleted_at`; it never removes the row.
+- `base_seq` is the `server_seq` the device last saw for this row (`0` for a new row).
+
+Response `200`:
+
+```json
+{
+  "applied": [ { "table": "items", "id": "01939a2e-...", "server_seq": 81240 } ],
+  "conflicts": [
+    { "table": "coverages", "id": "...", "resolution": "server_won", "server_row": { "...": "..." } }
+  ],
+  "rejected": [
+    { "table": "items", "id": "...", "code": "forbidden", "message": "Viewer cannot edit this vault" }
+  ]
+}
+```
+
+Rules:
+
+- Each change is applied on its own; one rejected change does not block the batch.
+- Conflict when the stored `server_seq` is greater than `base_seq`. The later `updated_at` wins; a delete always wins over an edit.
+- The device removes applied and rejected items from its outbox, applies `server_row` for conflicts it lost, and logs them locally for 7 days.
+- Quotas are checked here (for example `items.cloud_limit` on the free plan). Over-limit inserts are rejected with `plan_required`; the item stays on the device and the app explains why it isn't backed up.
+
+### 4.2 `GET /sync-pull?since=<seq>&limit=500`
+
+Returns rows in all the caller's vaults with `server_seq > since`, ordered by `server_seq`.
+
+```json
+{
+  "rows": {
+    "items": [ { "id": "...", "server_seq": 81240, "...": "..." } ],
+    "coverages": [],
+    "vault_members": [],
+    "vaults": []
+  },
+  "removed_vaults": ["c19e..."],
+  "next_since": 81240,
+  "has_more": false,
+  "server_time": "2026-12-05T09:31:02Z"
+}
+```
+
+- `removed_vaults` lists vaults the user has left or been removed from; the device deletes their local data.
+- When a user joins a vault, the next pull includes that vault's full contents (the server treats `since` as 0 for that vault).
+- The device pulls on app open, on resume, every 60 seconds while in the foreground, and on a silent push "sync" hint.
+
+## 5. Files
+
+### 5.1 `POST /files-upload-url`
+
+```json
+{ "document_id": "d41f...", "vault_id": "a7f2...", "mime_type": "application/pdf", "bytes": 612344, "sha256": "9f86d0..." }
+```
+
+Response:
+
+```json
+{
+  "upload_url": "https://<account>.r2.cloudflarestorage.com/sambhal-docs/v/a7f2.../d/d41f....pdf?X-Amz-...",
+  "method": "PUT",
+  "headers": { "Content-Type": "application/pdf", "x-amz-checksum-sha256": "..." },
+  "expires_at": "2026-12-05T09:41:00Z",
+  "file_key": "v/a7f2.../d/d41f....pdf"
+}
+```
+
+Checks before signing: caller can write to the vault; size up to 20 MB; allowed MIME type; storage quota for the plan. Duplicate `sha256` in the same vault returns `409 conflict` with the existing `document_id`.
+
+### 5.2 `POST /files-complete`
+
+```json
+{ "document_id": "d41f..." }
+```
+
+The server checks that the object exists with the declared size and checksum, sets `upload_state = 'uploaded'`, queues a thumbnail, and adds the bytes to storage usage.
+
+### 5.3 `POST /files-download-url`
+
+```json
+{ "document_id": "d41f...", "variant": "original" }
+```
+
+`variant` is `original`, `thumb` or `ocr_text`. Returns a signed GET URL valid for 10 minutes.
+
+## 6. AI
+
+All AI endpoints require the `ai_processing` consent and check the monthly quota.
+
+### 6.1 `POST /ai-extract`
+
+```json
+{ "document_id": "d41f...", "hints": { "language": "en", "device_text": "TAX INVOICE ... CROMA ..." } }
+```
+
+Response `200` (synchronous; typical 3 to 8 seconds):
+
+```json
+{
+  "job_id": "a1b2...",
+  "fields": {
+    "store_name":   { "value": "Croma", "confidence": 0.97 },
+    "store_gstin":  { "value": "27AAACI1234F1Z5", "confidence": 0.91 },
+    "purchase_date":{ "value": "2026-11-28", "confidence": 0.95 },
+    "total_paise":  { "value": 3299000, "confidence": 0.93 },
+    "items": [
+      { "name": "LG 8 kg Front Load Washing Machine", "brand": "LG", "model": "FHM1408BDL",
+        "serial_no": null, "price_paise": 3299000, "confidence": 0.88 }
+    ],
+    "warranty": [
+      { "kind": "warranty", "months": 24, "part_name": null, "confidence": 0.74 },
+      { "kind": "part_warranty", "months": 120, "part_name": "Motor", "confidence": 0.69 }
+    ]
+  },
+  "low_confidence_fields": ["warranty[1]"],
+  "usage": { "used": 3, "limit": 5, "resets_on": "2027-01-01" }
+}
+```
+
+- The function fetches the file from R2 itself; the image never passes through the app twice.
+- Fields below 0.8 confidence are listed in `low_confidence_fields` so the app highlights them.
+- Nothing is written to `items` or `coverages`. The app shows the result for review and saves it through sync.
+
+### 6.2 `POST /ai-ask` (v2)
+
+```json
+{ "item_id": "...", "question": "Is the motor covered if it stops working?" }
+```
+
+Answers only from the item's own documents and `terms_text`. The response includes quoted passages and a fixed disclaimer that this is not legal advice.
+
+### 6.3 `POST /ai-complaint-draft` (v2)
+
+```json
+{ "claim_id": "...", "tone": "firm", "language": "hi" }
+```
+
+Returns a draft complaint letter as text. The user edits and sends it themselves.
+
+## 7. Claims and sharing
+
+### 7.1 `POST /claim-kit`
+
+```json
+{ "claim_id": "c71a...", "include": ["invoice", "warranty_card", "fault_photo"], "language": "en" }
+```
+
+Builds one PDF (cover page with item, serial, purchase date, coverage left, claim text; then the documents). Stores it at `v/{vault}/k/{claim}.pdf` and returns a signed URL plus a drafted message:
+
+```json
+{
+  "kit_url": "https://...",
+  "message": "Hello, I bought an LG washing machine (model FHM1408BDL, serial ...) from Croma on 28 Nov 2026. It is under warranty until 27 Nov 2028. ...",
+  "service_centre": { "phone": "1800-...", "whatsapp": "+91...", "url": "https://..." }
+}
+```
+
+The app can also build the kit offline with the same layout code (`packages/shared/pdf`) when the documents are on the device.
+
+### 7.2 `POST /share-link` and `GET /s/{token}` (v2)
+
+Creates a time-limited, read-only link to one item for resale handover. The public page on the website shows the item, purchase date, remaining coverage and the invoice with name, phone and address redacted.
+
+## 8. Family vaults
+
+| Endpoint | Body | Effect |
+| --- | --- | --- |
+| `POST /vault-create` | `{ "name": "Sharma family" }` | Needs Family plan; creates a family vault with the caller as owner |
+| `POST /vault-invite` | `{ "vault_id", "role": "member" }` | Returns `{ "invite_url", "qr_payload", "expires_at" }`; token stored only as a hash |
+| `POST /vault-join` | `{ "token" }` | Adds the caller; fails if expired, used, or the vault has 6 members |
+| `POST /vault-member-update` | `{ "vault_id", "user_id", "role"?, "gets_reminders"?, "managed_by"? }` | Owner or admin only; owner role can't be removed |
+| `POST /vault-leave` | `{ "vault_id" }` | Removes the caller; owners must transfer ownership first |
+| `POST /item-move` | `{ "item_id", "to_vault_id" }` | Moves an item and all its documents, coverages, claims and file keys between vaults the caller can write to |
+
+Every membership change writes to `audit_log` and bumps `server_seq` so other members' devices pick it up.
+
+## 9. Account and privacy
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /consent` `{ "purpose", "granted", "notice_version" }` | Records a consent change (append-only) |
+| `POST /account-export` | Builds a ZIP of all the user's data as CSV and JSON plus every file; emails a download link valid for 7 days |
+| `POST /account-delete` `{ "confirm": "DELETE" }` | Schedules deletion: signs out all devices, removes the user from family vaults, erases personal data within 30 days |
+| `POST /device-register` `{ "platform", "push_token", "app_version", "locale" }` | Saves or refreshes a push token |
+| `GET /me` | Profile, plan, entitlements, usage counters and consents in one call, for app start-up |
+
+`GET /me` response:
+
+```json
+{
+  "profile": { "id": "...", "display_name": "Amit", "language": "hi", "ui_mode": "standard" },
+  "plan": { "code": "family", "period": "year", "expires_at": "2027-12-05T00:00:00Z" },
+  "entitlements": { "items.cloud_limit": null, "ai.extract.monthly": 300, "voice.add": true },
+  "usage": { "ai_extract": 12, "inbound": 4, "storage_bytes": 183500800 },
+  "consents": { "ai_processing": true, "email_ingest": true, "analytics": false },
+  "inbound_address": "amit.k7x2@sambhal.yourdomain.com",
+  "min_app_version": "1.0.0"
+}
+```
+
+## 10. Webhooks in
+
+### 10.1 `POST /webhook-revenuecat`
+
+- Auth: shared secret in the `Authorization` header, compared in constant time.
+- Handles `INITIAL_PURCHASE`, `RENEWAL`, `PRODUCT_CHANGE`, `CANCELLATION`, `EXPIRATION`, `BILLING_ISSUE`.
+- Updates `entitlements` and stores the event ID to ignore duplicates.
+- A Family purchase creates the family vault if the user has none.
+
+### 10.2 `POST /webhook-inbound` (from the Cloudflare Email Worker)
+
+Signed with HMAC-SHA256 over the body using a shared secret (`X-Sambhal-Signature`, `X-Sambhal-Timestamp`; requests older than 5 minutes are rejected).
+
+```json
+{
+  "to": "amit.k7x2@sambhal.yourdomain.com",
+  "from": "amit@gmail.com",
+  "message_id": "<CA+...@mail.gmail.com>",
+  "subject": "Fwd: Your Croma order is delivered",
+  "received_at": "2026-12-05T09:10:00Z",
+  "raw_key": "inbound/1f2e.../9a8b....eml",
+  "text": "...",
+  "attachments": [ { "file_key": "inbound/1f2e.../9a8b.../invoice.pdf", "mime_type": "application/pdf", "bytes": 140233 } ]
+}
+```
+
+Server steps: look up the address; reject if disabled, the sender isn't one of the user's verified addresses, consent is missing, or the monthly quota is used; create a draft item with its documents; send a push "New bill from Croma. Review?".
+
+## 11. Scheduled jobs
+
+| Job | Schedule (IST) | Work |
+| --- | --- | --- |
+| `cron-reminders` | Every 15 minutes | Send due `reminders` rows by push, respecting quiet hours; mark sent or failed (3 attempts) |
+| `cron-plan-reminders` | Daily 02:30 | Create server reminder rows for the next 14 days from coverages and renewals |
+| `cron-purge` | Daily 03:30 | Purge soft-deleted rows over 30 days old and their R2 files; delete old reminders and inbound emails |
+| `cron-usage-reset` | 1st of month 00:05 | Start new monthly usage counters |
+| `cron-health` | Hourly | Check database size, MAU and egress against upgrade triggers; alert by email |
+
+## 12. Web dashboard routes (Next.js)
+
+| Route | Data source |
+| --- | --- |
+| `/` | Static home page |
+| `/privacy`, `/terms`, `/support`, `/delete-account` | Static pages, English and Hindi |
+| `/app` | Server components reading via supabase-js under RLS |
+| `/app/items/[id]` | Item detail; downloads via `/files-download-url` |
+| `/app/new` | Add item form; upload via `/files-upload-url`, then a PostgREST insert |
+| `/s/[token]` | Public handover page (v2) |
+
+## 13. Security checklist for every function
+
+- [ ] Verify the JWT; reject anonymous calls except webhooks and `/s/[token]`
+- [ ] Validate input with the shared Zod schema
+- [ ] Check vault access with `can_read` / `can_write` before using the service role
+- [ ] Check consent and plan entitlements
+- [ ] Apply rate limits and idempotency keys
+- [ ] Never log document content, OCR text, names, phone numbers or emails
+- [ ] Return the standard error shape with a `request_id`

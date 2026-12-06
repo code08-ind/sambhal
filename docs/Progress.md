@@ -1,0 +1,298 @@
+# Sambhal: Progress
+
+| | |
+| --- | --- |
+| Last updated | 6 December 2026 |
+| Design source | Google Stitch project: https://stitch.google.com/projects/15366964742358407206 |
+| Related docs | 01_PRD.md, 05_TECH_STACK.md, 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md (v1.1), Project Notes.md |
+
+## Status at a glance
+
+| Area | Status |
+| --- | --- |
+| Product docs (PRD, spec, DB, API, system design, tech stack) | Done (draft) |
+| Design system (light + dark tokens) | Done, in Stitch and in 06_DESIGN_DOC.md |
+| Mobile screens, English light | Done (all P0 and P1 screens) |
+| Mobile screens, Hindi | Done |
+| Mobile screens, dark | Done |
+| Web dashboard (desktop) | Done (home page, log in, items, get the app), English / Hindi / dark |
+| Clickable prototype (3 key flows) | Done (English light), see Prototype |
+| Design images for developers | Done: `Designs/` folder, one folder per screen with English, Hindi and Dark PNGs (see `Designs/README.md`) |
+| Hindi + dark combination | Handled in development (see below) |
+| Native-speaker review of Hindi | To do before release |
+| Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026, see Delivery plan |
+| App development | Not started (Phase 0 next) |
+
+## Screens designed (about 235 in Stitch)
+
+Every screen has three versions: English light, "- Hindi" (light) and "- Dark" (English), unless noted.
+
+### Pre-login and onboarding
+- [x] Launch (plus two animation keyframes: "Anim 0ms", "Anim 400ms", English only)
+- [x] Welcome
+- [x] Sign up
+- [x] Log in
+- [x] Verify email
+- [x] Choose mode
+- [x] What do you own
+- [x] Allow notifications
+- [x] App locked
+
+### Main tabs
+- [x] Home (plus Home - Empty, Offline, and Home - High contrast in English and Hindi)
+- [x] Items (plus Items - Empty, Filters)
+- [x] Calendar (Month and List view)
+- [x] Family
+- [x] Search (plus Search - No results)
+- [x] Notifications, Push notification
+
+### Add a bill
+- [x] Add Sheet
+- [x] Scanner
+- [x] Share to Sambhal
+- [x] Review Details (plus Upload error, Duplicate warning)
+- [x] Manual entry
+- [x] Saved toast, Saved - LG
+- [x] Email drafts
+- [x] Voice add
+
+### Items and coverage
+- [x] Item Detail
+- [x] Edit item
+- [x] Item actions (sold, given away, disposed, archive, delete)
+- [x] Add coverage (and return window version)
+- [x] Service history, Add service record
+- [x] Resale handover
+- [x] Item - Reminder recipients, Item - Move vault
+
+### Renewals and reminders
+- [x] Renewals list
+- [x] Add renewal
+- [x] Renewal Detail
+- [x] Reminder timing, Reminder timing - LG
+- [x] Settings - Reminders
+
+### Claim Mode
+- [x] Claim Step 1, Claim Step 2, Claim Success
+- [x] Claim Tracking
+- [x] Claim - Warranty expired
+
+### Family
+- [x] Family - Invite (QR and link)
+- [x] Family - Accept invite
+- [x] Family - Member (roles)
+- [x] Family - Leave vault
+
+### Settings and account
+- [x] Settings, Sign out
+- [x] Theme (Light, Dark, High contrast, System)
+- [x] Privacy and consents
+- [x] Export data
+- [x] Delete account dialog
+- [x] Paywall, Manage plan
+- [x] Insights
+
+### Simple Mode
+- [x] Simple Mode Home
+- [x] Simple Mode - My things
+- [x] Simple Mode - Help
+
+### Web dashboard (desktop 1440)
+- [x] Web - Home page (with waitlist)
+- [x] Web - Log in
+- [x] Web - Items (table + detail panel)
+- [x] Web - Get the app
+
+## Prototype (English light)
+
+| Flow | Path | Status |
+| --- | --- | --- |
+| Add a bill | Home → + → Add Sheet → Scanner → Review Details → Saved - LG → Reminder timing - LG → Home | Working (rewired 6 Dec to the LG screens) |
+| Claim warranty | Home → Items → Item Detail → Claim Step 1 → Step 2 → Claim Success → Claim Tracking | Working, tested |
+| Invite family | Home → Family → Family - Invite → Accept invite → Family → Member | Working, tested |
+
+**Prototype link:** https://claude.ai/artifact/27AyikLhF2GMDZku96NCTp (private to the owner until shared from its page).
+
+It uses still images of 22 English light screens captured from Stitch on 5 Dec 2026 (Home, Items, Family - Accept invite and Manual entry refreshed on 6 Dec after the copy fixes), with tap areas on buttons, cards and tab bar icons. A guided mode highlights the next tap for each flow; "Show all tap areas" reveals every link. Extra links: the Home bell opens Notifications; Items → Voltas AC opens the expired-warranty claim; Add Sheet → Type it in opens Manual entry; the tab bar works on Home, Items, Calendar and Family.
+
+A local copy lives in `prototype/` (open it with `python3 -m http.server 8765 --directory prototype`; see `prototype/README.md`). It needs no Claude account.
+
+Stitch's own links (added to 25 screens) don't work in its preview ("Not Found"), and its .zip export did not download in the app's browser, so the prototype was built from screenshots instead. If a screen changes in Stitch, its image must be recaptured.
+
+The add-a-bill flow now stays on the LG washing machine from scan to reminder (new screens "Saved - LG" and "Reminder timing - LG", each with Hindi and Dark versions).
+
+## Handled in development (not as separate designs)
+
+- **Hindi + dark:** Hindi screens have no separate dark mockups. Build them by combining the "- Hindi" strings with the "- Dark" tokens. Rules are in 06_DESIGN_DOC.md section 3.5 (colours only from tokens, text only from i18n keys, layouts sized for Hindi). Test every P0 screen in light English, light Hindi, dark English and dark Hindi.
+- **Hindi wording review:** the Hindi on the first 13 screens was written as exact strings; the Hindi on later screens was written by Stitch from style rules and a word list. All Hindi strings go into the i18n files during development and must be reviewed by a native speaker before release.
+- **Product images:** list thumbnails and category tiles use Lucide icons in tinted tiles (Stitch's remote images kept breaking). Real item photos come from the user; category illustrations are still to be commissioned (Design Doc section 10).
+
+## Design images (Designs folder)
+
+`Designs/` holds 225 PNGs exported from Stitch on 5–6 Dec 2026: 75 screen folders, each with `English.png`, `Hindi.png` and `Dark.png` (High contrast has English and Hindi only), plus two launch animation keyframes. `Designs/README.md` explains sizes, flows and what changed. Web screens are saved at 800 px wide (scaled from 1440). If a screen changes in Stitch, recapture its images.
+
+While exporting, 14 small data and copy mismatches were found (for example "412 days" on Launch and Welcome, dollar signs in two illustrations, Hindi dates in English month names). All 14 were fixed in Stitch on 6 Dec 2026 and about 50 affected images were re-saved; see "Fixed on 6 Dec 2026" in `Designs/README.md`. One count question (does the RO purifier service count as a renewal on Home?) is left for development.
+
+## Delivery plan: build, develop, test, deploy
+
+Dates are estimates that assume a solo developer starting on Monday 7 Dec 2026 (week 1). They follow the release plan in 01_PRD.md section 7. Stack, CI/CD and environments come from 05_TECH_STACK.md and 04_SYSTEM_DESIGN.md section 8; feature IDs (FR-...) are from 01_PRD.md section 8.
+
+### Phases at a glance
+
+| Phase | When | Goal | Ships to | Gate to next phase |
+| --- | --- | --- | --- | --- |
+| 0. Setup | Start of week 1 (7–9 Dec 2026) | Accounts, repo, environments, CI, tokens | Nothing user-facing | CI green on an empty app that builds on Android |
+| 1. Foundations | Rest of weeks 1–2 (10–20 Dec) | Database, auth, local database, sync, UI kit | Internal dev builds | Sign in and see an empty Home that syncs |
+| 2. MVP build | Weeks 3–8 (21 Dec – 31 Jan 2027) | All P0 features, English and Hindi, free tier | Internal testers (EAS internal, `staging` channel) | MVP checklist below done, P0 end-to-end tests pass |
+| 3. Closed beta | Weeks 9–12 (1–28 Feb 2027) | Real users, P1 beta features, stability | Google Play closed test (12+ testers for 14 days) | Beta exit criteria (01_PRD.md section 11) |
+| 4. v1 launch | Months 4–6 (Mar – May 2027) | Paid plans, voice, web dashboard, store launch | Play Store production, then App Store | v1 exit criteria |
+| 5. v2 | Months 7–12 (Jun – Nov 2027) | AI questions and complaints, digest, WhatsApp | Production | Roadmap review |
+
+### Ways of working (every phase)
+
+- **Branches:** short-lived feature branches, pull request into `main`, Conventional Commits. `main` is always releasable to staging.
+- **Definition of done for a feature:** works offline where the PRD says so; strings in `en.json` and `hi.json`; colours and sizes only from tokens; light, dark and high contrast checked; Standard and Simple Mode checked; accessibility labels set; unit and component tests written; matches the screen in `Designs/`; merged with CI green.
+- **Environments:** Local (Supabase CLI in Docker, Wrangler dev, Expo dev build) → Staging (second Supabase project, staging Worker and bucket, EAS `staging` channel) → Production (Mumbai Supabase project, `production` channel).
+- **Releases:** merge to `main` deploys to staging automatically; a `v*` tag builds production. Database migrations go to staging first, then production after manual approval. JavaScript-only fixes ship through EAS Update; native changes need a store release.
+
+### Phase 0: Setup (start of week 1)
+
+**Build and develop**
+- [ ] Create accounts: GitHub (private repo), Expo/EAS, Supabase (staging + production projects in Mumbai), Cloudflare (R2 buckets, Workers), Sentry, PostHog, RevenueCat, Google Play Console (personal). Apple Developer Program can wait until phase 4.
+- [ ] Monorepo with pnpm workspaces and Turborepo, using the layout in 05_TECH_STACK.md section 6 (`apps/mobile`, `apps/web`, `packages/shared`, `packages/tokens`, `packages/db`, `supabase/`, `workers/email-inbound`).
+- [ ] TypeScript strict, ESLint (with React Native accessibility plugin), Prettier, `lefthook` pre-commit.
+- [ ] `packages/tokens` from 06_DESIGN_DOC.md section 9: one Tailwind preset used by NativeWind (mobile) and Tailwind (web); light, dark and high-contrast palettes.
+- [ ] `packages/shared/i18n` with `en.json` and `hi.json` and a script that fails when a Hindi key is missing.
+- [ ] Expo app (SDK 58, Expo Router, dev build) that opens on an Android phone.
+- [ ] Secrets set up as listed in 05_TECH_STACK.md section 10; nothing secret in the repo.
+
+**Test**
+- [ ] Jest and Vitest wired up with one sample test each; React Native Testing Library installed.
+
+**Deploy**
+- [ ] `ci.yml` runs on every pull request: install, lint, type-check, unit tests, i18n key check.
+- [ ] `mobile-preview.yml`: merge to `main` makes an EAS internal build and an EAS Update to `staging`.
+
+**Exit:** a pull request runs CI green, and an internal Android build installs from EAS.
+
+### Phase 1: Foundations (rest of weeks 1–2)
+
+**Build and develop**
+- [ ] SQL migrations for the full schema in 02_DB_DESIGN.md section 4 (enums, profiles, vaults, items, documents, coverages, renewals, service records, claims, reminders, devices, consents, entitlements, usage, audit, reference data, triggers).
+- [ ] Row-level security policies (02_DB_DESIGN.md section 5) and seed data (warranty defaults by category).
+- [ ] Auth: Google and email one-time code (FR-AUTH-1); Apple sign-in added when iOS starts. Profile created on first sign-in.
+- [ ] Device database: `expo-sqlite` + Drizzle schema mirroring the server tables, with FTS5 for search (02_DB_DESIGN.md section 6).
+- [ ] Sync engine: outbox, `POST /sync-push`, `GET /sync-pull` with the `server_seq` cursor (02_DB_DESIGN.md section 7, 03_API_DESIGN.md section 4).
+- [ ] Files: `files-upload-url`, `files-complete`, `files-download-url` Edge Functions with R2 signed URLs; upload queue on the phone.
+- [ ] UI kit in `apps/mobile/src/components`: buttons, cards, chips, list rows, coverage bar, bottom sheet, tab bar, toasts, empty states (06_DESIGN_DOC.md).
+- [ ] App shell: tab bar (Home, Items, Calendar, Family), theme switching, language switching, Sentry.
+
+**Test**
+- [ ] pgTAP tests for every table as non-member, viewer, member and owner (`supabase test db`).
+- [ ] Deno tests for each sync and file function: happy path, auth failure, validation.
+- [ ] Unit tests for the sync merge rules and the date and money helpers.
+- [ ] Add pgTAP and function tests to `ci.yml` against a local Supabase.
+
+**Deploy**
+- [ ] `db-migrate.yml`: migrations to staging on tag, production after approval.
+- [ ] Edge Functions deployed to the staging project.
+
+**Exit:** a tester signs in on two phones, adds a test row on one, and sees it on the other within 60 seconds (NFR-3).
+
+### Phase 2: MVP build (weeks 3–8)
+
+Build in this order; each line is roughly one week. Screens to match are in `Designs/` and `prototype/`.
+
+| Week | Features | PRD IDs |
+| --- | --- | --- |
+| 3 | Onboarding: Launch, Welcome, language, sign up/in, verify email, Choose mode, What do you own, Allow notifications | FR-AUTH-1 to 5 |
+| 4 | Items and coverages: Items list, filters, Item Detail, Edit item, Manual entry, coverages incl. part and return window, daily status, item actions | FR-ITEM-1, 2, 3, 5, 7; FR-CAP-5 |
+| 5 | Capture: Add Sheet, Scanner (ML Kit / VisionKit) to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast | FR-CAP-1 to 4 |
+| 6 | Renewals and reminders: Renewals list, Add renewal, Renewal Detail, repeat rules, local notifications with default timings, Reminder timing, quiet hours, notification opens the right item | FR-REN-1 to 4; FR-REM-1, 2, 3, 5 |
+| 7 | Claim Mode (steps 1–2, kit PDF, call/WhatsApp/email/share, tracking, expired case); Home, Calendar, Search (offline, FTS5) | FR-CLM-1 to 5; FR-ORG-1 to 3 |
+| 8 | Settings: theme, Simple Mode screens, app lock, consents, export PDF/CSV, delete account; Home - Empty, Offline states; polish and bug fixing | FR-AUTH-6; FR-SET-1 to 4; FR-SHR-1 |
+
+Decide in week 6: does a recurring service (for example the RO purifier) count in Home's "Renewals due" number? See `Designs/README.md`, "Still to handle in code".
+
+**Test**
+- [ ] Unit tests: coverage status and days-left maths, reminder scheduling and quiet hours, renewal repeat rules, OCR field rules, entitlements.
+- [ ] Component tests for every P0 screen in English and Hindi, Standard and Simple Mode.
+- [ ] Maestro end-to-end flows: onboarding; scan to save; reminder opens item; claim kit share; offline add then sync.
+- [ ] Manual check of each P0 screen in the four combinations: light English, light Hindi, dark English, dark Hindi.
+- [ ] Device matrix: a 3 GB RAM Android phone and a mid-range Android. Cold start under 2.5 s; 500-item list at 60 fps; Android download under 40 MB (NFR-1, NFR-9).
+
+**Deploy**
+- [ ] Every merge goes to staging; internal testers install from EAS.
+- [ ] Use the example data in `docs/Project Notes.md` as staging seed data.
+
+**Exit:** every P0 requirement works on a 3 GB RAM Android phone, Maestro P0 flows pass in English and Hindi, crash-free sessions in internal testing above 99%.
+
+### Phase 3: Closed beta (weeks 9–12)
+
+**Build and develop (P1 beta scope)**
+- [ ] Email forwarding: Cloudflare Email Worker (`postal-mime`), `webhook-inbound`, Email drafts screen (FR-CAP-6). Needs the domain's DNS on Cloudflare.
+- [ ] Family vault: create, invite by link/QR (7-day expiry), accept, roles, move item between vaults, reminder recipients, leave vault (FR-FAM-1 to 6).
+- [ ] Server push reminders as backup and for family members (FR-REM-4), using `pg_cron`.
+- [ ] AI extraction behind a feature flag, with its own consent (FR-CAP-7); duplicate detection (FR-CAP-9).
+- [ ] Next.js home page on Cloudflare Workers: download buttons, waitlist, privacy policy, terms, support, account deletion page (FR-WEB-1).
+- [ ] Fix what testers report.
+
+**Test**
+- [ ] Maestro: family invite flow added.
+- [ ] pgTAP: family roles and vault moves.
+- [ ] Function tests: inbound email (signature check, attachments), AI extract (quota, consent off).
+- [ ] Restore the nightly backup into a scratch project once.
+- [ ] Native-speaker review of all Hindi strings starts.
+
+**Deploy**
+- [ ] Production Supabase project, Worker and R2 bucket live; `production` update channel.
+- [ ] `mobile-release.yml`: tag `v0.x` builds production and submits to the Play closed test.
+- [ ] `web-deploy.yml` (staging on merge, production on tag), `backup.yml` (nightly 02:00 IST), `health.yml` (hourly).
+- [ ] Recruit at least 12 testers and keep them opted in for 14 days in a row (needed for a new personal Play account).
+
+**Exit (from 01_PRD.md section 11):** 12+ testers for 14 days; crash-free sessions above 99%; testers add 5+ items on average; all P0 flows pass end-to-end on a 3 GB RAM phone in English and Hindi, Standard and Simple Mode; privacy policy, terms and deletion pages live; nightly backup running and restore tested.
+
+### Phase 4: v1 launch (months 4–6)
+
+**Build and develop**
+- [ ] Paid plans through RevenueCat: Paywall, Manage plan, entitlements from the server, `webhook-revenuecat` (FR-SET-5). Launch offer: Plus free for 6 months for the first 1,000 users.
+- [ ] Voice add in English and Hindi (FR-CAP-8); service history (FR-ITEM-6); default warranty suggestions (FR-ITEM-4); insights (FR-ORG-4); resale handover PDF (FR-SHR-2).
+- [ ] Web dashboard: log in, items table and detail, add/edit, download bills and claim kits (FR-WEB-2 to 5).
+- [ ] iOS: Apple sign-in, share extension, VisionKit scanner, TestFlight build.
+
+**Test**
+- [ ] Purchases in Play and App Store sandbox: buy, renew, cancel, restore, family sharing.
+- [ ] Playwright tests for the dashboard (log in, view, add, download).
+- [ ] Device matrix adds an older iPhone.
+- [ ] Security review of RLS, functions (03_API_DESIGN.md section 13) and secrets; DPDP checklist (04_SYSTEM_DESIGN.md section 9) before 13 May 2027.
+- [ ] Hindi review finished and applied.
+
+**Deploy**
+- [ ] Before charging users: trademark check for "Sambhal", chartered accountant advice on income tax and GST, store listings in English and Hindi, data safety / privacy labels.
+- [ ] Play Store production with a staged rollout (10% → 50% → 100%), watching Sentry crash rates at each step.
+- [ ] App Store submission after Android is stable.
+- [ ] Web dashboard to production.
+
+**Exit (v1 → v2):** day-30 retention near 25%; paid users cover running costs.
+
+### Phase 5: v2 (months 7–12)
+
+- [ ] AI "Is this covered?" and complaint drafting (FR-CLM-6, 7).
+- [ ] Monthly email digest (FR-REM-6); WhatsApp reminders for paid plans (FR-REM-7).
+- [ ] Time-limited share links (FR-SHR-3); service centre directory; optional end-to-end encrypted items.
+- [ ] Phone number sign-in when SMS cost is covered (FR-AUTH-7).
+- [ ] Move to Supabase Pro when the upgrade triggers in 04_SYSTEM_DESIGN.md section 6 are hit.
+
+### After launch (ongoing)
+
+- **Monitoring:** Sentry (crashes, errors), PostHog (opt-in product analytics, events in 01_PRD.md section 10), Supabase logs, `health.yml` uptime checks.
+- **Targets:** crash-free sessions 99.5% (NFR-4); sync within 60 seconds (NFR-3).
+- **Incidents:** roll back JavaScript with EAS Update; pause a staged rollout in Play Console; follow the breach plan in 04_SYSTEM_DESIGN.md section 9 for any data incident.
+- **Release rhythm:** EAS Update for small fixes as needed; a store release every 2–4 weeks.
+
+## Next steps
+
+1. Start Phase 0 (setup) of the delivery plan above.
+2. Share the prototype with beta testers (share it from its claude.ai page).
+3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
+4. Find a native speaker for the Hindi review (starts in phase 3).

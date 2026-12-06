@@ -1,0 +1,75 @@
+# Sambhal: Project Notes
+
+Working notes from the design phase (December 2026): decisions made, conventions to keep, known issues and tips. Read with 06_DESIGN_DOC.md and Progress.md.
+
+## Where things are
+
+- **Designs:** Google Stitch project https://stitch.google.com/projects/15366964742358407206 (sign in with the project owner's Google account).
+- **Design rules:** 06_DESIGN_DOC.md (v1.1) is the source of truth; Stitch screens follow it.
+- **Status:** Progress.md.
+- **Design images:** `../Designs/` (one folder per screen: English, Hindi, Dark PNGs; read `Designs/README.md` first). Use these as visual reference; build colours, type and spacing from the Design Doc tokens.
+- **Prototype (local copy):** `../prototype/` (clickable flows, no Claude account needed; see its README).
+
+## Decisions
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 5 Dec 2026 | Brand gradient is all green `#23854A → #0F6B3A`, with **solid white** text and icons on it | The owner preferred white text. White on the old teal gradient (`#1FA88A → #2FB45A`) measured only 2.7–3.0:1 and failed contrast; the new gradient gives 4.64–6.59:1 |
+| 5 Dec 2026 | No reduced-opacity white on the gradient | White at 85% measures 3.82:1 on the lighter stop and fails AA; use size and weight for hierarchy |
+| 5 Dec 2026 | Every screen gets English, Hindi and dark versions | Both languages and both themes are first-class |
+| 5 Dec 2026 | Theme and language are independent settings | Any theme with any language; see Design Doc section 3.5 |
+| 5 Dec 2026 | Hindi + dark is built in development, not mocked up separately | Colours come from tokens and text from i18n keys, so the combination needs no extra designs |
+| 5 Dec 2026 | Launch screen is rich: 3D objects fly in from the corners, logo, tagline, "Get started" | The owner found a plain splash too simple |
+| 5 Dec 2026 | Sign-in is passwordless: Google, Apple (iOS only) or email code; phone OTP stays P2 | Matches PRD FR-AUTH-1 and FR-AUTH-7 |
+| 5 Dec 2026 | Item thumbnails and category tiles use Lucide icons in tinted tiles | Remote product images in Stitch broke repeatedly; final art is the commissioned category illustrations |
+
+## Example data convention (use in designs, demos and test fixtures)
+
+Today is **5 Dec 2026**.
+
+| Thing | Data |
+| --- | --- |
+| User | Amit Garg, owner of "Garg family vault"; members Sunita (Simple Mode, helped by Amit), Rohan; Priya invited |
+| LG Washing Machine | Model FHM1408BDL, serial 405KWXY01234, bought 28 Nov 2026 at Croma, ₹32,990, covered until 27 Nov 2028 → **722 days**, all 20 bars filled; motor part warranty 10 years |
+| Samsung 253L fridge | Bought 26 Dec 2024 at Croma, warranty ends 25 Dec 2026 → **20 days left** (amber) |
+| boAt Airdopes 141 | Amazon, return window closes **today** |
+| Honda City MH 12 AB 3456 | Car insurance (ACKO, ₹14,850) and PUC due **16 Dec 2026** → **11 days** |
+| Voltas 1.5T AC | Bought 2 Apr 2023 at Vijay Sales, warranty expired 2 Apr 2024 |
+| Prestige Mixer Grinder | Amazon, 3 Jan 2025, warranty until 15 Jan 2027 (2 years from delivery) → 41 days left |
+| Sony Bravia 55" TV | Reliance Digital, 9 Aug 2025, ₹57,990, warranty until 8 Aug 2027 |
+| Manual entry example | Havells Room Heater, Croma, 4 Dec 2026, ₹3,499, 2-year warranty, Bedroom (a new item, not in the 38) |
+| Claim | Kit sent 1 Dec 2026 on WhatsApp, technician visited 4 Dec, complaint LG-SR-88231 |
+| Totals | 38 things, ₹4,82,300; 29 covered, 3 expiring, 6 expired |
+| Plans | Free ₹0 (100 items), Plus ₹79/month or ₹599/year, Family ₹129/month or ₹1,099/year (up to 6 people) |
+| Quiet hours | 9 pm – 8 am |
+
+## Issues found and fixed during design review
+
+- Paywall prices and the free limit were wrong (₹799 / ₹1,299 / 25 items); fixed to the PRD values.
+- Settings showed quiet hours 10 pm – 8 am; fixed to 9 pm – 8 am.
+- Warranty example said "412 days" for an item bought a week earlier; fixed to 722 days (also in the Design Doc).
+- Calendar and Home disagreed on the fridge date; serial numbers and claim dates were inconsistent; fixed.
+- Broken product images on Items, Search, What do you own; replaced with icon tiles.
+- Claim Success subtitle was clipped; now wraps.
+- Dark-mode prompts had overwritten the design system's light tokens; both palettes restored.
+
+## Open items for development
+
+- **Copy and data mismatches:** the 14 found during export were fixed in Stitch on 6 Dec 2026. What is left is under "Still to handle in code" in `Designs/README.md`. The example data table above wins.
+
+- **Hindi + dark:** combine "- Hindi" strings with "- Dark" tokens; test all four combinations.
+- **Native Hindi review:** the first 13 screens used exact Hindi strings written for this project; later screens used Stitch's own Hindi from style rules and a word list. Review every string with a native speaker before release.
+- **High contrast:** only Home has a high-contrast mockup; apply Design Doc section 2.3 rules to all screens in code.
+- **Category illustrations and app icon:** still to be commissioned (Design Doc section 10).
+- **Android variant:** mockups use iPhone frames; on Android hide "Continue with Apple".
+
+## Tips for working in Stitch
+
+- The project is large (~235 screens). Zooming the canvas fully out can stop it from drawing screens; reload the page, or use the chat's "Screens updated → View" list to jump to a screen.
+- After each generation the chat box can lose focus; click it and type one test character to check before pasting a prompt. When the box is empty, the send button turns into a microphone.
+- Refer to screens with @Name in prompts; say "keep all existing screens unchanged" when adding new ones.
+- Stitch's remote images often break; ask for icons or vector illustrations instead.
+- Consider splitting into separate mobile and web projects if the canvas stays slow.
+- Stitch has no prototype player. Asking its agent to "wire navigation" adds plain HTML links between screen files, which give "Not Found" in Stitch's own preview. To click through flows, export (.zip, then serve the folder, or Figma) instead.
+- A screen's "⋮" menu has New Tab (live preview), View Code, Copy as Code, Copy to Figma, Export and Download. The toolbar's first button, Interact (shortcut I), lets you click inside a screen on the canvas.
+- To export images: open `https://stitch.google.com/preview/<project id>?node-id=node_<screen id>&raw=1`, set the browser viewport to the screen size (390 wide for mobile), close the "generated by a Stitch user" banner, then screenshot. Screen ids can be asked from the Stitch chat ("what is the node id of screen X? do not change anything").

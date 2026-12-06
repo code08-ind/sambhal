@@ -1,0 +1,375 @@
+<!DOCTYPE html><html lang="hi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sambhal — संभाल</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .launch-bg {
+      background: linear-gradient(160deg, #23854A 0%, #0F6B3A 100%);
+    }
+    .launch-glow {
+      background: radial-gradient(circle at 50% 43%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(15, 107, 58, 0) 68%);
+    }
+    .launch-dots {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .clay-shadow {
+      filter: drop-shadow(0 16px 24px rgba(7, 46, 24, 0.34));
+    }
+    .glass-chip {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 16px rgba(7, 46, 24, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .logo-tile {
+      border-radius: 26px;
+      box-shadow:
+        inset 0 2px 6px rgba(15, 107, 58, 0.16),
+        inset 0 -3px 6px rgba(15, 107, 58, 0.08),
+        0 20px 40px rgba(7, 46, 24, 0.28);
+    }
+  </style>
+</head>
+<body class="bg-brand-end text-on-brand font-body antialiased" style="font-family: &#39;Noto Sans Devanagari&#39;, &#39;Inter&#39;, sans-serif;">
+  <div class="relative w-full max-w-[390px] h-[884px] mx-auto launch-bg overflow-hidden flex flex-col justify-between px-page-margin">
+
+    <!-- Subtle radial glow + fine dot pattern -->
+    <div class="absolute inset-0 launch-glow pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute inset-0 launch-dots pointer-events-none" aria-hidden="true"></div>
+
+    <!-- TOP AREA: Floating 3D clay-style household illustrations -->
+    <div class="relative w-full h-[210px] shrink-0 pointer-events-none" aria-hidden="true">
+
+      <!-- Top-left: White 3D clay refrigerator (partly cropped) -->
+      <div class="absolute -top-6 -left-6 -rotate-12 clay-shadow">
+        <svg width="124" height="156" viewBox="0 0 124 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="fridgeBodyHi" x1="12" y1="8" x2="108" y2="148" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"></stop>
+              <stop offset="65%" stop-color="#F1F3F0"></stop>
+              <stop offset="100%" stop-color="#DDE2DC"></stop>
+            </linearGradient>
+            <linearGradient id="fridgeSideHi" x1="88" y1="12" x2="112" y2="144" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E4E8E3"></stop>
+              <stop offset="100%" stop-color="#C8D0C8"></stop>
+            </linearGradient>
+          </defs>
+          <rect x="20" y="10" width="90" height="138" rx="22" fill="url(#fridgeSideHi)"></rect>
+          <rect x="12" y="8" width="88" height="136" rx="22" fill="url(#fridgeBodyHi)" stroke="rgba(255,255,255,0.9)" stroke-width="2"></rect>
+          <path d="M16 58H96" stroke="#D5DBD4" stroke-width="2.5" stroke-linecap="round"></path>
+          <rect x="80" y="24" width="6" height="22" rx="3" fill="#BFC9BF"></rect>
+          <rect x="80" y="72" width="6" height="38" rx="3" fill="#BFC9BF"></rect>
+          <rect x="20" y="16" width="12" height="32" rx="6" fill="white" opacity="0.75"></rect>
+        </svg>
+        <div class="glass-chip whitespace-nowrap absolute -bottom-2 right-1 px-2.5 py-1 rounded-full flex items-center gap-1.5 rotate-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-covered-dot"></span>
+          <span class="text-hi-label-md font-semibold text-brand-end leading-none">सुरक्षित</span>
+        </div>
+      </div>
+
+      <!-- Top-centre: Small paper invoice with green check stamp -->
+      <div class="absolute -top-4 left-1/2 -translate-x-1/2 rotate-6 clay-shadow">
+        <svg width="104" height="122" viewBox="0 0 104 122" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="invGradHi" x1="12" y1="8" x2="92" y2="112" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"></stop>
+              <stop offset="100%" stop-color="#E7ECE7"></stop>
+            </linearGradient>
+          </defs>
+          <path d="M16 14C16 9.58172 19.5817 6 24 6H80C84.4183 6 88 9.58172 88 14V108L78 102L68 108L58 102L48 108L38 102L28 108L16 102V14Z" fill="url(#invGradHi)" stroke="white" stroke-width="2"></path>
+          <rect x="28" y="24" width="38" height="6" rx="3" fill="#CFD7CF"></rect>
+          <rect x="28" y="36" width="48" height="5" rx="2.5" fill="#DEE4DE"></rect>
+          <rect x="28" y="47" width="30" height="5" rx="2.5" fill="#DEE4DE"></rect>
+          <circle cx="66" cy="76" r="16" fill="#E3F5E8" stroke="#23854A" stroke-width="2.5"></circle>
+          <path d="M59.5 76L64 80.5L73 71" stroke="#0F6B3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div class="glass-chip whitespace-nowrap absolute -bottom-2 -left-3 px-2.5 py-1 rounded-full -rotate-6">
+          <span class="text-hi-label-md font-semibold text-brand-end leading-none">412 दिन</span>
+        </div>
+      </div>
+
+      <!-- Top-right: Smartphone and car key (partly cropped) -->
+      <div class="absolute -top-3 -right-5 rotate-12 clay-shadow">
+        <svg width="132" height="150" viewBox="0 0 132 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="phoneBodyHi" x1="36" y1="10" x2="108" y2="128" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2B3036"></stop>
+              <stop offset="100%" stop-color="#14171A"></stop>
+            </linearGradient>
+            <linearGradient id="phoneScreenHi" x1="44" y1="18" x2="100" y2="116" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#EBF7EF"></stop>
+              <stop offset="100%" stop-color="#C9E9D5"></stop>
+            </linearGradient>
+          </defs>
+          <rect x="38" y="8" width="68" height="118" rx="18" fill="url(#phoneBodyHi)" stroke="rgba(255,255,255,0.28)" stroke-width="2"></rect>
+          <rect x="44" y="16" width="56" height="102" rx="13" fill="url(#phoneScreenHi)"></rect>
+          <rect x="60" y="20" width="24" height="5" rx="2.5" fill="#1C2024"></rect>
+          <rect x="52" y="36" width="40" height="18" rx="6" fill="white" opacity="0.9"></rect>
+          <circle cx="62" cy="45" r="4" fill="#23854A"></circle>
+          <rect x="70" y="42" width="16" height="5" rx="2.5" fill="#B5D6C0"></rect>
+          <g transform="translate(4, 62) rotate(-18)">
+            <rect x="6" y="24" width="38" height="52" rx="14" fill="#F7F8F6" stroke="#FFFFFF" stroke-width="2"></rect>
+            <circle cx="25" cy="42" r="7" fill="#23854A" opacity="0.2"></circle>
+            <rect x="19" y="54" width="12" height="5" rx="2.5" fill="#C4CCC4"></rect>
+            <rect x="20" y="4" width="10" height="22" rx="3" fill="#D5DBD5"></rect>
+          </g>
+        </svg>
+        <div class="glass-chip whitespace-nowrap absolute bottom-2 right-6 px-2.5 py-1 rounded-full -rotate-6">
+          <span class="text-hi-label-md font-semibold text-on-expiring-bg leading-none">16 दिसं को रिन्यू</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTRE: Refined 88px logo + wordmark 'Sambhal' + 'संभाल' + 2-line tagline -->
+    <main class="relative z-10 flex flex-col items-center text-center">
+      <div class="w-[88px] h-[88px] bg-card logo-tile flex items-center justify-center mb-4" aria-hidden="true">
+        <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoMarkGradHi" x1="10" y1="6" x2="38" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#23854A"></stop>
+              <stop offset="100%" stop-color="#0F6B3A"></stop>
+            </linearGradient>
+          </defs>
+          <path d="M12 10C12 8.34315 13.3431 7 15 7H28L36 15V31.5L23.5 40.5L12 31.5V10Z" fill="url(#logoMarkGradHi)" fill-opacity="0.12" stroke="url(#logoMarkGradHi)" stroke-width="2.8" stroke-linejoin="round"></path>
+          <path d="M28 7V15H36" stroke="url(#logoMarkGradHi)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M17.5 24.5L22.5 29.5L31.5 19.5" stroke="url(#logoMarkGradHi)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M39 7L40 9.5L42.5 10.5L40 11.5L39 14L38 11.5L35.5 10.5L38 9.5L39 7Z" fill="#23854A"></path>
+        </svg>
+      </div>
+
+      <!-- Wordmark 'Sambhal' with 'संभाल' below it in smaller text -->
+      <h1 class="font-headline text-[40px] leading-tight font-semibold tracking-tight text-on-brand">
+        Sambhal
+      </h1>
+      <p class="text-hi-headline-sm font-medium text-on-brand mb-3">
+        संभाल
+      </p>
+
+      <!-- Two-line tagline (solid 100% white) -->
+      <div class="flex flex-col items-center gap-1 max-w-[330px]">
+        <p class="text-hi-headline-sm font-semibold text-on-brand">
+          सब संभाल के रखें।
+        </p>
+        <p class="text-hi-title-md font-normal text-on-brand text-balance">
+          हर बिल, वारंटी और रिन्यूअल - सुरक्षित।
+        </p>
+      </div>
+
+      <!-- BOTTOM CTA (above bottom illustrations) -->
+      <div class="w-full mt-7 flex flex-col items-center gap-3">
+        <a href="../welcome-hindi/WelcomeHindi.html" class="w-full h-[56px] rounded-full bg-card text-brand-end font-semibold text-hi-title-md flex items-center justify-center shadow-[0_12px_28px_rgba(7,46,24,0.24)] active:scale-[0.98] transition-transform">
+          शुरू करें →
+        </a>
+        <p class="text-hi-body-sm text-on-brand">
+          पहले से खाता है?
+          <a href="../login-hindi/LogInHindi.html" class="font-semibold text-on-brand underline underline-offset-4 ml-1">लॉग इन करें</a>
+        </p>
+      </div>
+    </main>
+
+    <!-- BOTTOM AREA: Floating 3D clay-style household illustrations -->
+    <div class="relative w-full h-[200px] shrink-0 pointer-events-none" aria-hidden="true">
+
+      <!-- Bottom-left: Front-load washing machine and TV (partly cropped) -->
+      <div class="absolute -bottom-6 -left-5 rotate-6 clay-shadow">
+        <svg width="142" height="148" viewBox="0 0 142 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="washerBodyHi" x1="8" y1="24" x2="96" y2="140" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"></stop>
+              <stop offset="100%" stop-color="#DFE4DF"></stop>
+            </linearGradient>
+            <linearGradient id="tvScreenHi" x1="56" y1="8" x2="132" y2="68" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#272C32"></stop>
+              <stop offset="100%" stop-color="#111417"></stop>
+            </linearGradient>
+          </defs>
+          <g transform="translate(46, 0) rotate(8)">
+            <rect x="4" y="6" width="84" height="58" rx="10" fill="url(#tvScreenHi)" stroke="rgba(255,255,255,0.4)" stroke-width="2"></rect>
+            <rect x="10" y="12" width="72" height="44" rx="6" fill="#1F5E3B"></rect>
+            <path d="M36 64L30 74H62L56 64" fill="#D5DBD5"></path>
+          </g>
+          <rect x="8" y="34" width="90" height="104" rx="18" fill="url(#washerBodyHi)" stroke="white" stroke-width="2"></rect>
+          <rect x="18" y="44" width="26" height="8" rx="4" fill="#CFD7CF"></rect>
+          <circle cx="78" cy="48" r="5" fill="#23854A"></circle>
+          <circle cx="53" cy="92" r="26" fill="#DCE4DD" stroke="#FFFFFF" stroke-width="3"></circle>
+          <circle cx="53" cy="92" r="18" fill="#A9D4BA"></circle>
+          <path d="M40 88C45 84 61 98 66 92" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.7"></path>
+        </svg>
+        <div class="glass-chip whitespace-nowrap top-2 left-2 px-2.5 py-1 rounded-full flex items-center gap-1.5 -rotate-6 absolute">
+          <span class="w-1.5 h-1.5 rounded-full bg-covered-dot"></span>
+          <span class="text-hi-label-md font-semibold text-brand-end leading-none">सुरक्षित</span>
+        </div>
+      </div>
+
+      <!-- Bottom-centre: Folded receipt and small calendar tile with red dot -->
+      <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 -rotate-6 clay-shadow">
+        <svg width="112" height="118" viewBox="0 0 112 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="24" width="60" height="76" rx="12" fill="#FFFFFF" stroke="#EEF2EE" stroke-width="2"></rect>
+          <rect x="18" y="38" width="32" height="5" rx="2.5" fill="#CBD3CB"></rect>
+          <rect x="18" y="49" width="40" height="5" rx="2.5" fill="#DCE2DC"></rect>
+          <rect x="18" y="60" width="26" height="5" rx="2.5" fill="#DCE2DC"></rect>
+          <g transform="translate(46, 12) rotate(12)">
+            <rect x="4" y="8" width="54" height="54" rx="14" fill="#FFFFFF" stroke="#E4EAE4" stroke-width="2"></rect>
+            <rect x="4" y="8" width="54" height="16" rx="8" fill="#23854A"></rect>
+            <circle cx="44" cy="40" r="6" fill="#E5483B"></circle>
+            <rect x="14" y="36" width="18" height="6" rx="3" fill="#CBD3CB"></rect>
+          </g>
+        </svg>
+        <div class="glass-chip whitespace-nowrap -top-2 left-2 px-2.5 py-1 rounded-full rotate-3 absolute">
+          <span class="text-hi-label-md font-semibold text-on-expiring-bg leading-none">16 दिसं को रिन्यू</span>
+        </div>
+      </div>
+
+      <!-- Bottom-right: Scooter and shield badge with check (partly cropped) -->
+      <div class="absolute -bottom-5 -right-5 -rotate-12 clay-shadow">
+        <svg width="136" height="142" viewBox="0 0 136 142" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(8, 28)">
+            <circle cx="28" cy="82" r="16" fill="#212529"></circle>
+            <circle cx="28" cy="82" r="7" fill="#D5DBD5"></circle>
+            <circle cx="96" cy="82" r="16" fill="#212529"></circle>
+            <circle cx="96" cy="82" r="7" fill="#D5DBD5"></circle>
+            <path d="M22 68C22 52 38 44 56 44H86C94 44 102 52 104 66H34L22 68Z" fill="#FFFFFF"></path>
+            <path d="M84 44L78 16H94" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="95" cy="18" r="6" fill="#FFF1DA"></circle>
+            <rect x="34" y="38" width="28" height="9" rx="4.5" fill="#2D3339"></rect>
+          </g>
+          <g transform="translate(4, 0) rotate(10)">
+            <path d="M28 6L48 13V28C48 40 39 49 28 53C17 49 8 40 8 28V13L28 6Z" fill="#FFFFFF" stroke="#E4EAE4" stroke-width="2"></path>
+            <path d="M20 28L25.5 33.5L36 22.5" stroke="#23854A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+        </svg>
+        <div class="glass-chip whitespace-nowrap top-0 right-7 px-2.5 py-1 rounded-full rotate-6 absolute">
+          <span class="text-hi-label-md font-semibold text-brand-end leading-none">412 दिन</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+</body></html>

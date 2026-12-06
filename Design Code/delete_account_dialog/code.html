@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delete account dialog — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface relative overflow-hidden flex items-center justify-center px-page-margin" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Dimmed Privacy & Consents Screen Behind Dialog -->
+    <div aria-hidden="true" class="absolute inset-0 px-page-margin pt-section flex flex-col gap-gutter-md opacity-40 pointer-events-none select-none">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="w-12 h-12 rounded-full bg-card flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-5 h-5 text-on-card" stroke-width="1.75"></i>
+        </div>
+        <p class="font-headline text-headline-sm text-on-surface flex-1 text-center">Privacy and consents</p>
+        <div class="w-12 h-12"></div>
+      </div>
+
+      <div class="bg-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+        <p class="font-title text-title-md text-on-card">Your data</p>
+        <p class="font-body text-body-sm text-on-surface-variant">Bills are encrypted and never shared.</p>
+      </div>
+
+      <div class="bg-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+        <p class="font-title text-title-md text-on-card">Email bill import</p>
+        <p class="font-body text-body-sm text-on-surface-variant">Connected · amit.k@gmail.com</p>
+      </div>
+    </div>
+
+    <!-- Scrim -->
+    <div aria-hidden="true" class="absolute inset-0 bg-primary/45"></div>
+
+    <!-- Centered Dialog (radius 24px = rounded-xl) -->
+    <section role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-desc" class="relative z-10 w-full bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md shadow-2xl">
+      <!-- Red Warning Icon -->
+      <div class="w-12 h-12 rounded-full bg-expired-bg text-on-expired-bg flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 id="dialog-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-card">
+          Delete your account?
+        </h1>
+        <p id="dialog-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+          This permanently deletes your 38 items, bills and reminders. Data is erased within 30 days and from backups within 35 days. Family items stay with the Garg family vault.
+        </p>
+      </div>
+
+      <!-- Checkbox -->
+      <label class="flex items-center gap-gutter-sm cursor-pointer pt-gutter-xs">
+        <input type="checkbox" checked class="w-5 h-5 rounded-sm border-outline text-on-expired-bg focus:ring-0">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-card">
+          I understand this cannot be undone
+        </span>
+      </label>
+
+      <!-- Confirmation Input -->
+      <div class="flex flex-col gap-1">
+        <label for="confirm-delete" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">
+          Type DELETE to confirm
+        </label>
+        <input id="confirm-delete" type="text" value="DELETE" class="w-full rounded-lg bg-tile border border-outline px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-card focus:border-on-expired-bg focus:ring-0">
+      </div>
+
+      <!-- Side-by-side Buttons -->
+      <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+        <button type="button" class="w-full rounded-full bg-tile text-on-tile py-3.5 font-title text-title-md text-center transition-transform duration-tap ease-tap active:scale-[0.99]">
+          <span data-design-text-token="title-md">Cancel</span>
+        </button>
+        <button type="button" class="w-full rounded-full bg-on-expired-bg text-on-brand py-3.5 font-title text-title-md text-center transition-transform duration-tap ease-tap active:scale-[0.99]">
+          <span data-design-text-token="title-md">Delete account</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

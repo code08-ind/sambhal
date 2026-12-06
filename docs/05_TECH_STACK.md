@@ -1,0 +1,208 @@
+# Sambhal: Tech Stack Design
+
+| | |
+| --- | --- |
+| Version | 1.0 (draft) |
+| Date | 5 December 2026 |
+| Related docs | 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md |
+
+Versions: use the **latest stable release at project start** for every package and pin it in the lockfile. Where a version is named below, it was checked on 5 December 2026.
+
+---
+
+## 1. Stack at a glance
+
+| Layer | Choice |
+| --- | --- |
+| Language | TypeScript everywhere (strict mode) |
+| Mobile | React Native with Expo (SDK 58), Expo Router, EAS Build / Submit / Update |
+| Web | Next.js 16 (App Router) on Cloudflare Workers via vinext or the OpenNext adapter |
+| Backend | Supabase: Postgres, Auth, Edge Functions (Deno), pg_cron |
+| Files | Cloudflare R2 (S3-compatible API, signed URLs) |
+| Email intake | Cloudflare Email Routing + Email Worker + `postal-mime` |
+| AI | Gemini Flash-Lite-class vision model through a server-side adapter (swappable) |
+| Payments | RevenueCat over Google Play Billing and App Store purchases |
+| Push | Expo push service (FCM and APNs) |
+| Monitoring | Sentry, PostHog (opt-in), Supabase logs |
+| CI/CD | GitHub Actions, EAS Workflows, Wrangler |
+| Monorepo | pnpm workspaces + Turborepo |
+
+## 2. Mobile app
+
+| Need | Library | Notes |
+| --- | --- | --- |
+| Framework | `expo`, `react-native` | Expo dev builds, not Expo Go (native modules) |
+| Navigation | `expo-router` | File-based routes; typed routes; deep links for invites and reminders |
+| Styling | `nativewind` (Tailwind for RN) | Shares design tokens with the web Tailwind config (see 06_DESIGN_DOC.md) |
+| Animation | `react-native-reanimated` | Coverage bars, tab bar pill, sheets; honours "reduce motion" |
+| Gestures | `react-native-gesture-handler` | |
+| Bottom sheets | `@gorhom/bottom-sheet` | Add menu, filters, confirmations |
+| Lists | `@shopify/flash-list` | Fast lists on low-end phones |
+| Icons | `lucide-react-native` | 1.75 px stroke outline icons to match the references |
+| SVG | `react-native-svg` | Custom charts: coverage bars, month calendar dots |
+| Images | `expo-image` | Caching, WebP thumbnails |
+| Local database | `expo-sqlite` + `drizzle-orm` | Typed queries, migrations bundled in the app; FTS5 search |
+| State | `zustand` (UI state), `@tanstack/react-query` (server calls such as `/me`, AI) | Local data is read straight from SQLite with live queries |
+| Forms | `react-hook-form` + `zod` | Same Zod schemas as the server |
+| Document scanner | `react-native-document-scanner-plugin` | ML Kit Document Scanner on Android, VisionKit on iOS |
+| On-device OCR | `@react-native-ml-kit/text-recognition` | Latin and Devanagari scripts |
+| Image processing | `expo-image-manipulator` | Resize and compress before PDF |
+| PDF building | `expo-print` | HTML templates from `packages/shared/pdf` render claim kits and handover PDFs |
+| Files | `expo-file-system`, `expo-document-picker`, `expo-sharing` | |
+| Share-in | `expo-share-intent` | Android share target and iOS share extension |
+| Voice add | `expo-speech-recognition` | Uses the phone's speech engine; English and Hindi |
+| Notifications | `expo-notifications` | Local scheduling plus push tokens |
+| Security | `expo-secure-store`, `expo-local-authentication` | Tokens in Keychain/Keystore; biometric app lock |
+| Localisation | `expo-localization`, `i18next`, `react-i18next` | `en` and `hi` JSON files in `packages/shared/i18n` |
+| Haptics | `expo-haptics` | Light feedback on save and claim actions |
+| Purchases | `react-native-purchases` (RevenueCat) | Paywall from RevenueCat offerings |
+| Supabase | `@supabase/supabase-js` | Auth and `/functions` calls |
+| Errors | `@sentry/react-native` | Source maps uploaded from EAS |
+| Analytics | `posthog-react-native` | Only after analytics consent |
+
+## 3. Web (home page and dashboard)
+
+| Need | Choice |
+| --- | --- |
+| Framework | Next.js 16, App Router, React Server Components |
+| Hosting | Cloudflare Workers (vinext recommended by Cloudflare for new Next.js apps; OpenNext adapter as fallback) |
+| Styling | Tailwind CSS with the shared token preset; Radix UI primitives for menus and dialogs |
+| Auth | `@supabase/ssr` cookie sessions, host-only on the Sambhal subdomain |
+| Forms | `react-hook-form` + `zod` |
+| i18n | `next-intl` reading the same `en`/`hi` files |
+| Fonts | Inter and Noto Sans Devanagari, self-hosted with `next/font` |
+| Tests | Playwright for the dashboard flows |
+
+## 4. Backend
+
+| Need | Choice | Notes |
+| --- | --- | --- |
+| Database | Supabase Postgres (Mumbai) | Free plan until the upgrade triggers |
+| Migrations | Supabase CLI, plain SQL in `packages/db/migrations` | Forward-only |
+| Functions | Supabase Edge Functions (Deno, TypeScript) | One folder per function; shared code in `supabase/functions/_shared` |
+| Validation | `zod` (shared schemas) | |
+| R2 access | `aws4fetch` (small, Deno-friendly S3 signer) | Signed PUT/GET URLs |
+| Scheduled jobs | `pg_cron` + `pg_net` calling functions | See 03_API_DESIGN.md section 11 |
+| PDF on server | `pdf-lib` | Claim kits when files aren't on the phone |
+| AI adapter | `_shared/ai.ts` with one interface: `extract(file, schema)` | Swap providers without touching callers |
+| RLS tests | `pgTAP` via `supabase test db` | Every table tested as non-member, viewer, member, owner |
+
+## 5. Email Worker (Cloudflare)
+
+| Need | Choice |
+| --- | --- |
+| Runtime | Cloudflare Workers, `email()` handler |
+| Parser | `postal-mime` |
+| Storage | R2 binding for raw email and attachments |
+| Auth to Supabase | HMAC-SHA256 signature with a shared secret |
+| Deploy | Wrangler from GitHub Actions |
+
+## 6. Repository layout
+
+```text
+sambhal/
+├─ apps/
+│  ├─ mobile/                 # Expo app
+│  │  ├─ app/                 # Expo Router routes
+│  │  │  ├─ (tabs)/           # home, items, calendar, family
+│  │  │  ├─ item/[id].tsx
+│  │  │  ├─ claim/[itemId].tsx
+│  │  │  ├─ add/              # scan, upload, manual, voice, review
+│  │  │  └─ settings/
+│  │  ├─ src/
+│  │  │  ├─ components/       # UI kit (see 06_DESIGN_DOC.md)
+│  │  │  ├─ features/         # items, coverages, renewals, claims, family, sync, reminders
+│  │  │  ├─ db/               # drizzle schema, migrations, live queries
+│  │  │  ├─ sync/             # outbox, push, pull, file queue
+│  │  │  └─ lib/              # supabase client, i18n, analytics
+│  │  └─ app.config.ts
+│  └─ web/                    # Next.js site and dashboard
+├─ packages/
+│  ├─ shared/                 # zod schemas, types, entitlements, date and money utils, pdf templates
+│  │  └─ i18n/                # en.json, hi.json
+│  ├─ tokens/                 # design tokens -> tailwind preset (RN + web)
+│  └─ db/                     # SQL migrations, seed data (warranty defaults), pgTAP tests
+├─ supabase/
+│  ├─ functions/              # sync-push, sync-pull, files-*, ai-*, vault-*, webhook-*, cron-*
+│  └─ config.toml
+├─ workers/
+│  └─ email-inbound/          # Cloudflare Email Worker
+├─ .github/workflows/
+└─ turbo.json
+```
+
+## 7. Code standards
+
+- TypeScript `strict`, `noUncheckedIndexedAccess`.
+- ESLint (with `eslint-plugin-react-native-a11y` on mobile) and Prettier; run on commit with `lefthook`.
+- No hard-coded strings in UI: every string comes from `en.json`/`hi.json`; CI fails on a missing Hindi key.
+- No hard-coded colours or sizes: only tokens from `packages/tokens`.
+- Money as integer paise; format with `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`.
+- Dates through one helper (`date-fns` with the `hi` and `en-IN` locales).
+- Domain name in one config value (`SAMBHAL_DOMAIN`).
+- Conventional Commits; small pull requests; every PR runs the full test suite.
+
+## 8. Testing
+
+| Level | Tool | What |
+| --- | --- | --- |
+| Unit | Jest (mobile), Vitest (shared, web) | Date maths, coverage status, entitlements, sync merge rules, OCR field rules |
+| Component | React Native Testing Library | Screens in English and Hindi, Standard and Simple Mode; accessibility labels present |
+| Database | pgTAP | RLS for every table and role; triggers; constraints |
+| Functions | Deno test with a local Supabase | Every endpoint: happy path, auth failure, quota, validation |
+| End-to-end, mobile | Maestro | Onboarding, scan to save, reminder opens item, claim kit share, family invite, offline add then sync |
+| End-to-end, web | Playwright | Login, view, add, download |
+| Device matrix | Real devices | A 3 GB RAM Android phone, a mid-range Android, an older iPhone |
+
+## 9. CI/CD
+
+| Workflow | Trigger | Steps |
+| --- | --- | --- |
+| `ci.yml` | Every pull request | Install, lint, type-check, unit tests, pgTAP against local Supabase, function tests, i18n key check |
+| `mobile-preview.yml` | Merge to `main` | EAS Build (internal), EAS Update to `staging` channel |
+| `mobile-release.yml` | Tag `v*` | EAS Build (production), EAS Submit to Play closed test / TestFlight |
+| `web-deploy.yml` | Merge to `main` (staging), tag (production) | Build, deploy to Cloudflare Workers with Wrangler |
+| `db-migrate.yml` | Tag | `supabase db push` to staging, then production after manual approval |
+| `backup.yml` | Nightly 02:00 IST | `pg_dump`, encrypt with `age`, upload to backup bucket |
+| `health.yml` | Hourly | Uptime check of `/me` health and the website |
+
+Hotfixes to JavaScript ship through EAS Update; native changes need a store release.
+
+## 10. Accounts and secrets
+
+| Service | Account | Secrets stored in |
+| --- | --- | --- |
+| Google Play Console | Personal developer account | n/a |
+| Apple Developer Program | Individual | n/a |
+| Expo / EAS | Personal | EAS secrets (Sentry DSN, RevenueCat keys, Supabase anon key) |
+| Supabase | Free plan, 2 projects | Function secrets (service role, R2 keys, AI key, HMAC secret, RevenueCat webhook secret) |
+| Cloudflare | Free plan | Worker secrets (HMAC secret), R2 tokens |
+| RevenueCat | Free until its revenue threshold | Webhook secret |
+| GitHub | Private repository | Actions secrets (backup DB role, `age` public key, Wrangler token) |
+
+The Supabase anon key and RevenueCat public keys are safe in the app; everything else is server-only.
+
+## 11. Monthly cost at launch
+
+| Service | Plan | Cost |
+| --- | --- | --- |
+| Supabase | Free (2 projects) | $0 |
+| Cloudflare Workers, Email Routing, R2 | Free allowances | $0 at launch scale |
+| Expo EAS | Free plan | $0 (limited low-priority builds) |
+| Sentry, PostHog | Free tiers | $0 |
+| GitHub | Free | $0 within free Actions minutes |
+| AI | Pay as you go | Fractions of a rupee per bill; mostly paid users |
+| One-time / yearly | Google Play registration (one-time), Apple Developer Program (yearly) | Fixed fees |
+
+Upgrade triggers and the move to Supabase Pro are in 04_SYSTEM_DESIGN.md section 6.
+
+## 12. Alternatives considered
+
+| Choice | Alternative | Why not now |
+| --- | --- | --- |
+| Expo | Flutter, native | You asked for React Native/Expo; one TypeScript codebase with the web |
+| Supabase | Firebase | Postgres, SQL, RLS and self-hosting option fit relational data better |
+| Custom sync | PowerSync, WatermelonDB sync | Extra cost or complexity; can switch later because the data model already uses a sequence cursor |
+| R2 | Supabase Storage | 1 GB free limit; egress fees |
+| Cloudflare Workers | Vercel | Vercel's free plan forbids commercial use |
+| RevenueCat | Direct store APIs | Receipt validation and subscription state are hard to get right alone |

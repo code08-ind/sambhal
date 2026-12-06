@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scanner — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+  <style>
+    @keyframes bracket-snap {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.985); opacity: 0.92; }
+    }
+    .animate-bracket-snap {
+      animation: bracket-snap 2.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-bracket-snap { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-dark-dock text-on-brand font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-dark-surface relative overflow-hidden flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-screen Camera Feed (Table surface + Paper Croma Invoice) -->
+    <div aria-hidden="true" class="absolute inset-0 bg-dark-surface pointer-events-none select-none">
+      <!-- Subtle warm wood/table vignette around the bill -->
+      <div class="absolute inset-0 bg-gradient-to-b from-dark-dock/80 via-transparent to-dark-dock/90"></div>
+    </div>
+
+    <!-- Top Camera Bar -->
+    <header class="relative z-20 px-page-margin pt-section pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="window.location.href=&#39;../home/Home.html&#39;" aria-label="Close scanner" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-card/80 text-on-brand border border-dark-outline transition-transform duration-tap ease-tap active:scale-95">
+        <i data-lucide="x" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+      </button>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Toggle flash" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-card/80 text-on-brand border border-dark-outline transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="zap" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+
+        <button type="button" class="inline-flex items-center gap-gutter-xs rounded-full bg-gradient-to-br from-brand-start to-brand-end text-on-brand px-gutter-md py-gutter-sm font-label text-label-md transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-on-brand" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Auto</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Viewfinder with Paper Croma Invoice & Animated Green Corner Brackets -->
+    <main class="relative z-10 px-page-margin flex-1 flex flex-col items-center justify-center gap-gutter-lg py-gutter-md">
+      <div class="relative w-full max-w-[310px] aspect-[3/4] rounded-lg p-1.5 animate-bracket-snap">
+        <!-- Detected Invoice Image -->
+        <div class="w-full h-full rounded-sm overflow-hidden relative bg-card">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrATHGW-_RZPr5rLuZ4SSgRAUJb_og_dW_jzfB6vku304yLo7GC0T5joGOzNwWPQy8deLKOGy2CvIKj9ItONGmuNWVihTp4xYeOzmEYzT7BMn6vJ9EIwsVJIMTxuXgMhUwgoWt9qcIxvuv8VpTZqShJFLvJjNIvHhMFb3SkG1y66w1PkuhSnuUCh6yht3XnQpJMl9mQSzkP4LaiGu8Yy4JnUOb09x3DsBOa3v1mR1IVB2yeAo51K06G2S4s2pA" alt="Paper Croma tax invoice detected in camera viewfinder" class="w-full h-full object-cover">
+          <!-- Subtle green edge-detection tint -->
+          <div class="absolute inset-0 bg-covered-dot/10 border border-covered-dot/60 rounded-sm pointer-events-none"></div>
+        </div>
+
+        <!-- Green Corner Brackets -->
+        <span aria-hidden="true" class="absolute top-0 left-0 w-7 h-7 border-t-[3px] border-l-[3px] border-dark-covered-dot rounded-tl-sm"></span>
+        <span aria-hidden="true" class="absolute top-0 right-0 w-7 h-7 border-t-[3px] border-r-[3px] border-dark-covered-dot rounded-tr-sm"></span>
+        <span aria-hidden="true" class="absolute bottom-0 left-0 w-7 h-7 border-b-[3px] border-l-[3px] border-dark-covered-dot rounded-bl-sm"></span>
+        <span aria-hidden="true" class="absolute bottom-0 right-0 w-7 h-7 border-b-[3px] border-r-[3px] border-dark-covered-dot rounded-br-sm"></span>
+      </div>
+
+      <!-- Hint Chip -->
+      <div class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-card/90 border border-dark-outline px-gutter-lg py-gutter-sm">
+        <span class="w-2 h-2 rounded-full bg-dark-covered-dot shrink-0" aria-hidden="true"></span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-brand">
+          Hold steady - capturing automatically
+        </span>
+      </div>
+    </main>
+
+    <!-- Bottom Tray: Thumbnail Strip + Shutter + Done (1) -->
+    <footer class="relative z-20 bg-dark-dock/90 px-page-margin pt-gutter-lg pb-section flex flex-col gap-gutter-lg">
+      <!-- Page Thumbnail Strip -->
+      <div class="flex items-center gap-gutter-md">
+        <!-- Captured Page 1 -->
+        <div class="relative flex flex-col items-center gap-1">
+          <div class="w-14 h-16 rounded-sm overflow-hidden border-2 border-dark-covered-dot bg-card relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrATHGW-_RZPr5rLuZ4SSgRAUJb_og_dW_jzfB6vku304yLo7GC0T5joGOzNwWPQy8deLKOGy2CvIKj9ItONGmuNWVihTp4xYeOzmEYzT7BMn6vJ9EIwsVJIMTxuXgMhUwgoWt9qcIxvuv8VpTZqShJFLvJjNIvHhMFb3SkG1y66w1PkuhSnuUCh6yht3XnQpJMl9mQSzkP4LaiGu8Yy4JnUOb09x3DsBOa3v1mR1IVB2yeAo51K06G2S4s2pA" alt="Page 1 thumbnail" class="w-full h-full object-cover">
+            <span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-dark-covered-dot text-dark-on-primary font-label text-label-md flex items-center justify-center tabular-nums">
+              1
+            </span>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-brand tabular-nums">
+            Page 1
+          </span>
+        </div>
+
+        <!-- + Add page tile -->
+        <button type="button" class="flex flex-col items-center gap-1 transition-transform duration-tap ease-tap active:scale-95">
+          <div class="w-14 h-16 rounded-sm border border-dashed border-dark-on-surface-variant bg-dark-tile/70 flex items-center justify-center">
+            <i data-lucide="plus" class="w-5 h-5 text-on-brand" stroke-width="1.75" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">
+            + Add page
+          </span>
+        </button>
+      </div>
+
+      <!-- Shutter Controls Row -->
+      <div class="grid grid-cols-3 items-center">
+        <div></div>
+
+        <!-- Large White Shutter Button -->
+        <div class="flex justify-center">
+          <button type="button" aria-label="Capture page" class="w-[72px] h-[72px] rounded-full bg-on-brand/25 p-1.5 flex items-center justify-center transition-transform duration-tap ease-tap active:scale-95">
+            <span class="w-full h-full rounded-full bg-on-brand block"></span>
+          </button>
+        </div>
+
+        <!-- Done (1) Pill -->
+        <div class="flex justify-end">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="window.location.href=&#39;../review-details/ReviewDetails.html&#39;" class="inline-flex items-center justify-center rounded-full bg-on-brand text-primary px-gutter-lg h-11 font-label text-label-md tabular-nums transition-transform duration-tap ease-tap active:scale-95">
+            <span data-design-text-token="label-md">Done (1)</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

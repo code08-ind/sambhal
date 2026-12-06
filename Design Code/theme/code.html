@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theme — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface relative pb-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="px-page-margin pt-section pb-gutter-lg flex items-center gap-gutter-md">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-card text-on-card shrink-0 transition-transform duration-tap ease-tap active:scale-95">
+        <i data-lucide="arrow-left" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+      </button>
+
+      <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Theme</h1>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+      <!-- Three Large Selectable Preview Cards -->
+      <section aria-label="Theme previews" class="grid grid-cols-3 gap-gutter-md items-stretch">
+
+        <!-- Preview 1: Light -->
+        <button type="button" aria-pressed="false" class="bg-card text-on-card rounded-xl p-gutter-md border border-outline flex flex-col items-center gap-gutter-sm text-center transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <!-- Mini Phone Thumbnail: Light -->
+          <div class="w-full aspect-[9/16] rounded-lg bg-surface border border-outline p-2 flex flex-col justify-between overflow-hidden" aria-hidden="true">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="w-8 h-1.5 rounded-full bg-on-surface"></span>
+                <span class="w-2 h-2 rounded-full bg-card border border-outline"></span>
+              </div>
+              <div class="w-full h-7 rounded-sm bg-gradient-to-br from-brand-start to-brand-end p-1 flex flex-col justify-end">
+                <span class="w-6 h-1.5 rounded-full bg-on-brand"></span>
+              </div>
+              <div class="grid grid-cols-2 gap-1">
+                <div class="h-5 rounded-sm bg-card p-1 flex flex-col justify-between">
+                  <span class="w-3 h-1 rounded-full bg-on-surface-variant"></span>
+                  <span class="w-2 h-1.5 rounded-full bg-on-card"></span>
+                </div>
+                <div class="h-5 rounded-sm bg-card p-1 flex flex-col justify-between">
+                  <span class="w-3 h-1 rounded-full bg-on-surface-variant"></span>
+                  <span class="w-2 h-1.5 rounded-full bg-on-card"></span>
+                </div>
+              </div>
+              <div class="h-4 rounded-sm bg-card"></div>
+            </div>
+            <div class="w-full h-3 rounded-full bg-primary flex items-center px-1 gap-1">
+              <span class="w-2.5 h-1.5 rounded-full bg-card"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-on-primary/50"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-on-primary/50"></span>
+            </div>
+          </div>
+
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-card">Light</span>
+        </button>
+
+        <!-- Preview 2: Dark -->
+        <button type="button" aria-pressed="false" class="bg-card text-on-card rounded-xl p-gutter-md border border-outline flex flex-col items-center gap-gutter-sm text-center transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <!-- Mini Phone Thumbnail: Dark -->
+          <div class="w-full aspect-[9/16] rounded-lg bg-dark-surface border border-dark-outline p-2 flex flex-col justify-between overflow-hidden" aria-hidden="true">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="w-8 h-1.5 rounded-full bg-dark-on-surface"></span>
+                <span class="w-2 h-2 rounded-full bg-dark-card"></span>
+              </div>
+              <div class="w-full h-7 rounded-sm bg-gradient-to-br from-brand-start to-brand-end p-1 flex flex-col justify-end">
+                <span class="w-6 h-1.5 rounded-full bg-on-brand"></span>
+              </div>
+              <div class="grid grid-cols-2 gap-1">
+                <div class="h-5 rounded-sm bg-dark-card p-1 flex flex-col justify-between">
+                  <span class="w-3 h-1 rounded-full bg-dark-on-surface-variant"></span>
+                  <span class="w-2 h-1.5 rounded-full bg-dark-on-card"></span>
+                </div>
+                <div class="h-5 rounded-sm bg-dark-card p-1 flex flex-col justify-between">
+                  <span class="w-3 h-1 rounded-full bg-dark-on-surface-variant"></span>
+                  <span class="w-2 h-1.5 rounded-full bg-dark-on-card"></span>
+                </div>
+              </div>
+              <div class="h-4 rounded-sm bg-dark-card"></div>
+            </div>
+            <div class="w-full h-3 rounded-full bg-dark-dock flex items-center px-1 gap-1">
+              <span class="w-2.5 h-1.5 rounded-full bg-dark-dock-active"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-dark-on-dock/50"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-dark-on-dock/50"></span>
+            </div>
+          </div>
+
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-card">Dark</span>
+        </button>
+
+        <!-- Preview 3: High contrast -->
+        <button type="button" aria-pressed="false" class="bg-card text-on-card rounded-xl p-gutter-md border border-outline flex flex-col items-center gap-gutter-sm text-center transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <!-- Mini Phone Thumbnail: High contrast -->
+          <div class="w-full aspect-[9/16] rounded-lg bg-surface border border-primary p-2 flex flex-col justify-between overflow-hidden" aria-hidden="true">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="w-8 h-1.5 rounded-full bg-primary"></span>
+                <span class="w-2 h-2 rounded-full bg-card border border-primary"></span>
+              </div>
+              <div class="w-full h-7 rounded-sm bg-brand-end border border-primary p-1 flex flex-col justify-end">
+                <span class="w-6 h-1.5 rounded-full bg-on-brand"></span>
+              </div>
+              <div class="grid grid-cols-2 gap-1">
+                <div class="h-5 rounded-sm bg-card border border-primary p-1 flex flex-col justify-between">
+                  <span class="w-3 h-1 rounded-full bg-primary"></span>
+                  <span class="w-2 h-1.5 rounded-full bg-primary"></span>
+                </div>
+                <div class="h-5 rounded-sm bg-card border border-primary p-1 flex flex-col justify-between">
+                  <span class="w-3 h-1 rounded-full bg-primary"></span>
+                  <span class="w-2 h-1.5 rounded-full bg-primary"></span>
+                </div>
+              </div>
+              <div class="h-4 rounded-sm bg-card border border-primary"></div>
+            </div>
+            <div class="w-full h-3 rounded-full bg-primary flex items-center px-1 gap-1">
+              <span class="w-2.5 h-1.5 rounded-full bg-card"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-on-primary/60"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-on-primary/60"></span>
+            </div>
+          </div>
+
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-card">High contrast</span>
+        </button>
+
+      </section>
+
+      <!-- Fourth Option Row: Match my phone (System) - Selected -->
+      <section aria-label="System theme option">
+        <button type="button" aria-pressed="true" class="w-full bg-card text-on-card rounded-xl p-card-pad border-2 border-brand-text flex items-center justify-between gap-gutter-md text-left transition-transform duration-tap ease-tap active:scale-[0.99]">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-10 h-10 rounded-full bg-brand-tint text-on-brand-tint flex items-center justify-center shrink-0">
+              <i data-lucide="smartphone" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-card">
+              Match my phone (System)
+            </span>
+          </div>
+
+          <span class="w-6 h-6 rounded-full bg-brand-text text-on-brand flex items-center justify-center shrink-0">
+            <i data-lucide="check" class="w-4 h-4" stroke-width="2.25" aria-hidden="true"></i>
+          </span>
+        </button>
+      </section>
+
+      <!-- Caption -->
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty px-1">
+        High contrast uses stronger text and outlines for easier reading.
+      </p>
+
+    </main>
+
+  </div>
+
+
+</body></html>

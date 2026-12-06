@@ -1,0 +1,676 @@
+# Sambhal: Database Design
+
+| | |
+| --- | --- |
+| Version | 1.0 (draft) |
+| Date | 5 December 2026 |
+| Server database | Supabase Postgres (Mumbai region), free tier at launch |
+| Device database | SQLite (expo-sqlite) with Drizzle ORM |
+| File storage | Cloudflare R2 (private bucket); only metadata lives in Postgres |
+| Related docs | 01_PRD.md, 03_API_DESIGN.md, 04_SYSTEM_DESIGN.md |
+
+---
+
+## 1. Principles
+
+1. **Vault-scoped.** Every user-owned row carries `vault_id`. Access is decided by vault membership, enforced by row-level security (RLS).
+2. **Offline-first.** The phone holds a full copy of the user's vaults. The server is the source of truth for merges and sharing.
+3. **Soft delete.** Rows are never hard-deleted by the app. `deleted_at` marks a delete so it can sync. A nightly job purges rows deleted more than 30 days ago.
+4. **Sync by sequence.** Every insert or update gets a new value from one global sequence (`server_seq`). Devices pull "everything after the last `server_seq` I saw".
+5. **Small rows.** Files and raw OCR text live in R2, not in Postgres. This keeps the 500 MB free-tier database lasting longer.
+6. **UUIDs created on the device.** Items can be created offline without waiting for the server.
+
+## 2. Entity relationship overview
+
+```mermaid
+erDiagram
+    profiles ||--o{ vault_members : "belongs to"
+    vaults ||--o{ vault_members : has
+    vaults ||--o{ vault_invites : has
+    vaults ||--o{ items : contains
+    vaults ||--o{ renewals : contains
+    items ||--o{ documents : has
+    items ||--o{ coverages : has
+    items ||--o{ claims : has
+    items ||--o{ service_events : has
+    renewals ||--o{ documents : has
+    claims ||--o{ claim_events : has
+    coverages ||--o{ reminders : schedules
+    renewals ||--o{ reminders : schedules
+    profiles ||--o{ devices : registers
+    profiles ||--o| inbound_addresses : owns
+    inbound_addresses ||--o{ inbound_emails : receives
+    documents ||--o{ ai_jobs : "processed by"
+    profiles ||--o{ consents : gives
+    profiles ||--o| entitlements : has
+```
+
+## 3. Conventions
+
+| Convention | Rule |
+| --- | --- |
+| Primary keys | `uuid`, generated on the device (UUID v7 preferred for index locality), `gen_random_uuid()` as server default |
+| Timestamps | `timestamptz`, stored in UTC; shown in the user's time zone (default Asia/Kolkata) |
+| Dates without time | `date` (purchase date, coverage end date) |
+| Money | `bigint` in paise (₹1 = 100), plus `currency char(3)` default `'INR'` |
+| Sync columns | `created_at`, `updated_at`, `deleted_at`, `server_seq`, `updated_by` on every synced table |
+| Names | `snake_case`, plural table names |
+| Enums | Postgres enums for closed sets that rarely change; `text` with a check constraint where values may grow |
+
+## 4. Schema (Postgres DDL)
+
+### 4.1 Extensions, enums and helpers
+
+```sql
+create extension if not exists pgcrypto;
+create extension if not exists pg_trgm;
+
+create sequence public.sync_seq;
+
+create type vault_kind       as enum ('personal', 'family');
+create type member_role      as enum ('owner', 'admin', 'member', 'viewer');
+create type item_status      as enum ('active', 'sold', 'given_away', 'disposed');
+create type document_kind    as enum ('invoice', 'warranty_card', 'manual', 'photo', 'policy', 'certificate', 'other');
+create type coverage_kind    as enum ('warranty', 'extended_warranty', 'part_warranty', 'return_window', 'amc', 'insurance');
+create type renewal_kind     as enum ('puc', 'vehicle_insurance', 'health_insurance', 'servicing', 'amc', 'subscription', 'id_document', 'other');
+create type claim_status     as enum ('open', 'technician_visited', 'resolved', 'rejected', 'cancelled');
+create type reminder_channel as enum ('push', 'email', 'whatsapp');
+create type reminder_state   as enum ('scheduled', 'sent', 'skipped', 'failed');
+create type consent_purpose  as enum ('ai_processing', 'email_ingest', 'analytics', 'marketing');
+create type plan_code        as enum ('free', 'plus', 'family');
+create type job_state        as enum ('queued', 'running', 'done', 'failed');
+create type capture_source   as enum ('scan', 'upload', 'share', 'email', 'manual', 'voice', 'web');
+
+-- Stamps server_seq on every write. updated_at keeps the device's edit time
+-- (used for conflict resolution) but can never be in the future.
+create or replace function public.touch_row() returns trigger
+language plpgsql as $$
+begin
+  new.updated_at := least(coalesce(new.updated_at, now()), now());
+  new.server_seq := nextval('public.sync_seq');
+  new.updated_by := auth.uid();
+  return new;
+end $$;
+```
+
+### 4.2 Profiles, vaults and membership
+
+```sql
+create table public.profiles (
+  id             uuid primary key references auth.users(id) on delete cascade,
+  display_name   text not null check (char_length(display_name) between 1 and 80),
+  email          text,
+  language       text not null default 'en' check (language in ('en', 'hi')),
+  ui_mode        text not null default 'standard' check (ui_mode in ('standard', 'simple')),
+  theme          text not null default 'system' check (theme in ('system', 'light', 'dark', 'high_contrast')),
+  time_zone      text not null default 'Asia/Kolkata',
+  quiet_start    time not null default '21:00',
+  quiet_end      time not null default '08:00',
+  reminder_defaults jsonb not null default '{}'::jsonb,
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now(),
+  deleted_at     timestamptz,
+  server_seq     bigint not null default nextval('public.sync_seq'),
+  updated_by     uuid
+);
+
+create table public.vaults (
+  id          uuid primary key default gen_random_uuid(),
+  kind        vault_kind not null,
+  name        text not null check (char_length(name) between 1 and 60),
+  owner_id    uuid not null references public.profiles(id),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  deleted_at  timestamptz,
+  server_seq  bigint not null default nextval('public.sync_seq'),
+  updated_by  uuid
+);
+-- One personal vault per user.
+create unique index vaults_one_personal on public.vaults(owner_id) where kind = 'personal' and deleted_at is null;
+
+create table public.vault_members (
+  vault_id        uuid not null references public.vaults(id) on delete cascade,
+  user_id         uuid not null references public.profiles(id) on delete cascade,
+  role            member_role not null,
+  gets_reminders  boolean not null default true,
+  managed_by      uuid references public.profiles(id),   -- admin helping a Simple Mode member
+  joined_at       timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  deleted_at      timestamptz,
+  server_seq      bigint not null default nextval('public.sync_seq'),
+  updated_by      uuid,
+  primary key (vault_id, user_id)
+);
+create index vault_members_user on public.vault_members(user_id) where deleted_at is null;
+
+create table public.vault_invites (
+  id          uuid primary key default gen_random_uuid(),
+  vault_id    uuid not null references public.vaults(id) on delete cascade,
+  token_hash  text not null unique,          -- sha256 of the invite token; the token is never stored
+  role        member_role not null default 'member' check (role <> 'owner'),
+  created_by  uuid not null references public.profiles(id),
+  expires_at  timestamptz not null default now() + interval '7 days',
+  used_by     uuid references public.profiles(id),
+  used_at     timestamptz,
+  created_at  timestamptz not null default now()
+);
+```
+
+### 4.3 Items, documents and coverages
+
+```sql
+create table public.items (
+  id              uuid primary key default gen_random_uuid(),
+  vault_id        uuid not null references public.vaults(id),
+  name            text not null check (char_length(name) between 1 and 120),
+  category        text not null default 'other',      -- appliance, electronics, vehicle, furniture, gadget, other
+  room            text,
+  brand           text,
+  model           text,
+  serial_no       text,
+  purchase_date   date,
+  delivery_date   date,
+  price_paise     bigint check (price_paise >= 0),
+  currency        char(3) not null default 'INR',
+  store_name      text,
+  store_gstin     text,
+  order_ref       text,
+  status          item_status not null default 'active',
+  status_changed_at timestamptz,
+  cover_document_id uuid,                              -- photo shown on cards
+  source          capture_source not null default 'manual',
+  notes           text check (char_length(notes) <= 2000),
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  deleted_at      timestamptz,
+  server_seq      bigint not null default nextval('public.sync_seq'),
+  updated_by      uuid
+);
+create index items_vault_seq  on public.items(vault_id, server_seq);
+create index items_vault_live on public.items(vault_id) where deleted_at is null;
+create index items_name_trgm  on public.items using gin ((coalesce(name,'') || ' ' || coalesce(brand,'') || ' ' || coalesce(store_name,'')) gin_trgm_ops);
+
+create table public.documents (
+  id              uuid primary key default gen_random_uuid(),
+  vault_id        uuid not null references public.vaults(id),
+  item_id         uuid references public.items(id),
+  renewal_id      uuid,                                -- FK added after renewals
+  kind            document_kind not null default 'invoice',
+  file_key        text not null,                       -- R2 object key
+  thumb_key       text,
+  mime_type       text not null check (mime_type in ('application/pdf', 'image/jpeg', 'image/png', 'image/webp')),
+  bytes           integer not null check (bytes > 0 and bytes <= 20 * 1024 * 1024),
+  pages           smallint not null default 1,
+  sha256          char(64) not null,
+  upload_state    text not null default 'pending' check (upload_state in ('pending', 'uploaded', 'failed')),
+  ocr_text_key    text,                                -- raw text in R2, not in Postgres
+  extracted       jsonb,                               -- trimmed, confirmed fields only (under 4 KB)
+  extracted_by    text check (extracted_by in ('device', 'ai', 'user')),
+  source          capture_source not null,
+  e2e_encrypted   boolean not null default false,      -- v2: client-side encrypted
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  deleted_at      timestamptz,
+  server_seq      bigint not null default nextval('public.sync_seq'),
+  updated_by      uuid,
+  check (item_id is not null or renewal_id is not null or kind = 'other')
+);
+create index documents_vault_seq on public.documents(vault_id, server_seq);
+create index documents_item      on public.documents(item_id) where deleted_at is null;
+create unique index documents_dedupe on public.documents(vault_id, sha256) where deleted_at is null;
+
+create table public.coverages (
+  id              uuid primary key default gen_random_uuid(),
+  vault_id        uuid not null references public.vaults(id),
+  item_id         uuid not null references public.items(id),
+  kind            coverage_kind not null,
+  part_name       text,                                -- for part_warranty: "Compressor"
+  provider        text,                                -- brand, retailer, insurer
+  policy_no       text,
+  starts_on       date not null,
+  ends_on         date not null,
+  terms_text      text check (char_length(terms_text) <= 8000),
+  reminder_offsets smallint[] ,                        -- days before ends_on; null = use defaults
+  remind_user_ids uuid[],                              -- null = all members with gets_reminders
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  deleted_at      timestamptz,
+  server_seq      bigint not null default nextval('public.sync_seq'),
+  updated_by      uuid,
+  check (ends_on >= starts_on),
+  check (kind <> 'part_warranty' or part_name is not null)
+);
+create index coverages_vault_seq on public.coverages(vault_id, server_seq);
+create index coverages_ends_on   on public.coverages(ends_on) where deleted_at is null;
+create index coverages_item      on public.coverages(item_id) where deleted_at is null;
+```
+
+Coverage status is computed, not stored, so it never goes stale:
+
+```sql
+create or replace function public.coverage_status(ends_on date, today date default current_date)
+returns text language sql immutable as $$
+  select case
+    when ends_on < today then 'expired'
+    when ends_on <= today + 30 then 'expiring'
+    else 'covered' end
+$$;
+```
+
+### 4.4 Renewals, service history and claims
+
+```sql
+create table public.renewals (
+  id              uuid primary key default gen_random_uuid(),
+  vault_id        uuid not null references public.vaults(id),
+  item_id         uuid references public.items(id),    -- optional link, e.g. car insurance to the car
+  kind            renewal_kind not null,
+  title           text not null check (char_length(title) between 1 and 120),
+  due_on          date not null,
+  repeat_unit     text check (repeat_unit in ('day', 'month', 'year')),
+  repeat_every    smallint check (repeat_every between 1 and 120),
+  amount_paise    bigint check (amount_paise >= 0),
+  provider        text,
+  reference_no    text,
+  last_done_on    date,
+  reminder_offsets smallint[],
+  remind_user_ids uuid[],
+  notes           text check (char_length(notes) <= 2000),
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  deleted_at      timestamptz,
+  server_seq      bigint not null default nextval('public.sync_seq'),
+  updated_by      uuid,
+  check ((repeat_unit is null) = (repeat_every is null))
+);
+create index renewals_vault_seq on public.renewals(vault_id, server_seq);
+create index renewals_due_on    on public.renewals(due_on) where deleted_at is null;
+
+alter table public.documents
+  add constraint documents_renewal_fk foreign key (renewal_id) references public.renewals(id);
+
+create table public.service_events (
+  id            uuid primary key default gen_random_uuid(),
+  vault_id      uuid not null references public.vaults(id),
+  item_id       uuid not null references public.items(id),
+  happened_on   date not null,
+  summary       text not null check (char_length(summary) between 1 and 200),
+  cost_paise    bigint check (cost_paise >= 0),
+  document_id   uuid references public.documents(id),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  deleted_at    timestamptz,
+  server_seq    bigint not null default nextval('public.sync_seq'),
+  updated_by    uuid
+);
+create index service_events_vault_seq on public.service_events(vault_id, server_seq);
+
+create table public.claims (
+  id            uuid primary key default gen_random_uuid(),
+  vault_id      uuid not null references public.vaults(id),
+  item_id       uuid not null references public.items(id),
+  coverage_id   uuid references public.coverages(id),
+  status        claim_status not null default 'open',
+  fault_text    text check (char_length(fault_text) <= 2000),
+  ticket_no     text,
+  kit_file_key  text,                                  -- generated claim kit PDF in R2
+  opened_on     date not null default current_date,
+  closed_on     date,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  deleted_at    timestamptz,
+  server_seq    bigint not null default nextval('public.sync_seq'),
+  updated_by    uuid
+);
+create index claims_vault_seq on public.claims(vault_id, server_seq);
+
+create table public.claim_events (
+  id          uuid primary key default gen_random_uuid(),
+  vault_id    uuid not null references public.vaults(id),
+  claim_id    uuid not null references public.claims(id),
+  status      claim_status not null,
+  channel     text check (channel in ('call', 'whatsapp', 'email', 'pdf', 'in_person')),
+  note        text check (char_length(note) <= 1000),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  deleted_at  timestamptz,
+  server_seq  bigint not null default nextval('public.sync_seq'),
+  updated_by  uuid
+);
+create index claim_events_vault_seq on public.claim_events(vault_id, server_seq);
+```
+
+### 4.5 Reminders and devices
+
+Devices schedule their own local notifications from coverages and renewals. The server keeps only **upcoming** push reminders as a backup, and deletes sent rows after 30 days.
+
+```sql
+create table public.reminders (
+  id            uuid primary key default gen_random_uuid(),
+  vault_id      uuid not null references public.vaults(id) on delete cascade,
+  user_id       uuid not null references public.profiles(id) on delete cascade,
+  coverage_id   uuid references public.coverages(id) on delete cascade,
+  renewal_id    uuid references public.renewals(id) on delete cascade,
+  fire_at       timestamptz not null,
+  channel       reminder_channel not null default 'push',
+  state         reminder_state not null default 'scheduled',
+  attempts      smallint not null default 0,
+  sent_at       timestamptz,
+  created_at    timestamptz not null default now(),
+  check ((coverage_id is null) <> (renewal_id is null))
+);
+create index reminders_due on public.reminders(fire_at) where state = 'scheduled';
+create unique index reminders_unique on public.reminders(user_id, coalesce(coverage_id, renewal_id), fire_at, channel);
+
+create table public.devices (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references public.profiles(id) on delete cascade,
+  platform      text not null check (platform in ('android', 'ios', 'web')),
+  push_token    text unique,
+  app_version   text,
+  locale        text,
+  last_seen_at  timestamptz not null default now(),
+  last_pull_seq bigint not null default 0,
+  created_at    timestamptz not null default now()
+);
+create index devices_user on public.devices(user_id);
+```
+
+### 4.6 Email ingestion and AI jobs (server only)
+
+```sql
+create table public.inbound_addresses (
+  user_id      uuid primary key references public.profiles(id) on delete cascade,
+  local_part   text not null unique check (local_part ~ '^[a-z0-9][a-z0-9.\-]{3,40}$'),
+  target_vault uuid not null references public.vaults(id),
+  allowed_from text[] not null default '{}',            -- verified sender addresses of the user
+  enabled      boolean not null default true,
+  created_at   timestamptz not null default now()
+);
+
+create table public.inbound_emails (
+  id             uuid primary key default gen_random_uuid(),
+  user_id        uuid not null references public.profiles(id) on delete cascade,
+  message_id     text not null,
+  from_addr      text not null,
+  subject        text,
+  received_at    timestamptz not null,
+  raw_key        text,                                 -- raw .eml in R2, deleted after 30 days
+  state          text not null default 'received' check (state in ('received', 'rejected', 'parsed', 'draft_created', 'failed')),
+  reject_reason  text,
+  draft_item_id  uuid references public.items(id),
+  created_at     timestamptz not null default now(),
+  unique (user_id, message_id)
+);
+
+create table public.ai_jobs (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references public.profiles(id) on delete cascade,
+  document_id   uuid references public.documents(id) on delete set null,
+  kind          text not null check (kind in ('extract', 'qa', 'complaint_draft')),
+  model         text not null,
+  state         job_state not null default 'queued',
+  input_tokens  integer,
+  output_tokens integer,
+  cost_micro_usd integer,
+  error         text,
+  created_at    timestamptz not null default now(),
+  finished_at   timestamptz
+);
+create index ai_jobs_user_month on public.ai_jobs(user_id, created_at);
+```
+
+### 4.7 Consent, entitlements, usage and audit
+
+```sql
+create table public.consents (
+  id           uuid primary key default gen_random_uuid(),
+  user_id      uuid not null references public.profiles(id) on delete cascade,
+  purpose      consent_purpose not null,
+  granted      boolean not null,
+  notice_version text not null,                        -- which privacy notice the user saw
+  created_at   timestamptz not null default now()      -- append-only history
+);
+create index consents_latest on public.consents(user_id, purpose, created_at desc);
+
+create table public.entitlements (
+  user_id        uuid primary key references public.profiles(id) on delete cascade,
+  plan           plan_code not null default 'free',
+  period         text check (period in ('month', 'year')),
+  source         text not null default 'revenuecat',
+  rc_app_user_id text,
+  expires_at     timestamptz,
+  family_vault_id uuid references public.vaults(id),
+  updated_at     timestamptz not null default now()
+);
+
+create table public.usage_counters (
+  user_id   uuid not null references public.profiles(id) on delete cascade,
+  month     date not null,                             -- first day of month
+  metric    text not null check (metric in ('ai_extract', 'ai_qa', 'inbound', 'storage_bytes')),
+  value     bigint not null default 0,
+  primary key (user_id, month, metric)
+);
+
+create table public.audit_log (
+  id          bigint generated always as identity primary key,
+  vault_id    uuid,
+  actor_id    uuid,
+  action      text not null,                           -- 'member.invited', 'item.shared', 'account.export'
+  target_type text,
+  target_id   uuid,
+  meta        jsonb not null default '{}'::jsonb,
+  created_at  timestamptz not null default now()
+);
+create index audit_vault on public.audit_log(vault_id, created_at desc);
+
+create table public.share_links (
+  id          uuid primary key default gen_random_uuid(),
+  vault_id    uuid not null references public.vaults(id),
+  item_id     uuid not null references public.items(id),
+  token_hash  text not null unique,
+  hide_personal boolean not null default true,
+  expires_at  timestamptz not null default now() + interval '7 days',
+  revoked_at  timestamptz,
+  created_by  uuid not null references public.profiles(id),
+  created_at  timestamptz not null default now()
+);
+```
+
+### 4.8 Reference data (read-only to users)
+
+```sql
+create table public.warranty_defaults (
+  id          serial primary key,
+  category    text not null,
+  brand       text,                                    -- null = category default
+  part_name   text,
+  months      smallint not null check (months between 1 and 240),
+  source_note text,
+  unique (category, brand, part_name)
+);
+
+create table public.service_centres (
+  id        serial primary key,
+  brand     text not null,
+  city      text,
+  phone     text,
+  whatsapp  text,
+  url       text,
+  verified_at date
+);
+create index service_centres_brand on public.service_centres(lower(brand));
+```
+
+### 4.9 Triggers
+
+```sql
+do $$
+declare t text;
+begin
+  foreach t in array array['profiles','vaults','vault_members','items','documents','coverages',
+                           'renewals','service_events','claims','claim_events']
+  loop
+    execute format('create trigger %I_touch before insert or update on public.%I
+                    for each row execute function public.touch_row()', t, t);
+  end loop;
+end $$;
+```
+
+New users get a profile and a personal vault from a trigger on `auth.users`:
+
+```sql
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v uuid;
+begin
+  insert into profiles(id, display_name, email)
+  values (new.id, coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)), new.email);
+  insert into vaults(kind, name, owner_id) values ('personal', 'My things', new.id) returning id into v;
+  insert into vault_members(vault_id, user_id, role) values (v, new.id, 'owner');
+  insert into entitlements(user_id) values (new.id);
+  return new;
+end $$;
+
+create trigger on_auth_user_created after insert on auth.users
+for each row execute function public.handle_new_user();
+```
+
+## 5. Row-level security
+
+RLS is enabled on every table in `public`. Server-only tables (`inbound_emails`, `ai_jobs`, `usage_counters`, `audit_log`, `reminders`) have no client policies; only Edge Functions using the service role can touch them.
+
+```sql
+create or replace function public.vault_role(v uuid) returns member_role
+language sql stable security definer set search_path = public as $$
+  select role from vault_members
+  where vault_id = v and user_id = auth.uid() and deleted_at is null
+$$;
+
+create or replace function public.can_read(v uuid) returns boolean
+language sql stable as $$ select public.vault_role(v) is not null $$;
+
+create or replace function public.can_write(v uuid) returns boolean
+language sql stable as $$ select public.vault_role(v) in ('owner', 'admin', 'member') $$;
+
+-- Same four policies on every vault-scoped table.
+alter table public.items enable row level security;
+create policy items_select on public.items for select using (public.can_read(vault_id));
+create policy items_insert on public.items for insert with check (public.can_write(vault_id));
+create policy items_update on public.items for update using (public.can_write(vault_id)) with check (public.can_write(vault_id));
+-- No delete policy: clients soft-delete by setting deleted_at.
+
+-- Profiles: users see themselves and co-members of their vaults.
+alter table public.profiles enable row level security;
+create policy profiles_self on public.profiles for all using (id = auth.uid()) with check (id = auth.uid());
+create policy profiles_comembers on public.profiles for select using (
+  exists (select 1 from vault_members a join vault_members b on a.vault_id = b.vault_id
+          where a.user_id = auth.uid() and b.user_id = profiles.id
+          and a.deleted_at is null and b.deleted_at is null));
+
+-- Membership changes go through Edge Functions only (invite, join, leave, change role).
+alter table public.vault_members enable row level security;
+create policy members_select on public.vault_members for select using (public.can_read(vault_id));
+
+-- Reference data: readable by any signed-in user.
+alter table public.warranty_defaults enable row level security;
+create policy wd_read on public.warranty_defaults for select to authenticated using (true);
+```
+
+RLS rules of thumb:
+
+- Every policy goes through `can_read` or `can_write`, so membership logic lives in one place.
+- `security definer` helpers set `search_path` to avoid hijacking.
+- Indexes on `vault_members(user_id)` and `(vault_id, user_id)` keep policy checks fast.
+- Tests in CI try every table as a non-member, a viewer and a member (see 05_TECH_STACK.md).
+
+## 6. Device database (SQLite)
+
+The device mirrors the synced tables with the same column names, so one set of TypeScript types (generated from Drizzle) serves both sides.
+
+| Device table | Mirrors | Notes |
+| --- | --- | --- |
+| `profiles`, `vaults`, `vault_members` | Same | Read-only on the device except own profile |
+| `items`, `documents`, `coverages`, `renewals`, `service_events`, `claims`, `claim_events` | Same | Full read and write |
+| `local_files` | Device only | `document_id`, local path, `upload_state`, retry count |
+| `outbox` | Device only | Pending changes: `id`, `table`, `row_id`, `op` (upsert or delete), `payload`, `created_at`, `attempts` |
+| `sync_state` | Device only | `last_pull_seq`, `last_push_at`, `schema_version` |
+| `scheduled_notifications` | Device only | Local notification id per coverage or renewal offset, so they can be cancelled and rescheduled |
+| `search_index` | Device only | FTS5 virtual table over item name, brand, model, serial, store and OCR text |
+
+```sql
+-- Device-side full-text search (SQLite FTS5).
+create virtual table search_index using fts5(
+  item_id unindexed, name, brand, model, serial_no, store_name, ocr_text,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+```
+
+`unicode61` handles Devanagari word boundaries well enough for Hindi item names. Searches use prefix matching (`फ्रि*`, `fri*`).
+
+## 7. Sync model
+
+1. **Push.** The device sends outbox rows in batches of up to 200, each with `base_seq` (the `server_seq` it last saw for that row). The server applies each with an upsert under RLS. If the server row has changed since (`server_seq > base_seq`), the change with the later `updated_at` (device edit time) wins at row level, and the losing version is returned to the device, which keeps it in a local conflict log for 7 days. Exceptions:
+   - `deleted_at` always wins (a delete is never undone by an older edit).
+   - Membership and role changes are server-only.
+2. **Pull.** The device asks for rows with `server_seq > last_pull_seq` across its vaults, in pages of 500, then stores the highest `server_seq` it received.
+3. **Files.** Document rows sync first with `upload_state = 'pending'`. The file uploads separately through a signed URL; then the row is updated to `uploaded`.
+
+Details of the endpoints are in 03_API_DESIGN.md.
+
+## 8. File storage layout (Cloudflare R2)
+
+| Object | Key pattern |
+| --- | --- |
+| Document file | `v/{vault_id}/d/{document_id}.{pdf|jpg|png|webp}` |
+| Thumbnail (320 px WebP) | `v/{vault_id}/t/{document_id}.webp` |
+| OCR text | `v/{vault_id}/o/{document_id}.txt` |
+| Claim kit | `v/{vault_id}/k/{claim_id}.pdf` |
+| Raw inbound email | `inbound/{user_id}/{inbound_email_id}.eml` (lifecycle delete after 30 days) |
+| Export bundle | `exports/{user_id}/{export_id}.zip` (lifecycle delete after 7 days) |
+
+- The bucket is private. Every read and write uses a signed URL valid for 10 minutes, issued by an Edge Function after an RLS check.
+- Keys contain only IDs, never names or other personal data.
+
+## 9. Retention and deletion
+
+| Data | Kept for |
+| --- | --- |
+| Soft-deleted rows | 30 days, then purged by a nightly job |
+| Files of deleted documents | Deleted from R2 in the same purge |
+| Sent reminders | 30 days |
+| Raw inbound emails | 30 days |
+| AI job records | 12 months (cost tracking), without document content |
+| Consents | Kept for as long as the account exists, plus 1 year as proof |
+| Audit log | 1 year |
+| Account deletion | All rows and files erased within 30 days; backups age out within 35 days |
+
+## 10. Backups (free tier)
+
+Supabase Free has no backups, so a scheduled job does it:
+
+- **Nightly** `pg_dump` of the `public` schema (custom format), compressed and encrypted with `age`, uploaded to a separate R2 bucket (`sambhal-backups`) with a 35-day lifecycle rule.
+- Runs in GitHub Actions on a schedule, using a read-only database role.
+- **Restore drill** once before beta exit and then every quarter, into a scratch Supabase project.
+- After moving to Supabase Pro, keep the job as a second copy.
+
+## 11. Capacity on the free tier (estimate)
+
+| Assumption | Value |
+| --- | --- |
+| Items per active user | 30 |
+| Documents | 40 |
+| Coverages | 45 |
+| Renewals | 8 |
+| Other rows (claims, events, reminders, members) | 60 |
+| Average row plus index size | About 350 bytes |
+| Database per user | About 65 KB |
+
+So 500 MB holds very roughly **6,000 to 7,000 users** before indexes and bloat are tuned. This is an estimate to check against real data during beta. The upgrade trigger (database above 400 MB) gives about 1,000 users of warning.
+
+## 12. Migrations
+
+- Migrations live in `packages/db/migrations` as plain SQL, applied with the Supabase CLI.
+- Every migration is forward-only and backward-compatible for one app version (add columns as nullable first, backfill, then tighten).
+- Device schema changes use Drizzle migrations bundled in the app, run at start-up before sync.
+- `sync_state.schema_version` blocks a device from pushing if its schema is older than the server's minimum; the app asks the user to update.
