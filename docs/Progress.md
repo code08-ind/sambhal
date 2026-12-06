@@ -23,6 +23,19 @@
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026, see Delivery plan |
 | App development | Not started (Phase 0 next) |
 
+## Pending items to watch
+
+Not blocking development, but each must be done by the time shown. Tick them off here as they close.
+
+| Item | Needed by | Phase | Where it's covered |
+| --- | --- | --- | --- |
+| [ ] Decide whether the RO purifier service counts as a "renewal" on Home | Week 6 | 2. MVP build | `Designs/README.md`, "Still to handle in code" |
+| [ ] Move the domain's DNS to Cloudflare (for bill forwarding) | Beta | 3. Closed beta | 01_PRD.md section 13 |
+| [ ] App icon and the 8 category illustrations | Play listing, beta | 3. Closed beta | 06_DESIGN_DOC.md section 10 |
+| [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
+| [ ] Native-speaker review of all Hindi strings | Before v1 | 4. v1 launch | "Handled in development" below |
+| [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
+
 ## Screens designed (about 235 in Stitch)
 
 Every screen has three versions: English light, "- Hindi" (light) and "- Dark" (English), unless noted.
