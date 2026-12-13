@@ -28,3 +28,20 @@ jobs:
         run: pnpm format:check
       - name: Lint, type-check, unit tests
         run: pnpm turbo run lint typecheck test
+
+  database:
+    name: Database (migrations, RLS tests, lint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start local Supabase (applies migrations and seed)
+        run: pnpm db:start
+      - name: pgTAP tests and schema lint
+        run: pnpm db:test

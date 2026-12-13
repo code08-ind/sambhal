@@ -676,3 +676,25 @@ So 500 MB holds very roughly **6,000 to 7,000 users** before indexes and bloat a
 - Every migration is forward-only and backward-compatible for one app version (add columns as nullable first, backfill, then tighten).
 - Device schema changes use Drizzle migrations bundled in the app, run at start-up before sync.
 - `sync_state.schema_version` blocks a device from pushing if its schema is older than the server's minimum; the app asks the user to update.
+
+### 12.1 Built in Phase 1 (13 December 2026)
+
+The schema above is in `supabase/migrations/20261213100000_schema.sql` and the security rules in `20261213100100_rls.sql`. These changes were made while building them; the SQL marks each one "Not in the doc".
+
+| Change | Why |
+| --- | --- |
+| `guard_vault_scope` trigger on every vault table | A row must be in the same vault as the rows it points to (a coverage in vault A can't point at an item in vault B), and clients can't change `vault_id`; moving goes through `item-move`, which moves the children too |
+| Profiles: `select` and `update` for yourself, not `for all` | `for all` would let a user delete their own profile row |
+| `vaults`: members can read; no client insert or update | The doc gave no vault policy; vaults are created and renamed through functions (`vault-create`) |
+| `entitlements` and `consents`: users can read their own | So the app can show the plan and consent history; writes stay server-only |
+| `service_centres`: readable by signed-in users | Same as `warranty_defaults` |
+| Privileges: everything revoked from `anon` and `authenticated`, then granted per table | Supabase grants all tables to both roles by default; now a new table is closed until a migration opens it |
+| `unique nulls not distinct` on `warranty_defaults` | Otherwise several category defaults (brand and part both null) could exist |
+| Indexes on `profiles(server_seq)` and `vault_members(vault_id, server_seq)` | For `sync-pull` |
+| `handle_new_user` names the profile `Me` when there is no name or email | `display_name` is required |
+| Functions use `set search_path = ''` | Supabase's linter asks for it |
+
+Tests: `supabase/tests` (pgTAP) checks each vault table as owner, member, viewer and non-member, plus profiles, membership, plan, server-only tables, signed-out callers and the triggers. Run them with `pnpm db:start` then `pnpm db:test`. The local stack uses ports 563xx (API on 56321, database on 56322), so it can run beside other local Supabase projects.
+
+Seed: `warranty_defaults` starts with a 12-month default for appliances, electronics, gadgets and furniture. Brand and part rows are added once checked against real warranty cards.
+

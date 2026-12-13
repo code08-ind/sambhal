@@ -8,3 +8,4 @@ allowBuilds:
   '@parcel/watcher': false # uses its prebuilt binary
   esbuild: true
   lefthook: true
+  supabase: true # downloads the Supabase CLI binary

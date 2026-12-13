@@ -14,7 +14,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "i18n:check": "node scripts/check-i18n.mjs",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "db:start": "supabase start -x realtime,storage-api,imgproxy,studio,logflare,vector,supavisor,postgres-meta",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db && supabase db lint --level warning --fail-on warning"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -23,6 +27,7 @@
     "globals": "^17.15.0",
     "lefthook": "2.3.2",
     "prettier": "3.10.2",
+    "supabase": "3.6.0",
     "tsx": "^4.23.15",
     "turbo": "2.11.14",
     "typescript": "~6.0.3",
