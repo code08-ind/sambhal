@@ -61,7 +61,8 @@ Today is **5 Dec 2026**.
 ## Open items for development
 
 - **Copy and data mismatches:** the 14 found during export were fixed in Stitch on 6 Dec 2026, and in `Design Code/` on 13 Dec 2026 (the code had been exported before the fixes). What is left is under "Still to handle in code" in `Designs/README.md`. The example data table above wins.
-- **Screens made outside Stitch (13 Dec 2026):** 8 screens and the Saved - LG code were made from Stitch's code exports and rendered locally. Add them to Stitch when it is next used, or treat `Design Code/` as the source for them.
+- **Screens made outside Stitch (13 Dec 2026):** 8 screens were made from Stitch's code exports and rendered locally; the Stitch MCP could not generate new screens, so they still need adding in Stitch. Until then `Design Code/` is their source. Every other screen in `Design Code/` matches Stitch.
+- **Stitch MCP:** configured for this project (key in `~/.claude.json`, local scope). It can read screens and replace a screen's HTML exactly (`update_screen`); generation returned "Precondition check failed" on 13 Dec 2026.
 
 - **Hindi + dark:** combine "- Hindi" strings with "- Dark" tokens; test all four combinations.
 - **Native Hindi review:** the first 13 screens used exact Hindi strings written for this project; later screens used Stitch's own Hindi from style rules and a word list. Review every string with a native speaker before release.

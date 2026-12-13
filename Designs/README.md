@@ -85,7 +85,9 @@ Fourteen data and copy mismatches found during the first export were fixed in St
 
 ## Made outside Stitch
 
-The new screens above, the Saved - LG code, and the re-rendered images listed above were made on 13 Dec 2026 from Stitch's own code exports (same Tailwind config, tokens and fonts) and rendered with headless Chromium at the sizes on this page. The re-rendered images have no Stitch link button in the corner. Stitch itself has not been updated yet: add the new screens there and change "722" to "723" on the Stitch screens that show it, or treat `Design Code/` as the source for them. "Reminder timing - LG" still has no code export (it does not show the day count).
+**Stitch updated the same day (via the Stitch MCP):** the 39 Stitch screens affected by the 723-day and solid-white fixes were updated in place with the exact HTML in `Design Code/`, and every one of the 225 Stitch screens was checked afterwards to match. The 62 repo exports that differed from Stitch were replaced with Stitch's current code (plus those fixes), which also brought in Stitch's embedded images (Review Details, Scanner), HTML bill drawings (Home - Empty, Resale handover) and Hindi product names. "Saved - LG" and "Reminder timing - LG" now have Stitch's own code exports.
+
+**Still only in the repo:** the 8 new screens. The Stitch MCP refused to generate new screens ("Precondition check failed"), so they are not in Stitch yet. Their HTML was written from Stitch's code exports (same Tailwind config, tokens and fonts) and rendered with headless Chromium at the sizes on this page; re-rendered images have no Stitch link button in the corner.
 
 ## Still to handle in code
 

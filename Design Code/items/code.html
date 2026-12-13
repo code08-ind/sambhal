@@ -3,7 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Items — Sambhal</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -141,7 +141,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
-  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface relative pb-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface relative pb-6">
 
     <!-- Header -->
     <header class="px-page-margin pt-section pb-gutter-md flex items-center justify-between gap-gutter-md">
@@ -298,8 +298,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <!-- Mini Coverage Bars (10 bars, 20px tall, 10 filled green) -->
-          <div class="flex items-end gap-0.5 shrink-0" aria-label="80% warranty remaining">
+          <!-- Mini Coverage Bars (10 bars, 20px tall, all 10 filled green) -->
+          <div class="flex items-end gap-0.5 shrink-0" aria-label="100% warranty remaining">
             <span class="w-1 h-5 rounded-full bg-covered-dot"></span>
             <span class="w-1 h-5 rounded-full bg-covered-dot"></span>
             <span class="w-1 h-5 rounded-full bg-covered-dot"></span>

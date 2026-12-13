@@ -18,7 +18,7 @@
 | Web dashboard (desktop) | Done (home page, log in, items, get the app), English / Hindi / dark |
 | Clickable prototype (3 key flows) | Done (English light), see Prototype |
 | Design images for developers | Done: `Designs/` folder, one folder per screen with English, Hindi and Dark PNGs (see `Designs/README.md`) |
-| Design code (`Design Code/`) | Synced with the PNGs on 13 Dec 2026 (it had been exported before the 6 Dec fixes); 8 missing screens and Saved - LG added |
+| Design code (`Design Code/`) | Matches Stitch exactly as of 13 Dec 2026 (checked through the Stitch MCP); plus 8 new screens that are not in Stitch yet |
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; moved one week later on 13 Dec 2026, see Delivery plan |
@@ -38,7 +38,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
 | [ ] Confirm the domain. Designs use `sambhal.in` (`bills.sambhal.in` forwarding, `privacy@sambhal.in`); the API doc still has `sambhal.yourdomain.com` | Beta | 3. Closed beta | 01_PRD.md section 13, 03_API_DESIGN.md section 9 |
 | [ ] Legal review of the privacy policy, terms and account deletion text (the web pages hold placeholder text) | Beta | 3. Closed beta | `Designs/Web - Privacy policy`, `Designs/Web - Delete account` |
-| [ ] In Stitch: add the 8 screens made on 13 Dec, change LG "722" to "723" on the remaining Stitch screens, and export the code for "Reminder timing - LG" | When Stitch is next used | Any | `Designs/README.md`, "Made outside Stitch" |
+| [ ] Add the 8 screens made on 13 Dec to Stitch (the 723 and contrast fixes and the Reminder timing - LG export are done) | When Stitch is next used | Any | `Designs/README.md`, "Made outside Stitch" |
 
 ## Screens designed (about 235 in Stitch, plus 8 made on 13 Dec 2026)
 
