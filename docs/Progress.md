@@ -198,7 +198,7 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 - [x] Jest and Vitest wired up with one sample test each; React Native Testing Library installed.
 
 **Deploy**
-- [x] `ci.yml` runs on every pull request (and push to `main`): install, i18n key check, formatting, lint, type-check, unit tests.
+- [x] `ci.yml` runs on every pull request (and push to `main`): install, i18n key check, formatting, lint, type-check, unit tests. First run green on GitHub on 13 Dec 2026.
 - [ ] `mobile-preview.yml`: merge to `main` makes an EAS internal build and an EAS Update to `staging`. *(Written; it stays off until the repository variable `EAS_PROJECT_ID` and the secret `EXPO_TOKEN` are set.)*
 
 **Exit:** a pull request runs CI green, and an internal Android build installs from EAS.
