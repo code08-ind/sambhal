@@ -1,9 +1,9 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Duplicate warning - Same file (Dark) — Sambhal</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -159,45 +159,57 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="absolute inset-0 bg-black/60"></div>
 
     <!-- Bottom Sheet -->
-    <section role="dialog" aria-modal="true" aria-labelledby="dup-same-title" class="absolute inset-x-0 bottom-0 bg-dark-card text-dark-on-card rounded-t-xl px-page-margin pt-gutter-md pb-8 flex flex-col gap-gutter-lg shadow-2xl">
+    <section role="dialog" aria-modal="true" aria-labelledby="dup-same-file-title" class="absolute inset-x-0 bottom-0 bg-dark-card text-dark-on-card rounded-t-xl px-page-margin pt-gutter-md pb-8 flex flex-col gap-gutter-lg border-t border-dark-outline">
+      <!-- Drag Handle -->
       <div class="flex justify-center">
         <span class="w-10 h-1 rounded-full bg-dark-outline" aria-hidden="true"></span>
       </div>
 
+      <!-- Green Icon & Title -->
       <div class="flex items-start gap-gutter-md">
         <span class="w-11 h-11 rounded-full bg-dark-covered-bg text-dark-on-covered-bg flex items-center justify-center shrink-0">
-          <i data-lucide="file-check-2" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          <i data-lucide="file-check" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
         </span>
-        <div class="flex flex-col gap-0.5 min-w-0">
-          <h1 id="dup-same-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-card">
-            You've already saved this bill
+        <div class="flex flex-col gap-1 min-w-0">
+          <h1 id="dup-same-file-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-card">
+            You&#39;ve already saved this bill
           </h1>
           <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
-            It's the exact same file you saved on 29 Nov, so there's nothing new to add.
+            It&#39;s the exact same file you saved on 29 Nov, so there&#39;s nothing new to add.
           </p>
         </div>
       </div>
 
-      <!-- Saved item -->
-      <div class="bg-dark-tile rounded-xl p-gutter-md border border-dark-outline flex flex-col gap-gutter-md">
-        <div class="flex items-center gap-gutter-md">
-          <span class="w-11 h-11 rounded-lg bg-dark-card text-dark-on-card flex items-center justify-center shrink-0">
-            <i data-lucide="washing-machine" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
-          </span>
-          <div class="flex-1 min-w-0 flex flex-col">
-            <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">LG Washing Machine</span>
-            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">Croma · 28 Nov 2026 · ₹32,990</span>
+      <!-- Grey Item Tile -->
+      <div class="bg-dark-tile rounded-xl p-gutter-md border border-dark-outline flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <span class="w-10 h-10 rounded-lg bg-dark-card border border-dark-outline flex items-center justify-center shrink-0">
+              <i data-lucide="washing-machine" class="w-5 h-5 text-dark-on-tile" stroke-width="1.75" aria-hidden="true"></i>
+            </span>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">
+                LG Washing Machine
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">
+                Croma · 28 Nov 2026 · ₹32,990
+              </span>
+            </div>
           </div>
-        </div>
-        <div class="flex items-center gap-gutter-sm flex-wrap">
-          <span class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-covered-bg text-dark-on-covered-bg px-gutter-sm py-gutter-xs font-label text-label-md">
-            <i data-lucide="copy-check" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
-            <span>Same file</span>
+          <span data-design-text-token="label-sm" class="inline-flex items-center px-2.5 py-1 rounded-full bg-dark-covered-bg text-dark-on-covered-bg font-label text-label-sm shrink-0">
+            Same file
           </span>
-          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">Invoice · PDF · 2 pages</span>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-dark-outline flex items-center gap-1.5 text-dark-on-surface-variant">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">
+            Invoice · PDF · 2 pages
+          </span>
         </div>
       </div>
 
+      <!-- Action Buttons & Caption -->
       <div class="flex flex-col gap-gutter-sm">
         <button type="button" class="w-full rounded-full bg-dark-primary text-dark-on-primary py-3.5 px-gutter-lg font-label text-label-md">
           Open saved item
@@ -205,11 +217,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" class="w-full rounded-full bg-dark-tile text-dark-on-tile border border-dark-outline py-3.5 px-gutter-lg font-label text-label-md">
           Discard new
         </button>
-        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-center">
-          A different bill for the same thing? Add it from the item's Documents.
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-center pt-1">
+          A different bill for the same thing? Add it from the item&#39;s Documents.
         </p>
       </div>
     </section>
 
   </div>
+
+
 </body></html>

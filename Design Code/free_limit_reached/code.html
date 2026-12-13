@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Free limit reached — Sambhal</title>
+  <title>Saved on this phone only — Sambhal</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -134,95 +134,154 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     });
   </script>
-  <style>
-    .dock-shadow { box-shadow: 0 12px 32px rgba(17, 18, 20, 0.14); }
-  </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
-  <div class="h-[844px] max-w-[390px] mx-auto bg-surface relative overflow-hidden">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface relative overflow-hidden flex flex-col justify-end">
 
-    <!-- Dimmed Items background -->
-    <div aria-hidden="true" class="opacity-45 pointer-events-none select-none">
-      <header class="px-page-margin pt-section pb-gutter-lg">
+    <!-- Dimmed Items List Backdrop -->
+    <div aria-hidden="true" class="absolute inset-0 pointer-events-none select-none">
+      <div class="px-page-margin pt-section pb-gutter-md flex items-center justify-between gap-gutter-md">
         <span class="font-headline text-headline-lg text-on-surface">Items</span>
-      </header>
-      <div class="px-page-margin flex flex-col gap-gutter-md">
-        <div class="bg-card rounded-xl p-card-pad flex items-center gap-gutter-md">
-          <span class="w-12 h-12 rounded-lg bg-expiring-bg text-on-expiring-bg flex items-center justify-center"><i data-lucide="heater" class="w-5 h-5" stroke-width="1.75"></i></span>
-          <div class="flex flex-col"><span class="font-title text-title-md text-on-card">Havells Room Heater</span><span class="font-body text-body-sm text-on-surface-variant">Croma · 4 Dec 2026</span></div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-card text-on-card">
+            <i data-lucide="search" class="w-5 h-5" stroke-width="1.75"></i>
+          </span>
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-card text-on-card">
+            <i data-lucide="plus" class="w-5 h-5" stroke-width="1.75"></i>
+          </span>
         </div>
-        <div class="bg-card rounded-xl p-card-pad flex items-center gap-gutter-md">
-          <span class="w-12 h-12 rounded-lg bg-covered-bg text-on-covered-bg flex items-center justify-center"><i data-lucide="washing-machine" class="w-5 h-5" stroke-width="1.75"></i></span>
-          <div class="flex flex-col"><span class="font-title text-title-md text-on-card">LG Washing Machine</span><span class="font-body text-body-sm text-on-surface-variant">Croma · 28 Nov 2026</span></div>
+      </div>
+
+      <div class="px-page-margin flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="bg-card rounded-full p-1 grid grid-cols-4 gap-1">
+            <span class="rounded-full bg-primary text-on-primary py-gutter-sm font-label text-label-md text-center">All</span>
+            <span class="rounded-full text-on-surface-variant py-gutter-sm font-label text-label-md text-center">Expiring</span>
+            <span class="rounded-full text-on-surface-variant py-gutter-sm font-label text-label-md text-center">Covered</span>
+            <span class="rounded-full text-on-surface-variant py-gutter-sm font-label text-label-md text-center">Expired</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm overflow-hidden">
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-card text-on-card px-gutter-md py-gutter-xs font-label text-label-md shrink-0">
+              <span>Category</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-variant" stroke-width="1.75"></i>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-card text-on-card px-gutter-md py-gutter-xs font-label text-label-md shrink-0">
+              <span>Room</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-variant" stroke-width="1.75"></i>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-card text-on-card px-gutter-md py-gutter-xs font-label text-label-md shrink-0">
+              <span>Vault: Me</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-variant" stroke-width="1.75"></i>
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-body text-body-sm text-on-surface-variant px-1">Kitchen</span>
+          <div class="bg-card text-on-card rounded-xl p-card-pad flex items-center gap-gutter-md">
+            <div class="w-14 h-14 rounded-xl bg-tile flex items-center justify-center shrink-0">
+              <i data-lucide="refrigerator" class="w-6 h-6 text-brand-end" stroke-width="1.75"></i>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <span class="font-title text-title-md text-on-card truncate">Samsung 253L Fridge</span>
+              <span class="font-body text-body-sm text-on-surface-variant tabular-nums truncate">Croma · 26 Dec 2024</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Scrim -->
-    <div class="absolute inset-0 bg-on-surface/40"></div>
+    <!-- Dark Overlay Scrim -->
+    <div aria-hidden="true" class="absolute inset-0 bg-on-surface/45 z-10"></div>
 
-    <!-- Bottom sheet -->
-    <section role="dialog" aria-modal="true" aria-labelledby="limit-title" class="absolute inset-x-0 bottom-0 bg-card text-on-card rounded-t-xl px-page-margin pt-gutter-md pb-8 flex flex-col gap-gutter-lg shadow-2xl">
-      <div class="flex justify-center">
-        <span class="w-10 h-1 rounded-full bg-outline" aria-hidden="true"></span>
-      </div>
+    <!-- White Bottom Sheet -->
+    <section role="dialog" aria-modal="true" aria-labelledby="limit-sheet-title" class="relative z-20 bg-card text-on-card rounded-t-dock px-page-margin pt-gutter-md pb-section flex flex-col gap-gutter-lg">
+      <!-- Drag Handle -->
+      <div class="w-9 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
 
-      <div class="flex items-start gap-gutter-md">
-        <span class="w-11 h-11 rounded-full bg-expiring-bg text-on-expiring-bg flex items-center justify-center shrink-0">
-          <i data-lucide="cloud-off" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
-        </span>
-        <div class="flex flex-col gap-0.5 min-w-0">
-          <h1 id="limit-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-card">
+      <!-- Amber Circle with cloud-off + Title & Description -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="w-12 h-12 rounded-full bg-expiring-bg text-on-expiring-bg flex items-center justify-center shrink-0">
+          <i data-lucide="cloud-off" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 id="limit-sheet-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-card text-balance">
             Saved on this phone only
           </h1>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
-            The Free plan backs up 100 items. This is item 101, so it isn't backed up yet.
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            The Free plan backs up 100 items. This is item 101, so it isn&#39;t backed up yet.
           </p>
         </div>
       </div>
 
-      <!-- The item -->
-      <div class="bg-tile rounded-xl p-gutter-md border border-outline flex items-center gap-gutter-md">
-        <span class="w-11 h-11 rounded-lg bg-card text-on-card flex items-center justify-center shrink-0">
-          <i data-lucide="heater" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
-        </span>
-        <div class="flex-1 min-w-0 flex flex-col">
-          <span data-design-text-token="title-md" class="font-title text-title-md text-on-card">Havells Room Heater</span>
-          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Croma · 4 Dec 2026 · ₹3,499</span>
+      <!-- Grey Item Tile -->
+      <div data-component-id="card-tile" data-component-type="card" class="bg-tile text-on-tile rounded-xl p-gutter-lg flex items-start gap-gutter-md">
+        <div class="w-11 h-11 rounded-lg bg-card flex items-center justify-center shrink-0">
+          <i data-lucide="heater" class="w-5 h-5 text-on-card" stroke-width="1.75" aria-hidden="true"></i>
         </div>
-        <span class="inline-flex items-center gap-gutter-xs rounded-full bg-expiring-bg text-on-expiring-bg px-gutter-sm py-gutter-xs font-label text-label-md shrink-0">
-          <span class="w-1.5 h-1.5 rounded-full bg-expiring-dot" aria-hidden="true"></span>
-          <span>Not backed up</span>
-        </span>
+        <div class="flex-1 min-w-0 flex flex-col gap-1">
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-tile">
+            Havells Room Heater
+          </p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+            Croma · 4 Dec 2026 · ₹3,499
+          </p>
+          <div class="pt-1">
+            <span data-component-id="chip-expiring" data-component-type="chip" data-component-variant="action" class="inline-flex items-center gap-gutter-xs rounded-full bg-expiring-bg text-on-expiring-bg px-gutter-sm py-0.5 font-label text-label-md">
+              <span class="w-1.5 h-1.5 rounded-full bg-expiring-dot shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">Not backed up</span>
+            </span>
+          </div>
+        </div>
       </div>
 
-      <ul class="flex flex-col gap-gutter-sm">
-        <li class="flex items-start gap-gutter-sm">
-          <i data-lucide="check" class="w-4 h-4 text-covered-dot shrink-0 mt-0.5" stroke-width="2.25" aria-hidden="true"></i>
-          <span data-design-text-token="body-md" class="font-body text-body-md text-on-card">Reminders still work on this phone</span>
+      <!-- Info List -->
+      <ul class="flex flex-col gap-gutter-md">
+        <li class="flex items-start gap-gutter-md">
+          <span class="w-6 h-6 rounded-full bg-covered-bg text-on-covered-bg flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-card text-pretty">
+            Reminders still work on this phone
+          </span>
         </li>
-        <li class="flex items-start gap-gutter-sm">
-          <i data-lucide="check" class="w-4 h-4 text-covered-dot shrink-0 mt-0.5" stroke-width="2.25" aria-hidden="true"></i>
-          <span data-design-text-token="body-md" class="font-body text-body-md text-on-card">It backs up as soon as you upgrade or remove an older item</span>
+        <li class="flex items-start gap-gutter-md">
+          <span class="w-6 h-6 rounded-full bg-covered-bg text-on-covered-bg flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-card text-pretty">
+            It backs up as soon as you upgrade or remove an older item
+          </span>
         </li>
-        <li class="flex items-start gap-gutter-sm">
-          <i data-lucide="info" class="w-4 h-4 text-on-surface-variant shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
-          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">If you lose this phone, items that aren't backed up are lost too</span>
+        <li class="flex items-start gap-gutter-md">
+          <span class="w-6 h-6 rounded-full bg-tile text-on-surface-variant flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="info" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            If you lose this phone, items that aren&#39;t backed up are lost too
+          </span>
         </li>
       </ul>
 
+      <!-- Buttons & Caption -->
       <div class="flex flex-col gap-gutter-sm">
-        <button type="button" class="w-full rounded-full bg-primary text-on-primary py-3.5 px-gutter-lg font-label text-label-md">
-          See plans
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="window.location.href=&#39;../paywall/Paywall.html&#39;" class="w-full min-h-[52px] rounded-full bg-primary text-on-primary font-title text-title-md flex items-center justify-center transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <span data-design-text-token="title-md">See plans</span>
         </button>
-        <button type="button" class="w-full rounded-full bg-tile text-on-tile border border-outline py-3.5 px-gutter-lg font-label text-label-md">
-          Not now
+
+        <button type="button" onclick="window.location.href=&#39;../items/Items.html&#39;" class="w-full min-h-[52px] rounded-full bg-tile text-on-tile font-title text-title-md flex items-center justify-center transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <span data-design-text-token="title-md">Not now</span>
         </button>
-        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center tabular-nums">
+
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center tabular-nums pt-0.5">
           Plus · ₹599/year · unlimited items
         </p>
       </div>
     </section>
 
   </div>
+
+
 </body></html>

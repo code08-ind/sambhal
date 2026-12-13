@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="hi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>वेब - प्राइवेसी पॉलिसी — संभाल</title>
+  <title>प्राइवेसी पॉलिसी — संभाल</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -135,118 +135,187 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     });
   </script>
   <style>
-    body, button, input, textarea, a, span, h1, h2, h3, p, label, li, th, td, select {
+    body, button, input, textarea, a, span, h1, h2, h3, p, li {
       font-family: 'Noto Sans Devanagari', sans-serif !important;
       letter-spacing: 0px !important;
     }
-    .dock-shadow { box-shadow: 0 12px 32px rgba(17, 18, 20, 0.14); }
   </style>
 </head>
 <body class="bg-surface text-on-surface antialiased">
   <div class="min-h-[1024px] w-full flex flex-col justify-between">
 
-    <!-- Top Nav (same as Web - Home page) -->
-    <header class="w-full bg-surface border-b border-outline">
+    <!-- Top Nav -->
+    <header class="w-full bg-surface/95 border-b border-outline">
       <div class="max-w-[1200px] mx-auto px-8 h-20 flex items-center justify-between gap-6">
         <a href="#" class="inline-flex items-center gap-2.5">
           <span class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center text-white">
             <i data-lucide="shield-check" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
           </span>
-          <span class="text-hi-headline-sm text-on-surface">Sambhal</span>
+          <span class="text-hi-headline-sm text-on-surface">संभाल</span>
         </a>
-        <nav aria-label="मुख्य" class="flex items-center gap-8 text-hi-body-md text-on-surface-variant">
-          <a href="#features">फ़ीचर</a>
-          <a href="#pricing">कीमत</a>
-          <a href="#help">मदद</a>
+
+        <nav aria-label="मुख्य नेविगेशन" class="flex items-center gap-8 text-hi-body-md text-on-surface-variant">
+          <a href="#features" class="hover:text-on-surface">फ़ीचर्स</a>
+          <a href="#pricing" class="hover:text-on-surface">कीमत</a>
+          <a href="#help" class="hover:text-on-surface">मदद</a>
         </nav>
+
         <div class="flex items-center gap-4">
           <div role="group" aria-label="भाषा" class="bg-card rounded-full p-1 inline-flex items-center gap-1 border border-outline">
-            <button type="button" class="rounded-full text-on-surface-variant px-2.5 py-1 text-hi-label-md">EN</button>
+            <button type="button" class="rounded-full px-2.5 py-1 text-hi-label-md text-on-surface-variant">EN</button>
             <button type="button" class="rounded-full bg-primary text-on-primary px-2.5 py-1 text-hi-label-md">हिं</button>
           </div>
           <a href="#" class="text-hi-label-md text-on-surface px-2">लॉग इन</a>
-          <a href="#" class="rounded-full bg-primary text-on-primary px-5 py-2.5 text-hi-label-md">ऐप पाएँ</a>
+          <a href="#" class="rounded-full bg-primary text-on-primary px-5 py-2.5 text-hi-label-md">ऐप डाउनलोड करें</a>
         </div>
       </div>
     </header>
 
-    <div class="max-w-[1200px] w-full mx-auto px-8 py-8 flex gap-10 flex-1">
+    <!-- Main Content -->
+    <main class="max-w-[1200px] w-full mx-auto px-8 py-8 grid grid-cols-12 gap-8 items-start flex-1">
 
-      <!-- Legal pages menu -->
-      <aside class="w-56 shrink-0">
-        <nav aria-label="क़ानूनी और मदद" class="flex flex-col gap-1 sticky top-8">
-          <a href="#" aria-current="page" class="flex items-center gap-3 rounded-lg bg-brand-tint text-on-brand-tint px-3 py-2.5 text-hi-label-md">
-            <i data-lucide="shield" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>प्राइवेसी पॉलिसी</span>
-          </a>
-          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-hi-body-md">
-            <i data-lucide="file-text" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>इस्तेमाल की शर्तें</span>
-          </a>
-          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-hi-body-md">
-            <i data-lucide="life-buoy" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>सपोर्ट</span>
-          </a>
-          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-hi-body-md">
-            <i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>अकाउंट डिलीट करें</span>
-          </a>
-        </nav>
+      <!-- Left Menu -->
+      <aside aria-label="कानूनी और सहायता" class="col-span-3 flex flex-col gap-1">
+        <a href="#" aria-current="page" class="flex items-center gap-3 rounded-lg bg-brand-tint text-on-brand-tint px-3.5 py-2.5 text-hi-label-md">
+          <span>प्राइवेसी पॉलिसी</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3.5 py-2.5 text-hi-body-md">
+          <span>उपयोग की शर्तें</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3.5 py-2.5 text-hi-body-md">
+          <span>सहायता</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3.5 py-2.5 text-hi-body-md">
+          <span>अकाउंट हटाएँ</span>
+        </a>
       </aside>
 
-      <!-- Article -->
-      <main class="flex-1 min-w-0 max-w-[760px] flex flex-col gap-6">
-        <div class="flex flex-col gap-2">
-          <h1 data-design-text-token="hi-headline-lg" class="text-hi-headline-lg text-on-surface">प्राइवेसी पॉलिसी</h1>
-          <p class="text-hi-body-md text-on-surface-variant tabular-nums">वर्ज़न 1.0 · आख़िरी बदलाव 5 दिसं 2026</p>
+      <!-- Main Column -->
+      <div class="col-span-9 flex flex-col gap-6">
+        <div class="flex flex-col gap-1">
+          <h1 data-design-text-token="hi-headline-lg" class="text-hi-headline-lg text-on-surface">
+            प्राइवेसी पॉलिसी
+          </h1>
+          <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant tabular-nums">
+            संस्करण 1.0 · अंतिम अपडेट 5 दिसं 2026
+          </p>
         </div>
 
-        <!-- In short -->
-        <section class="rounded-xl bg-brand-tint text-on-brand-tint p-6 flex flex-col gap-3">
-          <h2 class="text-hi-title-md">संक्षेप में</h2>
-          <ul class="grid grid-cols-3 gap-4 text-hi-body-md">
-            <li class="flex items-start gap-2"><i data-lucide="ban" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i><span>कोई विज्ञापन नहीं। हम आपका डेटा कभी नहीं बेचते।</span></li>
-            <li class="flex items-start gap-2"><i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i><span>AI आपके बिल तभी पढ़ेगा जब आप इसे चालू करें।</span></li>
-            <li class="flex items-start gap-2"><i data-lucide="trash-2" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i><span>अकाउंट कभी भी डिलीट करें। 30 दिन में सब मिट जाएगा।</span></li>
+        <!-- Brand-tint In short Card -->
+        <section aria-label="सारांश" class="bg-brand-tint/60 border border-covered-dot/25 rounded-xl p-6 flex flex-col gap-3">
+          <h2 data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">
+            संक्षेप में
+          </h2>
+          <ul class="flex flex-col gap-2.5">
+            <li class="flex items-center gap-2.5 text-hi-body-md text-on-card">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-on-covered-bg shrink-0" stroke-width="2" aria-hidden="true"></i>
+              <span>कोई विज्ञापन नहीं। हम आपका डेटा कभी नहीं बेचते।</span>
+            </li>
+            <li class="flex items-center gap-2.5 text-hi-body-md text-on-card">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-on-covered-bg shrink-0" stroke-width="2" aria-hidden="true"></i>
+              <span>AI आपके बिल तभी पढ़ता है जब आप इसे चालू करते हैं।</span>
+            </li>
+            <li class="flex items-center gap-2.5 text-hi-body-md text-on-card">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-on-covered-bg shrink-0" stroke-width="2" aria-hidden="true"></i>
+              <span>आप कभी भी अपना अकाउंट हटा सकते हैं। यह 30 दिनों के भीतर मिटा दिया जाता है।</span>
+            </li>
           </ul>
         </section>
 
-        <!-- Sections -->
-        <section class="bg-card rounded-xl shadow-[0_2px_8px_rgba(17,18,20,0.06)] p-6 flex flex-col gap-5 text-hi-body-md text-on-card">
-          <div class="flex flex-col gap-1.5">
-            <h2 class="text-hi-title-md">1. हम क्या रखते हैं</h2>
-            <p class="text-on-surface-variant">आपका नाम और ईमेल, और जो आप जोड़ते हैं: आइटम, बिल, वारंटी, रिन्यूअल और रिमाइंडर। फ़ाइलें एन्क्रिप्ट करके भारत में रखी जाती हैं।</p>
+        <!-- White Numbered Sections Card -->
+        <section aria-label="पॉलिसी विवरण" class="bg-card text-on-card rounded-xl border border-outline p-6 flex flex-col gap-6 divide-y divide-outline">
+          <!-- 1. What we keep -->
+          <div class="flex flex-col gap-2">
+            <h2 data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">
+              1. हम क्या रखते हैं
+            </h2>
+            <p data-design-text-token="hi-body-md" class="text-hi-body-md text-on-surface-variant">
+              हम आपके वॉल्ट में जोड़े गए बिल, वारंटी कार्ड, चीज़ों का विवरण और रिमाइंडर की तारीखें सुरक्षित रखते हैं, साथ ही साइन इन और अलर्ट के लिए आपका ईमेल रखते हैं।
+            </p>
           </div>
-          <div class="flex flex-col gap-1.5">
-            <h2 class="text-hi-title-md">2. आपकी पसंद</h2>
-            <p class="text-on-surface-variant">बिल AI से पढ़ना, ईमेल फ़ॉरवर्डिंग इनबॉक्स और इस्तेमाल के आँकड़े, हर एक का अपना स्विच सेटिंग → प्राइवेसी और सहमति में है। आप इन्हें कभी भी बंद कर सकते हैं।</p>
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <h2 class="text-hi-title-md">3. आपके अधिकार</h2>
-            <p class="text-on-surface-variant">अपना पूरा डेटा PDF और CSV में डाउनलोड करें, उसे ठीक करें, या ऐप में या इस वेबसाइट पर अकाउंट डिलीट करें। बैकअप 35 दिन में हट जाते हैं।</p>
-          </div>
-        </section>
 
-        <!-- Grievance contact -->
-        <section class="bg-card rounded-xl shadow-[0_2px_8px_rgba(17,18,20,0.06)] p-6 flex items-center justify-between gap-6">
-          <div class="flex items-center gap-4">
-            <span class="w-11 h-11 rounded-full bg-tile text-on-tile flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
-            <div class="flex flex-col">
-              <span class="text-hi-title-md text-on-card">शिकायत अधिकारी</span>
-              <span class="text-hi-body-md text-on-surface-variant">privacy@sambhal.in · हम 7 दिन में जवाब देते हैं</span>
+          <!-- 2. Your choices -->
+          <div class="pt-6 flex flex-col gap-4">
+            <h2 data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">
+              2. आपके विकल्प
+            </h2>
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-4 bg-tile rounded-xl px-4 py-3">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="hi-title-sm" class="text-hi-title-sm text-on-card">AI रीडिंग</span>
+                  <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">अपलोड किए गए बिल से स्टोर, तारीख और वारंटी अवधि निकालें</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" aria-label="AI रीडिंग" class="w-11 h-6 rounded-full bg-covered-dot p-0.5 flex items-center justify-end shrink-0">
+                  <span class="w-5 h-5 rounded-full bg-card shadow-sm"></span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 bg-tile rounded-xl px-4 py-3">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="hi-title-sm" class="text-hi-title-sm text-on-card">ईमेल फ़ॉरवर्डिंग</span>
+                  <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">आपके निजी संभाल पते पर फ़ॉरवर्ड की गई रसीदें सेव करें</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" aria-label="ईमेल फ़ॉरवर्डिंग" class="w-11 h-6 rounded-full bg-covered-dot p-0.5 flex items-center justify-end shrink-0">
+                  <span class="w-5 h-5 rounded-full bg-card shadow-sm"></span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 bg-tile rounded-xl px-4 py-3">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="hi-title-sm" class="text-hi-title-sm text-on-card">एनालिटिक्स</span>
+                  <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">गुमनाम क्रैश और परफ़ॉर्मेंस जानकारी साझा करें</span>
+                </div>
+                <button type="button" role="switch" aria-checked="false" aria-label="एनालिटिक्स" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0">
+                  <span class="w-5 h-5 rounded-full bg-card shadow-sm"></span>
+                </button>
+              </div>
             </div>
           </div>
-          <a href="#" class="rounded-full bg-card text-on-card border border-outline px-5 py-2.5 text-hi-label-md shrink-0">PDF डाउनलोड करें</a>
-        </section>
-      </main>
-    </div>
 
+          <!-- 3. Your rights -->
+          <div class="pt-6 flex flex-col gap-2">
+            <h2 data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">
+              3. आपके अधिकार
+            </h2>
+            <p data-design-text-token="hi-body-md" class="text-hi-body-md text-on-surface-variant">
+              आप अपनी चीज़ें और बिल PDF और CSV के रूप में कभी भी डाउनलोड कर सकते हैं, किसी भी विवरण को सुधार सकते हैं, या अपना अकाउंट स्थायी रूप से हटा सकते हैं। एन्क्रिप्टेड बैकअप 35 दिनों में समाप्त हो जाते हैं।
+            </p>
+          </div>
+        </section>
+
+        <!-- Grievance Officer Card -->
+        <section aria-label="शिकायत अधिकारी" class="bg-card text-on-card rounded-xl border border-outline p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center shrink-0">
+              <i data-lucide="mail" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+            </span>
+            <span data-design-text-token="hi-body-md" class="text-hi-body-md text-on-card">
+              शिकायत अधिकारी · privacy@sambhal.in · हम 7 दिनों के भीतर जवाब देते हैं
+            </span>
+          </div>
+          <button type="button" class="rounded-full bg-primary text-on-primary px-5 py-2.5 text-hi-label-md inline-flex items-center gap-2 shrink-0">
+            <i data-lucide="download" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span>PDF डाउनलोड करें</span>
+          </button>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
     <footer class="w-full border-t border-outline bg-surface">
       <div class="max-w-[1200px] mx-auto px-8 py-5 flex items-center justify-between text-hi-body-sm text-on-surface-variant">
-        <span>© 2026 Sambhal · भारत में बना</span>
+        <span>© 2026 संभाल · भारत में निर्मित</span>
         <div class="flex items-center gap-6">
-          <a href="#">प्राइवेसी पॉलिसी</a>
-          <a href="#">शर्तें</a>
-          <a href="#">सपोर्ट</a>
-          <a href="#">अकाउंट डिलीट करें</a>
+          <a href="#" class="hover:text-on-surface">प्राइवेसी पॉलिसी</a>
+          <a href="#" class="hover:text-on-surface">नियम और शर्तें</a>
+          <a href="#" class="hover:text-on-surface">सहायता</a>
+          <a href="#" class="hover:text-on-surface">अकाउंट हटाएँ</a>
         </div>
       </div>
     </footer>
+
   </div>
+
+
 </body></html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simple Mode - Help (no helper) — Sambhal</title>
+  <title>Simple Mode Help (No Helper) — Sambhal</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -139,7 +139,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
-  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface relative pb-6 flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface relative pb-6 flex flex-col justify-between">
 
     <div>
       <!-- Large Simple Header -->
@@ -151,7 +151,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Large Help Action Cards -->
         <section aria-label="Help options" class="flex flex-col gap-gutter-md">
-          <!-- 1. No helper yet: invite one (green) -->
+          <!-- 1. Ask family to help (green) -->
           <button type="button" class="w-full min-h-[72px] rounded-xl bg-gradient-to-br from-brand-start to-brand-end text-on-brand px-card-pad py-gutter-md flex items-center gap-gutter-lg text-left transition-transform duration-tap ease-tap active:scale-[0.99]">
             <div class="w-12 h-12 rounded-full bg-card flex items-center justify-center shrink-0">
               <i data-lucide="user-plus" class="w-6 h-6 text-on-covered-bg" stroke-width="1.75" aria-hidden="true"></i>
@@ -222,7 +222,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <i data-lucide="chevron-right" class="w-5 h-5 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
             </a>
 
-            <a href="#support" class="min-h-[60px] py-gutter-md flex items-center justify-between gap-gutter-md">
+            <a href="#faq-support" class="min-h-[60px] py-gutter-md flex items-center justify-between gap-gutter-md">
               <span data-design-text-token="title-md" class="font-title text-title-md text-on-card">
                 Write to Sambhal support
               </span>
@@ -236,13 +236,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Simple Mode Bottom Tab Bar: 3 tabs, Help active -->
     <div class="mt-gutter-lg px-4 z-50">
-      <nav aria-label="Simple navigation" class="w-full h-[72px] rounded-dock bg-primary dock-shadow text-on-primary px-gutter-sm grid grid-cols-3 gap-1 items-center">
-        <a href="#simple-home" class="inline-flex items-center justify-center gap-gutter-xs rounded-full py-gutter-md px-gutter-sm font-label text-label-md">
+      <nav aria-label="Simple navigation" class="w-full h-[72px] rounded-dock bg-primary text-on-primary px-gutter-sm grid grid-cols-3 gap-1 items-center dock-shadow">
+        <a href="#simple-home" class="inline-flex items-center justify-center gap-gutter-xs rounded-full text-on-primary py-gutter-md px-gutter-sm font-label text-label-md">
           <i data-lucide="home" class="w-5 h-5 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
           <span data-design-text-token="label-md">Home</span>
         </a>
 
-        <a href="#my-things" class="inline-flex items-center justify-center gap-gutter-xs rounded-full py-gutter-md px-gutter-sm font-label text-label-md">
+        <a href="#my-things" class="inline-flex items-center justify-center gap-gutter-xs rounded-full text-on-primary py-gutter-md px-gutter-sm font-label text-label-md">
           <i data-lucide="layers" class="w-5 h-5 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
           <span data-design-text-token="label-md">My things</span>
         </a>

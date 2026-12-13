@@ -87,7 +87,9 @@ Fourteen data and copy mismatches found during the first export were fixed in St
 
 **Stitch updated the same day (via the Stitch MCP):** the 39 Stitch screens affected by the 723-day and solid-white fixes were updated in place with the exact HTML in `Design Code/`, and every one of the 225 Stitch screens was checked afterwards to match. The 62 repo exports that differed from Stitch were replaced with Stitch's current code (plus those fixes), which also brought in Stitch's embedded images (Review Details, Scanner), HTML bill drawings (Home - Empty, Resale handover) and Hindi product names. "Saved - LG" and "Reminder timing - LG" now have Stitch's own code exports.
 
-**Still only in the repo:** the 8 new screens. The Stitch MCP refused to generate new screens ("Precondition check failed"), so they are not in Stitch yet. Their HTML was written from Stitch's code exports (same Tailwind config, tokens and fonts) and rendered with headless Chromium at the sizes on this page; re-rendered images have no Stitch link button in the corner.
+**The 8 new screens are in Stitch too.** They were generated in Stitch from written prompts (the MCP cannot create screens), then checked: in English and Dark, the privacy page said Sambhal keeps your phone number for sign-in (sign-in is by email only), and the Hindi version said the same; all three were fixed. On Web - Add item, the preview's coverage bars were flat dashes; all three versions now use vertical Coverage Bars. Both fixes were pushed back to Stitch. `Design Code/` now holds Stitch's versions of all 249 screens.
+
+Images re-rendered or made on 13 Dec 2026 were rendered with headless Chromium from the code at the sizes on this page; they have no Stitch link button in the corner.
 
 ## Still to handle in code
 

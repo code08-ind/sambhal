@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Family - No vault — Sambhal</title>
+  <title>Family — Sambhal</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -139,105 +139,135 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
-  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface relative pb-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface relative pb-6 flex flex-col justify-between">
 
-    <!-- Header -->
-    <header class="px-page-margin pt-section pb-gutter-lg flex items-center justify-between gap-gutter-md">
-      <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Family</h1>
-    </header>
+    <div>
+      <!-- Header (no settings button) -->
+      <header class="px-page-margin pt-section pb-gutter-lg flex items-center justify-between gap-gutter-md">
+        <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Family</h1>
+      </header>
 
-    <main class="px-page-margin flex flex-col gap-gutter-lg">
+      <main class="px-page-margin flex flex-col gap-gutter-lg">
 
-      <!-- Intro card -->
-      <section aria-labelledby="fam-empty-title" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-lg">
-        <div class="flex items-center -space-x-3" aria-hidden="true">
-          <span class="w-14 h-14 rounded-full bg-brand-tint text-on-brand-tint ring-4 ring-card flex items-center justify-center">
-            <i data-lucide="user" class="w-6 h-6" stroke-width="1.75"></i>
-          </span>
-          <span class="w-14 h-14 rounded-full bg-expiring-bg text-on-expiring-bg ring-4 ring-card flex items-center justify-center">
-            <i data-lucide="heart-handshake" class="w-6 h-6" stroke-width="1.75"></i>
-          </span>
-          <span class="w-14 h-14 rounded-full bg-covered-bg text-on-covered-bg ring-4 ring-card flex items-center justify-center">
-            <i data-lucide="users" class="w-6 h-6" stroke-width="1.75"></i>
-          </span>
-        </div>
-        <div class="flex flex-col gap-gutter-sm">
-          <h2 id="fam-empty-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-card">
-            Share bills with your family
-          </h2>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
-            One place for the fridge bill, the car insurance and Papa's phone warranty. Everyone sees what's due.
-          </p>
-        </div>
-      </section>
+        <!-- Hero Value Card -->
+        <section aria-label="Family vault introduction">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+            <!-- Three overlapping 56px circle icons -->
+            <div class="flex items-center -space-x-2">
+              <span class="w-14 h-14 rounded-full bg-brand-tint text-on-brand-tint ring-2 ring-card flex items-center justify-center shrink-0">
+                <i data-lucide="user" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+              <span class="w-14 h-14 rounded-full bg-expiring-bg text-on-expiring-bg ring-2 ring-card flex items-center justify-center shrink-0">
+                <i data-lucide="heart-handshake" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+              <span class="w-14 h-14 rounded-full bg-covered-bg text-on-covered-bg ring-2 ring-card flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+            </div>
 
-      <!-- Benefits -->
-      <section aria-label="What you get" class="bg-card text-on-card rounded-xl px-card-pad py-gutter-xs divide-y divide-outline">
-        <div class="py-gutter-md flex items-center gap-gutter-md">
-          <span class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center shrink-0">
-            <i data-lucide="bell" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
-          </span>
-          <span data-design-text-token="body-md" class="font-body text-body-md text-on-card">Choose who gets each reminder</span>
-        </div>
-        <div class="py-gutter-md flex items-center gap-gutter-md">
-          <span class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center shrink-0">
-            <i data-lucide="hand-heart" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
-          </span>
-          <span data-design-text-token="body-md" class="font-body text-body-md text-on-card">Help parents who use Simple Mode</span>
-        </div>
-        <div class="py-gutter-md flex items-center gap-gutter-md">
-          <span class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center shrink-0">
-            <i data-lucide="lock" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
-          </span>
-          <span data-design-text-token="body-md" class="font-body text-body-md text-on-card">Your own things stay private in My things</span>
-        </div>
-      </section>
+            <div class="flex flex-col gap-gutter-sm">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-card text-balance">
+                Share bills with your family
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                One place for the fridge bill, the car insurance and Papa&#39;s phone warranty. Everyone sees what&#39;s due.
+              </p>
+            </div>
+          </article>
+        </section>
 
-      <!-- Actions -->
-      <section aria-label="Start or join" class="flex flex-col gap-gutter-sm">
-        <button type="button" class="w-full rounded-full bg-primary text-on-primary py-3.5 px-gutter-lg font-label text-label-md inline-flex items-center justify-center gap-gutter-sm">
-          <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-          <span>Create a family vault</span>
-          <span class="inline-flex items-center gap-1 rounded-full bg-plus-badge text-on-plus-badge px-gutter-sm py-0.5 font-label text-label-md">
-            <i data-lucide="star" class="w-3 h-3 fill-on-plus-badge" stroke-width="1.75" aria-hidden="true"></i>
-            <span>Family</span>
-          </span>
-        </button>
-        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center tabular-nums">
-          Family plan · ₹1,099/year for up to 6 people
-        </p>
-        <button type="button" class="w-full rounded-full bg-card text-on-card border border-outline py-3.5 px-gutter-lg font-label text-label-md inline-flex items-center justify-center gap-gutter-sm mt-gutter-sm">
-          <i data-lucide="qr-code" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
-          <span>Join with an invite</span>
-        </button>
-        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center">
-          Free on every plan. Open the invite link or scan the QR code.
-        </p>
-      </section>
+        <!-- Benefits Card -->
+        <section aria-label="Family vault benefits">
+          <div class="bg-card text-on-card rounded-xl px-card-pad py-gutter-xs divide-y divide-outline">
+            <!-- Row 1 -->
+            <div class="py-gutter-md flex items-center gap-gutter-md">
+              <span class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center shrink-0">
+                <i data-lucide="bell" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-card text-pretty">
+                Choose who gets each reminder
+              </p>
+            </div>
 
-    </main>
+            <!-- Row 2 -->
+            <div class="py-gutter-md flex items-center gap-gutter-md">
+              <span class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center shrink-0">
+                <i data-lucide="hand-heart" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-card text-pretty">
+                Help parents who use Simple Mode
+              </p>
+            </div>
 
-    <!-- Floating tab bar + Add -->
+            <!-- Row 3 -->
+            <div class="py-gutter-md flex items-center gap-gutter-md">
+              <span class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center shrink-0">
+                <i data-lucide="lock" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-card text-pretty">
+                Your own things stay private in My things
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Actions -->
+        <section aria-label="Get started" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="window.location.href=&#39;../paywall/Paywall.html&#39;" class="w-full min-h-[52px] rounded-full bg-primary text-on-primary px-card-pad py-gutter-md flex items-center justify-center gap-gutter-sm transition-transform duration-tap ease-tap active:scale-[0.98]">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary">+ Create a family vault</span>
+              <span class="inline-flex items-center gap-1 rounded-full bg-plus-badge text-on-plus-badge px-gutter-sm py-0.5 font-label text-label-md shrink-0">
+                <i data-lucide="star" class="w-3 h-3 fill-on-plus-badge" stroke-width="1.75" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Family</span>
+              </span>
+            </button>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center tabular-nums">
+              Family plan · ₹1,099/year for up to 6 people
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <button type="button" onclick="window.location.href=&#39;../family-accept-invite/FamilyAcceptInvite.html&#39;" class="w-full min-h-[52px] rounded-full bg-card text-on-card border border-outline px-card-pad py-gutter-md flex items-center justify-center gap-gutter-sm transition-transform duration-tap ease-tap active:scale-[0.98]">
+              <i data-lucide="qr-code" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-card">Join with an invite</span>
+            </button>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center text-pretty">
+              Free on every plan. Open the invite link or scan the QR code.
+            </p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Floating Bottom Navigation Bar + Separate 56px Brand '+' Button -->
     <div class="mt-gutter-lg px-4 z-50 flex items-center gap-gutter-md">
-      <nav aria-label="Primary navigation" class="flex-1 h-[72px] rounded-dock bg-primary dock-shadow text-on-primary px-gutter-sm flex items-center justify-between">
-        <a href="#home" aria-label="Home" class="inline-flex items-center justify-center w-11 h-11 rounded-full">
+      <nav aria-label="Primary navigation" class="flex-1 h-[72px] rounded-dock bg-primary text-on-primary px-gutter-sm flex items-center justify-between dock-shadow">
+        <a href="../home/Home.html" aria-label="Home" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-on-primary transition-transform duration-tap ease-tap active:scale-95">
           <i data-lucide="home" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
         </a>
-        <a href="#items" aria-label="Items" class="inline-flex items-center justify-center w-11 h-11 rounded-full">
+
+        <a href="../items/Items.html" aria-label="Items" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-on-primary transition-transform duration-tap ease-tap active:scale-95">
           <i data-lucide="layers" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
         </a>
-        <a href="#calendar" aria-label="Calendar" class="inline-flex items-center justify-center w-11 h-11 rounded-full">
+
+        <a href="../calendar/Calendar.html" aria-label="Calendar" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-on-primary transition-transform duration-tap ease-tap active:scale-95">
           <i data-lucide="calendar" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
         </a>
-        <a href="#family" aria-current="page" class="inline-flex items-center gap-gutter-xs rounded-full bg-card text-on-card px-gutter-md py-gutter-sm font-label text-label-md">
+
+        <!-- Active tab: Family -->
+        <a href="../family/Family.html" aria-current="page" class="inline-flex items-center gap-gutter-xs rounded-full bg-card text-on-card px-gutter-md py-gutter-sm font-label text-label-md">
           <i data-lucide="users" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
           <span data-design-text-token="label-md">Family</span>
         </a>
       </nav>
-      <button type="button" aria-label="Add new bill or warranty" class="w-14 h-14 shrink-0 rounded-full bg-gradient-to-br from-brand-start to-brand-end text-on-brand flex items-center justify-center dock-shadow">
+
+      <button data-component-id="button-icon-brand" data-component-type="button" data-component-variant="icon" type="button" onclick="window.location.href=&#39;../add-sheet/AddSheet.html&#39;" aria-label="Add new bill or warranty" class="w-14 h-14 shrink-0 rounded-full bg-gradient-to-br from-brand-start to-brand-end text-on-brand flex items-center justify-center dock-shadow transition-transform duration-tap ease-tap active:scale-95">
         <i data-lucide="plus" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
       </button>
     </div>
 
   </div>
+
+
 </body></html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Web - Privacy policy — Sambhal</title>
+  <title>Privacy policy — Sambhal</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -134,15 +134,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     });
   </script>
-  <style>
-    .dock-shadow { box-shadow: 0 12px 32px rgba(17, 18, 20, 0.14); }
-  </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] w-full flex flex-col justify-between">
 
-    <!-- Top Nav (same as Web - Home page) -->
-    <header class="w-full bg-surface border-b border-outline">
+    <!-- Top Nav -->
+    <header class="w-full bg-surface/95 border-b border-outline">
       <div class="max-w-[1200px] mx-auto px-8 h-20 flex items-center justify-between gap-6">
         <a href="#" class="inline-flex items-center gap-2.5">
           <span class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center text-white">
@@ -150,15 +147,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </span>
           <span class="font-headline text-headline-sm text-on-surface">Sambhal</span>
         </a>
+
         <nav aria-label="Primary" class="flex items-center gap-8 text-body-md text-on-surface-variant">
-          <a href="#features">Features</a>
-          <a href="#pricing">Pricing</a>
-          <a href="#help">Help</a>
+          <a href="#features" class="hover:text-on-surface">Features</a>
+          <a href="#pricing" class="hover:text-on-surface">Pricing</a>
+          <a href="#help" class="hover:text-on-surface">Help</a>
         </nav>
+
         <div class="flex items-center gap-4">
           <div role="group" aria-label="Language" class="bg-card rounded-full p-1 inline-flex items-center gap-1 border border-outline">
             <button type="button" class="rounded-full bg-primary text-on-primary px-2.5 py-1 font-label text-label-md">EN</button>
-            <button type="button" class="rounded-full text-on-surface-variant px-2.5 py-1 font-label text-label-md">हिं</button>
+            <button type="button" class="rounded-full px-2.5 py-1 font-label text-label-md text-on-surface-variant">हिं</button>
           </div>
           <a href="#" class="font-label text-label-md text-on-surface px-2">Log in</a>
           <a href="#" class="rounded-full bg-primary text-on-primary px-5 py-2.5 font-label text-label-md">Get the app</a>
@@ -166,83 +165,151 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </header>
 
-    <div class="max-w-[1200px] w-full mx-auto px-8 py-8 flex gap-10 flex-1">
+    <!-- Main Content -->
+    <main class="max-w-[1200px] w-full mx-auto px-8 py-8 grid grid-cols-12 gap-8 items-start flex-1">
 
-      <!-- Legal pages menu -->
-      <aside class="w-56 shrink-0">
-        <nav aria-label="Legal and help" class="flex flex-col gap-1 sticky top-8">
-          <a href="#" aria-current="page" class="flex items-center gap-3 rounded-lg bg-brand-tint text-on-brand-tint px-3 py-2.5 font-label text-label-md">
-            <i data-lucide="shield" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>Privacy policy</span>
-          </a>
-          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-body-md">
-            <i data-lucide="file-text" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>Terms of use</span>
-          </a>
-          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-body-md">
-            <i data-lucide="life-buoy" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>Support</span>
-          </a>
-          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-body-md">
-            <i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>Delete account</span>
-          </a>
-        </nav>
+      <!-- Left Menu -->
+      <aside aria-label="Legal and support" class="col-span-3 flex flex-col gap-1">
+        <a href="#" aria-current="page" class="flex items-center gap-3 rounded-lg bg-brand-tint text-on-brand-tint px-3.5 py-2.5 font-label text-label-md">
+          <span>Privacy policy</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3.5 py-2.5 font-body text-body-md">
+          <span>Terms of use</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3.5 py-2.5 font-body text-body-md">
+          <span>Support</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3.5 py-2.5 font-body text-body-md">
+          <span>Delete account</span>
+        </a>
       </aside>
 
-      <!-- Article -->
-      <main class="flex-1 min-w-0 max-w-[760px] flex flex-col gap-6">
-        <div class="flex flex-col gap-2">
-          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Privacy policy</h1>
-          <p class="text-body-md text-on-surface-variant tabular-nums">Version 1.0 · Last updated 5 Dec 2026</p>
+      <!-- Main Column -->
+      <div class="col-span-9 flex flex-col gap-6">
+        <div class="flex flex-col gap-1">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+            Privacy policy
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+            Version 1.0 · Last updated 5 Dec 2026
+          </p>
         </div>
 
-        <!-- In short -->
-        <section class="rounded-xl bg-brand-tint text-on-brand-tint p-6 flex flex-col gap-3">
-          <h2 class="font-title text-title-md">In short</h2>
-          <ul class="grid grid-cols-3 gap-4 text-body-md">
-            <li class="flex items-start gap-2"><i data-lucide="ban" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i><span>No ads. We never sell your data.</span></li>
-            <li class="flex items-start gap-2"><i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i><span>AI reads your bills only if you turn it on.</span></li>
-            <li class="flex items-start gap-2"><i data-lucide="trash-2" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i><span>Delete your account any time. It's erased within 30 days.</span></li>
+        <!-- Brand-tint In short Card -->
+        <section aria-label="Summary" class="bg-brand-tint/60 border border-covered-dot/25 rounded-xl p-6 flex flex-col gap-3">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-card">
+            In short
+          </h2>
+          <ul class="flex flex-col gap-2.5">
+            <li class="flex items-center gap-2.5 text-body-md text-on-card">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-on-covered-bg shrink-0" stroke-width="2" aria-hidden="true"></i>
+              <span>No ads. We never sell your data.</span>
+            </li>
+            <li class="flex items-center gap-2.5 text-body-md text-on-card">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-on-covered-bg shrink-0" stroke-width="2" aria-hidden="true"></i>
+              <span>AI reads your bills only if you turn it on.</span>
+            </li>
+            <li class="flex items-center gap-2.5 text-body-md text-on-card">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-on-covered-bg shrink-0" stroke-width="2" aria-hidden="true"></i>
+              <span>Delete your account any time. It&#39;s erased within 30 days.</span>
+            </li>
           </ul>
         </section>
 
-        <!-- Sections -->
-        <section class="bg-card rounded-xl shadow-[0_2px_8px_rgba(17,18,20,0.06)] p-6 flex flex-col gap-5 text-body-md text-on-card">
-          <div class="flex flex-col gap-1.5">
-            <h2 class="font-title text-title-md">1. What we keep</h2>
-            <p class="text-on-surface-variant">Your name and email, and what you add: items, bills, warranties, renewals and reminders. Files are stored encrypted, in India.</p>
+        <!-- White Numbered Sections Card -->
+        <section aria-label="Policy details" class="bg-card text-on-card rounded-xl border border-outline p-6 flex flex-col gap-6 divide-y divide-outline">
+          <!-- 1. What we keep -->
+          <div class="flex flex-col gap-2">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-card">
+              1. What we keep
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              We store the bills, warranty cards, item details, and reminder dates you add to your vault, along with your account email so you can sign in and receive alerts.
+            </p>
           </div>
-          <div class="flex flex-col gap-1.5">
-            <h2 class="font-title text-title-md">2. Your choices</h2>
-            <p class="text-on-surface-variant">AI reading of bills, the email forwarding inbox and usage analytics each have their own switch in Settings → Privacy and consents. You can turn them off at any time.</p>
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <h2 class="font-title text-title-md">3. Your rights</h2>
-            <p class="text-on-surface-variant">Download all your data as PDF and CSV, correct it, or delete your account in the app or on this website. Backups age out within 35 days.</p>
-          </div>
-        </section>
 
-        <!-- Grievance contact -->
-        <section class="bg-card rounded-xl shadow-[0_2px_8px_rgba(17,18,20,0.06)] p-6 flex items-center justify-between gap-6">
-          <div class="flex items-center gap-4">
-            <span class="w-11 h-11 rounded-full bg-tile text-on-tile flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
-            <div class="flex flex-col">
-              <span class="font-title text-title-md text-on-card">Grievance officer</span>
-              <span class="text-body-md text-on-surface-variant">privacy@sambhal.in · we reply within 7 days</span>
+          <!-- 2. Your choices -->
+          <div class="pt-6 flex flex-col gap-4">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-card">
+              2. Your choices
+            </h2>
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-4 bg-tile rounded-xl px-4 py-3">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-card">AI reading</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Extract store, date, and warranty period from uploaded bills</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" aria-label="AI reading" class="w-11 h-6 rounded-full bg-covered-dot p-0.5 flex items-center justify-end shrink-0">
+                  <span class="w-5 h-5 rounded-full bg-card shadow-sm"></span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 bg-tile rounded-xl px-4 py-3">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-card">Email forwarding</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Save receipts forwarded to your personal Sambhal address</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" aria-label="Email forwarding" class="w-11 h-6 rounded-full bg-covered-dot p-0.5 flex items-center justify-end shrink-0">
+                  <span class="w-5 h-5 rounded-full bg-card shadow-sm"></span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 bg-tile rounded-xl px-4 py-3">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-card">Analytics</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Share anonymous crash and performance diagnostics</span>
+                </div>
+                <button type="button" role="switch" aria-checked="false" aria-label="Analytics" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0">
+                  <span class="w-5 h-5 rounded-full bg-card shadow-sm"></span>
+                </button>
+              </div>
             </div>
           </div>
-          <a href="#" class="rounded-full bg-card text-on-card border border-outline px-5 py-2.5 font-label text-label-md shrink-0">Download as PDF</a>
-        </section>
-      </main>
-    </div>
 
+          <!-- 3. Your rights -->
+          <div class="pt-6 flex flex-col gap-2">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-card">
+              3. Your rights
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              You can download your items and bills as PDF and CSV at any time, correct any detail, or delete your account permanently. Encrypted backups age out within 35 days.
+            </p>
+          </div>
+        </section>
+
+        <!-- Grievance Officer Card -->
+        <section aria-label="Grievance officer" class="bg-card text-on-card rounded-xl border border-outline p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center shrink-0">
+              <i data-lucide="mail" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-card">
+              Grievance officer · privacy@sambhal.in · we reply within 7 days
+            </span>
+          </div>
+          <button type="button" class="rounded-full bg-primary text-on-primary px-5 py-2.5 font-label text-label-md inline-flex items-center gap-2 shrink-0">
+            <i data-lucide="download" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span>Download as PDF</span>
+          </button>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
     <footer class="w-full border-t border-outline bg-surface">
       <div class="max-w-[1200px] mx-auto px-8 py-5 flex items-center justify-between text-body-sm text-on-surface-variant">
         <span>© 2026 Sambhal · Made in India</span>
         <div class="flex items-center gap-6">
-          <a href="#">Privacy policy</a>
-          <a href="#">Terms</a>
-          <a href="#">Support</a>
-          <a href="#">Delete account</a>
+          <a href="#" class="hover:text-on-surface">Privacy policy</a>
+          <a href="#" class="hover:text-on-surface">Terms</a>
+          <a href="#" class="hover:text-on-surface">Support</a>
+          <a href="#" class="hover:text-on-surface">Delete account</a>
         </div>
       </div>
     </footer>
+
   </div>
+
+
 </body></html>

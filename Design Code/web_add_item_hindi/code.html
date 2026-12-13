@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="hi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>वेब - आइटम जोड़ें — संभाल</title>
+  <title>चीज़ जोड़ें — संभाल वेब</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -135,147 +135,247 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     });
   </script>
   <style>
-    body, button, input, textarea, a, span, h1, h2, h3, p, label, li, th, td, select {
+    body, button, input, textarea, a, span, h1, h2, h3, p, label {
       font-family: 'Noto Sans Devanagari', sans-serif !important;
       letter-spacing: 0px !important;
     }
-    .dock-shadow { box-shadow: 0 12px 32px rgba(17, 18, 20, 0.14); }
   </style>
 </head>
 <body class="bg-surface text-on-surface antialiased">
   <div class="min-h-[1024px] w-full flex">
 
-    <!-- Left Sidebar (same as Web - Items) -->
+    <!-- Left Sidebar -->
     <aside class="w-60 bg-card border-r border-outline flex flex-col justify-between p-5 shrink-0">
       <div class="flex flex-col gap-6">
         <a href="#" class="inline-flex items-center gap-2.5 px-2 pt-1">
           <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center text-white">
             <i data-lucide="shield-check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           </span>
-          <span class="text-hi-headline-sm text-on-card">Sambhal</span>
+          <span class="text-hi-headline-sm text-on-card">संभाल</span>
         </a>
+
         <nav aria-label="साइडबार" class="flex flex-col gap-1">
-          <a href="#" aria-current="page" class="flex items-center gap-3 rounded-lg bg-brand-tint text-on-brand-tint px-3 py-2.5 text-hi-label-md">
-            <i data-lucide="package" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>आइटम</span>
+          <a href="#" class="flex items-center gap-3 rounded-lg bg-brand-tint text-on-brand-tint px-3 py-2.5 text-hi-label-md">
+            <i data-lucide="package" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span>चीज़ें</span>
           </a>
-          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-hi-body-md">
-            <i data-lucide="calendar" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>कैलेंडर</span>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3 py-2.5 text-hi-body-md">
+            <i data-lucide="calendar" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span>कैलेंडर</span>
           </a>
-          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-hi-body-md">
-            <i data-lucide="users" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>परिवार</span>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3 py-2.5 text-hi-body-md">
+            <i data-lucide="users" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span>परिवार</span>
           </a>
-          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-hi-body-md">
-            <i data-lucide="settings" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>सेटिंग</span>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant hover:bg-tile px-3 py-2.5 text-hi-body-md">
+            <i data-lucide="settings" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            <span>सेटिंग्स</span>
           </a>
         </nav>
       </div>
+
+      <!-- User Footer -->
       <div class="pt-4 border-t border-outline flex items-center gap-3 px-2">
         <span class="w-9 h-9 rounded-full bg-brand-tint text-on-brand-tint flex items-center justify-center text-hi-label-md shrink-0">AG</span>
         <div class="flex flex-col min-w-0">
-          <span class="text-hi-body-sm text-on-card truncate">अमित गर्ग</span>
-          <span class="text-[12px] text-on-surface-variant truncate">गर्ग परिवार वॉल्ट</span>
+          <span class="text-hi-body-sm font-semibold text-on-card truncate">अमित गर्ग</span>
+          <span class="text-[12px] text-on-surface-variant truncate">गर्ग फ़ैमिली वॉल्ट</span>
         </div>
       </div>
     </aside>
 
+    <!-- Main Area -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top bar -->
+
+      <!-- Top Bar -->
       <header class="h-20 bg-surface border-b border-outline px-8 flex items-center gap-4 shrink-0">
-        <a href="#" aria-label="आइटम पर वापस" class="w-10 h-10 rounded-full bg-card border border-outline flex items-center justify-center text-on-card">
-          <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
-        </a>
-        <h1 data-design-text-token="hi-headline-sm" class="text-hi-headline-sm text-on-surface">आइटम जोड़ें</h1>
+        <button type="button" aria-label="चीज़ों पर वापस जाएँ" class="w-10 h-10 rounded-full bg-card border border-outline flex items-center justify-center text-on-card shrink-0">
+          <i data-lucide="arrow-left" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+        <h1 data-design-text-token="hi-headline-sm" class="text-hi-headline-sm text-on-surface">चीज़ जोड़ें</h1>
       </header>
 
-      <div class="flex-1 flex gap-8 p-8 min-w-0">
+      <!-- Form + Right Column -->
+      <main class="flex-1 p-8">
+        <div class="max-w-[1080px] grid grid-cols-12 gap-8 items-start">
 
-        <!-- Form -->
-        <main class="self-start flex-1 min-w-0 bg-card rounded-xl shadow-[0_2px_8px_rgba(17,18,20,0.06)] p-8 flex flex-col gap-6">
+          <!-- Left Form Card -->
+          <section aria-label="चीज़ का विवरण फ़ॉर्म" class="col-span-8 bg-card rounded-xl border border-outline p-7 flex flex-col gap-6">
 
-          <!-- Upload -->
-          <div class="rounded-xl border-2 border-dashed border-outline bg-tile px-6 py-5 flex items-center gap-5">
-            <span class="w-12 h-12 rounded-full bg-card text-on-card flex items-center justify-center shrink-0"><i data-lucide="file-up" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
-            <div class="flex-1 flex flex-col">
-              <span class="text-hi-title-md text-on-tile">बिल यहाँ छोड़ें, या फ़ाइल चुनें</span>
-              <span class="text-hi-body-sm text-on-surface-variant">PDF, JPG, PNG या WebP · 20 MB तक · ज़रूरी नहीं</span>
+            <!-- Dashed Drop Zone -->
+            <div class="rounded-xl border-2 border-dashed border-outline bg-tile/60 p-5 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4 min-w-0">
+                <span class="w-11 h-11 rounded-full bg-brand-tint text-on-brand-tint flex items-center justify-center shrink-0">
+                  <i data-lucide="upload" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">
+                    बिल यहाँ छोड़ें, या फ़ाइल चुनें
+                  </span>
+                  <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">
+                    PDF, JPG, PNG या WebP · 20 MB तक · वैकल्पिक
+                  </span>
+                </div>
+              </div>
+              <button type="button" class="rounded-full bg-card border border-outline px-4 py-2 text-hi-label-md text-on-card shrink-0">
+                फ़ाइल चुनें
+              </button>
             </div>
-            <span class="rounded-full bg-card text-on-card border border-outline px-4 py-2 text-hi-label-md">फ़ाइल चुनें</span>
-          </div>
 
-          <div class="grid grid-cols-2 gap-x-6 gap-y-5">
-            <label class="col-span-2 flex flex-col gap-1.5">
-              <span class="text-hi-label-md text-on-card">आइटम का नाम <span class="text-on-expired-bg">*</span></span>
-              <span class="rounded-lg bg-tile text-on-tile border-2 border-brand-text px-4 py-3 text-hi-body-md">Havells रूम हीटर</span>
-            </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-hi-label-md text-on-card">कैटेगरी</span>
-              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md flex items-center justify-between">उपकरण<i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i></span>
-            </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-hi-label-md text-on-card">कमरा</span>
-              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md flex items-center justify-between">बेडरूम<i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i></span>
-            </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-hi-label-md text-on-card">दुकान</span>
-              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md">Croma</span>
-            </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-hi-label-md text-on-card">ख़रीद की तारीख़</span>
-              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md tabular-nums flex items-center justify-between">4 दिसं 2026<i data-lucide="calendar" class="w-4 h-4 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i></span>
-            </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-hi-label-md text-on-card">कीमत</span>
-              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md tabular-nums">₹ 3,499</span>
-            </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-hi-label-md text-on-card">वॉल्ट</span>
-              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md flex items-center justify-between">मेरी चीज़ें<i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i></span>
-            </label>
-            <div class="col-span-2 flex flex-col gap-1.5">
+            <!-- Form Fields -->
+            <div class="grid grid-cols-2 gap-4">
+              <!-- Item Name (focused, green border) -->
+              <div class="col-span-2 flex flex-col gap-1.5">
+                <label for="item-name" class="text-hi-label-md text-on-card">
+                  चीज़ का नाम <span class="text-on-expired-bg">*</span>
+                </label>
+                <input id="item-name" type="text" value="Havells रूम हीटर" class="w-full rounded-xl bg-card border-2 border-covered-dot ring-2 ring-covered-bg/60 px-4 py-2.5 text-hi-body-md text-on-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+
+              <!-- Category -->
+              <div class="flex flex-col gap-1.5">
+                <label for="item-category" class="text-hi-label-md text-on-card">कैटेगरी</label>
+                <div class="relative">
+                  <input id="item-category" type="text" value="उपकरण" readonly class="w-full rounded-xl bg-tile border border-outline px-4 py-2.5 pr-10 text-hi-body-md text-on-card">
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.75" aria-hidden="true"></i>
+                </div>
+              </div>
+
+              <!-- Room -->
+              <div class="flex flex-col gap-1.5">
+                <label for="item-room" class="text-hi-label-md text-on-card">कमरा</label>
+                <div class="relative">
+                  <input id="item-room" type="text" value="बेडरूम" readonly class="w-full rounded-xl bg-tile border border-outline px-4 py-2.5 pr-10 text-hi-body-md text-on-card">
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.75" aria-hidden="true"></i>
+                </div>
+              </div>
+
+              <!-- Store -->
+              <div class="flex flex-col gap-1.5">
+                <label for="item-store" class="text-hi-label-md text-on-card">स्टोर</label>
+                <input id="item-store" type="text" value="Croma" class="w-full rounded-xl bg-tile border border-outline px-4 py-2.5 text-hi-body-md text-on-card">
+              </div>
+
+              <!-- Bought on -->
+              <div class="flex flex-col gap-1.5">
+                <label for="item-bought" class="text-hi-label-md text-on-card">खरीद की तारीख</label>
+                <div class="relative">
+                  <input id="item-bought" type="text" value="4 दिसं 2026" class="w-full rounded-xl bg-tile border border-outline px-4 py-2.5 pr-10 text-hi-body-md text-on-card tabular-nums">
+                  <i data-lucide="calendar" class="w-4 h-4 text-on-surface-variant absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.75" aria-hidden="true"></i>
+                </div>
+              </div>
+
+              <!-- Price -->
+              <div class="flex flex-col gap-1.5">
+                <label for="item-price" class="text-hi-label-md text-on-card">कीमत</label>
+                <input id="item-price" type="text" value="₹ 3,499" class="w-full rounded-xl bg-tile border border-outline px-4 py-2.5 text-hi-body-md text-on-card tabular-nums">
+              </div>
+
+              <!-- Vault -->
+              <div class="flex flex-col gap-1.5">
+                <label for="item-vault" class="text-hi-label-md text-on-card">वॉल्ट</label>
+                <div class="relative">
+                  <input id="item-vault" type="text" value="मेरी चीज़ें" readonly class="w-full rounded-xl bg-tile border border-outline px-4 py-2.5 pr-10 text-hi-body-md text-on-card">
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.75" aria-hidden="true"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Warranty Chips -->
+            <div class="flex flex-col gap-2.5">
               <span class="text-hi-label-md text-on-card">वारंटी</span>
               <div class="flex items-center gap-2">
-                <span class="rounded-full bg-card text-on-card border border-outline px-4 py-2 text-hi-label-md">1 साल</span>
-                <span class="rounded-full bg-primary text-on-primary px-4 py-2 text-hi-label-md">2 साल</span>
-                <span class="rounded-full bg-card text-on-card border border-outline px-4 py-2 text-hi-label-md">अपने हिसाब से</span>
-                <span class="text-hi-body-sm text-on-surface-variant ml-2 tabular-nums">3 दिसं 2028 तक कवर</span>
+                <button type="button" class="rounded-full bg-tile border border-outline px-4 py-2 text-hi-label-md text-on-card">
+                  1 साल
+                </button>
+                <button type="button" aria-pressed="true" class="rounded-full bg-primary text-on-primary px-4 py-2 text-hi-label-md">
+                  2 साल
+                </button>
+                <button type="button" class="rounded-full bg-tile border border-outline px-4 py-2 text-hi-label-md text-on-card">
+                  कस्टम
+                </button>
               </div>
+              <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-covered-bg tabular-nums">
+                3 दिसं 2028 तक कवर्ड
+              </span>
             </div>
-          </div>
 
-          <div class="flex items-center justify-end gap-3 pt-5 border-t border-outline">
-            <a href="#" class="rounded-full bg-card text-on-card border border-outline px-6 py-3 text-hi-label-md">रद्द करें</a>
-            <button type="button" class="rounded-full bg-primary text-on-primary px-6 py-3 text-hi-label-md">आइटम सेव करें</button>
-          </div>
-        </main>
-
-        <!-- Side panel -->
-        <aside class="w-[340px] shrink-0 flex flex-col gap-4">
-          <section class="bg-card rounded-xl shadow-[0_2px_8px_rgba(17,18,20,0.06)] p-5 flex flex-col gap-4">
-            <span class="text-hi-label-md text-on-surface-variant">झलक</span>
-            <div class="flex items-center gap-3">
-              <span class="w-12 h-12 rounded-lg bg-tile flex items-center justify-center shrink-0"><i data-lucide="heater" class="w-5 h-5 text-brand-text" stroke-width="1.75" aria-hidden="true"></i></span>
-              <div class="flex-1 min-w-0 flex flex-col">
-                <span class="text-hi-title-md text-on-card">Havells रूम हीटर</span>
-                <span class="text-hi-body-sm text-on-surface-variant tabular-nums">Croma · 4 दिसं 2026</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-between">
-              <div class="flex items-end gap-1" aria-label="वारंटी: 2 साल बाकी">
-                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
-              </div>
-              <span class="inline-flex items-center gap-1 rounded-full bg-covered-bg text-on-covered-bg px-2.5 py-0.5 text-hi-label-md tabular-nums">729 दिन बाकी</span>
+            <!-- Footer Buttons -->
+            <div class="pt-4 border-t border-outline flex items-center justify-end gap-3">
+              <button type="button" class="rounded-full bg-tile text-on-tile border border-outline px-5 py-2.5 text-hi-label-md">
+                रद्द करें
+              </button>
+              <button type="button" class="rounded-full bg-primary text-on-primary px-6 py-2.5 text-hi-label-md">
+                चीज़ सेव करें
+              </button>
             </div>
           </section>
 
-          <section class="rounded-xl bg-brand-tint text-on-brand-tint p-5 flex flex-col gap-3">
-            <div class="flex items-center gap-2">
-              <i data-lucide="smartphone" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
-              <span class="text-hi-title-md">रिमाइंडर आपके फ़ोन पर हैं</span>
+          <!-- Right Column -->
+          <aside aria-label="पूर्वावलोकन और रिमाइंडर" class="col-span-4 flex flex-col gap-5">
+            <!-- Preview Card -->
+            <div class="bg-card rounded-xl border border-outline p-5 flex flex-col gap-4">
+              <span data-design-text-token="hi-label-md" class="text-hi-label-md text-on-surface-variant">पूर्वावलोकन</span>
+
+              <div class="flex items-start gap-3">
+                <span class="w-11 h-11 rounded-lg bg-tile flex items-center justify-center shrink-0">
+                  <i data-lucide="flame" class="w-5 h-5 text-on-covered-bg" stroke-width="1.75" aria-hidden="true"></i>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">
+                    Havells रूम हीटर
+                  </span>
+                  <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant tabular-nums">
+                    Croma · 4 दिसं 2026
+                  </span>
+                </div>
+              </div>
+
+              <!-- 10 Green Coverage Bars -->
+              <div class="flex items-center gap-1" aria-label="10 में से 10 कवरेज बार">
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span data-design-text-token="hi-label-sm" class="inline-flex items-center rounded-full bg-covered-bg text-on-covered-bg px-2.5 py-1 text-hi-label-sm tabular-nums">
+                  729 दिन बाकी
+                </span>
+                <span data-design-text-token="hi-body-sm" class="text-hi-body-sm font-medium text-on-card tabular-nums">
+                  ₹ 3,499
+                </span>
+              </div>
             </div>
-            <p class="text-hi-body-md">हम वारंटी के सामान्य रिमाइंडर लगा देंगे (30, 7 और 1 दिन पहले)। इन्हें Sambhal ऐप में बदलें।</p>
-          </section>
-        </aside>
-      </div>
+
+            <!-- Brand-tint Reminders Card -->
+            <div class="bg-brand-tint/60 border border-covered-dot/25 rounded-xl p-5 flex items-start gap-3.5">
+              <span class="w-9 h-9 rounded-full bg-card text-on-covered-bg flex items-center justify-center shrink-0">
+                <i data-lucide="bell" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+              <div class="flex flex-col gap-1 min-w-0">
+                <h2 data-design-text-token="hi-title-sm" class="text-hi-title-sm text-on-card">
+                  रिमाइंडर आपके फ़ोन पर रहते हैं
+                </h2>
+                <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">
+                  हम सामान्य वारंटी रिमाइंडर सेट कर देंगे (30, 7 और 1 दिन पहले)। इन्हें संभाल ऐप में बदलें।
+                </p>
+              </div>
+            </div>
+          </aside>
+
+        </div>
+      </main>
+
     </div>
   </div>
+
+
 </body></html>

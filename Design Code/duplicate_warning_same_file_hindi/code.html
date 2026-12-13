@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="hi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>डुप्लिकेट चेतावनी - वही फ़ाइल — संभाल</title>
+  <title>Duplicate warning - Same file — संभाल</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -135,11 +135,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     });
   </script>
   <style>
-    body, button, input, textarea, a, span, h1, h2, h3, p, label, li, th, td, select {
+    body, button, input, textarea, a, span, h1, h2, h3, p {
       font-family: 'Noto Sans Devanagari', sans-serif !important;
       letter-spacing: 0px !important;
     }
-    .dock-shadow { box-shadow: 0 12px 32px rgba(17, 18, 20, 0.14); }
   </style>
 </head>
 <body class="bg-surface text-on-surface antialiased">
@@ -166,45 +165,57 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="absolute inset-0 bg-on-surface/40"></div>
 
     <!-- Bottom Sheet -->
-    <section role="dialog" aria-modal="true" aria-labelledby="dup-same-title" class="absolute inset-x-0 bottom-0 bg-card text-on-card rounded-t-xl px-page-margin pt-gutter-md pb-8 flex flex-col gap-gutter-lg shadow-2xl">
+    <section role="dialog" aria-modal="true" aria-labelledby="dup-same-file-title" class="absolute inset-x-0 bottom-0 bg-card text-on-card rounded-t-xl px-page-margin pt-gutter-md pb-8 flex flex-col gap-gutter-lg shadow-2xl">
+      <!-- Drag Handle -->
       <div class="flex justify-center">
         <span class="w-10 h-1 rounded-full bg-outline" aria-hidden="true"></span>
       </div>
 
+      <!-- Green Icon & Title -->
       <div class="flex items-start gap-gutter-md">
         <span class="w-11 h-11 rounded-full bg-covered-bg text-on-covered-bg flex items-center justify-center shrink-0">
-          <i data-lucide="file-check-2" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          <i data-lucide="file-check" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
         </span>
-        <div class="flex flex-col gap-0.5 min-w-0">
-          <h1 id="dup-same-title" data-design-text-token="hi-headline-sm" class="text-hi-headline-sm text-on-card">
-            यह बिल पहले से सेव है
+        <div class="flex flex-col gap-1 min-w-0">
+          <h1 id="dup-same-file-title" data-design-text-token="hi-headline-sm" class="text-hi-headline-sm text-on-card">
+            आप यह बिल पहले ही सेव कर चुके हैं
           </h1>
           <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant">
-            यह वही फ़ाइल है जो आपने 29 नवं को सेव की थी, इसलिए जोड़ने को कुछ नया नहीं है।
+            यह बिल्कुल वही फ़ाइल है जिसे आपने 29 नवं को सेव किया था, इसलिए जोड़ने के लिए कुछ नया नहीं है।
           </p>
         </div>
       </div>
 
-      <!-- Saved item -->
-      <div class="bg-tile rounded-xl p-gutter-md border border-outline flex flex-col gap-gutter-md">
-        <div class="flex items-center gap-gutter-md">
-          <span class="w-11 h-11 rounded-lg bg-card text-on-card flex items-center justify-center shrink-0">
-            <i data-lucide="washing-machine" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
-          </span>
-          <div class="flex-1 min-w-0 flex flex-col">
-            <span data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">LG वॉशिंग मशीन</span>
-            <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant tabular-nums">Croma · 28 नवं 2026 · ₹32,990</span>
+      <!-- Grey Item Tile -->
+      <div class="bg-tile rounded-xl p-gutter-md border border-outline flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <span class="w-10 h-10 rounded-lg bg-card border border-outline flex items-center justify-center shrink-0">
+              <i data-lucide="washing-machine" class="w-5 h-5 text-on-tile" stroke-width="1.75" aria-hidden="true"></i>
+            </span>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="hi-title-md" class="text-hi-title-md text-on-card">
+                LG वॉशिंग मशीन
+              </span>
+              <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant tabular-nums">
+                Croma · 28 नवं 2026 · ₹32,990
+              </span>
+            </div>
           </div>
-        </div>
-        <div class="flex items-center gap-gutter-sm flex-wrap">
-          <span class="inline-flex items-center gap-gutter-xs rounded-full bg-covered-bg text-on-covered-bg px-gutter-sm py-gutter-xs text-hi-label-md">
-            <i data-lucide="copy-check" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
-            <span>वही फ़ाइल</span>
+          <span data-design-text-token="hi-label-sm" class="inline-flex items-center px-2.5 py-1 rounded-full bg-covered-bg text-on-covered-bg text-hi-label-sm shrink-0">
+            वही फ़ाइल
           </span>
-          <span data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant tabular-nums">इनवॉइस · PDF · 2 पेज</span>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-outline flex items-center gap-1.5 text-on-surface-variant">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="hi-body-sm" class="text-hi-body-sm">
+            इनवॉइस · PDF · 2 पेज
+          </span>
         </div>
       </div>
 
+      <!-- Action Buttons & Caption -->
       <div class="flex flex-col gap-gutter-sm">
         <button type="button" class="w-full rounded-full bg-primary text-on-primary py-3.5 px-gutter-lg text-hi-label-md">
           सेव किया आइटम खोलें
@@ -212,11 +223,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" class="w-full rounded-full bg-tile text-on-tile border border-outline py-3.5 px-gutter-lg text-hi-label-md">
           नया हटाएँ
         </button>
-        <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant text-center">
-          उसी चीज़ का कोई दूसरा बिल है? उसे आइटम के डॉक्यूमेंट में जोड़ें।
+        <p data-design-text-token="hi-body-sm" class="text-hi-body-sm text-on-surface-variant text-center pt-1">
+          इसी चीज़ का कोई अलग बिल है? इसे आइटम के दस्तावेज़ से जोड़ें।
         </p>
       </div>
     </section>
 
   </div>
+
+
 </body></html>

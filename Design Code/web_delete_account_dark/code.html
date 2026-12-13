@@ -1,9 +1,9 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Web - Delete account (Dark) — Sambhal</title>
+  <title>Delete account (Dark) — Sambhal</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -138,7 +138,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <body class="bg-dark-surface text-dark-on-surface font-body antialiased">
   <div class="min-h-[1024px] w-full flex flex-col justify-between">
 
-    <header class="w-full bg-dark-surface border-b border-dark-outline">
+    <!-- Top Nav (signed in as amit.k@gmail.com) -->
+    <header class="w-full bg-dark-surface/95 border-b border-dark-outline">
       <div class="max-w-[1200px] mx-auto px-8 h-20 flex items-center justify-between gap-6">
         <a href="#" class="inline-flex items-center gap-2.5">
           <span class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center text-white">
@@ -146,100 +147,145 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </span>
           <span class="font-headline text-headline-sm text-dark-on-surface">Sambhal</span>
         </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-8 text-body-md text-dark-on-surface-variant">
+          <a href="#features" class="hover:text-dark-on-surface">Features</a>
+          <a href="#pricing" class="hover:text-dark-on-surface">Pricing</a>
+          <a href="#help" class="hover:text-dark-on-surface">Help</a>
+        </nav>
+
         <div class="flex items-center gap-4">
           <div role="group" aria-label="Language" class="bg-dark-card rounded-full p-1 inline-flex items-center gap-1 border border-dark-outline">
             <button type="button" class="rounded-full bg-dark-primary text-dark-on-primary px-2.5 py-1 font-label text-label-md">EN</button>
-            <button type="button" class="rounded-full text-dark-on-surface-variant px-2.5 py-1 font-label text-label-md">हिं</button>
+            <button type="button" class="rounded-full px-2.5 py-1 font-label text-label-md text-dark-on-surface-variant">हिं</button>
           </div>
-          <span class="inline-flex items-center gap-2 rounded-full bg-dark-card border border-dark-outline pl-1 pr-3 py-1">
-            <span class="w-7 h-7 rounded-full bg-dark-covered-bg text-dark-brand-text flex items-center justify-center font-label text-label-md">AG</span>
-            <span class="text-body-sm text-dark-on-surface">amit.k@gmail.com</span>
-          </span>
+          <span class="font-label text-label-md text-dark-on-surface px-2">amit.k@gmail.com</span>
+          <a href="#" class="rounded-full bg-dark-primary text-dark-on-primary px-5 py-2.5 font-label text-label-md">Get the app</a>
         </div>
       </div>
     </header>
 
-    <main class="w-full max-w-[1200px] mx-auto px-8 py-8 grid grid-cols-12 gap-8 flex-1 items-start">
+    <!-- Main Content -->
+    <main class="max-w-[1200px] w-full mx-auto px-8 py-8 grid grid-cols-12 gap-8 items-start flex-1">
 
-      <!-- Left: what happens -->
-      <section class="col-span-5 flex flex-col gap-5">
-        <span class="w-14 h-14 rounded-full bg-dark-expired-bg text-dark-on-expired-bg flex items-center justify-center">
-          <i data-lucide="trash-2" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
-        </span>
-        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Delete your Sambhal account</h1>
-        <p class="text-body-md text-dark-on-surface-variant">You can also do this in the app: Settings → Delete account. Can't log in? Email privacy@sambhal.in from your account's email address.</p>
+      <!-- Left Column -->
+      <div class="col-span-6 flex flex-col gap-6">
+        <div class="flex flex-col gap-3">
+          <span class="w-12 h-12 rounded-full bg-dark-expired-bg text-dark-on-expired-bg flex items-center justify-center shrink-0">
+            <i data-lucide="trash-2" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">
+            Delete your Sambhal account
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+            You can also do this in the app: Settings → Delete account. Can&#39;t log in? Email privacy@sambhal.in from your account&#39;s email address.
+          </p>
+        </div>
 
-        <ol class="bg-dark-card rounded-xl p-5 flex flex-col gap-4 text-body-md text-dark-on-card">
-          <li class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-dark-tile text-dark-on-tile flex items-center justify-center font-label text-label-md shrink-0 tabular-nums">1</span>
-            <span>You're signed out on every phone and computer straight away.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-dark-tile text-dark-on-tile flex items-center justify-center font-label text-label-md shrink-0 tabular-nums">2</span>
-            <span>Your items, bills, reminders and files are erased within 30 days. Backups age out within 35 days.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-dark-tile text-dark-on-tile flex items-center justify-center font-label text-label-md shrink-0 tabular-nums">3</span>
-            <span>You leave the family vaults you're in. Shared family items stay with the family.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-dark-tile text-dark-on-tile flex items-center justify-center font-label text-label-md shrink-0 tabular-nums">4</span>
-            <span>A paid plan isn't cancelled for you. Cancel it in Google Play or the App Store first.</span>
-          </li>
-        </ol>
-      </section>
+        <!-- Numbered Card -->
+        <section aria-label="What happens when you delete your account" class="bg-dark-card text-dark-on-card rounded-xl border border-dark-outline p-6 flex flex-col gap-4">
+          <div class="flex items-start gap-3.5">
+            <span class="w-6 h-6 rounded-full bg-dark-tile text-dark-on-card font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">1</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">
+              You&#39;re signed out on every phone and computer straight away.
+            </p>
+          </div>
 
-      <!-- Right: confirm card -->
-      <section class="col-span-7 bg-dark-card rounded-xl p-8 flex flex-col gap-6">
-        <div class="flex items-start gap-4 rounded-xl bg-dark-expiring-bg text-dark-on-expiring-bg p-4">
-          <i data-lucide="users" class="w-5 h-5 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
-          <div class="flex flex-col gap-1">
-            <span class="font-title text-title-md">You own Garg family vault</span>
-            <span class="text-body-md">Choose a new owner first, so the family keeps its 52 shared items.</span>
-            <label class="mt-2 flex flex-col gap-1.5">
-              <span class="font-label text-label-md">New owner</span>
-              <span class="w-72 rounded-lg bg-dark-card text-dark-on-card border border-dark-outline px-4 py-2.5 text-body-md flex items-center justify-between">Rohan Garg<i data-lucide="chevron-down" class="w-4 h-4 text-dark-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i></span>
-            </label>
+          <div class="flex items-start gap-3.5">
+            <span class="w-6 h-6 rounded-full bg-dark-tile text-dark-on-card font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">2</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">
+              Your items, bills, reminders and files are erased within 30 days. Backups age out within 35 days.
+            </p>
+          </div>
+
+          <div class="flex items-start gap-3.5">
+            <span class="w-6 h-6 rounded-full bg-dark-tile text-dark-on-card font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">3</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">
+              You leave the family vaults you&#39;re in. Shared family items stay with the family.
+            </p>
+          </div>
+
+          <div class="flex items-start gap-3.5">
+            <span class="w-6 h-6 rounded-full bg-dark-tile text-dark-on-card font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">4</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">
+              A paid plan isn&#39;t cancelled for you. Cancel it in Google Play or the App Store first.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Card -->
+      <section aria-label="Confirm account deletion" class="col-span-6 bg-dark-card text-dark-on-card rounded-xl border border-dark-outline p-6 flex flex-col gap-5">
+        <!-- Amber Notice -->
+        <div class="bg-dark-expiring-bg/60 border border-dark-expiring-dot/40 rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-dark-on-expiring-bg shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-expiring-bg">
+              You own Garg family vault. Choose a new owner first, so the family keeps its 52 shared items.
+            </p>
+          </div>
+          <div class="relative">
+            <label for="new-owner" class="sr-only">New owner</label>
+            <button id="new-owner" type="button" class="w-full rounded-lg bg-dark-card border border-dark-outline px-3.5 py-2.5 flex items-center justify-between text-body-md text-dark-on-card">
+              <span>New owner: Rohan Garg</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-dark-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-4 rounded-xl bg-dark-tile p-4">
-          <div class="flex items-center gap-3">
-            <i data-lucide="download" class="w-5 h-5 text-dark-on-tile" stroke-width="1.75" aria-hidden="true"></i>
-            <span class="text-body-md text-dark-on-tile">Want a copy first? Download all your data (PDF and CSV).</span>
-          </div>
-          <a href="#" class="rounded-full bg-dark-card text-dark-on-card border border-dark-outline px-4 py-2 font-label text-label-md shrink-0">Export my data</a>
+        <!-- Grey Export Row -->
+        <div class="bg-dark-tile rounded-xl p-4 flex items-center justify-between gap-4">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-card">
+            Want a copy first? Download all your data (PDF and CSV).
+          </p>
+          <button type="button" class="rounded-full bg-dark-card border border-dark-outline px-4 py-2 font-label text-label-md text-dark-on-card shrink-0">
+            Export my data
+          </button>
         </div>
 
-        <label class="flex flex-col gap-2">
-          <span class="font-label text-label-md text-dark-on-card">Type DELETE to confirm</span>
-          <span class="rounded-lg bg-dark-tile text-dark-on-tile border-2 border-dark-brand-text px-4 py-3 text-body-md font-mono tracking-wider">DELETE</span>
+        <!-- Type DELETE to confirm -->
+        <div class="flex flex-col gap-1.5">
+          <label for="confirm-delete" class="font-label text-label-md text-dark-on-card">
+            Type DELETE to confirm
+          </label>
+          <input id="confirm-delete" type="text" value="DELETE" class="w-full rounded-xl bg-dark-tile border border-dark-outline px-4 py-2.5 font-body text-body-md font-medium text-dark-on-card">
+        </div>
+
+        <!-- Ticked Checkbox -->
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-dark-outline text-dark-primary focus:ring-dark-primary">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-card">
+            I understand this can&#39;t be undone after 30 days.
+          </span>
         </label>
 
-        <label class="flex items-start gap-3 text-body-md text-dark-on-card">
-          <span class="w-5 h-5 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i></span>
-          <span>I understand this can't be undone after 30 days.</span>
-        </label>
-
-        <div class="flex items-center justify-end gap-3 pt-2 border-t border-dark-outline">
-          <a href="#" class="rounded-full bg-dark-card text-dark-on-card border border-dark-outline px-6 py-3 font-label text-label-md">Cancel</a>
-          <button type="button" class="rounded-full bg-dark-expired-bg text-dark-on-expired-bg px-6 py-3 font-label text-label-md inline-flex items-center gap-2">
-            <i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>Delete my account
+        <!-- Action Buttons -->
+        <div class="pt-2 border-t border-dark-outline flex items-center justify-end gap-3">
+          <button type="button" class="rounded-full bg-dark-tile text-dark-on-tile border border-dark-outline px-5 py-2.5 font-label text-label-md">
+            Cancel
+          </button>
+          <button type="button" class="rounded-full bg-dark-expired-bg text-dark-on-expired-bg px-5 py-2.5 font-label text-label-md">
+            Delete my account
           </button>
         </div>
       </section>
+
     </main>
 
+    <!-- Footer -->
     <footer class="w-full border-t border-dark-outline bg-dark-surface">
       <div class="max-w-[1200px] mx-auto px-8 py-5 flex items-center justify-between text-body-sm text-dark-on-surface-variant">
         <span>© 2026 Sambhal · Made in India</span>
         <div class="flex items-center gap-6">
-          <a href="#">Privacy policy</a>
-          <a href="#">Terms</a>
-          <a href="#">Support</a>
-          <a href="#">Delete account</a>
+          <a href="#" class="hover:text-dark-on-surface">Privacy policy</a>
+          <a href="#" class="hover:text-dark-on-surface">Terms</a>
+          <a href="#" class="hover:text-dark-on-surface">Support</a>
+          <a href="#" class="hover:text-dark-on-surface">Delete account</a>
         </div>
       </div>
     </footer>
+
   </div>
+
+
 </body></html>
