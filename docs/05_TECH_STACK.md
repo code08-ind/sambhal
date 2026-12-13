@@ -126,7 +126,7 @@ sambhal/
 │  ├─ seed.sql                # seed data (warranty defaults)
 │  ├─ tests/                  # pgTAP tests
 │  ├─ functions/              # sync-push, sync-pull, files-*, ai-*, vault-*, webhook-*, cron-*
-│  └─ config.toml
+│  └─ config.jsonc           # written by the Supabase CLI (older CLIs used config.toml)
 ├─ workers/
 │  └─ email-inbound/          # Cloudflare Email Worker
 ├─ .github/workflows/
@@ -208,3 +208,23 @@ Upgrade triggers and the move to Supabase Pro are in 04_SYSTEM_DESIGN.md section
 | R2 | Supabase Storage | 1 GB free limit; egress fees |
 | Cloudflare Workers | Vercel | Vercel's free plan forbids commercial use |
 | RevenueCat | Direct store APIs | Receipt validation and subscription state are hard to get right alone |
+
+## 13. Versions in use
+
+Set up in Phase 0 on 13 December 2026. The lockfile (`pnpm-lock.yaml`) pins the exact versions.
+
+| Tool | Version | Note |
+| --- | --- | --- |
+| Node.js | 22 (`.nvmrc`) | |
+| pnpm | 11.1 (`packageManager` in `package.json`) | Install scripts allowed only for the packages in `pnpm-workspace.yaml` |
+| Turborepo | 2.11 | Tasks: `build`, `dev`, `lint`, `typecheck`, `test` |
+| TypeScript | 6.0 | 7.0 is out, but `typescript-eslint` supports up to 6.0 |
+| ESLint | 9.39 | Expo's config and `eslint-plugin-react-native-a11y` don't support ESLint 10 yet; the a11y plugin runs through `@eslint/compat` |
+| Prettier | 3.10 | |
+| lefthook | 2.3 | Pre-commit: ESLint, Prettier, i18n check |
+| Expo SDK | 58 (React Native 0.88, React 19.3) | Add Expo libraries with `pnpm exec expo install`, so versions match the SDK |
+| NativeWind | 4.2 with Tailwind CSS 3.4 | The web uses Tailwind 3.4 too, so one preset behaves the same in both |
+| Next.js | 16.5 | Phase 0 shell only; the dashboard is Phase 4 |
+| Jest | 30 with `jest-expo` 58 and React Native Testing Library 14 | App tests |
+| Vitest | 5.1 | Package tests |
+| Supabase CLI | 3.6 | Not installed in the repo yet; run with `npx supabase` |

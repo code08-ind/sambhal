@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Not started (Phase 0 next; phases run in order, no fixed dates) |
+| App development | Phase 0 code set up on 13 Dec 2026 (monorepo, tokens, i18n, Expo app, web shell, CI). Accounts and the first EAS build are left for later; Phase 1 next |
 
 ## Pending items to watch
 
@@ -36,7 +36,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
 | [ ] Native-speaker review of all Hindi strings | Before v1 | 4. v1 launch | "Handled in development" below |
 | [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
-| [ ] Confirm the domain. Designs use `sambhal.in` (`bills.sambhal.in` forwarding, `privacy@sambhal.in`); the API doc still has `sambhal.yourdomain.com` | Beta | 3. Closed beta | 01_PRD.md section 13, 03_API_DESIGN.md section 9 |
+| [ ] Confirm the domain, and with it the app ID `in.sambhal.app`. Designs use `sambhal.in` (`bills.sambhal.in` forwarding, `privacy@sambhal.in`); the API doc still has `sambhal.yourdomain.com` | Beta | 3. Closed beta | 01_PRD.md section 13, 03_API_DESIGN.md section 9 |
 | [ ] Legal review of the privacy policy, terms and account deletion text (the web pages hold placeholder text) | Beta | 3. Closed beta | `Designs/Web - Privacy policy`, `Designs/Web - Delete account` |
 
 ## Screens designed (249 in Stitch)
@@ -186,22 +186,32 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 ### Phase 0: Setup
 
 **Build and develop**
-- [ ] Create accounts: GitHub (private repo), Expo/EAS, Supabase (staging + production projects in Mumbai), Cloudflare (R2 buckets, Workers), Sentry, PostHog, RevenueCat, Google Play Console (personal). Apple Developer Program can wait until phase 4.
-- [ ] Monorepo with pnpm workspaces and Turborepo, using the layout in 05_TECH_STACK.md section 6 (`apps/mobile`, `apps/web`, `packages/shared`, `packages/tokens`, `supabase/` with `migrations/`, `seed.sql` and `tests/`, `workers/email-inbound`).
-- [ ] TypeScript strict, ESLint (with React Native accessibility plugin), Prettier, `lefthook` pre-commit.
-- [ ] `packages/tokens` from 06_DESIGN_DOC.md section 9: one Tailwind preset used by NativeWind (mobile) and Tailwind (web); light, dark and high-contrast palettes.
-- [ ] `packages/shared/i18n` with `en.json` and `hi.json` and a script that fails when a Hindi key is missing.
-- [ ] Expo app (SDK 58, Expo Router, dev build) that opens on an Android phone.
-- [ ] Secrets set up as listed in 05_TECH_STACK.md section 10; nothing secret in the repo.
+- [ ] *(Left for later, 13 Dec)* Create accounts: GitHub (private repo), Expo/EAS, Supabase (staging + production projects in Mumbai), Cloudflare (R2 buckets, Workers), Sentry, PostHog, RevenueCat, Google Play Console (personal). Apple Developer Program can wait until phase 4.
+- [x] Monorepo with pnpm workspaces and Turborepo, using the layout in 05_TECH_STACK.md section 6 (`apps/mobile`, `apps/web`, `packages/shared`, `packages/tokens`, `supabase/` with `migrations/`, `seed.sql` and `tests/`, `workers/email-inbound`).
+- [x] TypeScript strict, ESLint (with React Native accessibility plugin), Prettier, `lefthook` pre-commit.
+- [x] `packages/tokens` from 06_DESIGN_DOC.md section 9: one Tailwind preset used by NativeWind (mobile) and Tailwind (web); light, dark and high-contrast palettes.
+- [x] `packages/shared/i18n` with `en.json` and `hi.json` and a script that fails when a Hindi key is missing.
+- [ ] Expo app (SDK 58, Expo Router, dev build) that opens on an Android phone. *(App written and its Android bundle builds; `expo-doctor` passes 20/20. Opening it on a phone needs a dev build, from EAS once the account exists or locally with Android Studio.)*
+- [ ] Secrets set up as listed in 05_TECH_STACK.md section 10; nothing secret in the repo. *(Nothing secret in the repo; the secrets themselves wait for the accounts.)*
 
 **Test**
-- [ ] Jest and Vitest wired up with one sample test each; React Native Testing Library installed.
+- [x] Jest and Vitest wired up with one sample test each; React Native Testing Library installed.
 
 **Deploy**
-- [ ] `ci.yml` runs on every pull request: install, lint, type-check, unit tests, i18n key check.
-- [ ] `mobile-preview.yml`: merge to `main` makes an EAS internal build and an EAS Update to `staging`.
+- [x] `ci.yml` runs on every pull request (and push to `main`): install, i18n key check, formatting, lint, type-check, unit tests.
+- [ ] `mobile-preview.yml`: merge to `main` makes an EAS internal build and an EAS Update to `staging`. *(Written; it stays off until the repository variable `EAS_PROJECT_ID` and the secret `EXPO_TOKEN` are set.)*
 
 **Exit:** a pull request runs CI green, and an internal Android build installs from EAS.
+
+**Left for later (13 Dec):** the accounts, their secrets, and the first EAS build. To finish Phase 0 then: create the Expo account, run `eas init` in `apps/mobile`, set `EAS_PROJECT_ID` (repository variable) and `EXPO_TOKEN` (secret) in GitHub, and install the first internal build on an Android phone.
+
+**Setup choices made on 13 Dec** (latest versions that work together; see 05_TECH_STACK.md section 13):
+- TypeScript 6.0, not 7.0: `typescript-eslint` supports up to 6.0.
+- ESLint 9, not 10: Expo's lint config and the accessibility plugin don't support 10 yet.
+- Tailwind 3 in the app and on the web: NativeWind 4 (the stable release) needs Tailwind 3. Move both to Tailwind 4 with NativeWind 5.
+- App ID `in.sambhal.app` (Android package and iOS bundle ID) in `apps/mobile/app.config.ts`. It can't change after the first store upload, so confirm it with the domain.
+- Supabase's CLI now writes `supabase/config.jsonc` (not `config.toml`).
+- Dark values the Design Doc doesn't give, taken from the Stitch notes or the prototype, or chosen and contrast-checked in `packages/tokens/src/tokens.test.ts`: status chip backgrounds, brand tint `#173328`, `ink-400` = `ink-600`, `line-strong` `#8C9097`, `info-600` `#8AB4F8`.
 
 ### Phase 1: Foundations
 
@@ -320,7 +330,7 @@ Decide in step 4 (renewals): does a recurring service (for example the RO purifi
 
 ## Next steps
 
-1. Start Phase 0 (setup) of the delivery plan above.
+1. Start Phase 1 (foundations). Finish Phase 0's accounts and first EAS build when ready (see Phase 0, "Left for later").
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

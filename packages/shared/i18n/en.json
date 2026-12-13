@@ -1,0 +1,40 @@
+{
+  "app": {
+    "name": "Sambhal",
+    "tagline": "Every bill, warranty and renewal. Safely kept."
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Next",
+    "seeAll": "See all",
+    "search": "Search"
+  },
+  "tabs": {
+    "label": "Primary navigation",
+    "home": "Home",
+    "items": "Items",
+    "calendar": "Calendar",
+    "family": "Family",
+    "add": "Add new bill or warranty"
+  },
+  "welcome": {
+    "title": "Every bill, warranty and renewal. Safely kept.",
+    "body": "Add a bill in seconds. We remind you before anything expires.",
+    "benefitScan": "Scan or forward bills",
+    "benefitReminders": "Reminders before expiry",
+    "benefitFamily": "Share with family",
+    "getStarted": "Get started",
+    "haveAccount": "I already have an account",
+    "logIn": "Log in",
+    "language": "Language"
+  },
+  "status": {
+    "covered": "Covered",
+    "expiring": "Expiring",
+    "expired": "Expired",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left"
+  }
+}

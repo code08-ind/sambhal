@@ -1,0 +1,131 @@
+/* Generated from src/themes.ts by scripts/build-web-css.ts. Do not edit by hand. */
+
+:root {
+  --color-canvas: 243 243 241;
+  --color-surface: 255 255 255;
+  --color-surface-2: 247 247 245;
+  --color-line: 230 230 227;
+  --color-line-strong: 140 144 151;
+  --color-ink-900: 17 18 20;
+  --color-ink-600: 91 95 102;
+  --color-ink-400: 104 108 116;
+  --color-brand-50: 227 244 239;
+  --color-brand-600: 14 124 107;
+  --color-brand-700: 10 100 87;
+  --color-covered-50: 227 245 232;
+  --color-covered-600: 31 122 67;
+  --color-covered-dot: 46 157 87;
+  --color-expiring-50: 255 241 218;
+  --color-expiring-700: 138 83 0;
+  --color-expiring-dot: 184 117 0;
+  --color-expired-50: 253 231 229;
+  --color-expired-700: 179 38 30;
+  --color-expired-dot: 229 72 59;
+  --color-info-600: 36 87 197;
+  --color-highlight-400: 245 180 0;
+  --color-on-highlight: 17 18 20;
+  --color-primary: 17 18 20;
+  --color-on-primary: 255 255 255;
+  --color-tabbar: 17 18 20;
+  --color-on-tabbar: 255 255 255;
+  --color-tabbar-active: 255 255 255;
+  --color-on-tabbar-active: 17 18 20;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-canvas: 15 16 17;
+    --color-surface: 26 27 29;
+    --color-surface-2: 35 36 39;
+    --color-line: 46 48 51;
+    --color-line-strong: 140 144 151;
+    --color-ink-900: 242 242 240;
+    --color-ink-600: 163 166 171;
+    --color-ink-400: 163 166 171;
+    --color-brand-50: 23 51 40;
+    --color-brand-600: 61 214 174;
+    --color-brand-700: 61 214 174;
+    --color-covered-50: 36 53 44;
+    --color-covered-600: 92 203 126;
+    --color-covered-dot: 92 203 126;
+    --color-expiring-50: 58 50 36;
+    --color-expiring-700: 242 178 76;
+    --color-expiring-dot: 242 178 76;
+    --color-expired-50: 60 41 41;
+    --color-expired-700: 255 122 110;
+    --color-expired-dot: 255 122 110;
+    --color-info-600: 138 180 248;
+    --color-highlight-400: 245 180 0;
+    --color-on-highlight: 17 18 20;
+    --color-primary: 242 242 240;
+    --color-on-primary: 17 18 20;
+    --color-tabbar: 0 0 0;
+    --color-on-tabbar: 255 255 255;
+    --color-tabbar-active: 255 255 255;
+    --color-on-tabbar-active: 17 18 20;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-canvas: 15 16 17;
+  --color-surface: 26 27 29;
+  --color-surface-2: 35 36 39;
+  --color-line: 46 48 51;
+  --color-line-strong: 140 144 151;
+  --color-ink-900: 242 242 240;
+  --color-ink-600: 163 166 171;
+  --color-ink-400: 163 166 171;
+  --color-brand-50: 23 51 40;
+  --color-brand-600: 61 214 174;
+  --color-brand-700: 61 214 174;
+  --color-covered-50: 36 53 44;
+  --color-covered-600: 92 203 126;
+  --color-covered-dot: 92 203 126;
+  --color-expiring-50: 58 50 36;
+  --color-expiring-700: 242 178 76;
+  --color-expiring-dot: 242 178 76;
+  --color-expired-50: 60 41 41;
+  --color-expired-700: 255 122 110;
+  --color-expired-dot: 255 122 110;
+  --color-info-600: 138 180 248;
+  --color-highlight-400: 245 180 0;
+  --color-on-highlight: 17 18 20;
+  --color-primary: 242 242 240;
+  --color-on-primary: 17 18 20;
+  --color-tabbar: 0 0 0;
+  --color-on-tabbar: 255 255 255;
+  --color-tabbar-active: 255 255 255;
+  --color-on-tabbar-active: 17 18 20;
+}
+
+:root[data-theme="high-contrast"] {
+  --color-canvas: 243 243 241;
+  --color-surface: 255 255 255;
+  --color-surface-2: 247 247 245;
+  --color-line: 140 144 151;
+  --color-line-strong: 140 144 151;
+  --color-ink-900: 17 18 20;
+  --color-ink-600: 17 18 20;
+  --color-ink-400: 17 18 20;
+  --color-brand-50: 227 244 239;
+  --color-brand-600: 14 124 107;
+  --color-brand-700: 10 100 87;
+  --color-covered-50: 227 245 232;
+  --color-covered-600: 31 122 67;
+  --color-covered-dot: 46 157 87;
+  --color-expiring-50: 255 241 218;
+  --color-expiring-700: 138 83 0;
+  --color-expiring-dot: 184 117 0;
+  --color-expired-50: 253 231 229;
+  --color-expired-700: 179 38 30;
+  --color-expired-dot: 229 72 59;
+  --color-info-600: 36 87 197;
+  --color-highlight-400: 245 180 0;
+  --color-on-highlight: 17 18 20;
+  --color-primary: 17 18 20;
+  --color-on-primary: 255 255 255;
+  --color-tabbar: 17 18 20;
+  --color-on-tabbar: 255 255 255;
+  --color-tabbar-active: 255 255 255;
+  --color-on-tabbar-active: 17 18 20;
+}

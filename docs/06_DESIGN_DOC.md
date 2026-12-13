@@ -534,7 +534,7 @@ Every Standard feature stays reachable under "My things" → item → actions, a
 
 ## 9. Design tokens (source of truth)
 
-`packages/tokens/src/index.ts` feeds the Tailwind preset used by NativeWind (app) and Tailwind (web).
+`packages/tokens/src/tokens.ts` holds this block as written and feeds the Tailwind preset used by NativeWind (app) and Tailwind (web). `packages/tokens/src/themes.ts` builds the full light, dark and high-contrast palettes from it (adding the dark values this block doesn't list), and `tokens.test.ts` checks the section 2.5 contrast ratios.
 
 ```ts
 export const color = {

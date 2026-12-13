@@ -1,0 +1,19 @@
+{
+  "name": "@sambhal/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Code shared by the app, the web and the functions: i18n strings, dates, schemas",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./i18n": "./src/i18n.ts",
+    "./i18n/en.json": "./i18n/en.json",
+    "./i18n/hi.json": "./i18n/hi.json"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

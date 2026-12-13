@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+  - workers/*
+
+# Packages allowed to run install scripts (pnpm blocks the rest)
+allowBuilds:
+  '@parcel/watcher': false # uses its prebuilt binary
+  esbuild: true
+  lefthook: true

@@ -2,7 +2,7 @@
 
 An India-first app for bills, warranties and home admin (renewals, reminders, warranty claims), in English and Hindi. Android first, then iOS and a web dashboard.
 
-App development has not started yet. This repository holds the product docs and designs; the code will follow the layout in `docs/05_TECH_STACK.md`.
+Phase 0 (setup) is in place: a pnpm and Turborepo monorepo laid out as in `docs/05_TECH_STACK.md`, with the design tokens, English and Hindi strings, an Expo app and a web shell. The product features come next (see `docs/Progress.md`).
 
 ## Where things are
 
@@ -12,6 +12,12 @@ App development has not started yet. This repository holds the product docs and 
 | `Designs/` | Screenshots of every screen: one folder per screen with `English.png`, `Hindi.png`, `Dark.png` (read its README) |
 | `Design Code/` | HTML/Tailwind exported from Google Stitch, one folder per screen, plus the design system notes |
 | `prototype/` | Clickable prototype of the three key flows (read its README) |
+| `apps/mobile/` | Expo app (SDK 58, Expo Router, NativeWind) |
+| `apps/web/` | Next.js web app (a placeholder until Phase 4) |
+| `packages/tokens/` | Design tokens and the Tailwind preset shared by the app and the web |
+| `packages/shared/` | Code shared everywhere: `i18n/en.json` and `hi.json`, date helpers |
+| `supabase/` | Supabase project: migrations, functions, tests, seed (filled from Phase 1) |
+| `workers/email-inbound/` | Cloudflare Email Worker (Phase 3) |
 
 ## Start here
 
@@ -26,3 +32,27 @@ python3 -m http.server 8765 --directory prototype
 ```
 
 Then go to http://localhost:8765.
+
+## Develop
+
+Needs Node.js 22 and pnpm 11.
+
+```bash
+pnpm install          # also installs the git pre-commit hook
+pnpm lint             # ESLint everywhere
+pnpm typecheck        # TypeScript everywhere
+pnpm test             # Jest (app) and Vitest (packages)
+pnpm i18n:check       # fails if hi.json is missing a key from en.json
+pnpm format           # Prettier
+```
+
+Run the app on an Android phone or emulator (needs a development build, made with Android Studio or EAS):
+
+```bash
+cd apps/mobile
+pnpm android          # builds and installs the dev build, then starts Metro
+```
+
+Run the web app: `pnpm --filter @sambhal/web dev`, then go to http://localhost:3000.
+
+After changing a colour in `packages/tokens`, run `pnpm --filter @sambhal/tokens build:css` to update `web.css`.

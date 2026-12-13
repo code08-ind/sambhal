@@ -1,0 +1,46 @@
+import type { ExpoConfig } from 'expo/config';
+
+// Android package and iOS bundle ID. They cannot change after the first store upload,
+// so confirm them together with the domain (docs/Progress.md, "Confirm the domain").
+const APP_ID = 'in.sambhal.app';
+
+// Set once the EAS project exists (`eas init`); kept out of the repo until then.
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
+
+const config: ExpoConfig = {
+  name: 'Sambhal',
+  slug: 'sambhal',
+  scheme: 'sambhal',
+  version: '0.1.0',
+  orientation: 'portrait',
+  icon: './assets/icon.png',
+  userInterfaceStyle: 'automatic',
+  backgroundColor: '#F3F3F1',
+  ios: {
+    bundleIdentifier: APP_ID,
+    supportsTablet: true,
+  },
+  android: {
+    package: APP_ID,
+    adaptiveIcon: {
+      backgroundColor: '#F3F3F1',
+      foregroundImage: './assets/android-icon-foreground.png',
+      backgroundImage: './assets/android-icon-background.png',
+      monochromeImage: './assets/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+  },
+  plugins: ['expo-router', 'expo-localization', 'expo-font'],
+  experiments: {
+    typedRoutes: true,
+  },
+  runtimeVersion: { policy: 'appVersion' },
+  ...(EAS_PROJECT_ID
+    ? {
+        updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
+        extra: { eas: { projectId: EAS_PROJECT_ID } },
+      }
+    : {}),
+};
+
+export default config;

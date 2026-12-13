@@ -1,0 +1,2 @@
+-- Seed data for local development and new projects (warranty defaults by category).
+-- Filled in Phase 1 with the reference data in docs/02_DB_DESIGN.md.

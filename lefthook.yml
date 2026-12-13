@@ -1,0 +1,14 @@
+# Runs on `git commit` for the staged files (installed by `pnpm install`)
+pre-commit:
+  parallel: true
+  commands:
+    eslint:
+      glob: '*.{js,mjs,cjs,ts,tsx}'
+      # Each file uses the nearest eslint.config.mjs (apps/mobile adds the accessibility rules)
+      run: pnpm exec eslint --flag v10_config_lookup_from_file {staged_files}
+    prettier:
+      glob: '*.{js,mjs,cjs,ts,tsx,json,jsonc,css,yml,yaml}'
+      run: pnpm exec prettier --check --ignore-unknown {staged_files}
+    i18n:
+      glob: 'packages/shared/i18n/*.json'
+      run: pnpm i18n:check
