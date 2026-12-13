@@ -9,7 +9,9 @@
     "back": "वापस",
     "next": "आगे",
     "seeAll": "सभी देखें",
-    "search": "खोजें"
+    "search": "खोजें",
+    "close": "बंद करें",
+    "more": "और"
   },
   "tabs": {
     "label": "मुख्य नेविगेशन",
@@ -36,5 +38,43 @@
     "expired": "खत्म",
     "daysLeft_one": "{{count}} दिन बाकी",
     "daysLeft_other": "{{count}} दिन बाकी"
+  },
+  "home": {
+    "title": "होम",
+    "greeting": "नमस्ते, {{name}}",
+    "emptyTitle": "रिमाइंडर पाने के लिए अपना पहला बिल जोड़ें",
+    "getStarted": "शुरुआत करें"
+  },
+  "items": {
+    "title": "चीज़ें",
+    "emptyTitle": "आपके बिल और वारंटी यहाँ दिखेंगे",
+    "addFirst": "अपना पहला बिल जोड़ें"
+  },
+  "calendar": {
+    "title": "कैलेंडर",
+    "emptyTitle": "वारंटी खत्म होने और रिन्यूअल की तारीखें यहाँ दिखेंगी"
+  },
+  "family": {
+    "title": "परिवार",
+    "emptyTitle": "बिल और रिमाइंडर परिवार के साथ शेयर करें"
+  },
+  "settings": {
+    "title": "सेटिंग्स",
+    "open": "सेटिंग्स",
+    "language": "भाषा",
+    "mode": "मोड",
+    "theme": "थीम",
+    "modeStandard": "स्टैंडर्ड",
+    "modeSimple": "सिंपल",
+    "themeSystem": "सिस्टम",
+    "themeLight": "लाइट",
+    "themeDark": "डार्क",
+    "themeHighContrast": "हाई कॉन्ट्रास्ट",
+    "highContrastHint": "हाई कॉन्ट्रास्ट में आसानी से पढ़ने के लिए गहरे अक्षर और बॉर्डर होते हैं।"
+  },
+  "coverage": {
+    "a11y": "{{kind}}: {{days}} दिन बाकी, {{date}} तक, {{percent}} प्रतिशत बाकी।",
+    "a11yExpired": "{{kind}}: {{date}} को खत्म हुई।",
+    "coveredUntil": "{{date}} तक सुरक्षित"
   }
 }

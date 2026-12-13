@@ -1,7 +1,10 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import type { Language } from '@sambhal/shared/i18n';
+import { setLanguage } from '@/lib/i18n';
+import { usePrefs } from '@/prefs/store';
 
 // Phase 0 placeholder for the Welcome screen (Designs/welcome). It proves that tokens, NativeWind,
 // both languages and both themes work on a phone; the real screen is built in MVP step 1.
@@ -37,7 +40,7 @@ export function WelcomeScreen() {
                   accessibilityRole="radio"
                   accessibilityState={{ checked: selected }}
                   accessibilityLabel={lang === 'en' ? 'English' : 'हिन्दी'}
-                  onPress={() => void i18n.changeLanguage(lang)}
+                  onPress={() => setLanguage(lang)}
                   className={`min-h-11 min-w-14 items-center justify-center rounded-pill px-4 ${selected ? 'bg-primary' : ''}`}
                 >
                   <Text className={`text-label ${selected ? 'text-on-primary' : 'text-ink-600'}`}>
@@ -78,6 +81,10 @@ export function WelcomeScreen() {
 
         <Pressable
           accessibilityRole="button"
+          onPress={() => {
+            usePrefs.getState().setOnboarded();
+            router.replace('/home');
+          }}
           className="mt-8 min-h-14 items-center justify-center rounded-pill bg-primary px-6 active:opacity-90"
         >
           <Text className={`text-body-l font-semibold text-on-primary ${font}`}>

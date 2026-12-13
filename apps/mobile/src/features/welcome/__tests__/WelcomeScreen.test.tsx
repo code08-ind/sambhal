@@ -4,11 +4,15 @@ import { WelcomeScreen } from '../WelcomeScreen';
 
 describe('WelcomeScreen', () => {
   afterEach(async () => {
-    await act(() => i18n.changeLanguage('en'));
+    await act(async () => {
+      await i18n.changeLanguage('en');
+    });
   });
 
   it('shows the English strings', async () => {
-    await act(() => i18n.changeLanguage('en'));
+    await act(async () => {
+      await i18n.changeLanguage('en');
+    });
     await render(<WelcomeScreen />);
     expect(screen.getByRole('header')).toHaveTextContent(
       'Every bill, warranty and renewal. Safely kept.',
@@ -18,7 +22,9 @@ describe('WelcomeScreen', () => {
   });
 
   it('switches to Hindi from the language toggle', async () => {
-    await act(() => i18n.changeLanguage('en'));
+    await act(async () => {
+      await i18n.changeLanguage('en');
+    });
     await render(<WelcomeScreen />);
     await fireEvent.press(screen.getByRole('radio', { name: 'हिन्दी' }));
     expect(screen.getByText('शुरू करें')).toBeOnTheScreen();

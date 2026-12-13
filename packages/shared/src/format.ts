@@ -1,0 +1,37 @@
+// Dates and money as the designs show them (06_DESIGN_DOC.md section 8): "27 Nov 2028",
+// "27 नवं 2028", "₹4,82,300". Latin digits in both languages. Written by hand rather than with Intl,
+// so every phone shows the same text whatever its Intl data.
+import type { Language } from './i18n';
+
+const MONTHS: Record<Language, readonly string[]> = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  // From the Hindi designs; मई, जून, जुला, सित and अक्टू follow the same pattern
+  hi: ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नवं', 'दिसं'],
+};
+
+/** '2028-11-27' -> '27 Nov 2028' (en) or '27 नवं 2028' (hi) */
+export function formatDate(date: string, language: Language): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
+  if (!m) throw new Error(`Expected a date as YYYY-MM-DD, got "${date}"`);
+  const month = MONTHS[language][Number(m[2]) - 1];
+  if (!month) throw new Error(`Not a real month: "${date}"`);
+  return `${Number(m[3])} ${month} ${m[1]}`;
+}
+
+/** Indian digit grouping: 482300 -> '4,82,300' */
+export function groupIndian(n: number): string {
+  const s = String(Math.trunc(Math.abs(n)));
+  const last3 = s.slice(-3);
+  const rest = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+  return (n < 0 ? '-' : '') + (rest ? `${rest},${last3}` : last3);
+}
+
+/** Paise -> '₹32,990', or '₹32,990.50' when there are paise. Money is always integer paise (05_TECH_STACK.md section 7). */
+export function formatMoney(paise: number): string {
+  if (!Number.isInteger(paise)) throw new Error('Money must be whole paise');
+  const sign = paise < 0 ? '-' : '';
+  const abs = Math.abs(paise);
+  const rupees = groupIndian(Math.floor(abs / 100));
+  const p = abs % 100;
+  return `${sign}₹${rupees}${p ? `.${String(p).padStart(2, '0')}` : ''}`;
+}

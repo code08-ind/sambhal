@@ -222,8 +222,8 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 - [x] Device database: `expo-sqlite` + Drizzle schema mirroring the server tables, with FTS5 for search (02_DB_DESIGN.md section 6). *(`apps/mobile/src/db`, migrations in `apps/mobile/drizzle`; English and Hindi prefix search tested.)*
 - [x] Sync engine: outbox, `POST /sync-push`, `GET /sync-pull` with the `server_seq` cursor (02_DB_DESIGN.md section 7, 03_API_DESIGN.md section 4). *(Server: 03_API_DESIGN.md section 4.3. Phone: `apps/mobile/src/sync`. Not yet started automatically on app open, resume or every 60 seconds; that comes with sign-in.)*
 - [ ] Files: `files-upload-url`, `files-complete`, `files-download-url` Edge Functions with R2 signed URLs; upload queue on the phone.
-- [ ] UI kit in `apps/mobile/src/components`: buttons, cards, chips, list rows, coverage bar, bottom sheet, tab bar, toasts, empty states (06_DESIGN_DOC.md).
-- [ ] App shell: tab bar (Home, Items, Calendar, Family), theme switching, language switching, Sentry.
+- [ ] UI kit in `apps/mobile/src/components`: buttons, cards, chips, list rows, coverage bar, bottom sheet, tab bar, toasts, empty states (06_DESIGN_DOC.md). *(In `apps/mobile/src/ui`: text (Inter / Noto Sans Devanagari, Hindi line height, Simple Mode sizes), buttons, icon button, card, status chip, Coverage Bars, segmented control, screen header, tab bar, empty state. Still to do: list rows, bottom sheet and toasts, built with the screens that first need them in MVP steps 2 and 3.)*
+- [ ] App shell: tab bar (Home, Items, Calendar, Family), theme switching, language switching, Sentry. *(Done except Sentry, which needs the account. Theme, language and mode are in Settings, apply at once and are remembered on the phone.)*
 
 **Test**
 - [x] pgTAP tests for every table as non-member, viewer, member and owner (`supabase test db`). *(119 tests.)*

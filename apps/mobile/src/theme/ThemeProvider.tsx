@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 import { themeVars, themes, type Palette, type ThemeName } from '@sambhal/tokens';
+import { usePrefs } from '@/prefs/store';
 
 interface ThemeContextValue {
   name: ThemeName;
@@ -24,11 +25,14 @@ const themeStyles = {
 
 /**
  * Sets the token colour variables for the whole app, so `bg-surface` or `text-ink-900` resolve to the
- * right theme. Follows the phone's setting for now (FR-SET-3); the Settings choice comes in Phase 1.
+ * right theme: the Settings choice, or the phone's setting when that is "System" (FR-SET-3).
  */
 export function ThemeProvider({ name, children }: { name?: ThemeName; children: ReactNode }) {
   const scheme = useColorScheme();
-  const active: ThemeName = name ?? (scheme === 'dark' ? 'dark' : 'light');
+  const choice = usePrefs((s) => s.theme);
+  const fromChoice: ThemeName =
+    choice === 'system' ? (scheme === 'dark' ? 'dark' : 'light') : choice;
+  const active: ThemeName = name ?? fromChoice;
   const value = useMemo(() => ({ name: active, palette: themes[active] }), [active]);
 
   return (

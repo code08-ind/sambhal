@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { formatDate, formatMoney, groupIndian } from './format';
+
+describe('formatDate', () => {
+  it('writes dates as the designs do', () => {
+    expect(formatDate('2028-11-27', 'en')).toBe('27 Nov 2028');
+    expect(formatDate('2028-11-27', 'hi')).toBe('27 नवं 2028');
+    expect(formatDate('2026-12-05', 'hi')).toBe('5 दिसं 2026');
+    expect(formatDate('2026-12-05T09:30:00Z', 'en')).toBe('5 Dec 2026');
+  });
+
+  it('rejects other formats', () => {
+    expect(() => formatDate('5 Dec 2026', 'en')).toThrow();
+    expect(() => formatDate('2026-13-01', 'en')).toThrow();
+  });
+});
+
+describe('money', () => {
+  it('uses Indian grouping', () => {
+    expect(groupIndian(482300)).toBe('4,82,300');
+    expect(groupIndian(32990)).toBe('32,990');
+    expect(groupIndian(999)).toBe('999');
+    expect(groupIndian(12345678)).toBe('1,23,45,678');
+  });
+
+  it('formats paise as rupees', () => {
+    expect(formatMoney(3299000)).toBe('₹32,990');
+    expect(formatMoney(48230000)).toBe('₹4,82,300');
+    expect(formatMoney(0)).toBe('₹0');
+    expect(formatMoney(109950)).toBe('₹1,099.50');
+    expect(formatMoney(-59900)).toBe('-₹599');
+    expect(() => formatMoney(1.5)).toThrow();
+  });
+});

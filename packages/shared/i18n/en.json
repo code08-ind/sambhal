@@ -9,7 +9,9 @@
     "back": "Back",
     "next": "Next",
     "seeAll": "See all",
-    "search": "Search"
+    "search": "Search",
+    "close": "Close",
+    "more": "More"
   },
   "tabs": {
     "label": "Primary navigation",
@@ -36,5 +38,43 @@
     "expired": "Expired",
     "daysLeft_one": "{{count}} day left",
     "daysLeft_other": "{{count}} days left"
+  },
+  "home": {
+    "title": "Home",
+    "greeting": "Namaste, {{name}}",
+    "emptyTitle": "Add your first bill to get reminders",
+    "getStarted": "Get started"
+  },
+  "items": {
+    "title": "Items",
+    "emptyTitle": "Your bills and warranties will show here",
+    "addFirst": "Add your first bill"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "emptyTitle": "Warranty ends and renewals will show here"
+  },
+  "family": {
+    "title": "Family",
+    "emptyTitle": "Share bills and reminders with your family"
+  },
+  "settings": {
+    "title": "Settings",
+    "open": "Settings",
+    "language": "Language",
+    "mode": "Mode",
+    "theme": "Theme",
+    "modeStandard": "Standard",
+    "modeSimple": "Simple",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeHighContrast": "High contrast",
+    "highContrastHint": "High contrast uses darker text and borders so it is easier to read."
+  },
+  "coverage": {
+    "a11y": "{{kind}}: {{days}} days left, until {{date}}, {{percent}} percent remaining.",
+    "a11yExpired": "{{kind}}: ended on {{date}}.",
+    "coveredUntil": "Covered until {{date}}"
   }
 }
