@@ -92,6 +92,7 @@ Limits are counted in Postgres (`usage_counters`, plus a short-window counter ta
 | Apple (iOS) | Native Apple sign-in, then `signInWithIdToken({ provider: 'apple' })` |
 | Email code | `signInWithOtp({ email })`, then `verifyOtp({ email, token, type: 'email' })` |
 
+- Email code, as built: **Create account** calls `signInWithOtp` with `shouldCreateUser: true`; **Log in** uses `false`, so a mistyped email shows "no account with this email" instead of quietly making a new account. Codes are 6 digits and last 10 minutes; one email template (`supabase/templates/code.html`, English and Hindi) serves new and returning users. The app's language goes into the new user's metadata (`language`).
 - Access tokens last 1 hour; refresh tokens rotate and are stored in Keychain or Keystore through `expo-secure-store`.
 - The web dashboard uses cookie sessions (`@supabase/ssr`) limited to the Sambhal subdomain, `HttpOnly`, `Secure`, `SameSite=Lax`.
 - Every Edge Function creates a Supabase client **with the caller's JWT**, so RLS applies. The service role is used only for server-only tables, after the function has checked access itself.

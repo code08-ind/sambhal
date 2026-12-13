@@ -1,0 +1,63 @@
+// Email one-time code sign-in (FR-AUTH-1, 03_API_DESIGN.md section 3). Takes the client as an argument,
+// so the same code runs in the app and in tests against the local stack.
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+export type AuthErrorKey =
+  'errorEmail' | 'errorNoAccount' | 'errorCode' | 'errorTooMany' | 'errorNetwork';
+
+export type AuthResult = { ok: true } | { ok: false; error: AuthErrorKey };
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function isValidEmail(email: string): boolean {
+  return EMAIL.test(email.trim());
+}
+
+export function normaliseEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/** Maps Supabase Auth errors to the messages the screens show (never shows raw server text) */
+export function authErrorKey(
+  error: { code?: string; status?: number; name?: string } | null | undefined,
+): AuthErrorKey {
+  const code = error?.code ?? '';
+  if (error?.name === 'AuthRetryableFetchError' || error?.status === 0) return 'errorNetwork';
+  if (code === 'otp_disabled' || code === 'user_not_found') return 'errorNoAccount';
+  if (code === 'otp_expired' || code === 'invalid_credentials') return 'errorCode';
+  if (code.startsWith('over_') || error?.status === 429) return 'errorTooMany';
+  if (code === 'email_address_invalid' || code === 'validation_failed') return 'errorEmail';
+  return 'errorNetwork';
+}
+
+/**
+ * Sends a 6-digit code. `createUser` is true on Create account and false on Log in,
+ * so a typo on Log in doesn't silently make a new account.
+ */
+export async function requestCode(
+  client: SupabaseClient,
+  email: string,
+  options: { createUser: boolean; language: 'en' | 'hi' },
+): Promise<AuthResult> {
+  if (!isValidEmail(email)) return { ok: false, error: 'errorEmail' };
+  const { error } = await client.auth.signInWithOtp({
+    email: normaliseEmail(email),
+    options: { shouldCreateUser: options.createUser, data: { language: options.language } },
+  });
+  return error ? { ok: false, error: authErrorKey(error) } : { ok: true };
+}
+
+/** Checks the code; on success the client holds the new session */
+export async function verifyCode(
+  client: SupabaseClient,
+  email: string,
+  code: string,
+): Promise<AuthResult> {
+  if (!/^\d{6}$/.test(code)) return { ok: false, error: 'errorCode' };
+  const { error } = await client.auth.verifyOtp({
+    email: normaliseEmail(email),
+    token: code,
+    type: 'email',
+  });
+  return error ? { ok: false, error: authErrorKey(error) } : { ok: true };
+}

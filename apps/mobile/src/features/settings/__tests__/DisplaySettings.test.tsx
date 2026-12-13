@@ -6,6 +6,11 @@ import { DisplaySettings } from '../DisplaySettings';
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn(), replace: jest.fn() },
 }));
+// Signed out: no sign-out section, and nothing touches the native database
+jest.mock('@/auth/session', () => ({
+  useSession: (pick: (s: { session: null }) => unknown) => pick({ session: null }),
+}));
+jest.mock('../SignOutSection', () => ({ SignOutSection: () => null }));
 
 afterEach(async () => {
   await act(async () => {

@@ -11,8 +11,11 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { startSessionListener } from '@/auth/session';
 import { DatabaseGate } from '@/db/DatabaseGate';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+
+startSessionListener();
 
 function ThemedStack() {
   const { name } = useTheme();

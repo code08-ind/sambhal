@@ -1,0 +1,107 @@
+// When sync runs (03_API_DESIGN.md section 4.2): on sign-in, when the app comes to the foreground,
+// and every 60 seconds while it is open. Failures are kept quiet and retried on the next run; the
+// outbox keeps every change until the server has it.
+import Storage from 'expo-sqlite/kv-store';
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
+import { create } from 'zustand';
+import { useSession } from '@/auth/session';
+import { db } from '@/db/client';
+import i18n from '@/lib/i18n';
+import { config, functionsUrl } from '@/lib/config';
+import { supabase } from '@/lib/supabase';
+import { createHttpSyncApi, SyncHttpError } from './api';
+import { createSyncEngine, type SyncEngine } from './engine';
+import { newId } from './ids';
+
+const INTERVAL_MS = 60_000;
+
+interface SyncStatus {
+  running: boolean;
+  lastSyncedAt: string | null;
+  /** The server needs a newer app (426) */
+  upgradeRequired: boolean;
+  lastError: string | null;
+}
+
+export const useSyncStatus = create<SyncStatus>(() => ({
+  running: false,
+  lastSyncedAt: null,
+  upgradeRequired: false,
+  lastError: null,
+}));
+
+/** This install's id, sent with every push */
+function deviceId(): string {
+  const saved = Storage.getItemSync('sambhal-device-id');
+  if (saved) return saved;
+  const id = newId();
+  Storage.setItemSync('sambhal-device-id', id);
+  return id;
+}
+
+let engine: SyncEngine | null = null;
+
+function getEngine(): SyncEngine {
+  engine ??= createSyncEngine({
+    db,
+    deviceId: deviceId(),
+    api: createHttpSyncApi({
+      functionsUrl: functionsUrl(),
+      apiKey: config.supabaseKey,
+      appVersion: `app/${config.appVersion}`,
+      language: () => (i18n.language === 'hi' ? 'hi' : 'en'),
+      getAccessToken: async () =>
+        (await supabase.auth.getSession()).data.session?.access_token ?? null,
+    }),
+  });
+  return engine;
+}
+
+/** Runs one sync now (also used after a local change, to back it up quickly) */
+export async function syncNow(): Promise<void> {
+  if (!useSession.getState().session || useSyncStatus.getState().upgradeRequired) return;
+  useSyncStatus.setState({ running: true });
+  try {
+    await getEngine().sync();
+    useSyncStatus.setState({
+      running: false,
+      lastSyncedAt: new Date().toISOString(),
+      lastError: null,
+    });
+  } catch (e) {
+    const upgrade = e instanceof SyncHttpError && e.upgradeRequired;
+    useSyncStatus.setState({
+      running: false,
+      upgradeRequired: upgrade,
+      lastError: e instanceof Error ? e.name : 'Error',
+    });
+  }
+}
+
+/** Keeps sync running while someone is signed in. Use once, in the signed-in part of the app. */
+export function useSyncRunner(): void {
+  const signedIn = useSession((s) => s.session !== null);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    void syncNow();
+    let timer: ReturnType<typeof setInterval> | null = setInterval(
+      () => void syncNow(),
+      INTERVAL_MS,
+    );
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void syncNow();
+        timer ??= setInterval(() => void syncNow(), INTERVAL_MS);
+      } else if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    });
+    return () => {
+      sub.remove();
+      if (timer) clearInterval(timer);
+    };
+  }, [signedIn]);
+}

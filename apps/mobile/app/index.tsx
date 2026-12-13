@@ -1,8 +1,9 @@
 import { Redirect } from 'expo-router';
-import { usePrefs } from '@/prefs/store';
+import { useSession } from '@/auth/session';
 
-/** Start: Welcome the first time, then Home. Sign-in will slot in between (MVP step 1). */
+/** Start: Home when signed in, otherwise Welcome */
 export default function Start() {
-  const onboarded = usePrefs((s) => s.onboarded);
-  return <Redirect href={onboarded ? '/home' : '/welcome'} />;
+  const { session, ready } = useSession();
+  if (!ready) return null; // reading the saved session takes a moment
+  return <Redirect href={session ? '/home' : '/welcome'} />;
 }

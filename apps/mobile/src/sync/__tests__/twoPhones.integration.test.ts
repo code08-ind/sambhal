@@ -1,29 +1,15 @@
 // Phase 1 exit check, automated: one user on two phones. A change on one shows up on the other
 // through the real sync-push and sync-pull functions (docs/Progress.md, Phase 1 "Exit").
 import { eq } from 'drizzle-orm';
-import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import path from 'node:path';
 import { items, sync_issues } from '@/db/schema';
 import { createHttpSyncApi } from '@/sync/api';
 import { createSyncEngine } from '@/sync/engine';
 import { deleteRow, saveRow } from '@/sync/local';
+import { localStack } from '@/test/localStack';
 import { memoryDb } from '@/test/memoryDb';
 
-const repoRoot = path.join(__dirname, '../../../../..');
-const env = Object.fromEntries(
-  execFileSync('pnpm', ['exec', 'supabase', 'status', '-o', 'env'], {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  })
-    .split('\n')
-    .map((l) => l.match(/^([A-Z_]+)="?(.*?)"?$/))
-    .filter((m): m is RegExpMatchArray => m !== null)
-    .map((m) => [m[1], m[2]]),
-) as Record<string, string>;
-const url = env.API_URL!;
-const anonKey = env.ANON_KEY!;
-const serviceKey = env.SERVICE_ROLE_KEY!;
+const { url, anonKey, serviceKey } = localStack();
 
 async function rest(pathName: string, init: RequestInit & { key: string; token?: string }) {
   const res = await fetch(`${url}${pathName}`, {

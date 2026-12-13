@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import i18n from '@/lib/i18n';
 import { WelcomeScreen } from '../WelcomeScreen';
 
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() } }));
+
 describe('WelcomeScreen', () => {
   afterEach(async () => {
     await act(async () => {
@@ -26,9 +28,9 @@ describe('WelcomeScreen', () => {
       await i18n.changeLanguage('en');
     });
     await render(<WelcomeScreen />);
-    await fireEvent.press(screen.getByRole('radio', { name: 'हिन्दी' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'हिं' }));
     expect(screen.getByText('शुरू करें')).toBeOnTheScreen();
     expect(screen.getByText('723 दिन बाकी')).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'हिन्दी' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'हिं' })).toBeChecked();
   });
 });

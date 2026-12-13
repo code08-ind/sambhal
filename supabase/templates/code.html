@@ -1,0 +1,19 @@
+<!-- Sign-in code email (new and returning users). Both languages, since the user's language
+     isn't known before they sign in. Set the same template in the hosted projects' Auth settings. -->
+<div
+  style="
+    font-family: Inter, 'Noto Sans Devanagari', Arial, sans-serif;
+    color: #111214;
+    max-width: 480px;
+  "
+>
+  <p style="font-size: 16px">Your Sambhal code is</p>
+  <p style="font-size: 16px">आपका संभाल कोड है</p>
+  <p style="font-size: 36px; font-weight: 600; letter-spacing: 6px; margin: 16px 0">{{ .Token }}</p>
+  <p style="font-size: 14px; color: #5b5f66">
+    It works for 10 minutes. If you didn't ask for it, you can ignore this email.
+  </p>
+  <p style="font-size: 14px; color: #5b5f66">
+    यह 10 मिनट तक काम करेगा। अगर आपने यह नहीं माँगा था, तो इस ईमेल को अनदेखा करें।
+  </p>
+</div>

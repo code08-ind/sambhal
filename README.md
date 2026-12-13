@@ -46,6 +46,8 @@ pnpm i18n:check       # fails if hi.json is missing a key from en.json
 pnpm format           # Prettier
 ```
 
+Run the backend locally (needs Docker): `pnpm db:start`, then `pnpm functions:serve`. Sign-in emails land in the local mail catcher at http://127.0.0.1:56324. Copy `apps/mobile/.env.example` to `apps/mobile/.env.local` and fill in the key from `pnpm exec supabase status`.
+
 Run the app on an Android phone or emulator (needs a development build, made with Android Studio or EAS):
 
 ```bash

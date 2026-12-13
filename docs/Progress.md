@@ -31,6 +31,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | Item | Needed by | Phase | Where it's covered |
 | --- | --- | --- | --- |
 | [ ] Decide whether the RO purifier service counts as a "renewal" on Home | MVP step 4 (renewals) | 2. MVP build | `Designs/README.md`, "Still to handle in code" |
+| [ ] Email sender for sign-in codes (SMTP, e.g. Resend or Amazon SES, on the Sambhal domain), and the code email template (`supabase/templates/code.html`) and 10-minute code expiry set in both hosted projects. Supabase's built-in sender only allows a few emails an hour | First tester sign-ins | 1. Foundations (with the accounts) | 03_API_DESIGN.md section 3 |
 | [ ] Move the domain's DNS to Cloudflare (for bill forwarding) | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] App icon and the 8 category illustrations | Play listing, beta | 3. Closed beta | 06_DESIGN_DOC.md section 10 |
 | [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
@@ -218,9 +219,9 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 **Build and develop**
 - [x] SQL migrations for the full schema in 02_DB_DESIGN.md section 4 (enums, profiles, vaults, items, documents, coverages, renewals, service records, claims, reminders, devices, consents, entitlements, usage, audit, reference data, triggers).
 - [x] Row-level security policies (02_DB_DESIGN.md section 5) and seed data (warranty defaults by category). *(Changes from the doc: 02_DB_DESIGN.md section 12.1. The 12-month warranty defaults are starting values to check.)*
-- [ ] Auth: Google and email one-time code (FR-AUTH-1); Apple sign-in added when iOS starts. Profile created on first sign-in.
+- [ ] Auth: Google and email one-time code (FR-AUTH-1); Apple sign-in added when iOS starts. Profile created on first sign-in. *(Email code done 13 Dec: Create account, Log in, Enter the code, sign-out (clears the phone's copy, warns about changes not yet backed up), session in Keychain / Keystore, profile and personal vault on first sign-in. Tested against the local auth server, including the email. Google sign-in waits for the Google Cloud and Supabase accounts.)*
 - [x] Device database: `expo-sqlite` + Drizzle schema mirroring the server tables, with FTS5 for search (02_DB_DESIGN.md section 6). *(`apps/mobile/src/db`, migrations in `apps/mobile/drizzle`; English and Hindi prefix search tested.)*
-- [x] Sync engine: outbox, `POST /sync-push`, `GET /sync-pull` with the `server_seq` cursor (02_DB_DESIGN.md section 7, 03_API_DESIGN.md section 4). *(Server: 03_API_DESIGN.md section 4.3. Phone: `apps/mobile/src/sync`. Not yet started automatically on app open, resume or every 60 seconds; that comes with sign-in.)*
+- [x] Sync engine: outbox, `POST /sync-push`, `GET /sync-pull` with the `server_seq` cursor (02_DB_DESIGN.md section 7, 03_API_DESIGN.md section 4). *(Server: 03_API_DESIGN.md section 4.3. Phone: `apps/mobile/src/sync`. Runs on sign-in, when the app comes to the foreground, and every 60 seconds while open.)*
 - [ ] Files: `files-upload-url`, `files-complete`, `files-download-url` Edge Functions with R2 signed URLs; upload queue on the phone.
 - [ ] UI kit in `apps/mobile/src/components`: buttons, cards, chips, list rows, coverage bar, bottom sheet, tab bar, toasts, empty states (06_DESIGN_DOC.md). *(In `apps/mobile/src/ui`: text (Inter / Noto Sans Devanagari, Hindi line height, Simple Mode sizes), buttons, icon button, card, status chip, Coverage Bars, segmented control, screen header, tab bar, empty state. Still to do: list rows, bottom sheet and toasts, built with the screens that first need them in MVP steps 2 and 3.)*
 - [ ] App shell: tab bar (Home, Items, Calendar, Family), theme switching, language switching, Sentry. *(Done except Sentry, which needs the account. Theme, language and mode are in Settings, apply at once and are remembered on the phone.)*

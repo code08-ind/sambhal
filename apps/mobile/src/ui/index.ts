@@ -9,3 +9,4 @@ export * from './StatusChip';
 export * from './Text';
 export * from './TabBar';
 export * from './useUi';
+export * from './TextField';

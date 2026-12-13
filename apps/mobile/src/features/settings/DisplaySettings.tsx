@@ -4,7 +4,9 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { setLanguage } from '@/lib/i18n';
 import { type ThemeChoice, type UiMode, usePrefs } from '@/prefs/store';
+import { useSession } from '@/auth/session';
 import { IconButton, ScreenHeader, SegmentedControl, Text, useUi } from '@/ui';
+import { SignOutSection } from './SignOutSection';
 
 /**
  * Language, mode and theme (Designs/settings, first three rows). Each change applies at once,
@@ -13,6 +15,7 @@ import { IconButton, ScreenHeader, SegmentedControl, Text, useUi } from '@/ui';
 export function DisplaySettings() {
   const { t, language } = useUi();
   const { theme, uiMode, setTheme, setUiMode } = usePrefs();
+  const signedIn = useSession((s) => s.session !== null);
 
   return (
     <SafeAreaView className="flex-1">
@@ -66,6 +69,8 @@ export function DisplaySettings() {
               {t('settings.highContrastHint')}
             </Text>
           </View>
+
+          {signedIn ? <SignOutSection /> : null}
         </View>
       </ScrollView>
     </SafeAreaView>

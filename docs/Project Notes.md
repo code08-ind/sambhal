@@ -86,4 +86,5 @@ Today is **5 Dec 2026**.
 
 - Hindi review: the designs call Simple Mode both "सिंपल मोड" (Choose mode, Family) and "सरल मोड" (Simple Mode Home, Family member). The app uses "सिंपल" for now. The Hindi empty-state lines for Items, Calendar and Family, and the months मई, जून, जुला, सित and अक्टू (not in any design), were written in development; check them in the native-speaker review.
 - Local development: Sambhal's local Supabase uses ports 563xx so it can run beside other local Supabase projects. With three stacks running, Docker Desktop (8 GB) stopped once; give Docker more memory or stop stacks you aren't using.
+- Sign-in, 13 Dec: the Enter the code screen uses the phone's own number keyboard under six digit boxes instead of the drawn keypad in the design, so iOS can fill the code from Mail and screen readers work normally. Google and Apple buttons are hidden until those sign-ins are set up. The error messages on the sign-in screens and the sign-out warning about changes not yet backed up were written in development (not in the designs): include them in the Hindi review.
 
