@@ -57,6 +57,8 @@ jobs:
           done
       - name: Function tests
         run: pnpm functions:test
+      - name: Two-phone sync test (app sync engine against the functions)
+        run: pnpm --filter @sambhal/mobile test:integration
       - name: Function server log
         if: failure()
         run: cat functions.log

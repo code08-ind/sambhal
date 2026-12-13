@@ -6,6 +6,7 @@ packages:
 # Packages allowed to run install scripts (pnpm blocks the rest)
 allowBuilds:
   '@parcel/watcher': false # uses its prebuilt binary
+  better-sqlite3: true # native SQLite for the app's Node tests
   esbuild: true
   lefthook: true
   supabase: true # downloads the Supabase CLI binary

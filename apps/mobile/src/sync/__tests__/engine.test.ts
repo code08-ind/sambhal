@@ -1,0 +1,318 @@
+import { eq } from 'drizzle-orm';
+import { items, outbox, sync_issues, sync_state, vault_members, vaults } from '@/db/schema';
+import type { PullResult, PushResult, SyncApi } from '@/sync/api';
+import { createSyncEngine } from '@/sync/engine';
+import { saveRow } from '@/sync/local';
+import { memoryDb } from '@/test/memoryDb';
+
+const V1 = '10000000-0000-0000-0000-000000000001';
+const V2 = '10000000-0000-0000-0000-000000000002';
+
+const emptyPull = (since = 0): PullResult => ({
+  rows: {},
+  next_since: since,
+  has_more: false,
+  removed_vaults: [],
+  joined_vaults: [],
+  server_time: '2026-12-05T10:00:00Z',
+});
+const noPush: PushResult = { applied: [], conflicts: [], rejected: [] };
+
+/** A fake server: answers from queues and records what it was sent */
+function fakeApi(script: { push?: PushResult[]; pull?: PullResult[] }) {
+  const calls = {
+    push: [] as Parameters<SyncApi['push']>[0][],
+    pull: [] as Parameters<SyncApi['pull']>[0][],
+  };
+  const api: SyncApi = {
+    async push(body) {
+      calls.push.push(body);
+      return script.push?.shift() ?? noPush;
+    },
+    async pull(q) {
+      calls.pull.push(q);
+      return script.pull?.shift() ?? emptyPull(q.since);
+    },
+  };
+  return { api, calls };
+}
+
+const serverItem = (id: string, seq: number, extra: Record<string, unknown> = {}) => ({
+  id,
+  vault_id: V1,
+  name: 'From server',
+  category: 'other',
+  currency: 'INR',
+  status: 'active',
+  source: 'manual',
+  created_at: '2026-12-01T00:00:00Z',
+  updated_at: '2026-12-01T00:00:00Z',
+  deleted_at: null,
+  server_seq: seq,
+  updated_by: 'someone',
+  a_column_from_a_newer_server: true,
+  ...extra,
+});
+
+describe('sync engine', () => {
+  it('pushes the outbox and records the server_seq it gets back', async () => {
+    const db = memoryDb();
+    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Fridge', price_paise: 2499000 });
+    const { api, calls } = fakeApi({
+      push: [
+        { applied: [{ table: 'items', id: 'a', server_seq: 81 }], conflicts: [], rejected: [] },
+      ],
+    });
+
+    const report = await createSyncEngine({ db, api, deviceId: 'dev' }).sync();
+
+    expect(report.pushed).toBe(1);
+    const change = calls.push[0]!.changes[0]!;
+    expect(change).toMatchObject({ table: 'items', op: 'upsert', base_seq: 0 });
+    expect(change.row).toMatchObject({ id: 'a', name: 'Fridge', price_paise: 2499000 });
+    expect(change.row).not.toHaveProperty('server_seq');
+    expect(db.select().from(items).get()?.server_seq).toBe(81);
+    expect(db.select().from(outbox).all()).toHaveLength(0);
+  });
+
+  it('keeps an edit made while the push was in flight', async () => {
+    const db = memoryDb();
+    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Fridge' });
+    const api: SyncApi = {
+      async push() {
+        saveRow(db, 'items', { id: 'a', room: 'Kitchen' }); // the user edits during the request
+        return {
+          applied: [{ table: 'items', id: 'a', server_seq: 81 }],
+          conflicts: [],
+          rejected: [],
+        };
+      },
+      pull: async (q) => emptyPull(q.since),
+    };
+    // One push batch only, so the second write is still waiting afterwards
+    const engine = createSyncEngine({
+      db,
+      api: { ...api, push: jestOnce(api.push) },
+      deviceId: 'dev',
+    });
+    await engine.sync();
+
+    expect(db.select().from(outbox).get()).toMatchObject({ row_id: 'a', base_seq: 81 });
+    expect(db.select().from(items).get()?.room).toBe('Kitchen');
+  });
+
+  it('takes the server row when the server wins, and keeps the lost version for 7 days', async () => {
+    const db = memoryDb();
+    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'My name' });
+    const { api } = fakeApi({
+      push: [
+        {
+          applied: [],
+          rejected: [],
+          conflicts: [
+            {
+              table: 'items',
+              id: 'a',
+              resolution: 'server_won',
+              server_row: serverItem('a', 90, { name: 'Their name' }),
+            },
+          ],
+        },
+      ],
+    });
+    const report = await createSyncEngine({ db, api, deviceId: 'dev' }).sync();
+
+    expect(report.conflictsLost).toBe(1);
+    expect(db.select().from(items).get()).toMatchObject({ name: 'Their name', server_seq: 90 });
+    const issue = db.select().from(sync_issues).get()!;
+    expect(issue).toMatchObject({ kind: 'server_won', row_id: 'a' });
+    expect(issue.local_row).toMatchObject({ name: 'My name' });
+    expect(db.select().from(outbox).all()).toHaveLength(0);
+  });
+
+  it('logs a rejection and keeps the row on the phone', async () => {
+    const db = memoryDb();
+    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Item 101' });
+    const { api } = fakeApi({
+      push: [
+        {
+          applied: [],
+          conflicts: [],
+          rejected: [
+            {
+              table: 'items',
+              id: 'a',
+              code: 'plan_required',
+              message: 'The free plan backs up 100 items',
+            },
+          ],
+        },
+      ],
+    });
+    await createSyncEngine({ db, api, deviceId: 'dev' }).sync();
+
+    expect(db.select().from(sync_issues).get()).toMatchObject({
+      kind: 'rejected',
+      code: 'plan_required',
+    });
+    expect(db.select().from(items).get()?.name).toBe('Item 101');
+    expect(db.select().from(outbox).all()).toHaveLength(0);
+  });
+
+  it('retries a change the server reports as still changing', async () => {
+    const db = memoryDb();
+    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Fridge' });
+    const { api } = fakeApi({
+      push: [
+        { applied: [], conflicts: [], rejected: [{ table: 'items', id: 'a', code: 'conflict' }] },
+      ],
+    });
+    await createSyncEngine({
+      db,
+      api: { ...api, push: jestOnce(api.push) },
+      deviceId: 'dev',
+    }).sync();
+    expect(db.select().from(outbox).get()).toMatchObject({ row_id: 'a', attempts: 1 });
+  });
+
+  it('pulls pages until done, ignores unknown columns and tables, and moves the cursor', async () => {
+    const db = memoryDb();
+    const { api, calls } = fakeApi({
+      pull: [
+        {
+          ...emptyPull(),
+          rows: { items: [serverItem('a', 10)], some_future_table: [{ id: 'x' }] },
+          next_since: 10,
+          has_more: true,
+        },
+        { ...emptyPull(), rows: { items: [serverItem('b', 11)] }, next_since: 11 },
+      ],
+    });
+    const report = await createSyncEngine({ db, api, deviceId: 'dev' }).sync();
+
+    expect(report.pulled).toBe(2);
+    expect(calls.pull.map((c) => c.since)).toEqual([0, 10]);
+    expect(db.select().from(sync_state).get()?.last_pull_seq).toBe(11);
+    expect(
+      db
+        .select()
+        .from(items)
+        .all()
+        .map((i) => i.id)
+        .sort(),
+    ).toEqual(['a', 'b']);
+  });
+
+  it('does not overwrite a local edit that is still waiting to push', async () => {
+    const db = memoryDb();
+    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Local edit' });
+    const { api } = fakeApi({
+      push: [
+        { applied: [], conflicts: [], rejected: [{ table: 'items', id: 'a', code: 'conflict' }] },
+      ],
+      pull: [
+        {
+          ...emptyPull(),
+          rows: { items: [serverItem('a', 12, { name: 'Server version' })] },
+          next_since: 12,
+        },
+      ],
+    });
+    await createSyncEngine({
+      db,
+      api: { ...api, push: jestOnce(api.push) },
+      deviceId: 'dev',
+    }).sync();
+    expect(db.select().from(items).get()?.name).toBe('Local edit');
+  });
+
+  it('drops a vault the user was removed from, and fetches a newly joined vault in full', async () => {
+    const db = memoryDb();
+    const vault = (id: string, seq: number) => ({
+      id,
+      kind: 'family',
+      name: 'Family',
+      owner_id: 'o',
+      created_at: 'x',
+      updated_at: 'x',
+      deleted_at: null,
+      server_seq: seq,
+      updated_by: null,
+    });
+    const member = (v: string, seq: number) => ({
+      vault_id: v,
+      user_id: 'me',
+      role: 'member',
+      gets_reminders: true,
+      managed_by: null,
+      joined_at: 'x',
+      updated_at: 'x',
+      deleted_at: null,
+      server_seq: seq,
+      updated_by: null,
+    });
+    const { api, calls } = fakeApi({
+      pull: [
+        {
+          ...emptyPull(),
+          rows: {
+            vaults: [vault(V1, 1)],
+            vault_members: [member(V1, 2)],
+            items: [serverItem('a', 3)],
+          },
+          next_since: 3,
+        },
+        { ...emptyPull(3), removed_vaults: [V1], joined_vaults: [V2], next_since: 20 },
+        {
+          ...emptyPull(),
+          rows: { vaults: [vault(V2, 5)], items: [serverItem('old-in-v2', 6, { vault_id: V2 })] },
+          next_since: 6,
+        },
+      ],
+    });
+    const engine = createSyncEngine({ db, api, deviceId: 'dev' });
+    await engine.sync();
+    expect(db.select().from(items).all()).toHaveLength(1);
+    expect(db.select().from(vault_members).all()).toHaveLength(1);
+
+    const report = await engine.sync();
+    expect(report.removedVaults).toBe(1);
+    expect(calls.pull.at(-1)).toMatchObject({ since: 0, vault_id: V2 });
+    expect(
+      db
+        .select()
+        .from(vaults)
+        .all()
+        .map((v) => v.id),
+    ).toEqual([V2]);
+    expect(
+      db
+        .select()
+        .from(items)
+        .all()
+        .map((i) => i.id),
+    ).toEqual(['old-in-v2']);
+    expect(
+      db.select().from(vault_members).where(eq(vault_members.vault_id, V1)).all(),
+    ).toHaveLength(0);
+    expect(db.select().from(sync_state).get()?.pending_vaults).toEqual([]);
+  });
+
+  it('runs one sync at a time', async () => {
+    const db = memoryDb();
+    const { api, calls } = fakeApi({});
+    const engine = createSyncEngine({ db, api, deviceId: 'dev' });
+    await Promise.all([engine.sync(), engine.sync(), engine.sync()]);
+    expect(calls.pull).toHaveLength(1);
+  });
+});
+
+/** Lets the first call through, then answers "nothing to do" (to stop the engine's push loop) */
+function jestOnce(fn: SyncApi['push']): SyncApi['push'] {
+  let used = false;
+  return async (body) => {
+    if (used) return { applied: [], conflicts: [], rejected: [] };
+    used = true;
+    return fn(body);
+  };
+}

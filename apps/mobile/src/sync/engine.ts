@@ -1,0 +1,326 @@
+// Sync engine: push the outbox, then pull until up to date (02_DB_DESIGN.md section 7).
+import { and, eq, inArray, sql } from 'drizzle-orm';
+import { outbox, sync_issues, sync_state } from '@/db/schema';
+import type { Db } from '@/db/types';
+import type { PullResult, PushChange, PushResult, SyncApi } from './api';
+import {
+  isSyncedTable,
+  pickColumns,
+  type PushableTableName,
+  pushableTables,
+  type SyncedTableName,
+  syncedTables,
+  vaultScopedTables,
+} from './tables';
+
+/** Device database schema version, sent with every sync (bump with each device migration) */
+export const SCHEMA_VERSION = 1;
+const PUSH_BATCH = 200;
+const PULL_PAGE = 500;
+const ISSUE_DAYS = 7;
+
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+export interface SyncReport {
+  pushed: number;
+  conflictsLost: number;
+  rejected: number;
+  pulled: number;
+  removedVaults: number;
+}
+
+export interface SyncEngine {
+  /** Runs one full sync. Calls made while one is running wait for it instead of starting another. */
+  sync(): Promise<SyncReport>;
+}
+
+export function createSyncEngine(options: {
+  db: Db;
+  api: SyncApi;
+  deviceId: string;
+  now?: () => Date;
+}): SyncEngine {
+  const { db, api, deviceId } = options;
+  const now = options.now ?? (() => new Date());
+  let running: Promise<SyncReport> | null = null;
+
+  function state() {
+    const s = db.select().from(sync_state).where(eq(sync_state.id, 1)).get();
+    if (s) return s;
+    db.insert(sync_state).values({ id: 1, schema_version: SCHEMA_VERSION }).run();
+    return db.select().from(sync_state).where(eq(sync_state.id, 1)).get()!;
+  }
+
+  function logIssue(
+    tx: Tx,
+    entry: {
+      table: string;
+      id: string;
+      kind: 'server_won' | 'rejected';
+      code?: string;
+      message?: string;
+      local?: unknown;
+    },
+  ) {
+    tx.insert(sync_issues)
+      .values({
+        table_name: entry.table,
+        row_id: entry.id,
+        kind: entry.kind,
+        code: entry.code ?? null,
+        message: entry.message ?? null,
+        local_row: (entry.local as Record<string, unknown> | undefined) ?? null,
+        created_at: now().toISOString(),
+      })
+      .run();
+  }
+
+  /** Writes a row from the server into the device table (only the columns the device knows) */
+  function storeServerRow(tx: Tx | Db, table: SyncedTableName, row: Record<string, unknown>) {
+    const t = syncedTables[table];
+    const values = pickColumns(table, row);
+    if (table === 'vault_members') {
+      const vm = syncedTables.vault_members;
+      tx.insert(vm)
+        .values(values as never)
+        .onConflictDoUpdate({ target: [vm.vault_id, vm.user_id], set: values as never })
+        .run();
+    } else {
+      const idCol = (t as typeof syncedTables.items).id;
+      tx.insert(t)
+        .values(values as never)
+        .onConflictDoUpdate({ target: idCol, set: values as never })
+        .run();
+    }
+  }
+
+  function localRow(tx: Tx | Db, table: PushableTableName, id: string) {
+    const t = syncedTables[table];
+    return tx.select().from(t).where(eq(t.id, id)).get() as Record<string, unknown> | undefined;
+  }
+
+  // Push -----------------------------------------------------------------------------------------------
+
+  async function pushOnce(report: SyncReport): Promise<boolean> {
+    const entries = db.select().from(outbox).orderBy(outbox.id).limit(PUSH_BATCH).all();
+    if (entries.length === 0) return false;
+
+    const changes: PushChange[] = [];
+    const sent = new Map<string, (typeof entries)[number]>();
+    for (const e of entries) {
+      const table = e.table_name as PushableTableName;
+      const row = (pushableTables as readonly string[]).includes(table)
+        ? localRow(db, table, e.row_id)
+        : undefined;
+      if (!row) {
+        db.delete(outbox).where(eq(outbox.id, e.id)).run(); // the row is gone; nothing to send
+        continue;
+      }
+      const { server_seq: _seq, updated_by: _by, ...payload } = row;
+      changes.push({ table, op: e.op, base_seq: e.base_seq, row: payload as PushChange['row'] });
+      sent.set(`${table}:${e.row_id}`, e);
+    }
+    if (changes.length === 0) return true;
+
+    const result: PushResult = await api.push({
+      device_id: deviceId,
+      schema_version: SCHEMA_VERSION,
+      changes,
+    });
+
+    db.transaction((tx) => {
+      // Clears the outbox entry unless the row was edited again while the push was in flight;
+      // then it stays, based on the version the server now has.
+      const settle = (table: string, id: string, serverSeq: number | null) => {
+        const e = sent.get(`${table}:${id}`);
+        if (!e) return;
+        const current = tx.select().from(outbox).where(eq(outbox.id, e.id)).get();
+        if (!current) return;
+        if (current.rev === e.rev) tx.delete(outbox).where(eq(outbox.id, e.id)).run();
+        else if (serverSeq !== null)
+          tx.update(outbox).set({ base_seq: serverSeq }).where(eq(outbox.id, e.id)).run();
+      };
+
+      for (const a of result.applied) {
+        if (!isSyncedTable(a.table)) continue;
+        const t = syncedTables[a.table as PushableTableName];
+        tx.update(t)
+          .set({ server_seq: a.server_seq } as never)
+          .where(eq(t.id, a.id))
+          .run();
+        settle(a.table, a.id, a.server_seq);
+        report.pushed++;
+      }
+      for (const c of result.conflicts) {
+        if (!isSyncedTable(c.table)) continue;
+        const table = c.table as PushableTableName;
+        logIssue(tx, { table, id: c.id, kind: 'server_won', local: localRow(tx, table, c.id) });
+        storeServerRow(tx, table, c.server_row);
+        settle(table, c.id, Number(c.server_row.server_seq ?? 0));
+        report.conflictsLost++;
+      }
+      for (const r of result.rejected) {
+        if (r.code === 'conflict') {
+          const e = sent.get(`${r.table}:${r.id}`);
+          if (e)
+            tx.update(outbox)
+              .set({ attempts: sql`${outbox.attempts} + 1` })
+              .where(eq(outbox.id, e.id))
+              .run();
+          continue; // try again next time
+        }
+        const local = isSyncedTable(r.table)
+          ? localRow(tx, r.table as PushableTableName, r.id)
+          : undefined;
+        logIssue(tx, {
+          table: r.table,
+          id: r.id,
+          kind: 'rejected',
+          code: r.code,
+          message: r.message,
+          local,
+        });
+        settle(r.table, r.id, null);
+        report.rejected++;
+      }
+      tx.update(sync_state)
+        .set({ last_push_at: now().toISOString() })
+        .where(eq(sync_state.id, 1))
+        .run();
+    });
+    return true;
+  }
+
+  // Pull ------------------------------------------------------------------------------------------------
+
+  function applyPage(tx: Tx, page: PullResult, report: SyncReport) {
+    const pending = new Set(
+      tx
+        .select({ t: outbox.table_name, id: outbox.row_id })
+        .from(outbox)
+        .all()
+        .map((e) => `${e.t}:${e.id}`),
+    );
+
+    for (const [table, rows] of Object.entries(page.rows)) {
+      if (!isSyncedTable(table)) continue; // a table this app version doesn't know yet
+      for (const row of rows) {
+        const id = String(row.id ?? '');
+        if (id && pending.has(`${table}:${id}`)) continue; // a local edit is waiting; the push settles it
+        if (table !== 'vault_members' && id) {
+          const t = syncedTables[table as PushableTableName];
+          const have = tx.select({ s: t.server_seq }).from(t).where(eq(t.id, id)).get();
+          if (have && have.s >= Number(row.server_seq ?? 0)) continue;
+        }
+        storeServerRow(tx, table, row);
+        report.pulled++;
+      }
+    }
+  }
+
+  function removeVaults(tx: Tx, vaultIds: string[], report: SyncReport) {
+    if (vaultIds.length === 0) return;
+    for (const table of vaultScopedTables) {
+      const t = syncedTables[table];
+      tx.delete(t).where(inArray(t.vault_id, vaultIds)).run();
+    }
+    tx.delete(syncedTables.vaults).where(inArray(syncedTables.vaults.id, vaultIds)).run();
+    // Outbox entries whose rows went with the vault
+    for (const table of pushableTables) {
+      const t = syncedTables[table];
+      tx.delete(outbox)
+        .where(
+          and(
+            eq(outbox.table_name, table),
+            sql`${outbox.row_id} not in (select ${t.id} from ${t})`,
+          ),
+        )
+        .run();
+    }
+    report.removedVaults += vaultIds.length;
+  }
+
+  async function pull(report: SyncReport) {
+    for (;;) {
+      const s = state();
+      const page = await api.pull({
+        since: s.last_pull_seq,
+        limit: PULL_PAGE,
+        schema_version: SCHEMA_VERSION,
+      });
+      db.transaction((tx) => {
+        applyPage(tx, page, report);
+        removeVaults(tx, page.removed_vaults, report);
+        const pendingVaults = [
+          ...new Set([...state().pending_vaults, ...page.joined_vaults]),
+        ].filter((v) => !page.removed_vaults.includes(v));
+        tx.update(sync_state)
+          .set({
+            last_pull_seq: Math.max(s.last_pull_seq, page.next_since),
+            pending_vaults: pendingVaults,
+            last_pull_at: now().toISOString(),
+          })
+          .where(eq(sync_state.id, 1))
+          .run();
+      });
+      if (!page.has_more) break;
+    }
+
+    // Vaults joined since the last pull: fetch each in full (03_API_DESIGN.md section 4.3)
+    for (const vaultId of state().pending_vaults) {
+      let since = 0;
+      for (;;) {
+        const page = await api.pull({
+          since,
+          limit: PULL_PAGE,
+          vault_id: vaultId,
+          schema_version: SCHEMA_VERSION,
+        });
+        db.transaction((tx) => applyPage(tx, page, report));
+        since = page.next_since;
+        if (!page.has_more) break;
+      }
+      db.update(sync_state)
+        .set({ pending_vaults: state().pending_vaults.filter((v) => v !== vaultId) })
+        .where(eq(sync_state.id, 1))
+        .run();
+    }
+  }
+
+  async function run(): Promise<SyncReport> {
+    const report: SyncReport = {
+      pushed: 0,
+      conflictsLost: 0,
+      rejected: 0,
+      pulled: 0,
+      removedVaults: 0,
+    };
+    state();
+    // Push until the outbox is empty (or 10 batches, to bound one run)
+    for (let i = 0; i < 10 && (await pushOnce(report)); i++) {
+      if (
+        db
+          .select({ n: sql<number>`count(*)` })
+          .from(outbox)
+          .where(sql`${outbox.attempts} < 5`)
+          .get()?.n === 0
+      )
+        break;
+    }
+    await pull(report);
+    const cutoff = new Date(now().getTime() - ISSUE_DAYS * 86_400_000).toISOString();
+    db.delete(sync_issues)
+      .where(sql`${sync_issues.created_at} < ${cutoff}`)
+      .run();
+    return report;
+  }
+
+  return {
+    sync() {
+      running ??= run().finally(() => {
+        running = null;
+      });
+      return running;
+    },
+  };
+}

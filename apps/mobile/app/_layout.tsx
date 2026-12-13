@@ -4,6 +4,7 @@ import '@/lib/i18n';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { DatabaseGate } from '@/db/DatabaseGate';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 function ThemedStack() {
@@ -22,7 +23,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <ThemedStack />
+        <DatabaseGate>
+          <ThemedStack />
+        </DatabaseGate>
       </ThemeProvider>
     </SafeAreaProvider>
   );
