@@ -24,7 +24,6 @@ language plpgsql set search_path = '' as $$
 declare
   ref_id uuid;
   parent_vault uuid;
-  i int;
 begin
   if tg_op = 'UPDATE' and new.vault_id is distinct from old.vault_id
      and current_user in ('anon', 'authenticated') then

@@ -18,7 +18,9 @@
     "db:start": "supabase start -x realtime,storage-api,imgproxy,studio,logflare,vector,supavisor,postgres-meta",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:test": "supabase test db && supabase db lint --level warning --fail-on warning"
+    "db:test": "supabase test db && supabase db lint --level warning --fail-on warning",
+    "functions:serve": "supabase functions serve",
+    "functions:test": "bash scripts/functions-test.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

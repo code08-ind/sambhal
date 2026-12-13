@@ -177,6 +177,17 @@ Returns rows in all the caller's vaults with `server_seq > since`, ordered by `s
 - When a user joins a vault, the next pull includes that vault's full contents (the server treats `since` as 0 for that vault).
 - The device pulls on app open, on resume, every 60 seconds while in the foreground, and on a silent push "sync" hint.
 
+### 4.3 As built (13 December 2026)
+
+`supabase/functions/sync-push` and `sync-pull` check the token, the request and the schema version, then call the database functions `sync_push` and `sync_pull` (`supabase/migrations/20261213100200_sync.sql`) once per request. All merging happens there, under row-level security. Differences from 4.1 and 4.2:
+
+- **Joining a vault.** Pull returns `joined_vaults`: vaults the caller joined (or rejoined) after `since`. For each, the device calls `GET /sync-pull?since=0&vault_id=<id>` until `has_more` is false, then carries on with its normal cursor. (Treating `since` as 0 inside one cursor can't be paged correctly.) The vault pull includes its members' profiles.
+- **Rejection codes** in `rejected`: `invalid_request` (with `details.sqlstate`), `forbidden` (viewer, or not a member), `not_found` (deleting a row the server never had), `plan_required` (the free plan's 100 backed-up items, `details.limit`), `duplicate` (same file already in the vault, `details.document_id`), `conflict` (the row kept changing; try again).
+- **Commit order.** `touch_row` takes a transaction lock before giving out `server_seq`, so sequence numbers follow commit order and a pulling device can't skip a row that commits late. It serialises synced writes; revisit if write volume grows.
+- **Not yet:** rate limits (section 2.4), `Idempotency-Key` (a repeated push is safe anyway: it re-applies or reports a conflict), `X-App-Version` checks (only `schema_version` is checked), and updating `devices.last_pull_seq`.
+
+Tests: `supabase/tests/sync.test.sql` (merge rules) and `supabase/functions/tests/sync_test.ts` (HTTP). Run with `pnpm db:start`, `pnpm functions:serve`, then `pnpm db:test` and `pnpm functions:test`.
+
 ## 5. Files
 
 ### 5.1 `POST /files-upload-url`

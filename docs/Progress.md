@@ -220,16 +220,16 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 - [x] Row-level security policies (02_DB_DESIGN.md section 5) and seed data (warranty defaults by category). *(Changes from the doc: 02_DB_DESIGN.md section 12.1. The 12-month warranty defaults are starting values to check.)*
 - [ ] Auth: Google and email one-time code (FR-AUTH-1); Apple sign-in added when iOS starts. Profile created on first sign-in.
 - [ ] Device database: `expo-sqlite` + Drizzle schema mirroring the server tables, with FTS5 for search (02_DB_DESIGN.md section 6).
-- [ ] Sync engine: outbox, `POST /sync-push`, `GET /sync-pull` with the `server_seq` cursor (02_DB_DESIGN.md section 7, 03_API_DESIGN.md section 4).
+- [ ] Sync engine: outbox, `POST /sync-push`, `GET /sync-pull` with the `server_seq` cursor (02_DB_DESIGN.md section 7, 03_API_DESIGN.md section 4). *(Server side done 13 Dec, see 03_API_DESIGN.md section 4.3; the phone's outbox and sync client are next.)*
 - [ ] Files: `files-upload-url`, `files-complete`, `files-download-url` Edge Functions with R2 signed URLs; upload queue on the phone.
 - [ ] UI kit in `apps/mobile/src/components`: buttons, cards, chips, list rows, coverage bar, bottom sheet, tab bar, toasts, empty states (06_DESIGN_DOC.md).
 - [ ] App shell: tab bar (Home, Items, Calendar, Family), theme switching, language switching, Sentry.
 
 **Test**
 - [x] pgTAP tests for every table as non-member, viewer, member and owner (`supabase test db`). *(119 tests.)*
-- [ ] Deno tests for each sync and file function: happy path, auth failure, validation.
+- [ ] Deno tests for each sync and file function: happy path, auth failure, validation. *(Sync functions done; file functions wait for R2.)*
 - [ ] Unit tests for the sync merge rules and the date and money helpers.
-- [ ] Add pgTAP and function tests to `ci.yml` against a local Supabase.
+- [x] Add pgTAP and function tests to `ci.yml` against a local Supabase.
 
 **Deploy**
 - [ ] `db-migrate.yml`: migrations to staging on tag, production after approval.

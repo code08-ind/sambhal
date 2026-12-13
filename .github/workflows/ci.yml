@@ -30,7 +30,7 @@ jobs:
         run: pnpm turbo run lint typecheck test
 
   database:
-    name: Database (migrations, RLS tests, lint)
+    name: Database and functions (migrations, RLS and sync tests, lint)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -45,3 +45,18 @@ jobs:
         run: pnpm db:start
       - name: pgTAP tests and schema lint
         run: pnpm db:test
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Serve Edge Functions
+        run: |
+          pnpm functions:serve > functions.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:56321/functions/v1/sync-pull | grep -qv '^000$' && grep -q 'Serving functions' functions.log && break
+            sleep 2
+          done
+      - name: Function tests
+        run: pnpm functions:test
+      - name: Function server log
+        if: failure()
+        run: cat functions.log
