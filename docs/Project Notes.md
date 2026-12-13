@@ -25,7 +25,7 @@ Working notes from the design phase (December 2026): decisions made, conventions
 | 13 Dec 2026 | An identical file is never stored twice in a vault: "Duplicate warning - Same file" offers only Open saved item or Discard. "Save anyway" stays for a softer match (same store, date and amount) | The database has a unique index on (vault, SHA-256), and a second copy adds nothing |
 | 13 Dec 2026 | Migrations, seed data and pgTAP tests live in `supabase/` (`migrations/`, `seed.sql`, `tests/`), not `packages/db` | These are the Supabase CLI's default folders, so no extra configuration |
 | 13 Dec 2026 | Days left = `ends_on − today` everywhere; LG washing machine shows 723 days | Same rule as the fridge (20 days); 722 had missed the leap day |
-| 13 Dec 2026 | The delivery plan starts on Monday 14 Dec 2026 (one week later) | Setup had not started by 13 Dec |
+| 13 Dec 2026 | The delivery plan has no fixed dates: phases run in order and each ends when its exit criteria are met | The owner chose to follow phases, not a calendar |
 | 13 Dec 2026 | Family tab stays in the MVP and shows "Family - No vault" with a "Coming soon" note until family features ship; Simple Mode Help offers "Ask family to help" until someone manages the account | Free and MVP users would otherwise hit an empty tab or a "Call Amit" with no Amit |
 
 ## Example data convention (use in designs, demos and test fixtures)

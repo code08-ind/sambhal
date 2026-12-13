@@ -21,8 +21,8 @@
 | Design code (`Design Code/`) | Matches Stitch exactly as of 13 Dec 2026, all 249 screens (checked through the Stitch MCP) |
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
-| Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; moved one week later on 13 Dec 2026, see Delivery plan |
-| App development | Not started (Phase 0 starts Monday 14 Dec 2026) |
+| Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
+| App development | Not started (Phase 0 next; phases run in order, no fixed dates) |
 
 ## Pending items to watch
 
@@ -30,7 +30,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 
 | Item | Needed by | Phase | Where it's covered |
 | --- | --- | --- | --- |
-| [ ] Decide whether the RO purifier service counts as a "renewal" on Home | Week 6 | 2. MVP build | `Designs/README.md`, "Still to handle in code" |
+| [ ] Decide whether the RO purifier service counts as a "renewal" on Home | MVP step 4 (renewals) | 2. MVP build | `Designs/README.md`, "Still to handle in code" |
 | [ ] Move the domain's DNS to Cloudflare (for bill forwarding) | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] App icon and the 8 category illustrations | Play listing, beta | 3. Closed beta | 06_DESIGN_DOC.md section 10 |
 | [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
@@ -163,18 +163,18 @@ While exporting, 14 small data and copy mismatches were found (for example "412 
 
 ## Delivery plan: build, develop, test, deploy
 
-Dates are estimates that assume a solo developer starting on Monday 14 Dec 2026 (week 1). The plan first started on 7 Dec 2026; it moved one week on 13 Dec because setup had not begun. They follow the release plan in 01_PRD.md section 7. Stack, CI/CD and environments come from 05_TECH_STACK.md and 04_SYSTEM_DESIGN.md section 8; feature IDs (FR-...) are from 01_PRD.md section 8.
+Phases run in order, with no fixed calendar dates: a phase ends when its exit criteria are met, and the next one starts then. The sizes below are rough guides for one developer, not deadlines. The phases follow the release plan in 01_PRD.md section 7. Stack, CI/CD and environments come from 05_TECH_STACK.md and 04_SYSTEM_DESIGN.md section 8; feature IDs (FR-...) are from 01_PRD.md section 8.
 
 ### Phases at a glance
 
-| Phase | When | Goal | Ships to | Gate to next phase |
+| Phase | Rough size | Goal | Ships to | Gate to next phase |
 | --- | --- | --- | --- | --- |
-| 0. Setup | Start of week 1 (14–16 Dec 2026) | Accounts, repo, environments, CI, tokens | Nothing user-facing | CI green on an empty app that builds on Android |
-| 1. Foundations | Rest of weeks 1–2 (17–27 Dec) | Database, auth, local database, sync, UI kit | Internal dev builds | Sign in and see an empty Home that syncs |
-| 2. MVP build | Weeks 3–8 (28 Dec 2026 – 7 Feb 2027) | All P0 features, English and Hindi, free tier | Internal testers (EAS internal, `staging` channel) | MVP checklist below done, P0 end-to-end tests pass |
-| 3. Closed beta | Weeks 9–12 (8 Feb – 7 Mar 2027) | Real users, P1 beta features, stability | Google Play closed test (12+ testers for 14 days) | Beta exit criteria (01_PRD.md section 11) |
-| 4. v1 launch | Months 4–6 (mid Mar – mid Jun 2027) | Paid plans, voice, web dashboard, store launch | Play Store production, then App Store | v1 exit criteria |
-| 5. v2 | Months 7–12 (mid Jun – mid Dec 2027) | AI questions and complaints, digest, WhatsApp | Production | Roadmap review |
+| 0. Setup | A few days | Accounts, repo, environments, CI, tokens | Nothing user-facing | CI green on an empty app that builds on Android |
+| 1. Foundations | About 2 weeks | Database, auth, local database, sync, UI kit | Internal dev builds | Sign in and see an empty Home that syncs |
+| 2. MVP build | About 6 steps (roughly a week each) | All P0 features, English and Hindi, free tier | Internal testers (EAS internal, `staging` channel) | MVP checklist below done, P0 end-to-end tests pass |
+| 3. Closed beta | About 4 weeks (Play needs 14 days of testing) | Real users, P1 beta features, stability | Google Play closed test (12+ testers for 14 days) | Beta exit criteria (01_PRD.md section 11) |
+| 4. v1 launch | About 3 months | Paid plans, voice, web dashboard, store launch | Play Store production, then App Store | v1 exit criteria |
+| 5. v2 | About 6 months | AI questions and complaints, digest, WhatsApp | Production | Roadmap review |
 
 ### Ways of working (every phase)
 
@@ -183,7 +183,7 @@ Dates are estimates that assume a solo developer starting on Monday 14 Dec 2026 
 - **Environments:** Local (Supabase CLI in Docker, Wrangler dev, Expo dev build) → Staging (second Supabase project, staging Worker and bucket, EAS `staging` channel) → Production (Mumbai Supabase project, `production` channel).
 - **Releases:** merge to `main` deploys to staging automatically; a `v*` tag builds production. Database migrations go to staging first, then production after manual approval. JavaScript-only fixes ship through EAS Update; native changes need a store release.
 
-### Phase 0: Setup (start of week 1)
+### Phase 0: Setup
 
 **Build and develop**
 - [ ] Create accounts: GitHub (private repo), Expo/EAS, Supabase (staging + production projects in Mumbai), Cloudflare (R2 buckets, Workers), Sentry, PostHog, RevenueCat, Google Play Console (personal). Apple Developer Program can wait until phase 4.
@@ -203,7 +203,7 @@ Dates are estimates that assume a solo developer starting on Monday 14 Dec 2026 
 
 **Exit:** a pull request runs CI green, and an internal Android build installs from EAS.
 
-### Phase 1: Foundations (rest of weeks 1–2)
+### Phase 1: Foundations
 
 **Build and develop**
 - [ ] SQL migrations for the full schema in 02_DB_DESIGN.md section 4 (enums, profiles, vaults, items, documents, coverages, renewals, service records, claims, reminders, devices, consents, entitlements, usage, audit, reference data, triggers).
@@ -227,20 +227,20 @@ Dates are estimates that assume a solo developer starting on Monday 14 Dec 2026 
 
 **Exit:** a tester signs in on two phones, adds a test row on one, and sees it on the other within 60 seconds (NFR-3).
 
-### Phase 2: MVP build (weeks 3–8)
+### Phase 2: MVP build
 
-Build in this order; each line is roughly one week. Screens to match are in `Designs/` and `prototype/`.
+Build in this order, one step at a time (each roughly a week of work). Screens to match are in `Designs/` and `prototype/`.
 
-| Week | Features | PRD IDs |
+| Step | Features | PRD IDs |
 | --- | --- | --- |
-| 3 | Onboarding: Launch, Welcome, language, sign up/in, verify email, Choose mode, What do you own, Allow notifications | FR-AUTH-1 to 5 |
-| 4 | Items and coverages: Items list, filters, Item Detail, Edit item, Manual entry, coverages incl. part and return window, daily status, item actions | FR-ITEM-1, 2, 3, 5, 7; FR-CAP-5 |
-| 5 | Capture: Add Sheet, Scanner (ML Kit / VisionKit) to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast | FR-CAP-1 to 4 |
-| 6 | Renewals and reminders: Renewals list, Add renewal, Renewal Detail, repeat rules, local notifications with default timings, Reminder timing, quiet hours, notification opens the right item | FR-REN-1 to 4; FR-REM-1, 2, 3, 5 |
-| 7 | Claim Mode (steps 1–2, kit PDF, call/WhatsApp/email/share, tracking, expired case); Home, Calendar, Search (offline, FTS5) | FR-CLM-1 to 5; FR-ORG-1 to 3 |
-| 8 | Settings: theme, Simple Mode screens (Help without a helper), app lock (Settings - App lock), consents, export PDF/CSV, delete account; Home - Empty, Offline, Family - No vault ("Coming soon"), Free limit reached states; polish and bug fixing | FR-AUTH-6; FR-SET-1 to 4; FR-SHR-1 |
+| 1 | Onboarding: Launch, Welcome, language, sign up/in, verify email, Choose mode, What do you own, Allow notifications | FR-AUTH-1 to 5 |
+| 2 | Items and coverages: Items list, filters, Item Detail, Edit item, Manual entry, coverages incl. part and return window, daily status, item actions | FR-ITEM-1, 2, 3, 5, 7; FR-CAP-5 |
+| 3 | Capture: Add Sheet, Scanner (ML Kit / VisionKit) to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast | FR-CAP-1 to 4 |
+| 4 | Renewals and reminders: Renewals list, Add renewal, Renewal Detail, repeat rules, local notifications with default timings, Reminder timing, quiet hours, notification opens the right item | FR-REN-1 to 4; FR-REM-1, 2, 3, 5 |
+| 5 | Claim Mode (steps 1–2, kit PDF, call/WhatsApp/email/share, tracking, expired case); Home, Calendar, Search (offline, FTS5) | FR-CLM-1 to 5; FR-ORG-1 to 3 |
+| 6 | Settings: theme, Simple Mode screens (Help without a helper), app lock (Settings - App lock), consents, export PDF/CSV, delete account; Home - Empty, Offline, Family - No vault ("Coming soon"), Free limit reached states; polish and bug fixing | FR-AUTH-6; FR-SET-1 to 4; FR-SHR-1 |
 
-Decide in week 6: does a recurring service (for example the RO purifier) count in Home's "Renewals due" number? See `Designs/README.md`, "Still to handle in code".
+Decide in step 4 (renewals): does a recurring service (for example the RO purifier) count in Home's "Renewals due" number? See `Designs/README.md`, "Still to handle in code".
 
 **Test**
 - [ ] Unit tests: coverage status and days-left maths, reminder scheduling and quiet hours, renewal repeat rules, OCR field rules, entitlements.
@@ -255,7 +255,7 @@ Decide in week 6: does a recurring service (for example the RO purifier) count i
 
 **Exit:** every P0 requirement works on a 3 GB RAM Android phone, Maestro P0 flows pass in English and Hindi, crash-free sessions in internal testing above 99%.
 
-### Phase 3: Closed beta (weeks 9–12)
+### Phase 3: Closed beta
 
 **Build and develop (P1 beta scope)**
 - [ ] Email forwarding: Cloudflare Email Worker (`postal-mime`), `webhook-inbound`, Email drafts screen (FR-CAP-6). Needs the domain's DNS on Cloudflare.
@@ -280,7 +280,7 @@ Decide in week 6: does a recurring service (for example the RO purifier) count i
 
 **Exit (from 01_PRD.md section 11):** 12+ testers for 14 days; crash-free sessions above 99%; testers add 5+ items on average; all P0 flows pass end-to-end on a 3 GB RAM phone in English and Hindi, Standard and Simple Mode; privacy policy, terms and deletion pages live; nightly backup running and restore tested.
 
-### Phase 4: v1 launch (months 4–6)
+### Phase 4: v1 launch
 
 **Build and develop**
 - [ ] Paid plans through RevenueCat: Paywall, Manage plan, entitlements from the server, `webhook-revenuecat` (FR-SET-5). Launch offer: Plus free for 6 months for the first 1,000 users.
@@ -303,7 +303,7 @@ Decide in week 6: does a recurring service (for example the RO purifier) count i
 
 **Exit (v1 → v2):** day-30 retention near 25%; paid users cover running costs.
 
-### Phase 5: v2 (months 7–12)
+### Phase 5: v2
 
 - [ ] AI "Is this covered?" and complaint drafting (FR-CLM-6, 7).
 - [ ] Monthly email digest (FR-REM-6); WhatsApp reminders for paid plans (FR-REM-7).
@@ -320,7 +320,7 @@ Decide in week 6: does a recurring service (for example the RO purifier) count i
 
 ## Next steps
 
-1. Start Phase 0 (setup) of the delivery plan above on Monday 14 Dec 2026.
+1. Start Phase 0 (setup) of the delivery plan above.
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).
