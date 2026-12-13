@@ -331,7 +331,7 @@ Decide in step 4 (renewals): does a recurring service (for example the RO purifi
 
 ## Next steps
 
-1. Start Phase 1 (foundations). Finish Phase 0's accounts and first EAS build when ready (see Phase 0, "Left for later").
+1. **Resume here:** Phase 1 is done except the parts that need accounts (Google sign-in, R2 files, Sentry, deploys, the email sender). Next is Phase 2, MVP step 1: the full Welcome, Choose mode, What do you own, Allow notifications. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).
