@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="hi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>वेब - आइटम जोड़ें — संभाल</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+  <style>
+    body, button, input, textarea, a, span, h1, h2, h3, p, label, li, th, td, select {
+      font-family: 'Noto Sans Devanagari', sans-serif !important;
+      letter-spacing: 0px !important;
+    }
+    .dock-shadow { box-shadow: 0 12px 32px rgba(17, 18, 20, 0.14); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] w-full flex">
+
+    <!-- Left Sidebar (same as Web - Items) -->
+    <aside class="w-60 bg-card border-r border-outline flex flex-col justify-between p-5 shrink-0">
+      <div class="flex flex-col gap-6">
+        <a href="#" class="inline-flex items-center gap-2.5 px-2 pt-1">
+          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center text-white">
+            <i data-lucide="shield-check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <span class="text-hi-headline-sm text-on-card">Sambhal</span>
+        </a>
+        <nav aria-label="साइडबार" class="flex flex-col gap-1">
+          <a href="#" aria-current="page" class="flex items-center gap-3 rounded-lg bg-brand-tint text-on-brand-tint px-3 py-2.5 text-hi-label-md">
+            <i data-lucide="package" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>आइटम</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-hi-body-md">
+            <i data-lucide="calendar" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>कैलेंडर</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-hi-body-md">
+            <i data-lucide="users" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>परिवार</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-on-surface-variant px-3 py-2.5 text-hi-body-md">
+            <i data-lucide="settings" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>सेटिंग</span>
+          </a>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-outline flex items-center gap-3 px-2">
+        <span class="w-9 h-9 rounded-full bg-brand-tint text-on-brand-tint flex items-center justify-center text-hi-label-md shrink-0">AG</span>
+        <div class="flex flex-col min-w-0">
+          <span class="text-hi-body-sm text-on-card truncate">अमित गर्ग</span>
+          <span class="text-[12px] text-on-surface-variant truncate">गर्ग परिवार वॉल्ट</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top bar -->
+      <header class="h-20 bg-surface border-b border-outline px-8 flex items-center gap-4 shrink-0">
+        <a href="#" aria-label="आइटम पर वापस" class="w-10 h-10 rounded-full bg-card border border-outline flex items-center justify-center text-on-card">
+          <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+        <h1 data-design-text-token="hi-headline-sm" class="text-hi-headline-sm text-on-surface">आइटम जोड़ें</h1>
+      </header>
+
+      <div class="flex-1 flex gap-8 p-8 min-w-0">
+
+        <!-- Form -->
+        <main class="self-start flex-1 min-w-0 bg-card rounded-xl shadow-[0_2px_8px_rgba(17,18,20,0.06)] p-8 flex flex-col gap-6">
+
+          <!-- Upload -->
+          <div class="rounded-xl border-2 border-dashed border-outline bg-tile px-6 py-5 flex items-center gap-5">
+            <span class="w-12 h-12 rounded-full bg-card text-on-card flex items-center justify-center shrink-0"><i data-lucide="file-up" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
+            <div class="flex-1 flex flex-col">
+              <span class="text-hi-title-md text-on-tile">बिल यहाँ छोड़ें, या फ़ाइल चुनें</span>
+              <span class="text-hi-body-sm text-on-surface-variant">PDF, JPG, PNG या WebP · 20 MB तक · ज़रूरी नहीं</span>
+            </div>
+            <span class="rounded-full bg-card text-on-card border border-outline px-4 py-2 text-hi-label-md">फ़ाइल चुनें</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-x-6 gap-y-5">
+            <label class="col-span-2 flex flex-col gap-1.5">
+              <span class="text-hi-label-md text-on-card">आइटम का नाम <span class="text-on-expired-bg">*</span></span>
+              <span class="rounded-lg bg-tile text-on-tile border-2 border-brand-text px-4 py-3 text-hi-body-md">Havells रूम हीटर</span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-hi-label-md text-on-card">कैटेगरी</span>
+              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md flex items-center justify-between">उपकरण<i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i></span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-hi-label-md text-on-card">कमरा</span>
+              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md flex items-center justify-between">बेडरूम<i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i></span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-hi-label-md text-on-card">दुकान</span>
+              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md">Croma</span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-hi-label-md text-on-card">ख़रीद की तारीख़</span>
+              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md tabular-nums flex items-center justify-between">4 दिसं 2026<i data-lucide="calendar" class="w-4 h-4 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i></span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-hi-label-md text-on-card">कीमत</span>
+              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md tabular-nums">₹ 3,499</span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-hi-label-md text-on-card">वॉल्ट</span>
+              <span class="rounded-lg bg-tile text-on-tile px-4 py-3 text-hi-body-md flex items-center justify-between">मेरी चीज़ें<i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i></span>
+            </label>
+            <div class="col-span-2 flex flex-col gap-1.5">
+              <span class="text-hi-label-md text-on-card">वारंटी</span>
+              <div class="flex items-center gap-2">
+                <span class="rounded-full bg-card text-on-card border border-outline px-4 py-2 text-hi-label-md">1 साल</span>
+                <span class="rounded-full bg-primary text-on-primary px-4 py-2 text-hi-label-md">2 साल</span>
+                <span class="rounded-full bg-card text-on-card border border-outline px-4 py-2 text-hi-label-md">अपने हिसाब से</span>
+                <span class="text-hi-body-sm text-on-surface-variant ml-2 tabular-nums">3 दिसं 2028 तक कवर</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-5 border-t border-outline">
+            <a href="#" class="rounded-full bg-card text-on-card border border-outline px-6 py-3 text-hi-label-md">रद्द करें</a>
+            <button type="button" class="rounded-full bg-primary text-on-primary px-6 py-3 text-hi-label-md">आइटम सेव करें</button>
+          </div>
+        </main>
+
+        <!-- Side panel -->
+        <aside class="w-[340px] shrink-0 flex flex-col gap-4">
+          <section class="bg-card rounded-xl shadow-[0_2px_8px_rgba(17,18,20,0.06)] p-5 flex flex-col gap-4">
+            <span class="text-hi-label-md text-on-surface-variant">झलक</span>
+            <div class="flex items-center gap-3">
+              <span class="w-12 h-12 rounded-lg bg-tile flex items-center justify-center shrink-0"><i data-lucide="heater" class="w-5 h-5 text-brand-text" stroke-width="1.75" aria-hidden="true"></i></span>
+              <div class="flex-1 min-w-0 flex flex-col">
+                <span class="text-hi-title-md text-on-card">Havells रूम हीटर</span>
+                <span class="text-hi-body-sm text-on-surface-variant tabular-nums">Croma · 4 दिसं 2026</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-end gap-1" aria-label="वारंटी: 2 साल बाकी">
+                <span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span><span class="w-1.5 h-5 rounded-full bg-covered-dot"></span>
+              </div>
+              <span class="inline-flex items-center gap-1 rounded-full bg-covered-bg text-on-covered-bg px-2.5 py-0.5 text-hi-label-md tabular-nums">729 दिन बाकी</span>
+            </div>
+          </section>
+
+          <section class="rounded-xl bg-brand-tint text-on-brand-tint p-5 flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="smartphone" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <span class="text-hi-title-md">रिमाइंडर आपके फ़ोन पर हैं</span>
+            </div>
+            <p class="text-hi-body-md">हम वारंटी के सामान्य रिमाइंडर लगा देंगे (30, 7 और 1 दिन पहले)। इन्हें Sambhal ऐप में बदलें।</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+</body></html>

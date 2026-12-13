@@ -78,14 +78,14 @@ Versions: use the **latest stable release at project start** for every package a
 | Need | Choice | Notes |
 | --- | --- | --- |
 | Database | Supabase Postgres (Mumbai) | Free plan until the upgrade triggers |
-| Migrations | Supabase CLI, plain SQL in `packages/db/migrations` | Forward-only |
+| Migrations | Supabase CLI, plain SQL in `supabase/migrations` (the CLI's default folder) | Forward-only |
 | Functions | Supabase Edge Functions (Deno, TypeScript) | One folder per function; shared code in `supabase/functions/_shared` |
 | Validation | `zod` (shared schemas) | |
 | R2 access | `aws4fetch` (small, Deno-friendly S3 signer) | Signed PUT/GET URLs |
 | Scheduled jobs | `pg_cron` + `pg_net` calling functions | See 03_API_DESIGN.md section 11 |
 | PDF on server | `pdf-lib` | Claim kits when files aren't on the phone |
 | AI adapter | `_shared/ai.ts` with one interface: `extract(file, schema)` | Swap providers without touching callers |
-| RLS tests | `pgTAP` via `supabase test db` | Every table tested as non-member, viewer, member, owner |
+| RLS tests | `pgTAP` via `supabase test db`, files in `supabase/tests` | Every table tested as non-member, viewer, member, owner |
 
 ## 5. Email Worker (Cloudflare)
 
@@ -120,9 +120,11 @@ sambhal/
 ├─ packages/
 │  ├─ shared/                 # zod schemas, types, entitlements, date and money utils, pdf templates
 │  │  └─ i18n/                # en.json, hi.json
-│  ├─ tokens/                 # design tokens -> tailwind preset (RN + web)
-│  └─ db/                     # SQL migrations, seed data (warranty defaults), pgTAP tests
-├─ supabase/
+│  └─ tokens/                 # design tokens -> tailwind preset (RN + web)
+├─ supabase/                  # Supabase CLI project (default folder names)
+│  ├─ migrations/             # SQL migrations, forward-only
+│  ├─ seed.sql                # seed data (warranty defaults)
+│  ├─ tests/                  # pgTAP tests
 │  ├─ functions/              # sync-push, sync-pull, files-*, ai-*, vault-*, webhook-*, cron-*
 │  └─ config.toml
 ├─ workers/

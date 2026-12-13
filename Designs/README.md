@@ -35,15 +35,15 @@ Exceptions:
 | Area | Folders |
 | --- | --- |
 | Pre-login and onboarding | Launch, Welcome, Sign up, Log in, Verify email, Choose mode, What do you own, Allow notifications, App locked |
-| Main tabs | Home, Home - Empty, Home - High contrast, Offline, Items, Items - Empty, Filters, Calendar, Calendar - List view, Family, Search, Search - No results, Notifications, Push notification |
-| Add a bill | Add Sheet, Scanner, Share to Sambhal, Review Details, Upload error, Duplicate warning, Manual entry, Saved toast, Saved - LG, Email drafts, Voice add |
+| Main tabs | Home, Home - Empty, Home - High contrast, Offline, Items, Items - Empty, Filters, Calendar, Calendar - List view, Family, Family - No vault, Search, Search - No results, Notifications, Push notification |
+| Add a bill | Add Sheet, Scanner, Share to Sambhal, Review Details, Upload error, Duplicate warning, Duplicate warning - Same file, Manual entry, Saved toast, Saved - LG, Free limit reached, Email drafts, Voice add |
 | Items and coverage | Item Detail, Edit item, Item actions, Add coverage, Add coverage - Return window, Service history, Add service record, Resale handover, Item - Reminder recipients, Item - Move vault |
 | Renewals and reminders | Renewals, Add renewal, Renewal Detail, Reminder timing, Reminder timing - LG, Settings - Reminders |
 | Claim Mode | Claim Step 1, Claim Step 2, Claim Success, Claim Tracking, Claim - Warranty expired |
 | Family | Family - Invite, Family - Accept invite, Family - Member, Family - Leave vault |
-| Settings and account | Settings, Theme, Privacy and consents, Export data, Delete account dialog, Sign out, Paywall, Manage plan, Insights |
-| Simple Mode | Simple Mode Home, Simple Mode - My things, Simple Mode - Help |
-| Web dashboard | Web - Home page, Web - Log in, Web - Items, Web - Get the app |
+| Settings and account | Settings, Settings - App lock, Theme, Privacy and consents, Export data, Delete account dialog, Sign out, Paywall, Manage plan, Insights |
+| Simple Mode | Simple Mode Home, Simple Mode - My things, Simple Mode - Help, Simple Mode - Help (no helper) |
+| Web dashboard | Web - Home page, Web - Log in, Web - Items, Web - Add item, Web - Get the app, Web - Privacy policy, Web - Delete account |
 
 ## Key flows (screen order)
 
@@ -61,7 +61,7 @@ All screens use one data set (today is 5 Dec 2026, user Amit Garg). See "Example
 
 Fourteen data and copy mismatches found during the first export were fixed in Stitch and the affected images were re-saved:
 
-- Launch, Welcome: sample chip now says 722 days.
+- Launch, Welcome: sample chip now says 722 days (723 since 13 Dec, see below).
 - Allow notifications: sample rows now say today / 11 days / 20 days.
 - Home - Empty, Family - Accept invite: rupee receipt artwork and icon (no dollar signs); invite avatars no longer clip.
 - Resale handover: invoice preview is now the Sony Bravia bill from Reliance Digital (₹57,990).
@@ -74,6 +74,18 @@ Fourteen data and copy mismatches found during the first export were fixed in St
 - Web - Log in, Share to Sambhal: email is amit.k@gmail.com everywhere.
 - Web - Items: Voltas AC store is Vijay Sales.
 - `Claim Step 1/Dark.png` is now exported.
+
+## Fixed on 13 Dec 2026
+
+- **`Design Code/` brought up to date.** Its HTML had been exported before the 6 Dec fixes, so it still had the old data. All 14 fixes above are now in the code as well (and Welcome's chip shows all 10 bars filled, as in its PNG).
+- **723 days, not 722.** The LG washing machine has 27 Nov 2028 − 5 Dec 2026 = 723 days left (2028 is a leap year). Fixed in the code and images of Launch, Welcome, Filters, Item Detail, Item - Move vault, Saved - LG, Web - Home page and Web - Items.
+- **Solid white on the gradient.** Faded white text (70–95%) failed contrast on Launch (0 ms keyframe), Push notification, Manage plan, Web - Home page, Web - Log in and Web - Get the app; it is now solid white.
+- **Rupee receipt.** Family - Accept invite used Lucide's `receipt` icon, which draws a dollar sign; it is now `receipt-indian-rupee`.
+- **New screens:** Family - No vault, Free limit reached, Settings - App lock, Simple Mode - Help (no helper), Duplicate warning - Same file, Web - Add item, Web - Privacy policy, Web - Delete account. "Saved - LG" now has a code export.
+
+## Made outside Stitch
+
+The new screens above, the Saved - LG code, and the re-rendered images listed above were made on 13 Dec 2026 from Stitch's own code exports (same Tailwind config, tokens and fonts) and rendered with headless Chromium at the sizes on this page. The re-rendered images have no Stitch link button in the corner. Stitch itself has not been updated yet: add the new screens there and change "722" to "723" on the Stitch screens that show it, or treat `Design Code/` as the source for them. "Reminder timing - LG" still has no code export (it does not show the day count).
 
 ## Still to handle in code
 

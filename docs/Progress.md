@@ -2,9 +2,9 @@
 
 | | |
 | --- | --- |
-| Last updated | 6 December 2026 |
+| Last updated | 13 December 2026 |
 | Design source | Google Stitch project: https://stitch.google.com/projects/15366964742358407206 |
-| Related docs | 01_PRD.md, 05_TECH_STACK.md, 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md (v1.1), Project Notes.md |
+| Related docs | 01_PRD.md, 05_TECH_STACK.md, 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md (v1.2), Project Notes.md |
 
 ## Status at a glance
 
@@ -18,10 +18,11 @@
 | Web dashboard (desktop) | Done (home page, log in, items, get the app), English / Hindi / dark |
 | Clickable prototype (3 key flows) | Done (English light), see Prototype |
 | Design images for developers | Done: `Designs/` folder, one folder per screen with English, Hindi and Dark PNGs (see `Designs/README.md`) |
+| Design code (`Design Code/`) | Synced with the PNGs on 13 Dec 2026 (it had been exported before the 6 Dec fixes); 8 missing screens and Saved - LG added |
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
-| Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026, see Delivery plan |
-| App development | Not started (Phase 0 next) |
+| Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; moved one week later on 13 Dec 2026, see Delivery plan |
+| App development | Not started (Phase 0 starts Monday 14 Dec 2026) |
 
 ## Pending items to watch
 
@@ -35,10 +36,13 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
 | [ ] Native-speaker review of all Hindi strings | Before v1 | 4. v1 launch | "Handled in development" below |
 | [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
+| [ ] Confirm the domain. Designs use `sambhal.in` (`bills.sambhal.in` forwarding, `privacy@sambhal.in`); the API doc still has `sambhal.yourdomain.com` | Beta | 3. Closed beta | 01_PRD.md section 13, 03_API_DESIGN.md section 9 |
+| [ ] Legal review of the privacy policy, terms and account deletion text (the web pages hold placeholder text) | Beta | 3. Closed beta | `Designs/Web - Privacy policy`, `Designs/Web - Delete account` |
+| [ ] In Stitch: add the 8 screens made on 13 Dec, change LG "722" to "723" on the remaining Stitch screens, and export the code for "Reminder timing - LG" | When Stitch is next used | Any | `Designs/README.md`, "Made outside Stitch" |
 
-## Screens designed (about 235 in Stitch)
+## Screens designed (about 235 in Stitch, plus 8 made on 13 Dec 2026)
 
-Every screen has three versions: English light, "- Hindi" (light) and "- Dark" (English), unless noted.
+Every screen has three versions: English light, "- Hindi" (light) and "- Dark" (English), unless noted. Screens marked *(13 Dec)* were made outside Stitch from its code exports and rendered locally; see `Designs/README.md`.
 
 ### Pre-login and onboarding
 - [x] Launch (plus two animation keyframes: "Anim 0ms", "Anim 400ms", English only)
@@ -57,15 +61,17 @@ Every screen has three versions: English light, "- Hindi" (light) and "- Dark" (
 - [x] Calendar (Month and List view)
 - [x] Family
 - [x] Search (plus Search - No results)
+- [x] Family - No vault (Family tab before a vault exists) *(13 Dec)*
 - [x] Notifications, Push notification
 
 ### Add a bill
 - [x] Add Sheet
 - [x] Scanner
 - [x] Share to Sambhal
-- [x] Review Details (plus Upload error, Duplicate warning)
+- [x] Review Details (plus Upload error, Duplicate warning, Duplicate warning - Same file *(13 Dec)*)
 - [x] Manual entry
 - [x] Saved toast, Saved - LG
+- [x] Free limit reached (item 101 on the Free plan) *(13 Dec)*
 - [x] Email drafts
 - [x] Voice add
 
@@ -98,6 +104,7 @@ Every screen has three versions: English light, "- Hindi" (light) and "- Dark" (
 
 ### Settings and account
 - [x] Settings, Sign out
+- [x] Settings - App lock *(13 Dec)*
 - [x] Theme (Light, Dark, High contrast, System)
 - [x] Privacy and consents
 - [x] Export data
@@ -108,13 +115,14 @@ Every screen has three versions: English light, "- Hindi" (light) and "- Dark" (
 ### Simple Mode
 - [x] Simple Mode Home
 - [x] Simple Mode - My things
-- [x] Simple Mode - Help
+- [x] Simple Mode - Help, Simple Mode - Help (no helper) *(13 Dec)*
 
 ### Web dashboard (desktop 1440)
 - [x] Web - Home page (with waitlist)
 - [x] Web - Log in
 - [x] Web - Items (table + detail panel)
 - [x] Web - Get the app
+- [x] Web - Add item, Web - Privacy policy (also the layout for terms and support), Web - Delete account *(13 Dec)*
 
 ## Prototype (English light)
 
@@ -142,24 +150,32 @@ The add-a-bill flow now stays on the LG washing machine from scan to reminder (n
 
 ## Design images (Designs folder)
 
-`Designs/` holds 225 PNGs exported from Stitch on 5–6 Dec 2026: 75 screen folders, each with `English.png`, `Hindi.png` and `Dark.png` (High contrast has English and Hindi only), plus two launch animation keyframes. `Designs/README.md` explains sizes, flows and what changed. Web screens are saved at 800 px wide (scaled from 1440). If a screen changes in Stitch, recapture its images.
+`Designs/` holds 249 PNGs: 225 exported from Stitch on 5–6 Dec 2026 (75 screen folders), plus 24 for the 8 screens added on 13 Dec 2026 (83 folders in all). Each folder has `English.png`, `Hindi.png` and `Dark.png` (High contrast has English and Hindi only); Launch also has two animation keyframes. 36 of the Stitch images were re-rendered on 13 Dec from the corrected code (723 days, solid white text, Saved - LG). `Designs/README.md` explains sizes, flows and what changed. Web screens are saved at 800 px wide (scaled from 1440). If a screen changes in Stitch, recapture its images.
 
 While exporting, 14 small data and copy mismatches were found (for example "412 days" on Launch and Welcome, dollar signs in two illustrations, Hindi dates in English month names). All 14 were fixed in Stitch on 6 Dec 2026 and about 50 affected images were re-saved; see "Fixed on 6 Dec 2026" in `Designs/README.md`. One count question (does the RO purifier service count as a renewal on Home?) is left for development.
 
+**Review on 13 Dec 2026** (details in `Designs/README.md`, "Fixed on 13 Dec 2026"):
+
+- `Design Code/` had been exported before the 6 Dec fixes, so its HTML still had the old data (412 days, the phone number on Settings, "this week" on Home, the old Manual entry example, and others). All 14 fixes are now in the code too.
+- The LG washing machine has **723** days left, not 722 (27 Nov 2028 − 5 Dec 2026, counting 29 Feb 2028). Fixed in the code, the PNGs, the prototype and the docs.
+- Faded white text (`text-white/70` to `/95`) on the green gradient failed contrast (3.1–4.1:1 on the lighter stop) on 7 screens; it is now solid white, as the Design Doc requires.
+- New screens for states that had none: Family - No vault, Free limit reached, Settings - App lock, Simple Mode - Help (no helper), Duplicate warning - Same file, Web - Add item, Web - Privacy policy, Web - Delete account. "Saved - LG" now has a code export.
+- Docs: identical files are never saved twice in a vault (Design Doc 6.4, DB, API, PRD); migrations live in `supabase/migrations` (the CLI default), not `packages/db`.
+
 ## Delivery plan: build, develop, test, deploy
 
-Dates are estimates that assume a solo developer starting on Monday 7 Dec 2026 (week 1). They follow the release plan in 01_PRD.md section 7. Stack, CI/CD and environments come from 05_TECH_STACK.md and 04_SYSTEM_DESIGN.md section 8; feature IDs (FR-...) are from 01_PRD.md section 8.
+Dates are estimates that assume a solo developer starting on Monday 14 Dec 2026 (week 1). The plan first started on 7 Dec 2026; it moved one week on 13 Dec because setup had not begun. They follow the release plan in 01_PRD.md section 7. Stack, CI/CD and environments come from 05_TECH_STACK.md and 04_SYSTEM_DESIGN.md section 8; feature IDs (FR-...) are from 01_PRD.md section 8.
 
 ### Phases at a glance
 
 | Phase | When | Goal | Ships to | Gate to next phase |
 | --- | --- | --- | --- | --- |
-| 0. Setup | Start of week 1 (7–9 Dec 2026) | Accounts, repo, environments, CI, tokens | Nothing user-facing | CI green on an empty app that builds on Android |
-| 1. Foundations | Rest of weeks 1–2 (10–20 Dec) | Database, auth, local database, sync, UI kit | Internal dev builds | Sign in and see an empty Home that syncs |
-| 2. MVP build | Weeks 3–8 (21 Dec – 31 Jan 2027) | All P0 features, English and Hindi, free tier | Internal testers (EAS internal, `staging` channel) | MVP checklist below done, P0 end-to-end tests pass |
-| 3. Closed beta | Weeks 9–12 (1–28 Feb 2027) | Real users, P1 beta features, stability | Google Play closed test (12+ testers for 14 days) | Beta exit criteria (01_PRD.md section 11) |
-| 4. v1 launch | Months 4–6 (Mar – May 2027) | Paid plans, voice, web dashboard, store launch | Play Store production, then App Store | v1 exit criteria |
-| 5. v2 | Months 7–12 (Jun – Nov 2027) | AI questions and complaints, digest, WhatsApp | Production | Roadmap review |
+| 0. Setup | Start of week 1 (14–16 Dec 2026) | Accounts, repo, environments, CI, tokens | Nothing user-facing | CI green on an empty app that builds on Android |
+| 1. Foundations | Rest of weeks 1–2 (17–27 Dec) | Database, auth, local database, sync, UI kit | Internal dev builds | Sign in and see an empty Home that syncs |
+| 2. MVP build | Weeks 3–8 (28 Dec 2026 – 7 Feb 2027) | All P0 features, English and Hindi, free tier | Internal testers (EAS internal, `staging` channel) | MVP checklist below done, P0 end-to-end tests pass |
+| 3. Closed beta | Weeks 9–12 (8 Feb – 7 Mar 2027) | Real users, P1 beta features, stability | Google Play closed test (12+ testers for 14 days) | Beta exit criteria (01_PRD.md section 11) |
+| 4. v1 launch | Months 4–6 (mid Mar – mid Jun 2027) | Paid plans, voice, web dashboard, store launch | Play Store production, then App Store | v1 exit criteria |
+| 5. v2 | Months 7–12 (mid Jun – mid Dec 2027) | AI questions and complaints, digest, WhatsApp | Production | Roadmap review |
 
 ### Ways of working (every phase)
 
@@ -172,7 +188,7 @@ Dates are estimates that assume a solo developer starting on Monday 7 Dec 2026 (
 
 **Build and develop**
 - [ ] Create accounts: GitHub (private repo), Expo/EAS, Supabase (staging + production projects in Mumbai), Cloudflare (R2 buckets, Workers), Sentry, PostHog, RevenueCat, Google Play Console (personal). Apple Developer Program can wait until phase 4.
-- [ ] Monorepo with pnpm workspaces and Turborepo, using the layout in 05_TECH_STACK.md section 6 (`apps/mobile`, `apps/web`, `packages/shared`, `packages/tokens`, `packages/db`, `supabase/`, `workers/email-inbound`).
+- [ ] Monorepo with pnpm workspaces and Turborepo, using the layout in 05_TECH_STACK.md section 6 (`apps/mobile`, `apps/web`, `packages/shared`, `packages/tokens`, `supabase/` with `migrations/`, `seed.sql` and `tests/`, `workers/email-inbound`).
 - [ ] TypeScript strict, ESLint (with React Native accessibility plugin), Prettier, `lefthook` pre-commit.
 - [ ] `packages/tokens` from 06_DESIGN_DOC.md section 9: one Tailwind preset used by NativeWind (mobile) and Tailwind (web); light, dark and high-contrast palettes.
 - [ ] `packages/shared/i18n` with `en.json` and `hi.json` and a script that fails when a Hindi key is missing.
@@ -223,7 +239,7 @@ Build in this order; each line is roughly one week. Screens to match are in `Des
 | 5 | Capture: Add Sheet, Scanner (ML Kit / VisionKit) to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast | FR-CAP-1 to 4 |
 | 6 | Renewals and reminders: Renewals list, Add renewal, Renewal Detail, repeat rules, local notifications with default timings, Reminder timing, quiet hours, notification opens the right item | FR-REN-1 to 4; FR-REM-1, 2, 3, 5 |
 | 7 | Claim Mode (steps 1–2, kit PDF, call/WhatsApp/email/share, tracking, expired case); Home, Calendar, Search (offline, FTS5) | FR-CLM-1 to 5; FR-ORG-1 to 3 |
-| 8 | Settings: theme, Simple Mode screens, app lock, consents, export PDF/CSV, delete account; Home - Empty, Offline states; polish and bug fixing | FR-AUTH-6; FR-SET-1 to 4; FR-SHR-1 |
+| 8 | Settings: theme, Simple Mode screens (Help without a helper), app lock (Settings - App lock), consents, export PDF/CSV, delete account; Home - Empty, Offline, Family - No vault ("Coming soon"), Free limit reached states; polish and bug fixing | FR-AUTH-6; FR-SET-1 to 4; FR-SHR-1 |
 
 Decide in week 6: does a recurring service (for example the RO purifier) count in Home's "Renewals due" number? See `Designs/README.md`, "Still to handle in code".
 
@@ -305,7 +321,7 @@ Decide in week 6: does a recurring service (for example the RO purifier) count i
 
 ## Next steps
 
-1. Start Phase 0 (setup) of the delivery plan above.
+1. Start Phase 0 (setup) of the delivery plan above on Monday 14 Dec 2026.
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

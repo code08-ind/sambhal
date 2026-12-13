@@ -218,6 +218,8 @@ create table public.documents (
 create index documents_vault_seq on public.documents(vault_id, server_seq);
 create index documents_item      on public.documents(item_id) where deleted_at is null;
 create unique index documents_dedupe on public.documents(vault_id, sha256) where deleted_at is null;
+-- One copy of a file per vault: the app shows "Duplicate warning - Same file" (no "Save anyway").
+-- A softer match (same store, date and amount, different file) only warns and can be saved anyway.
 
 create table public.coverages (
   id              uuid primary key default gen_random_uuid(),
@@ -670,7 +672,7 @@ So 500 MB holds very roughly **6,000 to 7,000 users** before indexes and bloat a
 
 ## 12. Migrations
 
-- Migrations live in `packages/db/migrations` as plain SQL, applied with the Supabase CLI.
+- Migrations live in `supabase/migrations` as plain SQL (the Supabase CLI's default folder), applied with the Supabase CLI; seed data in `supabase/seed.sql`, pgTAP tests in `supabase/tests`.
 - Every migration is forward-only and backward-compatible for one app version (add columns as nullable first, backfill, then tighten).
 - Device schema changes use Drizzle migrations bundled in the app, run at start-up before sync.
 - `sync_state.schema_version` blocks a device from pushing if its schema is older than the server's minimum; the app asks the user to update.

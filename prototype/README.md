@@ -4,6 +4,8 @@ A copy of the clickable prototype, saved from https://claude.ai/artifact/27AyikL
 
 It links 22 English, light-theme screens (still images from Google Stitch) into the three key flows: Add a bill, Claim a warranty, Invite family.
 
+On 13 Dec 2026 the Item Detail and Saved - LG images were replaced with renders from the corrected code (723 days left), and the Saved - LG tap areas were re-measured.
+
 ## Open it
 
 Run a small web server from the project root, then open http://localhost:8765:

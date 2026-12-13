@@ -200,41 +200,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           Kitchen
         </h2>
 
-        <!-- Item 1: LG Washing Machine -->
-        <a href="#lg-washing-machine" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex items-center gap-gutter-md transition-transform duration-tap ease-tap active:scale-[0.99]">
-          <div class="w-14 h-14 rounded-xl bg-[#232427] flex items-center justify-center shrink-0" aria-hidden="true">
-            <i data-lucide="washing-machine" class="w-6 h-6 text-[#3DD6AE]" stroke-width="1.75"></i>
-          </div>
-          <div class="flex-1 min-w-0 flex flex-col gap-1">
-            <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card truncate">
-              LG Washing Machine
-            </h3>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums truncate">
-              Croma · 28 Nov 2026
-            </p>
-            <div class="pt-0.5">
-              <span data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-covered-bg text-dark-on-covered-bg px-gutter-md py-gutter-xs font-label text-label-md">
-                <span class="w-1.5 h-1.5 rounded-full bg-dark-covered-dot" aria-hidden="true"></span>
-                <span data-design-text-token="label-md">Covered</span>
-              </span>
-            </div>
-          </div>
-
-          <!-- Mini Coverage Bars (10 bars, 20px tall, 8 filled green) -->
-          <div class="flex items-end gap-0.5 shrink-0" aria-label="80% warranty remaining">
-            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
-            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
-            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
-            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
-            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
-            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
-            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
-            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
-            <span class="w-1 h-5 rounded-full bg-dark-tile"></span>
-            <span class="w-1 h-5 rounded-full bg-dark-tile"></span>
-          </div>
-        </a>
-
         <!-- Item 2: Samsung 253L Fridge -->
         <a href="#samsung-fridge" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex items-center gap-gutter-md transition-transform duration-tap ease-tap active:scale-[0.99]">
           <div class="w-14 h-14 rounded-xl bg-[#232427] flex items-center justify-center shrink-0" aria-hidden="true">
@@ -302,6 +267,48 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="w-1 h-5 rounded-full bg-dark-tile"></span>
             <span class="w-1 h-5 rounded-full bg-dark-tile"></span>
             <span class="w-1 h-5 rounded-full bg-dark-tile"></span>
+          </div>
+        </a>
+      </section>
+
+      <!-- Utility area Section -->
+      <section aria-label="Utility area items" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant px-1">
+          Utility area
+        </h2>
+
+        <!-- Item 1: LG Washing Machine -->
+        <a href="#lg-washing-machine" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex items-center gap-gutter-md transition-transform duration-tap ease-tap active:scale-[0.99]">
+          <div class="w-14 h-14 rounded-xl bg-[#232427] flex items-center justify-center shrink-0" aria-hidden="true">
+            <i data-lucide="washing-machine" class="w-6 h-6 text-[#3DD6AE]" stroke-width="1.75"></i>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card truncate">
+              LG Washing Machine
+            </h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums truncate">
+              Croma · 28 Nov 2026
+            </p>
+            <div class="pt-0.5">
+              <span data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="inline-flex items-center gap-gutter-xs rounded-full bg-dark-covered-bg text-dark-on-covered-bg px-gutter-md py-gutter-xs font-label text-label-md">
+                <span class="w-1.5 h-1.5 rounded-full bg-dark-covered-dot" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">Covered</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Mini Coverage Bars (10 bars, 20px tall, 10 filled green) -->
+          <div class="flex items-end gap-0.5 shrink-0" aria-label="80% warranty remaining">
+            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-covered-dot"></span>
           </div>
         </a>
       </section>

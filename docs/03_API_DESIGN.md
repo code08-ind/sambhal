@@ -197,7 +197,7 @@ Response:
 }
 ```
 
-Checks before signing: caller can write to the vault; size up to 20 MB; allowed MIME type; storage quota for the plan. Duplicate `sha256` in the same vault returns `409 conflict` with the existing `document_id`.
+Checks before signing: caller can write to the vault; size up to 20 MB; allowed MIME type; storage quota for the plan. Duplicate `sha256` in the same vault returns `409 conflict` with the existing `document_id`; the app then shows the "Duplicate warning - Same file" sheet (open the saved item or discard, never save a second copy).
 
 ### 5.2 `POST /files-complete`
 

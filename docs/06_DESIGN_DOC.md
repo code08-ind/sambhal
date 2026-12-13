@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | 1.1 (draft) |
-| Date | 5 December 2026 |
+| Version | 1.2 (draft) |
+| Date | 13 December 2026 (v1.1: 5 December 2026) |
 | Platforms | Android, iOS (React Native), web dashboard (Next.js) |
 | Themes | Light, dark, high contrast; Standard and Simple Mode |
 | Languages | English and Hindi |
@@ -292,9 +292,9 @@ A row of vertical rounded bars showing coverage time left, like the EV battery s
 
 - 20 bars (detail) or 10 bars (mini, in lists). Bar width 6 dp, gap 6 dp, height 64 dp (detail) or 20 dp (mini), radius 3.
 - Filled bars = share of coverage time left (rounded up). Filled colour by status: `covered-dot`, `expiring-dot` or `expired-dot`. Empty bars: `line` (light) or `surface-2` (dark).
-- Beside it: `metric-xl` days left ("722 days") and caption "Covered until 27 Nov 2028".
-- Accessibility label: "Warranty: 722 days left, until 27 November 2028, 99 percent remaining."
-- Example data across the designs assumes today is 5 Dec 2026: the LG washing machine was bought 28 Nov 2026 with a 2-year warranty, so 722 of 730 days remain and all 20 bars are filled. Use an older item (for example the Samsung fridge, 20 days left) to show a partly filled or amber meter.
+- Beside it: `metric-xl` days left ("723 days") and caption "Covered until 27 Nov 2028".
+- Accessibility label: "Warranty: 723 days left, until 27 November 2028, 99 percent remaining."
+- Example data across the designs assumes today is 5 Dec 2026: the LG washing machine was bought 28 Nov 2026 with a 2-year warranty, so 723 of 730 days remain and all 20 bars are filled. Days left is always `ends_on − today` (27 Nov 2028 − 5 Dec 2026 = 723, counting 29 Feb 2028), the same rule that gives the fridge 20 days. Use an older item (for example the Samsung fridge, 20 days left) to show a partly filled or amber meter.
 
 ### 5.7 Linear time-left meter
 
@@ -347,7 +347,7 @@ Order: Launch → Welcome → Sign up or Log in → Verify email → Choose mode
 
 | Screen | Contents |
 | --- | --- |
-| **Launch** | Full-bleed brand gradient with a faint dot pattern. Soft 3D household objects (fridge, phone, invoice; washing machine, scooter, shield) partly cropped at the top and bottom corners, each with a small glass chip ("Covered", "412 days", "Renews 16 Dec"). Centre: 88 dp white logo tile with the green receipt-and-check mark, "Sambhal" wordmark, tagline "सब संभाल के रखें।" / "Every bill, warranty and renewal – safely kept." Bottom: white pill "Get started →" (green label) and "Already a member? Log in". |
+| **Launch** | Full-bleed brand gradient with a faint dot pattern. Soft 3D household objects (fridge, phone, invoice; washing machine, scooter, shield) partly cropped at the top and bottom corners, each with a small glass chip ("Covered", "723 days", "Renews 16 Dec"). Centre: 88 dp white logo tile with the green receipt-and-check mark, "Sambhal" wordmark, tagline "सब संभाल के रखें।" / "Every bill, warranty and renewal – safely kept." Bottom: white pill "Get started →" (green label) and "Already a member? Log in". |
 | **Launch motion** | Objects fly in from their nearest corner (600 ms spring, 60 ms stagger); logo scales 0.6 → 1 with a 400 ms fade; tagline fades up 300 ms later; button slides up last. Reduce motion: fade only. |
 | **Welcome** | Language pill EN / हिं at top right; gradient illustration card; title "Every bill, warranty and renewal. Safely kept."; three value rows; "Get started" primary and "I already have an account · Log in". |
 | **Sign up / Log in** | "Create your account" or "Welcome back"; Continue with Google; Continue with Apple (iOS only); "or"; email field and "Send me a code"; terms links; switch link at the bottom. No passwords. Phone OTP is P2 and not shown. |
@@ -368,17 +368,17 @@ Order: Launch → Welcome → Sign up or Log in → Verify email → Choose mode
 │ └──────────────────────────────────┘ │
 │ ┌──────────────┐ ┌──────────────┐   │  stat tiles
 │ │ Expiring     │ │ Renewals due │   │
-│ │ 3   ● amber  │ │ 2   this week│   │
+│ │ 3   ● amber  │ │ 2  this month│   │
 │ └──────────────┘ └──────────────┘   │
 │ Needs attention (3)        See all › │
 │ ┌──────────────────────────────────┐ │
 │ │ (❄) Return window closes today  ●│ │  attention card, red dot
-│ │     boAt headphones · Amazon     │ │
+│ │     boAt Airdopes · Amazon       │ │
 │ └──────────────────────────────────┘ │
 │ ┌──────────────────────────────────┐ │
-│ │ (🛡) Car insurance in 12 days   ●│ │  amber dot
+│ │ (🛡) Car insurance in 11 days   ●│ │  amber dot
 │ └──────────────────────────────────┘ │
-│ This week   [Mon 8][Tue 9][Wed 10]…  │  day strip
+│ This week   [Sat 5][Sun 6][Mon 7]…   │  day strip
 │                                      │
 │ ╭────────────────────────────────╮(+)│  floating tab bar + add
 │ │ (Home)  ▢   ▦   ☺             │   │
@@ -406,7 +406,7 @@ Order: Launch → Welcome → Sign up or Log in → Verify email → Choose mode
 │ └──────────┘└──────────┘└──────────┘ │
 │ ┌──────────────────────────────────┐ │
 │ │ Warranty                 Covered │ │
-│ │ ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮  722 days  │ │  Coverage Bars
+│ │ ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮  723 days  │ │  Coverage Bars
 │ │ Covered until 27 Nov 2028        │ │
 │ └──────────────────────────────────┘ │
 │ Motor (part) ████████████░ 9 yrs left │  coverage card, linear meter
@@ -424,6 +424,9 @@ Order: Launch → Welcome → Sign up or Log in → Verify email → Choose mode
 2. **Scanner** (native).
 3. **Review:** document preview on top (pinch to zoom), fields below, AI sparkle and amber "Please check" hints, warranty suggestion chips ("1 year", "2 years", "Custom").
 4. **Success toast** with "Add reminder for return window?" when the store is an online retailer.
+5. **Duplicates** (FR-CAP-9), two cases:
+   - *Same details, different file* (store, date and amount match a saved bill): "Duplicate warning" sheet with Discard new · Open saved item · Save anyway.
+   - *Exact same file* (same SHA-256 in the vault): "Duplicate warning - Same file" sheet with Open saved item · Discard new, and **no** Save anyway. The database keeps one copy of a file per vault (02_DB_DESIGN.md, `documents_dedupe`), so a second copy can't be saved.
 
 ### 6.5 Claim Mode (three steps, like the booking flow)
 
@@ -442,6 +445,8 @@ Calendar month card (5.8), then "Due on <date>" list. A segmented control switch
 ### 6.7 Family
 
 Vault card with member avatars, plan badge, "Invite" tonal button; members list with role and "Gets reminders" switch; shared items count; Simple Mode members marked "Helped by Amit".
+
+**No vault yet** ("Family - No vault"): what a family vault gives, then "Create a family vault" (Family plan; opens the Paywall) and "Join with an invite" (free on every plan). In MVP builds, before family features ship (beta), the two buttons are replaced by a "Coming soon" note; the tab stays so the bar does not change later.
 
 ### 6.8 Settings
 
@@ -478,12 +483,16 @@ Brand gradient header with white text; three plan cards (Free, Plus, Family) wit
 
 Every Standard feature stays reachable under "My things" → item → actions, and under "More".
 
+**Help with no helper:** "Help / Call Amit" needs a family member who manages the account (FR-FAM-5, beta). Until someone does, the first Help card is "Ask family to help" (invite someone) and the questions list gains "Write to Sambhal support" ("Simple Mode - Help (no helper)"). This is the MVP state for every Simple Mode user.
+
 ### 6.11 Web dashboard
 
 - Left sidebar on desktop (Items, Calendar, Family, Settings); same tokens as the app.
 - Items table with status chips and a detail panel on the right.
 - "Get the app" card with Play Store and App Store buttons where a phone-only feature is needed (scanning, reminders, plans).
 - Light theme first; dark theme follows the system.
+- **Add item** ("Web - Add item"): optional bill upload (PDF/JPG/PNG/WebP, 20 MB), the same fields as Manual entry, vault picker, warranty chips with the computed end date, a preview card, and a note that reminders are set and changed in the app (FR-WEB-3, FR-WEB-5).
+- **Public pages** (FR-WEB-1, needed for beta and the Play listing): "Web - Privacy policy" is the layout for privacy, terms and support (side menu, "In short" summary, numbered sections, grievance contact); "Web - Delete account" works without the app (what happens, family-vault owner transfer, export first, type DELETE, confirm). Legal text is a placeholder until it is reviewed.
 
 ### 6.12 Other P0 screens
 
@@ -494,6 +503,8 @@ Every Standard feature stays reachable under "My things" → item → actions, a
 | **Renewal detail** | Status chip and big days-left number, linear meter, provider / policy / premium / repeat rows, reminder chips with Edit, documents, history; footer Snooze + "Mark as renewed". |
 | **Claim tracking** | Vertical timeline: Claim kit sent → Technician visited → Resolved (or Rejected); complaint number with copy; notes; "Add update" and "Mark resolved". |
 | **Privacy and consents** | Separate switches for AI reading of bills, email forwarding inbox and usage analytics, each with a plain-language line; Export my data; Delete account ("Erased within 30 days"). |
+| **Settings - App lock** | "Lock Sambhal" switch; unlock with fingerprint or face (phone PIN as fallback) or phone PIN only; lock after Right away / 1 / 5 (default) / 15 minutes; hide screen in recent apps; note that the phone PIN always unlocks (FR-AUTH-6). |
+| **Free limit reached** | Sheet shown when a Free user saves item 101: "Saved on this phone only", the item with a "Not backed up" chip, what still works (reminders on this phone), what happens next, See plans / Not now. Items over the limit keep a "Not backed up" chip on their card (03_API_DESIGN.md section 4.1). |
 
 ## 7. Accessibility
 
@@ -582,9 +593,9 @@ export const motion = {
 
 ## 10. Design deliverables checklist
 
-- [ ] Figma (or Penpot) library with the tokens and components above, light and dark
-- [ ] Every MVP screen in English and Hindi, Standard and Simple Mode
+- [ ] Figma (or Penpot) library with the tokens and components above, light and dark (the Google Stitch project is used instead for now)
+- [x] Every MVP screen in English and Hindi, plus dark (Stitch and `Designs/`); Simple Mode as three screens plus the scaling rules in 3.4
 - [ ] App icon and logo: a rounded square in the brand gradient, or white with a green mark (as on the launch screen), (for example a folded receipt with a check); test at 48 px
 - [ ] Original category illustrations (8)
 - [ ] Store screenshots in English and Hindi
-- [ ] Prototype of the three key flows (add a bill, claim, invite family) for beta testing
+- [x] Prototype of the three key flows (add a bill, claim, invite family) for beta testing (`prototype/`)

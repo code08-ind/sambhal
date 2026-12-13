@@ -153,6 +153,7 @@ Acceptance:
 - Scanned documents are stored as PDFs of about 200 to 400 KB per page.
 - Fields the reader is unsure of are highlighted for review.
 - No bill is saved without the user confirming it, except a manual entry.
+- Duplicates (FR-CAP-9): the exact same file is never stored twice in a vault; a bill whose store, date and amount match a saved one shows a warning but can be saved anyway.
 
 ### 8.3 Items and coverages
 

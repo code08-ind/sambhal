@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web - Privacy policy (Dark) — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col justify-between">
+
+    <!-- Top Nav (same as Web - Home page) -->
+    <header class="w-full bg-dark-surface border-b border-dark-outline">
+      <div class="max-w-[1200px] mx-auto px-8 h-20 flex items-center justify-between gap-6">
+        <a href="#" class="inline-flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center text-white">
+            <i data-lucide="shield-check" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <span class="font-headline text-headline-sm text-dark-on-surface">Sambhal</span>
+        </a>
+        <nav aria-label="Primary" class="flex items-center gap-8 text-body-md text-dark-on-surface-variant">
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#help">Help</a>
+        </nav>
+        <div class="flex items-center gap-4">
+          <div role="group" aria-label="Language" class="bg-dark-card rounded-full p-1 inline-flex items-center gap-1 border border-dark-outline">
+            <button type="button" class="rounded-full bg-dark-primary text-dark-on-primary px-2.5 py-1 font-label text-label-md">EN</button>
+            <button type="button" class="rounded-full text-dark-on-surface-variant px-2.5 py-1 font-label text-label-md">हिं</button>
+          </div>
+          <a href="#" class="font-label text-label-md text-dark-on-surface px-2">Log in</a>
+          <a href="#" class="rounded-full bg-dark-primary text-dark-on-primary px-5 py-2.5 font-label text-label-md">Get the app</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-[1200px] w-full mx-auto px-8 py-8 flex gap-10 flex-1">
+
+      <!-- Legal pages menu -->
+      <aside class="w-56 shrink-0">
+        <nav aria-label="Legal and help" class="flex flex-col gap-1 sticky top-8">
+          <a href="#" aria-current="page" class="flex items-center gap-3 rounded-lg bg-dark-covered-bg text-dark-brand-text px-3 py-2.5 font-label text-label-md">
+            <i data-lucide="shield" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>Privacy policy</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-dark-on-surface-variant px-3 py-2.5 text-body-md">
+            <i data-lucide="file-text" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>Terms of use</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-dark-on-surface-variant px-3 py-2.5 text-body-md">
+            <i data-lucide="life-buoy" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>Support</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 rounded-lg text-dark-on-surface-variant px-3 py-2.5 text-body-md">
+            <i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i><span>Delete account</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Article -->
+      <main class="flex-1 min-w-0 max-w-[760px] flex flex-col gap-6">
+        <div class="flex flex-col gap-2">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Privacy policy</h1>
+          <p class="text-body-md text-dark-on-surface-variant tabular-nums">Version 1.0 · Last updated 5 Dec 2026</p>
+        </div>
+
+        <!-- In short -->
+        <section class="rounded-xl bg-dark-covered-bg text-dark-brand-text p-6 flex flex-col gap-3">
+          <h2 class="font-title text-title-md">In short</h2>
+          <ul class="grid grid-cols-3 gap-4 text-body-md">
+            <li class="flex items-start gap-2"><i data-lucide="ban" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i><span>No ads. We never sell your data.</span></li>
+            <li class="flex items-start gap-2"><i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i><span>AI reads your bills only if you turn it on.</span></li>
+            <li class="flex items-start gap-2"><i data-lucide="trash-2" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i><span>Delete your account any time. It's erased within 30 days.</span></li>
+          </ul>
+        </section>
+
+        <!-- Sections -->
+        <section class="bg-dark-card rounded-xl p-6 flex flex-col gap-5 text-body-md text-dark-on-card">
+          <div class="flex flex-col gap-1.5">
+            <h2 class="font-title text-title-md">1. What we keep</h2>
+            <p class="text-dark-on-surface-variant">Your name and email, and what you add: items, bills, warranties, renewals and reminders. Files are stored encrypted, in India.</p>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <h2 class="font-title text-title-md">2. Your choices</h2>
+            <p class="text-dark-on-surface-variant">AI reading of bills, the email forwarding inbox and usage analytics each have their own switch in Settings → Privacy and consents. You can turn them off at any time.</p>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <h2 class="font-title text-title-md">3. Your rights</h2>
+            <p class="text-dark-on-surface-variant">Download all your data as PDF and CSV, correct it, or delete your account in the app or on this website. Backups age out within 35 days.</p>
+          </div>
+        </section>
+
+        <!-- Grievance contact -->
+        <section class="bg-dark-card rounded-xl p-6 flex items-center justify-between gap-6">
+          <div class="flex items-center gap-4">
+            <span class="w-11 h-11 rounded-full bg-dark-tile text-dark-on-tile flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
+            <div class="flex flex-col">
+              <span class="font-title text-title-md text-dark-on-card">Grievance officer</span>
+              <span class="text-body-md text-dark-on-surface-variant">privacy@sambhal.in · we reply within 7 days</span>
+            </div>
+          </div>
+          <a href="#" class="rounded-full bg-dark-card text-dark-on-card border border-dark-outline px-5 py-2.5 font-label text-label-md shrink-0">Download as PDF</a>
+        </section>
+      </main>
+    </div>
+
+    <footer class="w-full border-t border-dark-outline bg-dark-surface">
+      <div class="max-w-[1200px] mx-auto px-8 py-5 flex items-center justify-between text-body-sm text-dark-on-surface-variant">
+        <span>© 2026 Sambhal · Made in India</span>
+        <div class="flex items-center gap-6">
+          <a href="#">Privacy policy</a>
+          <a href="#">Terms</a>
+          <a href="#">Support</a>
+          <a href="#">Delete account</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body></html>

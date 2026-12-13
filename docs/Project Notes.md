@@ -22,6 +22,11 @@ Working notes from the design phase (December 2026): decisions made, conventions
 | 5 Dec 2026 | Launch screen is rich: 3D objects fly in from the corners, logo, tagline, "Get started" | The owner found a plain splash too simple |
 | 5 Dec 2026 | Sign-in is passwordless: Google, Apple (iOS only) or email code; phone OTP stays P2 | Matches PRD FR-AUTH-1 and FR-AUTH-7 |
 | 5 Dec 2026 | Item thumbnails and category tiles use Lucide icons in tinted tiles | Remote product images in Stitch broke repeatedly; final art is the commissioned category illustrations |
+| 13 Dec 2026 | An identical file is never stored twice in a vault: "Duplicate warning - Same file" offers only Open saved item or Discard. "Save anyway" stays for a softer match (same store, date and amount) | The database has a unique index on (vault, SHA-256), and a second copy adds nothing |
+| 13 Dec 2026 | Migrations, seed data and pgTAP tests live in `supabase/` (`migrations/`, `seed.sql`, `tests/`), not `packages/db` | These are the Supabase CLI's default folders, so no extra configuration |
+| 13 Dec 2026 | Days left = `ends_on − today` everywhere; LG washing machine shows 723 days | Same rule as the fridge (20 days); 722 had missed the leap day |
+| 13 Dec 2026 | The delivery plan starts on Monday 14 Dec 2026 (one week later) | Setup had not started by 13 Dec |
+| 13 Dec 2026 | Family tab stays in the MVP and shows "Family - No vault" with a "Coming soon" note until family features ship; Simple Mode Help offers "Ask family to help" until someone manages the account | Free and MVP users would otherwise hit an empty tab or a "Call Amit" with no Amit |
 
 ## Example data convention (use in designs, demos and test fixtures)
 
@@ -30,7 +35,7 @@ Today is **5 Dec 2026**.
 | Thing | Data |
 | --- | --- |
 | User | Amit Garg, owner of "Garg family vault"; members Sunita (Simple Mode, helped by Amit), Rohan; Priya invited |
-| LG Washing Machine | Model FHM1408BDL, serial 405KWXY01234, bought 28 Nov 2026 at Croma, ₹32,990, covered until 27 Nov 2028 → **722 days**, all 20 bars filled; motor part warranty 10 years |
+| LG Washing Machine | Model FHM1408BDL, serial 405KWXY01234, bought 28 Nov 2026 at Croma, ₹32,990, covered until 27 Nov 2028 → **723 days** (`ends_on − today`, 2028 is a leap year), all 20 bars filled; motor part warranty 10 years |
 | Samsung 253L fridge | Bought 26 Dec 2024 at Croma, warranty ends 25 Dec 2026 → **20 days left** (amber) |
 | boAt Airdopes 141 | Amazon, return window closes **today** |
 | Honda City MH 12 AB 3456 | Car insurance (ACKO, ₹14,850) and PUC due **16 Dec 2026** → **11 days** |
@@ -47,7 +52,7 @@ Today is **5 Dec 2026**.
 
 - Paywall prices and the free limit were wrong (₹799 / ₹1,299 / 25 items); fixed to the PRD values.
 - Settings showed quiet hours 10 pm – 8 am; fixed to 9 pm – 8 am.
-- Warranty example said "412 days" for an item bought a week earlier; fixed to 722 days (also in the Design Doc).
+- Warranty example said "412 days" for an item bought a week earlier; fixed to 722 days on 5 Dec, then to 723 on 13 Dec (722 had missed 29 Feb 2028).
 - Calendar and Home disagreed on the fridge date; serial numbers and claim dates were inconsistent; fixed.
 - Broken product images on Items, Search, What do you own; replaced with icon tiles.
 - Claim Success subtitle was clipped; now wraps.
@@ -55,10 +60,12 @@ Today is **5 Dec 2026**.
 
 ## Open items for development
 
-- **Copy and data mismatches:** the 14 found during export were fixed in Stitch on 6 Dec 2026. What is left is under "Still to handle in code" in `Designs/README.md`. The example data table above wins.
+- **Copy and data mismatches:** the 14 found during export were fixed in Stitch on 6 Dec 2026, and in `Design Code/` on 13 Dec 2026 (the code had been exported before the fixes). What is left is under "Still to handle in code" in `Designs/README.md`. The example data table above wins.
+- **Screens made outside Stitch (13 Dec 2026):** 8 screens and the Saved - LG code were made from Stitch's code exports and rendered locally. Add them to Stitch when it is next used, or treat `Design Code/` as the source for them.
 
 - **Hindi + dark:** combine "- Hindi" strings with "- Dark" tokens; test all four combinations.
 - **Native Hindi review:** the first 13 screens used exact Hindi strings written for this project; later screens used Stitch's own Hindi from style rules and a word list. Review every string with a native speaker before release.
+- **Faded white:** never use `text-white/NN` or `text-on-brand/NN` on the gradient; 7 screens had it and were fixed on 13 Dec 2026.
 - **High contrast:** only Home has a high-contrast mockup; apply Design Doc section 2.3 rules to all screens in code.
 - **Category illustrations and app icon:** still to be commissioned (Design Doc section 10).
 - **Android variant:** mockups use iPhone frames; on Android hide "Continue with Apple".
