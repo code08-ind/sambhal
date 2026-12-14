@@ -30,3 +30,42 @@ export function localToday(now: Date = new Date()): string {
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+function fromDayNumber(n: number): string {
+  const d = new Date(n * MS_PER_DAY);
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${m}-${day}`;
+}
+
+/** `date` plus `days` (negative to go back) */
+export function addDays(date: string, days: number): string {
+  return fromDayNumber(dayNumber(date) + days);
+}
+
+/**
+ * `date` plus whole months. A day that doesn't exist in the target month becomes that month's last
+ * day (31 Jan + 1 month = 28 or 29 Feb).
+ */
+export function addMonths(date: string, months: number): string {
+  dayNumber(date); // validates
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  const total = y * 12 + (m - 1) + months;
+  const ty = Math.floor(total / 12);
+  const tm = total % 12;
+  const lastDay = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
+  return fromDayNumber(Date.UTC(ty, tm, Math.min(d, lastDay)) / MS_PER_DAY);
+}
+
+/**
+ * Last covered day of a coverage that lasts `months` from `startsOn`: the day before the same date
+ * `months` later (a 2-year warranty bought 28 Nov 2026 is covered until 27 Nov 2028).
+ */
+export function coverageEnd(startsOn: string, months: number): string {
+  return addDays(addMonths(startsOn, months), -1);
+}
+
+/** Last day of a return window of `days` days that starts on `startsOn` (day 1 is that day) */
+export function windowEnd(startsOn: string, days: number): string {
+  return addDays(startsOn, days - 1);
+}

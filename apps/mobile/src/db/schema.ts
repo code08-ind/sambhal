@@ -94,6 +94,8 @@ export const items = sqliteTable(
       .notNull()
       .default('active'),
     status_changed_at: text('status_changed_at'),
+    /** Set when archived: hidden from lists and reminders until brought back */
+    archived_at: text('archived_at'),
     cover_document_id: text('cover_document_id'),
     source: text('source', { enum: ['scan', 'upload', 'share', 'email', 'manual', 'voice', 'web'] })
       .notNull()

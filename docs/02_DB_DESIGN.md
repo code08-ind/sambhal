@@ -700,5 +700,8 @@ Seed: `warranty_defaults` starts with a 12-month default for appliances, electro
 
 ### 12.2 Phase 2 additions (14 December 2026)
 
-No schema change. `profiles.reminder_defaults` now also holds `owned_types`: the tiles picked on What do you own (FR-AUTH-4), as keys from `packages/shared/src/ownedTypes.ts` (`fridge`, `ac`, `washing_machine`, `tv`, `phone`, `laptop`, `car`, `bike`, `water_purifier`, `inverter`, `health_insurance`, `other`). Readers ignore unknown keys. MVP steps 2 and 4 use them to suggest items and renewal reminders (each key maps to an item category and renewal kinds in that file).
+- `items.archived_at timestamptz` (`20261214100000_items_archive.sql`; device migration `0002_items_archive`). Archive (FR-ITEM-1, the Item actions sheet) hides an item from lists and stops its reminders, keeps its bills, and can be undone. It is separate from `status`, which says what happened to the thing (sold, given away, disposed). Sync picks the column up by itself.
+- Item categories stay the six in `items.category`. The designs disagree here (Add item shows "Kitchen appliance / Home appliance / Electronics / Vehicle"; Filters adds "Home services, Insurance, Documents", which are renewal kinds); the app uses the six everywhere.
+
+- `profiles.reminder_defaults` now also holds `owned_types`: the tiles picked on What do you own (FR-AUTH-4), as keys from `packages/shared/src/ownedTypes.ts` (`fridge`, `ac`, `washing_machine`, `tv`, `phone`, `laptop`, `car`, `bike`, `water_purifier`, `inverter`, `health_insurance`, `other`). Readers ignore unknown keys. MVP steps 2 and 4 use them to suggest items and renewal reminders (each key maps to an item category and renewal kinds in that file).
 

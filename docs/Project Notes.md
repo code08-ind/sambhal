@@ -96,3 +96,9 @@ Today is **5 Dec 2026**.
 - Skip on each onboarding step skips that step only (keeps the current mode, saves no picks); Skip and Not now on the last step both finish without the system prompt.
 - Launch, 14 Dec: shown only on a new install (until the user leaves Welcome or taps Log in); after that, signed-out starts go to Welcome. The Latin "Sambhal" wordmark shows in both languages, with "संभाल" under it in Hindi, as in the designs. The objects' drop shadows draw on Android only (React Native's `filter: drop-shadow` is Android-only); on iOS they are flat until the commissioned illustrations, which can carry their own shadows. On phones shorter than the 884 dp design the objects shrink (down to 70%) so they don't cover the text.
 - Tests: Jest uses a small stand-in for Reanimated (`apps/mobile/src/test/reanimatedStub.ts`), because Reanimated 4's own mock starts its native runtime and fails under Jest. Add to the stand-in when a screen uses more of Reanimated.
+
+## 14 Dec 2026: Phase 2, MVP step 2 (items and coverages)
+
+- Design copy error: Add coverage says "Covered until 27 Nov 2036 · 3,644 days". From 5 Dec 2026 it is 3,645 days (leap days in 2028, 2032 and 2036). The app computes it; fix the mockup in Stitch when next editing it.
+- Categories: the app uses the database's six (appliance, electronics, vehicle, furniture, gadget, other) on Add item, Edit item and Filters; the designs' other lists are not used (02_DB_DESIGN.md section 12.2).
+

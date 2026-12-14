@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Step 2 next |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Step 2 (Items and coverages) in progress |
 
 ## Pending items to watch
 
@@ -260,6 +260,13 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Continue with Google: moved to later (14 Dec), done together with creating the accounts (Google Cloud, Supabase hosted).
 - [ ] Check on a real phone (needs a dev build); no emulator on the development Mac.
 
+**Step 2 status (started 14 Dec 2026):**
+- [x] Data layer (`apps/mobile/src/features/items/model.ts`): items and coverages read from the phone's database with today's status (covered / expiring / expired, worked out again each day and when the app reopens); the coverage that speaks for an item on cards is its longest whole-item coverage (part warranties only when there is nothing else); filters by status, category and room; sort by expiry, recently added or price; grouping by room (or category when no room is set); add, edit, sold / given away / disposed, archive, delete (with its coverages); add and change coverages. Shared date maths (`addMonths`, `coverageEnd`, `windowEnd`) and price parsing (`parseRupees`). 13 model tests on the designs' example data.
+- [x] Archive: new `items.archived_at` column (server migration `20261214100000_items_archive.sql`, device migration `0002_items_archive`), because FR-ITEM-1 and Item actions have Archive but the schema had no way to store it. See 02_DB_DESIGN.md section 12.2.
+- [ ] Items list, Items - Empty and Filters sheet (with the bottom sheet from the UI kit).
+- [ ] Add item (Manual entry) and Edit item.
+- [ ] Item Detail, Item actions sheet, Add coverage (incl. part warranty and return window).
+
 Decide in step 4 (renewals): does a recurring service (for example the RO purifier) count in Home's "Renewals due" number? See `Designs/README.md`, "Still to handle in code".
 
 **Test**
@@ -340,7 +347,7 @@ Decide in step 4 (renewals): does a recurring service (for example the RO purifi
 
 ## Next steps
 
-1. **Resume here:** MVP step 1 (Launch and onboarding) is done; Google sign-in moves to when the accounts are created (see "Step 1 status" under Phase 2). Next is MVP step 2: Items and coverages (Items list, filters, Item Detail, Edit item, Manual entry, coverages, item actions), which also brings the list rows, bottom sheet and toasts left over from the Phase 1 UI kit. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** MVP step 2 (Items and coverages) is in progress; see "Step 2 status" under Phase 2 for what is done and what is next. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

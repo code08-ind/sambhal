@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
 import { useSession } from '@/auth/session';
+import { dataChanged } from '@/data/changes';
 import { db } from '@/db/client';
 import i18n from '@/lib/i18n';
 import { config, functionsUrl } from '@/lib/config';
@@ -68,6 +69,7 @@ export async function syncNow(): Promise<void> {
     await getEngine().sync();
     // The profile may have just arrived: save or adopt display choices, and back them up at once
     if (applyProfileSync(db, session.user.id) === 'pushed') await getEngine().sync();
+    dataChanged(); // pulled rows may have changed what screens show
     useSyncStatus.setState({
       running: false,
       lastSyncedAt: new Date().toISOString(),

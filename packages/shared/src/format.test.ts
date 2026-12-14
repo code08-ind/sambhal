@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatMoney, groupIndian } from './format';
+import { formatDate, formatMoney, groupIndian, parseRupees } from './format';
 
 describe('formatDate', () => {
   it('writes dates as the designs do', () => {
@@ -30,5 +30,22 @@ describe('money', () => {
     expect(formatMoney(109950)).toBe('₹1,099.50');
     expect(formatMoney(-59900)).toBe('-₹599');
     expect(() => formatMoney(1.5)).toThrow();
+  });
+});
+
+describe('parseRupees', () => {
+  it.each([
+    ['3499', 349900],
+    ['₹3,499', 349900],
+    [' 1,23,456.78 ', 12345678],
+    ['3499.5', 349950],
+    ['Rs. 250', 25000],
+    ['0', 0],
+  ])('reads %s', (text, paise) => {
+    expect(parseRupees(text)).toBe(paise);
+  });
+
+  it.each(['', 'abc', '-5', '3.499', '₹', '1e5'])('rejects %s', (text) => {
+    expect(parseRupees(text)).toBeNull();
   });
 });
