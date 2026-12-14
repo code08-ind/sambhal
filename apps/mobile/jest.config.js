@@ -1,5 +1,7 @@
 /** @type {import('jest').Config} */
 module.exports = {
+  // The first screen test in a file can take several seconds on CI while modules load
+  testTimeout: 20000,
   preset: 'jest-expo',
   setupFiles: ['./jest.setup.ts'],
   // Integration tests need the local Supabase stack: jest.integration.config.js
