@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Step 2 (Items and coverages) done; step 3 (capture) next |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Step 2 done; step 3 (capture) built, needs a phone check |
 
 ## Pending items to watch
 
@@ -273,6 +273,16 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Tests: 32 screen and model tests for items (English, Hindi, Simple Mode), on the designs' example data.
 - Left for their own steps: item photo and documents (step 3, needs files), reminder timing on coverages (step 4), Claim warranty (step 5), service history (P1, beta), Vault filter and Move to Family vault (beta), Search button on Items (step 5).
 
+**Step 3 status (14 Dec 2026):**
+- [x] Bill reading rules (`packages/shared/src/billText.ts`): store, date, total, GSTIN (with checksum), brand, each marked sure or "Please check".
+- [x] Files kept on the phone (`local_files`); document rows sync as `pending` and upload when R2 exists. Same file never saved twice (SHA-256, Duplicate warning - Same file).
+- [x] Add sheet (Scan, Upload, Type it in), scanner to one PDF, file picker, on-device text reading of photos and scans (not PDFs), Check details with the bill preview, the "too blurry" state, Saved toast (return-window nudge for online stores), Documents on Item Detail with "Add a bill or photo", Save to Sambhal for files shared from other apps (Android).
+- [x] 27 new tests (rules, flow, screens).
+- [ ] Check on a real phone: scanner, text reading and share-in are native and untested until a dev build.
+- Left out: Voice (Plus, v1), Forward by email (beta), Renewal document on share (step 4), duplicate by details (P1).
+
+**Web preview (14 Dec):** `pnpm db:start` and `pnpm functions:serve` at the root, then in `apps/mobile` run `pnpm web` and `pnpm web:proxy`, and open http://localhost:8082 (one tab only). Sign-in codes arrive in Mailpit at http://localhost:56324. Web-only stand-ins (`*.web.ts`) cover the scanner, secure storage and the FTS search index.
+
 Decide in step 4 (renewals): does a recurring service (for example the RO purifier) count in Home's "Renewals due" number? See `Designs/README.md`, "Still to handle in code".
 
 **Test**
@@ -353,7 +363,7 @@ Decide in step 4 (renewals): does a recurring service (for example the RO purifi
 
 ## Next steps
 
-1. **Resume here:** MVP step 2 (Items and coverages) is done (see "Step 2 status" under Phase 2). Next is MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** MVP step 3 (capture) is built (see "Step 3 status"); next is MVP step 4 (renewals and reminders). Previously: MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

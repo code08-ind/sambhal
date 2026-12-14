@@ -8,24 +8,42 @@ import { NotoSansDevanagari_400Regular } from '@expo-google-fonts/noto-sans-deva
 import { NotoSansDevanagari_500Medium } from '@expo-google-fonts/noto-sans-devanagari/500Medium';
 import { NotoSansDevanagari_600SemiBold } from '@expo-google-fonts/noto-sans-devanagari/600SemiBold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
+import { useMemo } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { startSessionListener } from '@/auth/session';
 import { DatabaseGate } from '@/db/DatabaseGate';
+import { CaptureHost } from '@/features/capture/CaptureHost';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 startSessionListener();
 
 function ThemedStack() {
-  const { name } = useTheme();
+  const { name, palette } = useTheme();
+  // Navigation paints screen backgrounds from its own theme (light grey by default), which showed
+  // through in dark mode: give it the app's colours
+  const navTheme = useMemo(() => {
+    const base = name === 'dark' ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        background: palette.canvas,
+        card: palette.surface,
+        text: palette.ink900,
+        border: palette.line,
+        primary: palette.brand600,
+      },
+    };
+  }, [name, palette]);
   return (
-    <>
+    <NavigationTheme value={navTheme}>
       <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}
       />
-    </>
+    </NavigationTheme>
   );
 }
 
@@ -46,6 +64,7 @@ export default function RootLayout() {
       <ThemeProvider>
         <DatabaseGate>
           <ThemedStack />
+          <CaptureHost />
         </DatabaseGate>
       </ThemeProvider>
     </SafeAreaProvider>

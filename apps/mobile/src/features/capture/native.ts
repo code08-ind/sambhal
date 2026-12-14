@@ -1,0 +1,124 @@
+// Everything capture asks of the phone: scanner, file picker, PDF building, text reading, hashing,
+// and the app's own file store. Kept in one module so tests can replace it.
+import { recognizeText } from '@infinitered/react-native-mlkit-text-recognition';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { Directory, File, Paths } from 'expo-file-system';
+import { printToFileAsync } from 'expo-print';
+import DocumentScanner, {
+  ResponseType,
+  ScanDocumentResponseStatus,
+} from 'react-native-document-scanner-plugin';
+
+export type BillMime = 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
+export const billMimes: readonly BillMime[] = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+];
+
+/** A picked or shared file, before it is kept */
+export interface PickedFile {
+  uri: string;
+  mime: BillMime;
+  name: string;
+}
+
+export const asBillMime = (mime: string | null | undefined, name = ''): BillMime | null => {
+  const m = (mime ?? '').toLowerCase();
+  if ((billMimes as readonly string[]).includes(m)) return m as BillMime;
+  if (m === 'image/jpg') return 'image/jpeg';
+  const ext = name.toLowerCase().split('.').pop();
+  return ext === 'pdf'
+    ? 'application/pdf'
+    : ext === 'jpg' || ext === 'jpeg'
+      ? 'image/jpeg'
+      : ext === 'png'
+        ? 'image/png'
+        : ext === 'webp'
+          ? 'image/webp'
+          : null;
+};
+
+/** Opens the phone's document scanner (edge detection, several pages). Page images, or null if cancelled. */
+export async function scanPages(): Promise<string[] | null> {
+  const res = await DocumentScanner.scanDocument({
+    maxNumDocuments: 10,
+    croppedImageQuality: 90,
+    responseType: ResponseType.ImageFilePath,
+  });
+  if (res.status === ScanDocumentResponseStatus.Cancel || !res.scannedImages?.length) return null;
+  return res.scannedImages.map((p) => (p.startsWith('file://') ? p : `file://${p}`));
+}
+
+/** The phone's file picker, for a PDF or a photo (FR-CAP-2). Null if cancelled. */
+export async function pickBillFile(): Promise<PickedFile | null> {
+  const res = await File.pickFileAsync({ mimeTypes: [...billMimes] });
+  if (res.canceled) return null;
+  const file = res.result;
+  const mime = asBillMime(file.type, file.name);
+  return mime ? { uri: file.uri, mime, name: file.name } : null;
+}
+
+// A4 at 72 dpi, the size expo-print works in
+const A4 = { width: 595, height: 842 };
+
+/** Joins scanned pages into one PDF (FR-CAP-1): each page shrunk to 1600 px and fitted to A4 */
+export async function pagesToPdf(pages: readonly string[]): Promise<string> {
+  const images: string[] = [];
+  for (const uri of pages) {
+    const ref = await ImageManipulator.manipulate(uri).resize({ width: 1600 }).renderAsync();
+    const out = await ref.saveAsync({ compress: 0.7, format: SaveFormat.JPEG, base64: true });
+    images.push(`data:image/jpeg;base64,${out.base64 ?? ''}`);
+  }
+  const html = `<html><head><style>@page{margin:0}body{margin:0}
+div{width:${A4.width}px;height:${A4.height}px;display:flex;align-items:center;justify-content:center;page-break-after:always}
+img{max-width:100%;max-height:100%}</style></head><body>${images.map((src) => `<div><img src="${src}"/></div>`).join('')}</body></html>`;
+  const { uri } = await printToFileAsync({
+    html,
+    ...A4,
+    margins: { left: 0, right: 0, top: 0, bottom: 0 },
+  });
+  return uri;
+}
+
+/** Text on an image, read on the phone (FR-CAP-4). Empty when nothing could be read. */
+export async function readImageText(uri: string): Promise<string> {
+  try {
+    return (await recognizeText(uri)).text;
+  } catch {
+    return '';
+  }
+}
+
+export async function sha256(uri: string): Promise<string> {
+  return (await new File(uri).digest('SHA-256')).toLowerCase();
+}
+
+export function fileInfo(uri: string): { bytes: number; data: Uint8Array } {
+  const f = new File(uri);
+  return { bytes: f.size, data: f.bytesSync() };
+}
+
+const billsDir = () => {
+  const dir = new Directory(Paths.document, 'bills');
+  if (!dir.exists) dir.create({ intermediates: true });
+  return dir;
+};
+
+/** Copies a file into the app's own storage (kept until it is backed up and beyond). Returns its URI. */
+export function keepFile(uri: string, name: string): string {
+  const dest = new File(billsDir(), name);
+  if (dest.exists) dest.delete();
+  new File(uri).copySync(dest);
+  return dest.uri;
+}
+
+export function fileExists(uri: string): boolean {
+  return new File(uri).exists;
+}
+
+/** Opens a kept file in the phone's viewer (Quick Look on iOS, a viewer app on Android) */
+export async function openFile(uri: string): Promise<void> {
+  await new File(uri).preview();
+}

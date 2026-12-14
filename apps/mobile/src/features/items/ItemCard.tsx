@@ -38,7 +38,7 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
         />
       </View>
       <View className="flex-1 gap-1">
-        <Text variant="title" numberOfLines={2}>
+        <Text variant="headline" numberOfLines={2}>
           {item.name}
         </Text>
         {sub ? (

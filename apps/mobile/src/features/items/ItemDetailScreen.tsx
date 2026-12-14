@@ -10,6 +10,7 @@ import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, CoverageBars, IconButton, StatusChip, Text, useUi } from '@/ui';
 import { ArrowLeft, Ellipsis } from '@/ui/icons';
+import { DocumentsSection } from '@/features/capture/DocumentsSection';
 import { coverageTitle, timeLeft } from './coverageText';
 import { ItemActionsSheet } from './ItemActionsSheet';
 import { ItemIcon } from './ItemIcon';
@@ -23,11 +24,11 @@ const barTone: Record<CoverageNow['status'], string> = {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <View className="min-w-24 flex-1 gap-1 rounded-lg bg-surface p-4">
+    <View className="min-w-24 flex-1 gap-1 rounded-lg bg-surface px-3 py-4">
       <Text variant="label" tone="ink-600">
         {label}
       </Text>
-      <Text variant="body" weight="500" numberOfLines={1} tabular>
+      <Text variant="body" weight="500" tabular>
         {value}
       </Text>
     </View>
@@ -56,21 +57,19 @@ function LeadCard({ c, onPress }: { c: CoverageNow; onPress: () => void }) {
           <StatusChip status={c.status} label={t(`status.${c.status}`)} />
         </View>
         <View className="flex-row items-end justify-between gap-4">
-          <CoverageBars share={c.share} status={c.status} accessibilityLabel="" />
-          <View className="flex-1 items-end">
-            {!ended ? (
-              <>
-                <Text variant="metricXl" tabular>
-                  {String(c.daysLeft)}
-                </Text>
-                <Text variant="headline">{t('itemDetail.days', { count: c.daysLeft })}</Text>
-              </>
-            ) : null}
-            <Text variant="body" tone="ink-600" className="text-right">
-              {ended ? t('itemDetail.endedOn', { date }) : t('coverage.coveredUntil', { date })}
-            </Text>
-          </View>
+          <CoverageBars share={c.share} status={c.status} accessibilityLabel="" fit />
+          {!ended ? (
+            <View className="items-end">
+              <Text variant="metricXl" tabular>
+                {String(c.daysLeft)}
+              </Text>
+              <Text variant="headline">{t('itemDetail.days', { count: c.daysLeft })}</Text>
+            </View>
+          ) : null}
         </View>
+        <Text variant="body" tone="ink-600" className={ended ? '' : 'text-right'}>
+          {ended ? t('itemDetail.endedOn', { date }) : t('coverage.coveredUntil', { date })}
+        </Text>
       </Card>
     </Pressable>
   );
@@ -225,6 +224,8 @@ export function ItemDetailScreen({ id }: { id: string }) {
           .map((c) => (
             <OtherCoverage key={c.id} c={c} onPress={() => editCoverage(c.id)} />
           ))}
+
+        <DocumentsSection itemId={item.id} itemName={item.name} />
 
         {lead ? (
           <Button

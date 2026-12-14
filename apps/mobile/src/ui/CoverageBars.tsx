@@ -16,6 +16,11 @@ export interface CoverageBarsProps {
   size?: 'detail' | 'mini';
   /** Spoken summary, e.g. "Warranty: 723 days left, until 27 November 2028, 99 percent remaining." */
   accessibilityLabel: string;
+  /**
+   * Fill the space it is given (up to the spec's 234 dp), shrinking the gaps between the 6 dp bars,
+   * so the meter fits beside a 3-digit day count on narrow phones
+   */
+  fit?: boolean;
 }
 
 /** The signature meter: a row of rounded vertical bars, filled for the share of time left */
@@ -24,6 +29,7 @@ export function CoverageBars({
   status,
   size = 'detail',
   accessibilityLabel,
+  fit,
 }: CoverageBarsProps) {
   const { name } = useTheme();
   const count = size === 'detail' ? 20 : 10;
@@ -35,7 +41,11 @@ export function CoverageBars({
       accessible
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}
-      className="flex-row items-end gap-1.5"
+      className={
+        fit
+          ? 'max-w-[234px] flex-1 flex-row items-end justify-between'
+          : 'flex-row items-end gap-1.5'
+      }
       testID="coverage-bars"
     >
       {Array.from({ length: count }, (_, i) => (

@@ -4,7 +4,7 @@
 import { type CoverageStatus, coverageStatus, daysBetween, remainingShare } from '@sambhal/shared';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { dataChanged } from '@/data/changes';
-import { coverages, items, vaults } from '@/db/schema';
+import { coverages, documents, items, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { newId } from '@/sync/ids';
 import { deleteRow, saveRow } from '@/sync/local';
@@ -255,12 +255,13 @@ export function createItem(
   vaultId: string,
   fields: ItemFields,
   makeId: () => string = newId,
+  source: Item['source'] = 'manual',
 ): string {
   const id = makeId();
   saveRow(db, 'items', {
     id,
     vault_id: vaultId,
-    source: 'manual',
+    source,
     status: 'active',
     ...cleanFields(fields),
   });
@@ -284,7 +285,7 @@ export function setArchived(db: Db, id: string, archived: boolean, now = new Dat
   dataChanged();
 }
 
-/** Deletes the item and its coverages (they sync as deletes; the server keeps nothing visible) */
+/** Deletes the item with its coverages and documents (they sync as deletes) */
 export function deleteItem(db: Db, id: string): void {
   const own = db
     .select({ id: coverages.id })
@@ -292,6 +293,12 @@ export function deleteItem(db: Db, id: string): void {
     .where(and(eq(coverages.item_id, id), isNull(coverages.deleted_at)))
     .all();
   for (const c of own) deleteRow(db, 'coverages', c.id);
+  const docs = db
+    .select({ id: documents.id })
+    .from(documents)
+    .where(and(eq(documents.item_id, id), isNull(documents.deleted_at)))
+    .all();
+  for (const d of docs) deleteRow(db, 'documents', d.id);
   deleteRow(db, 'items', id);
   dataChanged();
 }

@@ -2,6 +2,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useAddSheet } from '@/features/capture/actions';
 import { TabScreen } from '@/features/shell/TabScreen';
 import { Button, Card, DropdownChip, IconButton, SegmentedControl, Text, useUi } from '@/ui';
 import { Package, Plus, SlidersHorizontal } from '@/ui/icons';
@@ -19,7 +20,7 @@ import {
 import { useItemFilters, useItems } from './useItems';
 
 const openItem = (id: string) => router.push({ pathname: '/items/[id]', params: { id } });
-const addItem = () => router.push('/items/new');
+const addItem = () => useAddSheet.getState().show();
 
 function EmptyItems() {
   const { t } = useUi();

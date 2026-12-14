@@ -1,0 +1,170 @@
+// The add-a-bill flow (06_DESIGN_DOC.md section 6.4): scan or pick (or receive) a file, read it on
+// the phone, check it isn't saved already, then save it with a new item or attach it to one.
+import { type BillFields, readBill } from '@sambhal/shared';
+import { create } from 'zustand';
+import type { Db } from '@/db/types';
+import { createItem, type ItemFields, saveCoverage } from '@/features/items/model';
+import { newId } from '@/sync/ids';
+import { addDocument, type DocumentSource, extFor, findDocumentBySha } from './documents';
+import * as native from './native';
+import { countPdfPages } from './pdfPages';
+
+export interface Duplicate {
+  documentId: string;
+  savedAt: string;
+  itemId: string | null;
+  itemName: string | null;
+  store: string | null;
+  date: string | null;
+  price: number | null;
+}
+
+export interface CaptureDraft {
+  source: DocumentSource;
+  fileUri: string;
+  mime: native.BillMime;
+  name: string;
+  pages: number;
+  bytes: number;
+  sha: string;
+  /** An image to show on Check details (the first scanned page, or the photo) */
+  previewUri: string | null;
+  fields: BillFields;
+  /** 'nothing': an image with no readable text (Upload error); 'skipped': a PDF, not read on the phone */
+  read: 'read' | 'nothing' | 'skipped';
+  duplicate: Duplicate | null;
+}
+
+export const useCapture = create<{
+  draft: CaptureDraft | null;
+  set: (d: CaptureDraft | null) => void;
+}>((set) => ({ draft: null, set: (draft) => set({ draft }) }));
+
+async function finish(
+  db: Db,
+  vaultId: string,
+  base: Pick<CaptureDraft, 'source' | 'fileUri' | 'mime' | 'name' | 'previewUri'>,
+  textFrom: string | null,
+): Promise<CaptureDraft> {
+  const sha = await native.sha256(base.fileUri);
+  const { bytes, data } = native.fileInfo(base.fileUri);
+  const pages = base.mime === 'application/pdf' ? countPdfPages(data) : 1;
+  const text = textFrom ? await native.readImageText(textFrom) : null;
+  const fields = text ? readBill(text) : {};
+  const hit = findDocumentBySha(db, vaultId, sha);
+  return {
+    ...base,
+    sha,
+    bytes,
+    pages,
+    fields,
+    read: text === null ? 'skipped' : Object.keys(fields).length ? 'read' : 'nothing',
+    duplicate: hit
+      ? {
+          documentId: hit.doc.id,
+          savedAt: hit.doc.created_at,
+          itemId: hit.item?.id ?? null,
+          itemName: hit.item?.name ?? null,
+          store: hit.item?.store_name ?? null,
+          date: hit.item?.purchase_date ?? null,
+          price: hit.item?.price_paise ?? null,
+        }
+      : null,
+  };
+}
+
+/** Scan with the camera into one PDF, and read the first page. Null if the scan was cancelled. */
+export async function captureScan(db: Db, vaultId: string): Promise<CaptureDraft | null> {
+  const pages = await native.scanPages();
+  if (!pages?.length) return null;
+  const pdf = await native.pagesToPdf(pages);
+  return finish(
+    db,
+    vaultId,
+    {
+      source: 'scan',
+      fileUri: pdf,
+      mime: 'application/pdf',
+      name: 'Scan.pdf',
+      previewUri: pages[0] ?? null,
+    },
+    pages[0] ?? null,
+  );
+}
+
+/** A picked or shared file. Photos are read on the phone; PDFs are kept as they are. */
+export async function captureFile(
+  db: Db,
+  vaultId: string,
+  file: native.PickedFile,
+  source: 'upload' | 'share',
+): Promise<CaptureDraft> {
+  const image = file.mime !== 'application/pdf';
+  return finish(
+    db,
+    vaultId,
+    {
+      source,
+      fileUri: file.uri,
+      mime: file.mime,
+      name: file.name,
+      previewUri: image ? file.uri : null,
+    },
+    image ? file.uri : null,
+  );
+}
+
+function keep(db: Db, draft: CaptureDraft, vaultId: string, itemId: string, makeId: () => string) {
+  const id = makeId();
+  const localUri = native.keepFile(draft.fileUri, `${id}.${extFor(draft.mime)}`);
+  const extracted = Object.fromEntries(Object.entries(draft.fields).map(([k, v]) => [k, v.value]));
+  addDocument(
+    db,
+    {
+      vaultId,
+      itemId,
+      sha: draft.sha,
+      mime: draft.mime,
+      bytes: draft.bytes,
+      pages: draft.pages,
+      source: draft.source,
+      localUri,
+      extracted: Object.keys(extracted).length ? extracted : null,
+    },
+    id,
+  );
+  return id;
+}
+
+/** Saves a new item from Check details, with its bill and, if chosen, its warranty */
+export function saveNewItem(
+  db: Db,
+  draft: CaptureDraft,
+  vaultId: string,
+  fields: ItemFields,
+  warranty: { starts_on: string; ends_on: string } | null,
+  makeId: () => string = newId,
+): string {
+  const itemId = createItem(db, vaultId, fields, makeId, draft.source);
+  if (warranty)
+    saveCoverage(
+      db,
+      { id: itemId, vault_id: vaultId },
+      { kind: 'warranty', ...warranty },
+      undefined,
+      makeId,
+    );
+  keep(db, draft, vaultId, itemId, makeId);
+  return itemId;
+}
+
+/** Adds the file to an item that already exists ("Add to existing item", an item's Documents) */
+export function attachToItem(
+  db: Db,
+  draft: CaptureDraft,
+  vaultId: string,
+  itemId: string,
+  makeId: () => string = newId,
+): string {
+  return keep(db, draft, vaultId, itemId, makeId);
+}

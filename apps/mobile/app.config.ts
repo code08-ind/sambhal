@@ -30,7 +30,33 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
   },
-  plugins: ['expo-router', 'expo-localization', 'expo-font', 'expo-notifications'],
+  plugins: [
+    // Web preview: expo-sqlite needs SharedArrayBuffer, which needs these headers (expo-sqlite docs)
+    [
+      'expo-router',
+      {
+        headers: {
+          'Cross-Origin-Embedder-Policy': 'credentialless',
+          'Cross-Origin-Opener-Policy': 'same-origin',
+        },
+      },
+    ],
+    'expo-localization',
+    'expo-font',
+    'expo-notifications',
+    [
+      'react-native-document-scanner-plugin',
+      { cameraPermission: 'Sambhal uses the camera to scan your bills and warranty cards.' },
+    ],
+    // Share a bill into Sambhal from other apps (FR-CAP-3). The iOS share extension comes with iOS (phase 4).
+    [
+      'expo-sharing',
+      {
+        android: { enabled: true, singleShareMimeTypes: ['application/pdf', 'image/*'] },
+        ios: { enabled: false },
+      },
+    ],
+  ],
   experiments: {
     typedRoutes: true,
   },

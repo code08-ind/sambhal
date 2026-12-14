@@ -248,7 +248,8 @@ export function LaunchScreen() {
           <LogoTile />
         </Animated.View>
 
-        <Animated.View style={wordsStyle} className="mt-5 max-w-[330px] items-center">
+        {/* Animated.View takes no className: layout lives on plain Views, motion on the animated ones */}
+        <Animated.View style={[wordsStyle, { marginTop: 20, maxWidth: 330, alignItems: 'center' }]}>
           <Text
             accessibilityRole="header"
             variant="display"
@@ -281,7 +282,9 @@ export function LaunchScreen() {
           </Text>
         </Animated.View>
 
-        <Animated.View style={actionsStyle} className="mt-8 w-full items-center gap-2">
+        <Animated.View
+          style={[actionsStyle, { marginTop: 32, width: '100%', alignItems: 'center', gap: 8 }]}
+        >
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('launch.getStarted')}

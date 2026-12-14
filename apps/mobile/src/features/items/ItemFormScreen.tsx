@@ -1,8 +1,18 @@
 // Add item (Designs/Manual entry, FR-CAP-5) and Edit item (Designs/Edit item, FR-ITEM-1).
 // Only the name is needed. Adding can also set the warranty (1 year, 2 years or a custom number of
 // months) from the purchase date; editing lists the item's coverages instead.
-// The photo row comes with files and capture (MVP step 3).
-import { coverageEnd, formatDate, groupIndian, localToday, parseRupees } from '@sambhal/shared';
+// With a captured bill (Designs/Review Details, "Check details") the form starts from what was read
+// on the bill, marks each read value (sparkle when sure, amber "Please check" when not), shows the
+// bill at the top, and saves the bill with the new item.
+import {
+  type BillFields,
+  coverageEnd,
+  formatDate,
+  groupIndian,
+  isOnlineStore,
+  localToday,
+  parseRupees,
+} from '@sambhal/shared';
 import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -11,8 +21,23 @@ import { useSession } from '@/auth/session';
 import { useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, Chip, ChipRow, DateField, IconButton, Text, TextField, useUi } from '@/ui';
-import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp } from '@/ui/icons';
+import { BillPreview } from '@/features/capture/BillPreview';
+import { runCapture } from '@/features/capture/actions';
+import { type CaptureDraft, saveNewItem, useCapture } from '@/features/capture/draft';
+import { DuplicateSheet } from '@/features/capture/DuplicateSheet';
+import {
+  Button,
+  Card,
+  Chip,
+  ChipRow,
+  DateField,
+  IconButton,
+  Text,
+  TextField,
+  toast,
+  useUi,
+} from '@/ui';
+import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, Sparkles } from '@/ui/icons';
 import { guessCategory } from './look';
 import {
   categories,
@@ -36,7 +61,50 @@ function Section({ children }: { children: ReactNode }) {
   return <Card className="gap-5">{children}</Card>;
 }
 
-export function ItemFormScreen({ itemId }: { itemId?: string }) {
+/** Sparkle (read with confidence) or "Please check" (read, not sure) for a field filled from the bill */
+function useBillHint(fields: BillFields | undefined) {
+  const { t } = useUi();
+  const { palette } = useTheme();
+  return (key: keyof BillFields) => {
+    const f = fields?.[key];
+    if (!f) return {};
+    if (f.confidence === 'low') return { warn: t('review.pleaseCheck') };
+    return {
+      labelAccessory: (
+        <View accessible accessibilityLabel={t('review.fromBill')}>
+          <Sparkles size={18} color={palette.brand600} />
+        </View>
+      ),
+    };
+  };
+}
+
+/** After saving: "Saved.", or the return-window nudge for online stores, or the warranty's end */
+export function savedToast(
+  t: ReturnType<typeof useUi>['t'],
+  language: ReturnType<typeof useUi>['language'],
+  store: string,
+  warrantyEnd: string | null,
+  itemId: string,
+) {
+  if (isOnlineStore(store)) {
+    toast({
+      message: t('toast.savedOnline', { store: store.trim() }),
+      action: {
+        label: t('toast.addReturn'),
+        onPress: () =>
+          router.push({
+            pathname: '/items/[id]/coverage',
+            params: { id: itemId, kind: 'return_window' },
+          }),
+      },
+    });
+  } else if (warrantyEnd) {
+    toast({ message: t('toast.savedCovered', { date: formatDate(warrantyEnd, language) }) });
+  } else toast({ message: t('toast.saved') });
+}
+
+export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: CaptureDraft }) {
   const { t, language } = useUi();
   const { palette } = useTheme();
   const today = useToday();
@@ -46,18 +114,23 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
     itemId ? getItem(db, itemId, localToday()) : null,
   );
   const start = existing?.item;
+  const bill = draft?.fields;
+  const hint = useBillHint(bill);
+  const [showDuplicate, setShowDuplicate] = useState(!!draft?.duplicate);
 
   const [name, setName] = useState(start?.name ?? '');
   const [category, setCategory] = useState<Category>(start?.category ?? 'other');
   const [categoryPicked, setCategoryPicked] = useState(editing);
-  const [brand, setBrand] = useState(start?.brand ?? '');
+  const [brand, setBrand] = useState(start?.brand ?? bill?.brand?.value ?? '');
   const [model, setModel] = useState(start?.model ?? '');
   const [serial, setSerial] = useState(start?.serial_no ?? '');
-  const [store, setStore] = useState(start?.store_name ?? '');
+  const [store, setStore] = useState(start?.store_name ?? bill?.store?.value ?? '');
   const [room, setRoom] = useState(start?.room ?? '');
-  const [purchaseDate, setPurchaseDate] = useState<string | null>(start?.purchase_date ?? null);
+  const [purchaseDate, setPurchaseDate] = useState<string | null>(
+    start?.purchase_date ?? bill?.date?.value ?? null,
+  );
   const [deliveryDate, setDeliveryDate] = useState<string | null>(start?.delivery_date ?? null);
-  const [price, setPrice] = useState(rupeesText(start?.price_paise ?? null));
+  const [price, setPrice] = useState(rupeesText(start?.price_paise ?? bill?.total?.value ?? null));
   const [warranty, setWarranty] = useState<Warranty>(null);
   const [customMonths, setCustomMonths] = useState('');
   const [more, setMore] = useState(true);
@@ -101,19 +174,50 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
     }
     const vault = userId ? personalVaultId(db, userId) : null;
     if (!vault) return; // the profile and vault haven't synced yet; Save is disabled until they have
-    const id = createItem(db, vault, fields);
-    if (months && bought) {
-      saveCoverage(
+    const warrantyEnd = months && bought ? coverageEnd(bought, months) : null;
+    let id: string;
+    if (draft) {
+      id = saveNewItem(
         db,
-        { id, vault_id: vault },
-        { kind: 'warranty', starts_on: bought, ends_on: coverageEnd(bought, months) },
+        draft,
+        vault,
+        fields,
+        warrantyEnd && bought ? { starts_on: bought, ends_on: warrantyEnd } : null,
       );
+      useCapture.getState().set(null);
+    } else {
+      id = createItem(db, vault, fields);
+      if (warrantyEnd && bought) {
+        saveCoverage(
+          db,
+          { id, vault_id: vault },
+          { kind: 'warranty', starts_on: bought, ends_on: warrantyEnd },
+        );
+      }
     }
+    savedToast(t, language, store, warrantyEnd, id);
     router.replace({ pathname: '/items/[id]', params: { id } });
   }
 
   const vaultReady = editing || (userId ? personalVaultId(db, userId) !== null : false);
-  const title = editing ? t('itemForm.editTitle') : t('itemForm.addTitle');
+  const title = editing
+    ? t('itemForm.editTitle')
+    : draft
+      ? t('review.title')
+      : t('itemForm.addTitle');
+  const subtitle = draft
+    ? draft.read === 'read'
+      ? t('review.readOk')
+      : draft.read === 'nothing'
+        ? t('review.readNothing')
+        : t('review.readSkipped')
+    : editing
+      ? null
+      : t('itemForm.addSubtitle');
+  const discard = () => {
+    useCapture.getState().set(null);
+    router.back();
+  };
 
   return (
     <SafeAreaView className="flex-1">
@@ -128,17 +232,28 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
               <Text accessibilityRole="header" variant="headline">
                 {title}
               </Text>
-              {!editing ? (
-                <Text variant="body" tone="ink-600">
-                  {t('itemForm.addSubtitle')}
+              {subtitle ? (
+                <Text variant="body" tone={draft?.read === 'nothing' ? 'expired-700' : 'ink-600'}>
+                  {subtitle}
                 </Text>
               ) : null}
             </View>
           </View>
 
+          {draft ? (
+            <BillPreview
+              draft={draft}
+              onRetake={() => {
+                useCapture.getState().set(null);
+                router.back();
+                void runCapture(draft.source === 'scan' ? 'scan' : 'upload', t);
+              }}
+            />
+          ) : null}
+
           <Section>
             <View>
-              {!editing ? (
+              {!editing && !draft ? (
                 <Text
                   variant="caption"
                   weight="600"
@@ -149,12 +264,18 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
                 </Text>
               ) : null}
               <TextField
-                label={editing ? t('itemForm.nameEdit') : `${t('itemForm.name')} *`}
+                label={
+                  editing
+                    ? t('itemForm.nameEdit')
+                    : draft
+                      ? t('review.itemName')
+                      : `${t('itemForm.name')} *`
+                }
                 value={name}
                 onChangeText={onName}
-                placeholder={t('itemForm.namePlaceholder')}
+                placeholder={draft ? t('review.namePlaceholder') : t('itemForm.namePlaceholder')}
                 error={errors.name}
-                autoFocus={!editing}
+                autoFocus={!editing && !draft}
                 returnKeyType="done"
                 maxLength={120}
               />
@@ -196,13 +317,23 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
               <>
                 <View className="flex-row gap-3">
                   <View className="flex-1">
-                    <TextField label={t('itemForm.brand')} value={brand} onChangeText={setBrand} />
+                    <TextField
+                      label={t('itemForm.brand')}
+                      value={brand}
+                      onChangeText={setBrand}
+                      {...hint('brand')}
+                    />
                   </View>
                   <View className="flex-1">
-                    <TextField label={t('itemForm.store')} value={store} onChangeText={setStore} />
+                    <TextField
+                      label={t('itemForm.store')}
+                      value={store}
+                      onChangeText={setStore}
+                      {...hint('store')}
+                    />
                   </View>
                 </View>
-                {editing ? (
+                {editing || draft ? (
                   <View className="flex-row gap-3">
                     <View className="flex-1">
                       <TextField
@@ -212,19 +343,22 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
                         autoCapitalize="characters"
                       />
                     </View>
-                    <View className="flex-1">
-                      <TextField
-                        label={t('itemForm.serial')}
-                        value={serial}
-                        onChangeText={setSerial}
-                        autoCapitalize="characters"
-                      />
-                    </View>
+                    {editing ? (
+                      <View className="flex-1">
+                        <TextField
+                          label={t('itemForm.serial')}
+                          value={serial}
+                          onChangeText={setSerial}
+                          autoCapitalize="characters"
+                        />
+                      </View>
+                    ) : null}
                   </View>
                 ) : null}
                 <View className="flex-row gap-3">
                   <View className="flex-1">
                     <DateField
+                      {...hint('date')}
                       label={t('itemForm.purchaseDate')}
                       value={purchaseDate}
                       onChange={setPurchaseDate}
@@ -240,6 +374,7 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
                       keyboardType="decimal-pad"
                       error={errors.price}
                       placeholder="3,499"
+                      {...hint('total')}
                     />
                   </View>
                 </View>
@@ -339,7 +474,7 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
               label={t('common.cancel')}
               variant="secondary"
               block
-              onPress={() => router.back()}
+              onPress={draft ? discard : () => router.back()}
             />
           </View>
           <View className="flex-1">
@@ -347,6 +482,21 @@ export function ItemFormScreen({ itemId }: { itemId?: string }) {
           </View>
         </View>
       </KeyboardAvoidingView>
+      {draft?.duplicate && showDuplicate ? (
+        <DuplicateSheet
+          duplicate={draft.duplicate}
+          onOpen={() => {
+            const id = draft.duplicate?.itemId;
+            setShowDuplicate(false);
+            useCapture.getState().set(null);
+            if (id) router.replace({ pathname: '/items/[id]', params: { id } });
+          }}
+          onDiscard={() => {
+            setShowDuplicate(false);
+            discard();
+          }}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

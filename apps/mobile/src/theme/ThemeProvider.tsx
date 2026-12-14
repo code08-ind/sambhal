@@ -7,9 +7,9 @@ import { usePrefs } from '@/prefs/store';
 interface ThemeContextValue {
   name: ThemeName;
   palette: Palette;
+  /** The colour variables as a style, for content drawn outside this tree (modals on the web) */
+  vars: (typeof themeStyles)[ThemeName];
 }
-
-const ThemeContext = createContext<ThemeContextValue>({ name: 'light', palette: themes.light });
 
 /** The palette in use, for the few places that need a colour value instead of a class (status bar, icons). */
 export function useTheme(): ThemeContextValue {
@@ -23,6 +23,12 @@ const themeStyles = {
   highContrast: vars(themeVars(themes.highContrast)),
 } satisfies Record<ThemeName, ReturnType<typeof vars>>;
 
+const ThemeContext = createContext<ThemeContextValue>({
+  name: 'light',
+  palette: themes.light,
+  vars: themeStyles.light,
+});
+
 /**
  * Sets the token colour variables for the whole app, so `bg-surface` or `text-ink-900` resolve to the
  * right theme: the Settings choice, or the phone's setting when that is "System" (FR-SET-3).
@@ -33,7 +39,10 @@ export function ThemeProvider({ name, children }: { name?: ThemeName; children: 
   const fromChoice: ThemeName =
     choice === 'system' ? (scheme === 'dark' ? 'dark' : 'light') : choice;
   const active: ThemeName = name ?? fromChoice;
-  const value = useMemo(() => ({ name: active, palette: themes[active] }), [active]);
+  const value = useMemo(
+    () => ({ name: active, palette: themes[active], vars: themeStyles[active] }),
+    [active],
+  );
 
   return (
     <ThemeContext.Provider value={value}>

@@ -31,7 +31,7 @@ export function BottomSheet({
   children,
 }: BottomSheetProps) {
   const { t } = useUi();
-  const { name } = useTheme();
+  const { name, vars } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <Modal
@@ -42,7 +42,8 @@ export function BottomSheet({
       statusBarTranslucent
       navigationBarTranslucent
     >
-      <View className="flex-1 justify-end">
+      {/* A modal is drawn outside the app's tree on the web, so it needs the theme's colours itself */}
+      <View style={vars} className="flex-1 justify-end">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}

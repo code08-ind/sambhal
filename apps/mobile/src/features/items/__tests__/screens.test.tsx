@@ -2,6 +2,7 @@ import { coverageEnd } from '@sambhal/shared';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
+import { useAddSheet } from '@/features/capture/actions';
 import { items, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import i18n from '@/lib/i18n';
@@ -118,7 +119,7 @@ describe('Items list', () => {
       screen.getByText('Nothing here yet. Add a bill so you can claim later.'),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Add your first bill' }));
-    expect(router.push).toHaveBeenCalledWith('/items/new');
+    expect(useAddSheet.getState().open).toBe(true); // scan, upload or type it in
   });
 
   it('groups items by room with their status', async () => {
@@ -251,7 +252,7 @@ describe('Item detail', () => {
   it('shows the stats and the warranty with days left', async () => {
     const { washer } = seed();
     await render(<ItemDetailScreen id={washer} />);
-    expect(screen.getByRole('header')).toHaveTextContent('LG Washing Machine');
+    expect(screen.getByRole('header', { name: 'LG Washing Machine' })).toBeOnTheScreen();
     expect(screen.getByText('28 Nov 2026')).toBeOnTheScreen();
     expect(screen.getByText('₹32,990')).toBeOnTheScreen();
     expect(screen.getByText('723')).toBeOnTheScreen();

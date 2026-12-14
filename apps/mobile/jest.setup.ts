@@ -25,5 +25,14 @@ jest.mock(
   () => require('./src/test/reanimatedStub'),
 );
 
+// Native-only capture libraries: tests replace the calls they need (features/capture/native.ts)
+jest.mock('react-native-document-scanner-plugin', () => ({
+  __esModule: true,
+  default: { scanDocument: jest.fn() },
+  ResponseType: { Base64: 'base64', ImageFilePath: 'imageFilePath' },
+  ScanDocumentResponseStatus: { Success: 'success', Cancel: 'cancel' },
+}));
+jest.mock('@infinitered/react-native-mlkit-text-recognition', () => ({ recognizeText: jest.fn() }));
+
 // eslint-disable-next-line import/first -- the mock must be registered before i18n loads the store
 import '@/lib/i18n';

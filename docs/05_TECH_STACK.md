@@ -45,11 +45,11 @@ Versions: use the **latest stable release at project start** for every package a
 | State | `zustand` (UI state), `@tanstack/react-query` (server calls such as `/me`, AI) | Local data is read straight from SQLite with live queries |
 | Forms | `react-hook-form` + `zod` | Same Zod schemas as the server |
 | Document scanner | `react-native-document-scanner-plugin` | ML Kit Document Scanner on Android, VisionKit on iOS |
-| On-device OCR | `@react-native-ml-kit/text-recognition` | Latin and Devanagari scripts |
+| On-device OCR | `@infinitered/react-native-mlkit-text-recognition` | Expo module (new architecture). Swapped on 14 Dec from `@react-native-ml-kit/text-recognition`, which expo-doctor flags as untested on the new architecture |
 | Image processing | `expo-image-manipulator` | Resize and compress before PDF |
 | PDF building | `expo-print` | HTML templates from `packages/shared/pdf` render claim kits and handover PDFs |
-| Files | `expo-file-system`, `expo-document-picker`, `expo-sharing` | |
-| Share-in | `expo-share-intent` | Android share target and iOS share extension |
+| Files | `expo-file-system` (`File.pickFileAsync`, `digest`, `preview`), `expo-sharing` | `File.pickFileAsync` replaces `expo-document-picker` |
+| Share-in | `expo-sharing` (`useIncomingShare` and its config plugin) | Expo's own share-in since SDK 58, instead of `expo-share-intent`. Android on now; iOS share extension with iOS (phase 4) |
 | Voice add | `expo-speech-recognition` | Uses the phone's speech engine; English and Hindi |
 | Notifications | `expo-notifications` | Local scheduling plus push tokens |
 | Security | `expo-secure-store`, `expo-local-authentication` | Tokens in Keychain/Keystore; biometric app lock |

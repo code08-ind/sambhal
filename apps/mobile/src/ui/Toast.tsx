@@ -1,0 +1,85 @@
+import { useEffect } from 'react';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { create } from 'zustand';
+import { useTheme } from '@/theme/ThemeProvider';
+import { CircleCheck, X } from './icons';
+import { Text } from './Text';
+import { useUi } from './useUi';
+
+export interface ToastMessage {
+  message: string;
+  action?: { label: string; onPress: () => void };
+}
+
+export const useToast = create<{
+  toast: ToastMessage | null;
+  show: (t: ToastMessage) => void;
+  hide: () => void;
+}>((set) => ({ toast: null, show: (toast) => set({ toast }), hide: () => set({ toast: null }) }));
+
+/** Shows a toast from anywhere: `toast({ message: 'Saved.' })` */
+export const toast = (t: ToastMessage) => useToast.getState().show(t);
+
+const SHOW_MS = 6000;
+
+/** Toast at the top (06_DESIGN_DOC.md section 5.10): ink, check, message, optional action, close. Announced to screen readers. */
+export function ToastHost() {
+  const { t } = useUi();
+  const { palette } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { toast: current, hide } = useToast();
+
+  useEffect(() => {
+    if (!current) return;
+    const id = setTimeout(hide, current.action ? SHOW_MS * 1.5 : SHOW_MS);
+    return () => clearTimeout(id);
+  }, [current, hide]);
+
+  if (!current) return null;
+  return (
+    <View
+      pointerEvents="box-none"
+      className="absolute left-0 right-0 px-4"
+      style={{ top: insets.top + 8 }}
+    >
+      <View
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        className="flex-row items-center gap-3 rounded-lg bg-tabbar py-3 pl-4 pr-2"
+        style={{ boxShadow: '0 8px 24px rgba(17,18,20,0.18)' }}
+      >
+        <CircleCheck size={22} color={palette.coveredDot} />
+        <Text variant="body" className="flex-1" style={{ color: palette.onTabbar }}>
+          {current.message}
+        </Text>
+        {current.action ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              hide();
+              current.action?.onPress();
+            }}
+            className="min-h-12 justify-center px-2"
+          >
+            <Text
+              variant="label"
+              weight="600"
+              style={{ color: palette.onTabbar, textDecorationLine: 'underline' }}
+            >
+              {current.action.label}
+            </Text>
+          </Pressable>
+        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+          onPress={hide}
+          className="h-12 w-12 items-center justify-center"
+        >
+          <X size={20} color={palette.onTabbar} />
+        </Pressable>
+      </View>
+    </View>
+  );
+}

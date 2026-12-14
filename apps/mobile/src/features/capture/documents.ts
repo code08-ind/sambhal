@@ -1,0 +1,107 @@
+// Bill files as rows (02_DB_DESIGN.md: documents, local_files). A document row syncs at once with
+// upload_state 'pending'; the file itself stays in the app's storage (local_files) until file
+// upload exists (R2, with the Cloudflare account), then uploads and becomes 'uploaded'.
+import { and, asc, eq, isNull } from 'drizzle-orm';
+import { dataChanged } from '@/data/changes';
+import { documents, items, local_files } from '@/db/schema';
+import type { Db } from '@/db/types';
+import { newId } from '@/sync/ids';
+import { saveRow } from '@/sync/local';
+import type { BillMime } from './native';
+
+export type DocumentRow = typeof documents.$inferSelect;
+export type DocumentSource = DocumentRow['source'];
+
+const ext: Record<BillMime, string> = {
+  'application/pdf': 'pdf',
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+export const extFor = (mime: string) => ext[mime as BillMime] ?? 'bin';
+
+/** The same file already kept in this vault (FR-CAP-9: never stored twice), with its item */
+export function findDocumentBySha(db: Db, vaultId: string, sha: string) {
+  const doc = db
+    .select()
+    .from(documents)
+    .where(
+      and(eq(documents.vault_id, vaultId), eq(documents.sha256, sha), isNull(documents.deleted_at)),
+    )
+    .get();
+  if (!doc) return null;
+  const item = doc.item_id
+    ? (db
+        .select()
+        .from(items)
+        .where(and(eq(items.id, doc.item_id), isNull(items.deleted_at)))
+        .get() ?? null)
+    : null;
+  return { doc, item };
+}
+
+export interface NewDocument {
+  vaultId: string;
+  itemId: string;
+  sha: string;
+  mime: BillMime;
+  bytes: number;
+  pages: number;
+  source: DocumentSource;
+  /** Where the file is kept on this phone */
+  localUri: string;
+  kind?: DocumentRow['kind'];
+  /** Fields read from the bill, kept for later checks */
+  extracted?: Record<string, unknown> | null;
+}
+
+/** Records a kept file as a document of an item. The id must match the kept file's name. */
+export function addDocument(
+  db: Db,
+  d: NewDocument,
+  id: string = newId(),
+  now = new Date(),
+): string {
+  saveRow(db, 'documents', {
+    id,
+    vault_id: d.vaultId,
+    item_id: d.itemId,
+    kind: d.kind ?? 'invoice',
+    file_key: `v/${d.vaultId}/d/${id}.${extFor(d.mime)}`,
+    mime_type: d.mime,
+    bytes: d.bytes,
+    pages: d.pages,
+    sha256: d.sha,
+    upload_state: 'pending',
+    extracted: d.extracted ?? null,
+    extracted_by: d.extracted ? 'device' : null,
+    source: d.source,
+  });
+  db.insert(local_files)
+    .values({
+      document_id: id,
+      local_path: d.localUri,
+      upload_state: 'pending',
+      updated_at: now.toISOString(),
+    })
+    .onConflictDoUpdate({ target: local_files.document_id, set: { local_path: d.localUri } })
+    .run();
+  dataChanged();
+  return id;
+}
+
+export interface ItemDocument extends DocumentRow {
+  /** The file on this phone, or null when it was added on another phone and isn't downloaded */
+  localUri: string | null;
+}
+
+export function documentsFor(db: Db, itemId: string): ItemDocument[] {
+  return db
+    .select({ doc: documents, local: local_files.local_path })
+    .from(documents)
+    .leftJoin(local_files, eq(local_files.document_id, documents.id))
+    .where(and(eq(documents.item_id, itemId), isNull(documents.deleted_at)))
+    .orderBy(asc(documents.created_at))
+    .all()
+    .map((r) => ({ ...r.doc, localUri: r.local ?? null }));
+}

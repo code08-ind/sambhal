@@ -111,7 +111,14 @@ export function TabBar({ state, navigation, onAdd }: TabBarProps) {
             <Circle cx={28} cy={28} r={28} fill="url(#add)" />
           </Svg>
         ) : null}
-        <Plus size={28} strokeWidth={2} color={gradient ? brandGradient.text : palette.onPrimary} />
+        {/* Wrapped so it paints above the gradient on the web too (absolute elements paint on top there) */}
+        <View>
+          <Plus
+            size={28}
+            strokeWidth={2}
+            color={gradient ? brandGradient.text : palette.onPrimary}
+          />
+        </View>
       </Pressable>
     </View>
   );

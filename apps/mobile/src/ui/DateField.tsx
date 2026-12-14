@@ -2,7 +2,7 @@
 // phone's own date picker (Android dialog; iOS inline calendar in a sheet).
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { formatDate, localToday } from '@sambhal/shared';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { BottomSheet } from './BottomSheet';
 import { Button } from './Button';
@@ -20,9 +20,20 @@ export interface DateFieldProps {
   /** Latest pickable day, 'YYYY-MM-DD' (e.g. today for a purchase date) */
   max?: string;
   placeholder?: string;
+  labelAccessory?: ReactNode;
+  /** Amber "Please check" state (see TextField) */
+  warn?: string | null;
 }
 
-export function DateField({ label, value, onChange, max, placeholder }: DateFieldProps) {
+export function DateField({
+  label,
+  value,
+  onChange,
+  max,
+  placeholder,
+  labelAccessory,
+  warn,
+}: DateFieldProps) {
   const { t, language, simple } = useUi();
   const [iosOpen, setIosOpen] = useState(false);
   const [draft, setDraft] = useState(value ?? localToday());
@@ -45,13 +56,23 @@ export function DateField({ label, value, onChange, max, placeholder }: DateFiel
   const shown = value ? formatDate(value, language) : (placeholder ?? '');
   return (
     <View className="gap-2">
-      <Text variant="label">{label}</Text>
+      <View className="flex-row items-center justify-between gap-2">
+        <Text variant="label">{label}</Text>
+        {warn ? (
+          <Text variant="label" weight="600" tone="expiring-700">
+            {warn}
+          </Text>
+        ) : (
+          labelAccessory
+        )}
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${shown}`}
+        accessibilityHint={warn ?? undefined}
         onPress={open}
         style={{ minHeight: simple ? 64 : 56 }}
-        className="justify-center rounded-md bg-surface-2 px-4 active:opacity-80"
+        className={`justify-center rounded-md border-2 bg-surface-2 px-4 active:opacity-80 ${warn ? 'border-expiring-dot' : 'border-transparent'}`}
       >
         <Text variant="body" tone={value ? 'ink-900' : 'ink-600'} tabular>
           {shown}

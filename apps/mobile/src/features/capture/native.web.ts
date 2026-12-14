@@ -1,0 +1,77 @@
+// Web preview only: the scanner and on-device text reading exist only on phones. Upload works
+// through the browser's file picker; nothing is read from the file, so Check details starts empty.
+export type BillMime = 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
+export const billMimes: readonly BillMime[] = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+];
+
+export interface PickedFile {
+  uri: string;
+  mime: BillMime;
+  name: string;
+}
+
+export const asBillMime = (mime: string | null | undefined, name = ''): BillMime | null => {
+  const m = (mime ?? '').toLowerCase();
+  if ((billMimes as readonly string[]).includes(m)) return m as BillMime;
+  if (m === 'image/jpg') return 'image/jpeg';
+  const ext = name.toLowerCase().split('.').pop();
+  return ext === 'pdf'
+    ? 'application/pdf'
+    : ext === 'jpg' || ext === 'jpeg'
+      ? 'image/jpeg'
+      : ext === 'png'
+        ? 'image/png'
+        : ext === 'webp'
+          ? 'image/webp'
+          : null;
+};
+
+const unavailable = () => {
+  throw new Error('Not available in the web preview');
+};
+
+export const scanPages = async (): Promise<string[] | null> => unavailable();
+export const pagesToPdf = async (_pages: readonly string[]): Promise<string> => unavailable();
+
+const blobs = new Map<string, Blob>();
+
+export async function pickBillFile(): Promise<PickedFile | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = billMimes.join(',');
+    input.onchange = () => {
+      const f = input.files?.[0];
+      const mime = f ? asBillMime(f.type, f.name) : null;
+      if (!f || !mime) return resolve(null);
+      const uri = URL.createObjectURL(f);
+      blobs.set(uri, f);
+      resolve({ uri, mime, name: f.name });
+    };
+    input.click();
+  });
+}
+
+export const readImageText = async (_uri: string): Promise<string> => '';
+
+export async function sha256(uri: string): Promise<string> {
+  const blob: Blob | undefined = blobs.get(uri) ?? (await fetch(uri).then((r) => r.blob()));
+  if (!blob) throw new Error('File not found');
+  const data = await blob.arrayBuffer();
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export function fileInfo(uri: string): { bytes: number; data: Uint8Array } {
+  return { bytes: blobs.get(uri)?.size ?? 0, data: new Uint8Array() };
+}
+
+export const keepFile = (uri: string, _name: string): string => uri;
+export const fileExists = (uri: string): boolean => blobs.has(uri);
+export async function openFile(uri: string): Promise<void> {
+  window.open(uri, '_blank');
+}

@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { amountsIn, datesIn, gstinValid, readBill } from './billText';
+
+// What the phone's text recogniser returns for the Croma bill in the designs
+const CROMA = `croma
+CROMA - Infiniti Retail Ltd, Mumbai
+GSTIN: 27AAACI5524J1ZK
+Tax Invoice
+Receipt No: 912487
+Date: 28 Nov 2026 14:23:45
+Customer Name: Amit Garg
+Item Qty Rate Amount
+LG Washing Machine FHM1408BDL 1 27,957.62 27,957.62
+CGST @ 9% Rs 2,516.19
+SGST @ 9% Rs 2,516.19
+Sub Total 27,957.62
+Grand Total: Rs. 32,990.00
+Rupees Thirty Two Thousand Nine Hundred Ninety Only
+Thank you for shopping`;
+
+describe('readBill', () => {
+  it('reads the Croma bill from the designs', () => {
+    expect(readBill(CROMA)).toEqual({
+      store: { value: 'Croma', confidence: 'high' },
+      date: { value: '2026-11-28', confidence: 'high' },
+      total: { value: 3299000, confidence: 'high' },
+      gstin: { value: '27AAACI5524J1ZK', confidence: 'high' },
+      brand: { value: 'LG', confidence: 'low' },
+    });
+  });
+
+  it('reads an online order with dd/mm/yyyy and the total on the next line', () => {
+    const f = readBill(`Tax Invoice/Bill of Supply
+Sold By: Appario Retail Private Ltd
+Order Date: 03/01/2025
+Invoice Date : 04.01.2025
+Prestige Mixer Grinder 750W
+TOTAL:
+₹3,499.00
+amazon.in`);
+    expect(f.store).toEqual({ value: 'Amazon', confidence: 'high' });
+    expect(f.date?.value).toBe('2025-01-03');
+    expect(f.total).toEqual({ value: 349900, confidence: 'high' });
+    expect(f.brand?.value).toBe('Prestige');
+  });
+
+  it('marks guesses as low confidence when nothing is labelled', () => {
+    const f = readBill(`Sharma Electronics
+Shop 12, MG Road
+Havells heater 1
+12-12-2026
+Rs 2,150`);
+    expect(f.store).toEqual({ value: 'Sharma Electronics', confidence: 'low' });
+    expect(f.date).toEqual({ value: '2026-12-12', confidence: 'low' });
+    expect(f.total).toEqual({ value: 215000, confidence: 'low' });
+  });
+
+  it('ignores subtotals and tax lines', () => {
+    const f = readBill(`Store
+Sub Total 1,000.00
+Total GST 180.00
+Net Payable 1,180.00`);
+    expect(f.total?.value).toBe(118000);
+  });
+
+  it('returns nothing for text that is not a bill', () => {
+    expect(readBill('')).toEqual({});
+    expect(readBill('a\nb')).toEqual({});
+  });
+});
+
+describe('field rules', () => {
+  it('reads Indian date styles, day first', () => {
+    expect(datesIn('28 Nov 2026')).toEqual(['2026-11-28']);
+    expect(datesIn('Date: 05/12/26')).toEqual(['2026-12-05']);
+    expect(datesIn('2026-11-28 and 1-Sept-2025')).toEqual(['2026-11-28', '2025-09-01']);
+    expect(datesIn('31/02/2026 or 99/99/99')).toEqual([]);
+  });
+
+  it('reads amounts with Indian grouping', () => {
+    expect(amountsIn('Rs. 1,23,456.78')).toEqual([12345678]);
+    expect(amountsIn('₹32,990')).toEqual([3299000]);
+  });
+
+  it('checks the GSTIN check character', () => {
+    expect(gstinValid('27AAPFU0939F1ZV')).toBe(true); // a real, published GSTIN
+    expect(gstinValid('27AAACI5524J1ZK')).toBe(true);
+    expect(gstinValid('27AAACI5524J1ZG')).toBe(false);
+  });
+});

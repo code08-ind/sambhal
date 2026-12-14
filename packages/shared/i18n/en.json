@@ -299,5 +299,76 @@
     "returnEndsOn": "Last day to return",
     "returnClosesToday": "Return closes today, {{date}}",
     "coveredUntilToday": "Covered until today, {{date}}"
+  },
+  "capture": {
+    "addTitle": "Add a bill or policy",
+    "attachTitle": "Add a bill or photo",
+    "scan": "Scan bill",
+    "scanHint": "Use your camera",
+    "upload": "Upload",
+    "uploadHint": "PDF or photo",
+    "type": "Type it in",
+    "typeHint": "Fill details yourself",
+    "reading": "Reading your bill…",
+    "scanFailed": "Couldn't open the scanner. Try Upload instead.",
+    "fileFailed": "Couldn't open this file. Pick a PDF or a photo.",
+    "notReady": "Your account is still being set up. Try again in a moment."
+  },
+  "review": {
+    "title": "Check details",
+    "readOk": "We read this from your bill. Please check it.",
+    "readNothing": "Couldn't read this photo",
+    "readSkipped": "Fill in the details from your bill",
+    "blurryTitle": "This photo is too blurry to read",
+    "blurryBody": "Hold steady in bright light so the store name, date, and amount are clear.",
+    "retake": "Retake photo",
+    "pickAgain": "Choose another file",
+    "typeInstead": "Type details instead",
+    "pleaseCheck": "Please check",
+    "fromBill": "Read from your bill",
+    "itemName": "Item name",
+    "namePlaceholder": "e.g. LG Washing Machine",
+    "open": "Open",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "preview": "Your bill"
+  },
+  "duplicate": {
+    "title": "You've already saved this bill",
+    "body": "It's the exact same file you saved on {{date}}, so there's nothing new to add.",
+    "sameFile": "Same file",
+    "open": "Open saved item",
+    "discard": "Discard new",
+    "hint": "A different bill for the same thing? Add it from the item's Documents."
+  },
+  "share": {
+    "title": "Save to Sambhal",
+    "newItem": "New item",
+    "existing": "Add to existing item",
+    "pickItem": "Which item?",
+    "save": "Save and review",
+    "add": "Add to item",
+    "nothing": "Nothing to save. Share a PDF or a photo of a bill."
+  },
+  "toast": {
+    "saved": "Saved.",
+    "savedCovered": "Saved. Covered until {{date}}.",
+    "savedOnline": "Saved. {{store}} orders have a return window.",
+    "addReturn": "Add reminder",
+    "added": "Added to {{name}}."
+  },
+  "docs": {
+    "title": "Documents",
+    "add": "Add a bill or photo",
+    "kind": {
+      "invoice": "Invoice",
+      "warranty_card": "Warranty card",
+      "manual": "Manual",
+      "photo": "Photo",
+      "policy": "Policy",
+      "certificate": "Certificate",
+      "other": "Document"
+    },
+    "elsewhere": "This file was added on another phone. It will open here once file backup is turned on."
   }
 }

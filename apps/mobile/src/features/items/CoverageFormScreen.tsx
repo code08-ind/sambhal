@@ -52,9 +52,12 @@ function presetFor(kind: FormKind, start: string, end: string): Length {
 export function CoverageFormScreen({
   itemId,
   coverageId,
+  kind: startKind,
 }: {
   itemId: string;
   coverageId?: string;
+  /** Kind to start on when adding (the Saved toast opens Return window) */
+  kind?: string;
 }) {
   const { t, language } = useUi();
   const today = useToday();
@@ -62,10 +65,9 @@ export function CoverageFormScreen({
   const existing = detail?.coverages.find((c) => c.id === coverageId);
   const item = detail?.item;
 
-  const initialKind: FormKind =
-    existing && (kinds as string[]).includes(existing.kind)
-      ? (existing.kind as FormKind)
-      : 'warranty';
+  const asKind = (k: string | undefined): FormKind | null =>
+    k && (kinds as string[]).includes(k) ? (k as FormKind) : null;
+  const initialKind: FormKind = asKind(existing?.kind) ?? asKind(startKind) ?? 'warranty';
   const initialFrom: From = existing
     ? existing.starts_on === item?.purchase_date
       ? 'purchase'
