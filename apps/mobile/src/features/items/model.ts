@@ -223,8 +223,10 @@ export interface ItemFields {
   room?: string | null;
   brand?: string | null;
   model?: string | null;
+  serial_no?: string | null;
   store_name?: string | null;
   purchase_date?: string | null;
+  delivery_date?: string | null;
   price_paise?: number | null;
 }
 
@@ -239,8 +241,10 @@ function cleanFields(f: ItemFields) {
     room: tidy(f.room),
     brand: tidy(f.brand),
     model: tidy(f.model),
+    serial_no: tidy(f.serial_no),
     store_name: tidy(f.store_name),
     purchase_date: f.purchase_date ?? null,
+    delivery_date: f.delivery_date ?? null,
     price_paise: f.price_paise ?? null,
   };
 }

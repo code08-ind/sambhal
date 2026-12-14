@@ -1,0 +1,71 @@
+import { formatDate } from '@sambhal/shared';
+import { Pressable, View } from 'react-native';
+import { useTheme } from '@/theme/ThemeProvider';
+import { CoverageBars, StatusChip, Text, useUi } from '@/ui';
+import { ItemIcon } from './ItemIcon';
+import { inactiveLabel, leadLabel } from './look';
+import type { ItemSummary } from './model';
+
+/** Item card on the Items list (Designs/Items): icon tile, name, store · date, status, mini bars */
+export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => void }) {
+  const { t, language } = useUi();
+  const { name, palette } = useTheme();
+  const sub = [
+    item.store_name,
+    item.purchase_date ? formatDate(item.purchase_date, language) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const status = item.inactive
+    ? inactiveLabel(item, t)
+    : item.lead
+      ? leadLabel(item.lead, t)
+      : t('items.noCoverage');
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[item.name, sub, status].filter(Boolean).join(', ')}
+      onPress={onPress}
+      className={`flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90 ${name === 'highContrast' ? 'border border-ink-900' : ''} ${item.inactive ? 'opacity-70' : ''}`}
+    >
+      <View className="h-14 w-14 items-center justify-center rounded-md bg-surface-2">
+        <ItemIcon
+          name={item.name}
+          category={item.category}
+          size={26}
+          color={name === 'dark' ? palette.brand600 : palette.brand700}
+        />
+      </View>
+      <View className="flex-1 gap-1">
+        <Text variant="title" numberOfLines={2}>
+          {item.name}
+        </Text>
+        {sub ? (
+          <Text variant="body" tone="ink-600" numberOfLines={1} tabular>
+            {sub}
+          </Text>
+        ) : null}
+        <View className="mt-1">
+          {!item.inactive && item.lead ? (
+            <StatusChip status={item.lead.status} label={status} />
+          ) : (
+            <Text variant="label" tone="ink-600">
+              {status}
+            </Text>
+          )}
+        </View>
+      </View>
+      {!item.inactive && item.lead ? (
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <CoverageBars
+            share={item.lead.share}
+            status={item.lead.status}
+            size="mini"
+            accessibilityLabel=""
+          />
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}

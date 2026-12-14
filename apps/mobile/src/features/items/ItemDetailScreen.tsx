@@ -1,0 +1,242 @@
+// Item Detail (Designs/Item Detail; 06_DESIGN_DOC.md section 6.3). Photo, documents, service history
+// and Claim warranty arrive with their steps (3, P1 and 5); until then the hero shows the item's icon.
+import { formatDate, formatMoney } from '@sambhal/shared';
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDataVersion, useToday } from '@/data/changes';
+import { db } from '@/db/client';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Button, Card, CoverageBars, IconButton, StatusChip, Text, useUi } from '@/ui';
+import { ArrowLeft, Ellipsis } from '@/ui/icons';
+import { coverageTitle, timeLeft } from './coverageText';
+import { ItemActionsSheet } from './ItemActionsSheet';
+import { ItemIcon } from './ItemIcon';
+import { type CoverageNow, getItem } from './model';
+
+const barTone: Record<CoverageNow['status'], string> = {
+  covered: 'bg-covered-dot',
+  expiring: 'bg-expiring-dot',
+  expired: 'bg-expired-dot',
+};
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="min-w-24 flex-1 gap-1 rounded-lg bg-surface p-4">
+      <Text variant="label" tone="ink-600">
+        {label}
+      </Text>
+      <Text variant="body" weight="500" numberOfLines={1} tabular>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+function LeadCard({ c, onPress }: { c: CoverageNow; onPress: () => void }) {
+  const { t, language } = useUi();
+  const date = formatDate(c.ends_on, language);
+  const ended = c.status === 'expired';
+  const label = ended
+    ? t('coverage.a11yExpired', { kind: coverageTitle(c, t), date })
+    : t('coverage.a11y', {
+        kind: coverageTitle(c, t),
+        days: c.daysLeft,
+        date,
+        percent: Math.round(c.share * 100),
+      });
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}>
+      <Card className="gap-4">
+        <View className="flex-row items-center justify-between gap-3">
+          <Text variant="title" className="flex-1">
+            {coverageTitle(c, t)}
+          </Text>
+          <StatusChip status={c.status} label={t(`status.${c.status}`)} />
+        </View>
+        <View className="flex-row items-end justify-between gap-4">
+          <CoverageBars share={c.share} status={c.status} accessibilityLabel="" />
+          <View className="flex-1 items-end">
+            {!ended ? (
+              <>
+                <Text variant="metricXl" tabular>
+                  {String(c.daysLeft)}
+                </Text>
+                <Text variant="headline">{t('itemDetail.days', { count: c.daysLeft })}</Text>
+              </>
+            ) : null}
+            <Text variant="body" tone="ink-600" className="text-right">
+              {ended ? t('itemDetail.endedOn', { date }) : t('coverage.coveredUntil', { date })}
+            </Text>
+          </View>
+        </View>
+      </Card>
+    </Pressable>
+  );
+}
+
+function OtherCoverage({ c, onPress }: { c: CoverageNow; onPress: () => void }) {
+  const { t, language } = useUi();
+  const ended = c.status === 'expired';
+  const right = ended
+    ? t('itemDetail.endedOn', { date: formatDate(c.ends_on, language) })
+    : timeLeft(c.daysLeft, t);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${coverageTitle(c, t)}, ${right}`}
+      onPress={onPress}
+    >
+      <Card className="gap-4">
+        <View className="flex-row items-center justify-between gap-3">
+          <Text variant="headline" className="flex-1">
+            {coverageTitle(c, t)}
+          </Text>
+          <Text variant="body" tone="ink-600">
+            {right}
+          </Text>
+        </View>
+        <View className="h-3 overflow-hidden rounded-pill bg-surface-2">
+          <View
+            className={`h-3 rounded-pill ${barTone[c.status]}`}
+            style={{ width: `${Math.round(c.share * 100)}%` }}
+          />
+        </View>
+      </Card>
+    </Pressable>
+  );
+}
+
+export function ItemDetailScreen({ id }: { id: string }) {
+  const { t, language } = useUi();
+  const { name, palette } = useTheme();
+  const today = useToday();
+  const version = useDataVersion((s) => s.version);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
+  const detail = useMemo(() => getItem(db, id, today), [id, today, version]);
+  const [actions, setActions] = useState(false);
+
+  const back = (
+    <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+  );
+  if (!detail) {
+    return (
+      <SafeAreaView className="flex-1 px-5">
+        <View className="pt-4">{back}</View>
+        <Text variant="bodyL" className="mt-8">
+          {t('itemDetail.notFound')}
+        </Text>
+      </SafeAreaView>
+    );
+  }
+
+  const { item, coverages, lead } = detail;
+  const editCoverage = (coverageId?: string) =>
+    router.push({
+      pathname: '/items/[id]/coverage',
+      params: coverageId ? { id, coverageId } : { id },
+    });
+  const changed = item.status_changed_at ?? item.updated_at;
+  const stats = [
+    item.purchase_date
+      ? { label: t('itemDetail.bought'), value: formatDate(item.purchase_date, language) }
+      : null,
+    item.price_paise !== null
+      ? { label: t('itemDetail.price'), value: formatMoney(item.price_paise) }
+      : null,
+    item.store_name ? { label: t('itemDetail.store'), value: item.store_name } : null,
+  ].filter((s) => s !== null);
+
+  return (
+    <SafeAreaView className="flex-1">
+      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+        <View className="flex-row items-center gap-3 pt-4">
+          {back}
+          <View className="flex-1 items-center">
+            <Text
+              accessibilityRole="header"
+              variant="headline"
+              className="text-center"
+              numberOfLines={2}
+            >
+              {item.name}
+            </Text>
+            {item.model ? (
+              <Text variant="body" tone="ink-600">
+                {item.model}
+              </Text>
+            ) : null}
+          </View>
+          <IconButton icon={Ellipsis} label={t('common.more')} onPress={() => setActions(true)} />
+        </View>
+
+        <View
+          className="h-44 items-center justify-center rounded-xl bg-surface"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <ItemIcon
+            name={item.name}
+            category={item.category}
+            size={72}
+            color={name === 'dark' ? palette.brand600 : palette.brand700}
+            strokeWidth={1.25}
+          />
+        </View>
+
+        {item.status !== 'active' || item.archived_at ? (
+          <Card className="gap-3 bg-surface-2">
+            <Text variant="body">
+              {item.archived_at
+                ? t('itemDetail.archivedNote', {
+                    date: formatDate(item.archived_at.slice(0, 10), language),
+                  })
+                : t('itemDetail.inactive', {
+                    state: t(`items.state.${item.status}`),
+                    date: formatDate(changed.slice(0, 10), language),
+                  })}
+            </Text>
+          </Card>
+        ) : null}
+
+        {stats.length ? (
+          <View className="flex-row flex-wrap gap-3">
+            {stats.map((s) => (
+              <Stat key={s.label} {...s} />
+            ))}
+          </View>
+        ) : null}
+
+        {lead ? (
+          <LeadCard c={lead} onPress={() => editCoverage(lead.id)} />
+        ) : (
+          <Card className="gap-3">
+            <Text variant="title">{t('itemDetail.noCoverageTitle')}</Text>
+            <Text variant="body" tone="ink-600">
+              {t('itemDetail.noCoverageBody')}
+            </Text>
+            <Button label={t('itemActions.addCoverage')} onPress={() => editCoverage()} />
+          </Card>
+        )}
+
+        {coverages
+          .filter((c) => c !== lead)
+          .map((c) => (
+            <OtherCoverage key={c.id} c={c} onPress={() => editCoverage(c.id)} />
+          ))}
+
+        {lead ? (
+          <Button
+            label={t('itemActions.addCoverage')}
+            variant="tonal"
+            block
+            onPress={() => editCoverage()}
+          />
+        ) : null}
+      </ScrollView>
+
+      <ItemActionsSheet item={item} visible={actions} onClose={() => setActions(false)} />
+    </SafeAreaView>
+  );
+}

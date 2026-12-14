@@ -6,7 +6,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton, ScreenHeader, useUi } from '@/ui';
 
 /** Layout shared by the four tabs: 20 dp sides, room for the floating tab bar (section 4.1) */
-export function TabScreen({ title, children }: { title: string; children: ReactNode }) {
+export function TabScreen({
+  title,
+  actions,
+  children,
+}: {
+  title: string;
+  /** Header buttons; Settings when not given */
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
   const { t } = useUi();
   return (
     <SafeAreaView edges={['top']} className="flex-1">
@@ -14,11 +23,13 @@ export function TabScreen({ title, children }: { title: string; children: ReactN
         <ScreenHeader
           title={title}
           actions={
-            <IconButton
-              icon={Settings}
-              label={t('settings.open')}
-              onPress={() => router.push('/settings')}
-            />
+            actions ?? (
+              <IconButton
+                icon={Settings}
+                label={t('settings.open')}
+                onPress={() => router.push('/settings')}
+              />
+            )
           }
         />
         {children}

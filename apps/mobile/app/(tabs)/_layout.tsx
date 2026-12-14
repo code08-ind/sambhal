@@ -1,4 +1,4 @@
-import { Redirect, Tabs } from 'expo-router';
+import { Redirect, router, Tabs } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { useSyncRunner } from '@/sync/runner';
 import { TabBar, type TabBarProps } from '@/ui';
@@ -11,7 +11,10 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}
-      tabBar={(props) => <TabBar {...(props as unknown as TabBarProps)} />}
+      // The Add sheet (scan, upload, type it in) comes in MVP step 3; until then + types it in
+      tabBar={(props) => (
+        <TabBar {...(props as unknown as TabBarProps)} onAdd={() => router.push('/items/new')} />
+      )}
     >
       <Tabs.Screen name="home" />
       <Tabs.Screen name="items" />

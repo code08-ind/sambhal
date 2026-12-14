@@ -1,0 +1,191 @@
+// Items (Designs/Items, Items - Empty, Filters; 06_DESIGN_DOC.md section 6.2).
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { TabScreen } from '@/features/shell/TabScreen';
+import { Button, Card, DropdownChip, IconButton, SegmentedControl, Text, useUi } from '@/ui';
+import { Package, Plus, SlidersHorizontal } from '@/ui/icons';
+import { useTheme } from '@/theme/ThemeProvider';
+import { FiltersSheet } from './FiltersSheet';
+import { ItemCard } from './ItemCard';
+import {
+  activeFilterCount,
+  applyFilters,
+  groupItems,
+  type ItemGroup,
+  noFilters,
+  type StatusFilter,
+} from './model';
+import { useItemFilters, useItems } from './useItems';
+
+const openItem = (id: string) => router.push({ pathname: '/items/[id]', params: { id } });
+const addItem = () => router.push('/items/new');
+
+function EmptyItems() {
+  const { t } = useUi();
+  const { palette } = useTheme();
+  return (
+    <View className="items-center gap-5 px-4 pt-16">
+      <View className="h-36 w-36 items-center justify-center rounded-xl bg-surface">
+        <Package size={56} color={palette.ink400} strokeWidth={1.5} />
+      </View>
+      <Text variant="bodyL" tone="ink-600" className="text-center">
+        {t('items.emptyTitle')}
+      </Text>
+      <Button label={t('items.addFirst')} onPress={addItem} />
+    </View>
+  );
+}
+
+function GroupTitle({ group }: { group: ItemGroup }) {
+  const { t } = useUi();
+  const title =
+    group.key === null
+      ? t('items.noRoom')
+      : group.by === 'category'
+        ? t(`items.category.${group.key as 'other'}`)
+        : group.key;
+  return (
+    <Text
+      accessibilityRole="header"
+      variant="label"
+      weight="500"
+      tone="ink-600"
+      className="mb-3 mt-6 px-1"
+    >
+      {title}
+    </Text>
+  );
+}
+
+export function ItemsScreen() {
+  const { t } = useUi();
+  const { items } = useItems();
+  const { filters, setFilters } = useItemFilters();
+  const [sheet, setSheet] = useState(false);
+  const [showInactive, setShowInactive] = useState(false);
+
+  const active = items.filter((i) => !i.inactive);
+  const inactive = items.filter((i) => i.inactive);
+  const shown = applyFilters(active, filters);
+  const groups = groupItems(shown);
+  const filterCount = activeFilterCount(filters);
+
+  const statusOptions: { value: StatusFilter; label: string }[] = [
+    { value: 'all', label: t('items.all') },
+    { value: 'expiring', label: t('status.expiring') },
+    { value: 'covered', label: t('status.covered') },
+    { value: 'expired', label: t('status.expired') },
+  ];
+
+  return (
+    <TabScreen
+      title={t('items.title')}
+      actions={
+        <>
+          {items.length ? (
+            <IconButton
+              icon={SlidersHorizontal}
+              label={filterCount ? `${t('items.filters')}, ${filterCount}` : t('items.filters')}
+              badge={filterCount > 0}
+              onPress={() => setSheet(true)}
+            />
+          ) : null}
+          <IconButton icon={Plus} label={t('items.add')} onPress={addItem} />
+        </>
+      }
+    >
+      <SegmentedControl
+        layout="fill"
+        label={t('items.status')}
+        value={filters.status}
+        onChange={(status) => setFilters({ ...filters, status })}
+        options={statusOptions}
+      />
+
+      {!items.length ? (
+        <EmptyItems />
+      ) : (
+        <>
+          <View className="mt-4 flex-row flex-wrap gap-2">
+            <DropdownChip
+              label={t('items.categoryLabel')}
+              count={filters.categories.length}
+              onPress={() => setSheet(true)}
+            />
+            <DropdownChip
+              label={t('items.room')}
+              count={filters.rooms.length}
+              onPress={() => setSheet(true)}
+            />
+          </View>
+
+          {groups.map((g) => (
+            <View key={g.key ?? '—'}>
+              <GroupTitle group={g} />
+              <View className="gap-3">
+                {g.items.map((i) => (
+                  <ItemCard key={i.id} item={i} onPress={() => openItem(i.id)} />
+                ))}
+              </View>
+            </View>
+          ))}
+
+          {!shown.length && active.length ? (
+            <Card className="mt-6 items-center gap-4">
+              <Text variant="bodyL" className="text-center">
+                {t('items.noMatch')}
+              </Text>
+              <Button
+                label={t('items.clearFilters')}
+                variant="secondary"
+                onPress={() => setFilters(noFilters)}
+              />
+            </Card>
+          ) : null}
+
+          {inactive.length ? (
+            <View className="mt-8">
+              <View className="flex-row items-center justify-between px-1">
+                <Text
+                  accessibilityRole="header"
+                  variant="label"
+                  weight="500"
+                  tone="ink-600"
+                  className="flex-1"
+                >
+                  {`${t('items.inactiveSection')} (${inactive.length})`}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showInactive }}
+                  onPress={() => setShowInactive((v) => !v)}
+                  className="min-h-12 justify-center px-2"
+                >
+                  <Text variant="label" weight="600" tone="brand-600">
+                    {showInactive ? t('items.hideInactive') : t('items.showInactive')}
+                  </Text>
+                </Pressable>
+              </View>
+              {showInactive ? (
+                <View className="mt-2 gap-3">
+                  {inactive.map((i) => (
+                    <ItemCard key={i.id} item={i} onPress={() => openItem(i.id)} />
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+        </>
+      )}
+
+      <FiltersSheet
+        visible={sheet}
+        onClose={() => setSheet(false)}
+        items={active}
+        filters={filters}
+        onApply={setFilters}
+      />
+    </TabScreen>
+  );
+}

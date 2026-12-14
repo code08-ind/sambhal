@@ -10,3 +10,6 @@ export * from './Text';
 export * from './TabBar';
 export * from './useUi';
 export * from './TextField';
+export * from './BottomSheet';
+export * from './Chip';
+export * from './DateField';

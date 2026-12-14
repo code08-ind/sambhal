@@ -48,7 +48,8 @@ describe('adding to dates', () => {
     expect(daysBetween('2026-12-05', coverageEnd('2026-11-28', 120))).toBe(3645);
   });
 
-  it('counts the first day of a return window', () => {
-    expect(windowEnd('2026-12-01', 10)).toBe('2026-12-10');
+  it('closes a return window N days after the start, as on the designs', () => {
+    expect(windowEnd('2026-11-30', 7)).toBe('2026-12-07'); // Add coverage - Return window
+    expect(daysBetween('2026-12-05', windowEnd('2026-11-30', 7))).toBe(2);
   });
 });

@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Step 2 (Items and coverages) in progress |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Step 2 (Items and coverages) done; step 3 (capture) next |
 
 ## Pending items to watch
 
@@ -263,9 +263,15 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 **Step 2 status (started 14 Dec 2026):**
 - [x] Data layer (`apps/mobile/src/features/items/model.ts`): items and coverages read from the phone's database with today's status (covered / expiring / expired, worked out again each day and when the app reopens); the coverage that speaks for an item on cards is its longest whole-item coverage (part warranties only when there is nothing else); filters by status, category and room; sort by expiry, recently added or price; grouping by room (or category when no room is set); add, edit, sold / given away / disposed, archive, delete (with its coverages); add and change coverages. Shared date maths (`addMonths`, `coverageEnd`, `windowEnd`) and price parsing (`parseRupees`). 13 model tests on the designs' example data.
 - [x] Archive: new `items.archived_at` column (server migration `20261214100000_items_archive.sql`, device migration `0002_items_archive`), because FR-ITEM-1 and Item actions have Archive but the schema had no way to store it. See 02_DB_DESIGN.md section 12.2.
-- [ ] Items list, Items - Empty and Filters sheet (with the bottom sheet from the UI kit).
-- [ ] Add item (Manual entry) and Edit item.
-- [ ] Item Detail, Item actions sheet, Add coverage (incl. part warranty and return window).
+- [x] UI kit additions: bottom sheet, choice chips, dropdown chips, date field (the phone's own date picker, `@react-native-community/datetimepicker`), full-width status bar. Toasts come with the Saved toast in step 3.
+- [x] Items list (Designs/Items, Items - Empty, Filters): status bar (All / Expiring / Covered / Expired), Category and Room chips, Filters sheet with "Show N items", sort, groups by room, cards with icon (picked from the name), store · date, status chip and mini Coverage Bars. Sold, given away and archived items sit in their own section behind "Show". The tab bar's + opens Add item until the Add sheet arrives in step 3.
+- [x] Add item (Manual entry): only the name needed; category guessed from the name until picked; brand, store, purchase date, price, warranty (1 year, 2 years, custom months; from the purchase date, or today when none), room.
+- [x] Edit item: all details including model, serial number and delivery date, and the item's coverages with Add coverage.
+- [x] Item Detail: stats (bought, price, store), the lead coverage with Coverage Bars and days left, other coverages with time left, a note when sold / given away / disposed / archived, Add coverage when there is none.
+- [x] Item actions sheet: edit, add coverage, mark sold / given away / disposed (or make active again), archive / unarchive, delete with confirmation.
+- [x] Add and Edit coverage: warranty, extended warranty, part warranty (part name), return window; preset lengths or a custom last day; starts from purchase, delivery or another date; live "Covered until … · N days" / "Return closes …" summary; delete.
+- [x] Tests: 32 screen and model tests for items (English, Hindi, Simple Mode), on the designs' example data.
+- Left for their own steps: item photo and documents (step 3, needs files), reminder timing on coverages (step 4), Claim warranty (step 5), service history (P1, beta), Vault filter and Move to Family vault (beta), Search button on Items (step 5).
 
 Decide in step 4 (renewals): does a recurring service (for example the RO purifier) count in Home's "Renewals due" number? See `Designs/README.md`, "Still to handle in code".
 
@@ -347,7 +353,7 @@ Decide in step 4 (renewals): does a recurring service (for example the RO purifi
 
 ## Next steps
 
-1. **Resume here:** MVP step 2 (Items and coverages) is in progress; see "Step 2 status" under Phase 2 for what is done and what is next. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** MVP step 2 (Items and coverages) is done (see "Step 2 status" under Phase 2). Next is MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

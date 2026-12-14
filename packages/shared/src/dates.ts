@@ -65,7 +65,10 @@ export function coverageEnd(startsOn: string, months: number): string {
   return addDays(addMonths(startsOn, months), -1);
 }
 
-/** Last day of a return window of `days` days that starts on `startsOn` (day 1 is that day) */
+/**
+ * Last day to return something within `days` days of `startsOn` (purchase or delivery): delivered
+ * 30 Nov with a 7-day window, the window closes on 7 Dec, as stores and the designs count it.
+ */
 export function windowEnd(startsOn: string, days: number): string {
-  return addDays(startsOn, days - 1);
+  return addDays(startsOn, days);
 }

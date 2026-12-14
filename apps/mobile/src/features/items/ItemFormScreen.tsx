@@ -1,0 +1,352 @@
+// Add item (Designs/Manual entry, FR-CAP-5) and Edit item (Designs/Edit item, FR-ITEM-1).
+// Only the name is needed. Adding can also set the warranty (1 year, 2 years or a custom number of
+// months) from the purchase date; editing lists the item's coverages instead.
+// The photo row comes with files and capture (MVP step 3).
+import { coverageEnd, formatDate, groupIndian, localToday, parseRupees } from '@sambhal/shared';
+import { router } from 'expo-router';
+import { type ReactNode, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSession } from '@/auth/session';
+import { useToday } from '@/data/changes';
+import { db } from '@/db/client';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Button, Card, Chip, ChipRow, DateField, IconButton, Text, TextField, useUi } from '@/ui';
+import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp } from '@/ui/icons';
+import { guessCategory } from './look';
+import {
+  categories,
+  type Category,
+  createItem,
+  getItem,
+  type ItemDetail,
+  personalVaultId,
+  saveCoverage,
+  updateItem,
+} from './model';
+
+type Warranty = 12 | 24 | 'custom' | null;
+
+const rupeesText = (paise: number | null) =>
+  paise === null
+    ? ''
+    : `${groupIndian(Math.floor(paise / 100))}${paise % 100 ? `.${String(paise % 100).padStart(2, '0')}` : ''}`;
+
+function Section({ children }: { children: ReactNode }) {
+  return <Card className="gap-5">{children}</Card>;
+}
+
+export function ItemFormScreen({ itemId }: { itemId?: string }) {
+  const { t, language } = useUi();
+  const { palette } = useTheme();
+  const today = useToday();
+  const userId = useSession((s) => s.session?.user.id);
+  const editing = itemId !== undefined;
+  const [existing] = useState<ItemDetail | null>(() =>
+    itemId ? getItem(db, itemId, localToday()) : null,
+  );
+  const start = existing?.item;
+
+  const [name, setName] = useState(start?.name ?? '');
+  const [category, setCategory] = useState<Category>(start?.category ?? 'other');
+  const [categoryPicked, setCategoryPicked] = useState(editing);
+  const [brand, setBrand] = useState(start?.brand ?? '');
+  const [model, setModel] = useState(start?.model ?? '');
+  const [serial, setSerial] = useState(start?.serial_no ?? '');
+  const [store, setStore] = useState(start?.store_name ?? '');
+  const [room, setRoom] = useState(start?.room ?? '');
+  const [purchaseDate, setPurchaseDate] = useState<string | null>(start?.purchase_date ?? null);
+  const [deliveryDate, setDeliveryDate] = useState<string | null>(start?.delivery_date ?? null);
+  const [price, setPrice] = useState(rupeesText(start?.price_paise ?? null));
+  const [warranty, setWarranty] = useState<Warranty>(null);
+  const [customMonths, setCustomMonths] = useState('');
+  const [more, setMore] = useState(true);
+  const [errors, setErrors] = useState<{ name?: string; price?: string; months?: string }>({});
+
+  const onName = (v: string) => {
+    setName(v);
+    if (!categoryPicked) setCategory(guessCategory(v) ?? 'other');
+  };
+
+  function save() {
+    const next: typeof errors = {};
+    if (!name.trim()) next.name = t('itemForm.nameError');
+    const paise = price.trim() ? parseRupees(price) : null;
+    if (price.trim() && paise === null) next.price = t('itemForm.priceError');
+    const months: number | null = warranty === 'custom' ? Number(customMonths) : warranty;
+    const monthsOk = months !== null && Number.isInteger(months) && months > 0 && months <= 600;
+    if (warranty === 'custom' && !monthsOk) {
+      next.months = t('itemForm.monthsError');
+    }
+    setErrors(next);
+    if (Object.keys(next).length) return;
+
+    const bought = purchaseDate ?? (months ? today : null); // a warranty needs a start
+    const fields = {
+      name,
+      category,
+      room,
+      brand,
+      model,
+      serial_no: serial,
+      store_name: store,
+      purchase_date: bought,
+      delivery_date: deliveryDate,
+      price_paise: paise,
+    };
+    if (editing && start) {
+      updateItem(db, start.id, fields);
+      router.back();
+      return;
+    }
+    const vault = userId ? personalVaultId(db, userId) : null;
+    if (!vault) return; // the profile and vault haven't synced yet; Save is disabled until they have
+    const id = createItem(db, vault, fields);
+    if (months && bought) {
+      saveCoverage(
+        db,
+        { id, vault_id: vault },
+        { kind: 'warranty', starts_on: bought, ends_on: coverageEnd(bought, months) },
+      );
+    }
+    router.replace({ pathname: '/items/[id]', params: { id } });
+  }
+
+  const vaultReady = editing || (userId ? personalVaultId(db, userId) !== null : false);
+  const title = editing ? t('itemForm.editTitle') : t('itemForm.addTitle');
+
+  return (
+    <SafeAreaView className="flex-1">
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
+          <View className="flex-row items-center gap-4 pt-4">
+            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+            <View className="flex-1">
+              <Text accessibilityRole="header" variant="headline">
+                {title}
+              </Text>
+              {!editing ? (
+                <Text variant="body" tone="ink-600">
+                  {t('itemForm.addSubtitle')}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+
+          <Section>
+            <View>
+              {!editing ? (
+                <Text
+                  variant="caption"
+                  weight="600"
+                  tone="brand-600"
+                  className="absolute right-0 top-0"
+                >
+                  {t('itemForm.required')}
+                </Text>
+              ) : null}
+              <TextField
+                label={editing ? t('itemForm.nameEdit') : `${t('itemForm.name')} *`}
+                value={name}
+                onChangeText={onName}
+                placeholder={t('itemForm.namePlaceholder')}
+                error={errors.name}
+                autoFocus={!editing}
+                returnKeyType="done"
+                maxLength={120}
+              />
+            </View>
+            <View className="gap-2">
+              <Text variant="label">{t('items.categoryLabel')}</Text>
+              <ChipRow>
+                {categories.map((c) => (
+                  <Chip
+                    key={c}
+                    role="radio"
+                    label={t(`items.category.${c}`)}
+                    selected={category === c}
+                    onPress={() => {
+                      setCategory(c);
+                      setCategoryPicked(true);
+                    }}
+                  />
+                ))}
+              </ChipRow>
+            </View>
+          </Section>
+
+          <Section>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: more }}
+              onPress={() => setMore((m) => !m)}
+              className="min-h-12 flex-row items-center justify-between"
+            >
+              <Text variant="title">{t('itemForm.moreDetails')}</Text>
+              {more ? (
+                <ChevronUp size={22} color={palette.ink600} />
+              ) : (
+                <ChevronDown size={22} color={palette.ink600} />
+              )}
+            </Pressable>
+            {more ? (
+              <>
+                <View className="flex-row gap-3">
+                  <View className="flex-1">
+                    <TextField label={t('itemForm.brand')} value={brand} onChangeText={setBrand} />
+                  </View>
+                  <View className="flex-1">
+                    <TextField label={t('itemForm.store')} value={store} onChangeText={setStore} />
+                  </View>
+                </View>
+                {editing ? (
+                  <View className="flex-row gap-3">
+                    <View className="flex-1">
+                      <TextField
+                        label={t('itemForm.model')}
+                        value={model}
+                        onChangeText={setModel}
+                        autoCapitalize="characters"
+                      />
+                    </View>
+                    <View className="flex-1">
+                      <TextField
+                        label={t('itemForm.serial')}
+                        value={serial}
+                        onChangeText={setSerial}
+                        autoCapitalize="characters"
+                      />
+                    </View>
+                  </View>
+                ) : null}
+                <View className="flex-row gap-3">
+                  <View className="flex-1">
+                    <DateField
+                      label={t('itemForm.purchaseDate')}
+                      value={purchaseDate}
+                      onChange={setPurchaseDate}
+                      max={today}
+                      placeholder={t('itemForm.pickDate')}
+                    />
+                  </View>
+                  <View className="flex-1">
+                    <TextField
+                      label={t('itemForm.price')}
+                      value={price}
+                      onChangeText={setPrice}
+                      keyboardType="decimal-pad"
+                      error={errors.price}
+                      placeholder="3,499"
+                    />
+                  </View>
+                </View>
+                {editing ? (
+                  <DateField
+                    label={t('itemForm.deliveryDate')}
+                    value={deliveryDate}
+                    onChange={setDeliveryDate}
+                    max={today}
+                    placeholder={t('itemForm.pickDate')}
+                  />
+                ) : (
+                  <View className="gap-2">
+                    <Text variant="label">{t('itemForm.warranty')}</Text>
+                    <ChipRow>
+                      {([12, 24] as const).map((m) => (
+                        <Chip
+                          key={m}
+                          role="radio"
+                          label={t('itemForm.years', { count: m / 12 })}
+                          selected={warranty === m}
+                          onPress={() => setWarranty(warranty === m ? null : m)}
+                        />
+                      ))}
+                      <Chip
+                        role="radio"
+                        label={t('itemForm.custom')}
+                        selected={warranty === 'custom'}
+                        onPress={() => setWarranty(warranty === 'custom' ? null : 'custom')}
+                      />
+                    </ChipRow>
+                    {warranty === 'custom' ? (
+                      <TextField
+                        label={t('itemForm.customMonths')}
+                        value={customMonths}
+                        onChangeText={setCustomMonths}
+                        keyboardType="number-pad"
+                        error={errors.months}
+                        maxLength={3}
+                      />
+                    ) : null}
+                    {warranty && !purchaseDate ? (
+                      <Text variant="caption" tone="ink-600">
+                        {t('coverageForm.fromPurchase', { date: formatDate(today, language) })}
+                      </Text>
+                    ) : null}
+                  </View>
+                )}
+                <TextField
+                  label={t('itemForm.room')}
+                  value={room}
+                  onChangeText={setRoom}
+                  placeholder={t('itemForm.roomPlaceholder')}
+                />
+              </>
+            ) : null}
+          </Section>
+
+          {editing && existing ? (
+            <Section>
+              <Text variant="title">{t('itemForm.coverages')}</Text>
+              {existing.coverages.map((c) => (
+                <Pressable
+                  key={c.id}
+                  accessibilityRole="button"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/items/[id]/coverage',
+                      params: { id: existing.item.id, coverageId: c.id },
+                    })
+                  }
+                  className="min-h-12 flex-row items-center justify-between gap-3"
+                >
+                  <Text variant="body" className="flex-1">
+                    {`${c.kind === 'part_warranty' && c.part_name ? t('itemDetail.part', { part: c.part_name }) : t(`coverageKind.${c.kind}`)} · ${t('coverage.coveredUntil', { date: formatDate(c.ends_on, language) })}`}
+                  </Text>
+                  <ChevronRight size={20} color={palette.ink600} />
+                </Pressable>
+              ))}
+              <Button
+                label={`+ ${t('itemForm.addCoverage')}`}
+                variant="tonal"
+                onPress={() =>
+                  router.push({
+                    pathname: '/items/[id]/coverage',
+                    params: { id: existing.item.id },
+                  })
+                }
+              />
+            </Section>
+          ) : null}
+        </ScrollView>
+
+        <View className="flex-row gap-3 border-t border-line px-5 pb-2 pt-3">
+          <View className="flex-1">
+            <Button
+              label={t('common.cancel')}
+              variant="secondary"
+              block
+              onPress={() => router.back()}
+            />
+          </View>
+          <View className="flex-1">
+            <Button label={t('common.save')} block onPress={save} disabled={!vaultReady} />
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
