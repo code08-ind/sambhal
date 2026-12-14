@@ -1,0 +1,78 @@
+// Covers the app when it's locked (App locked): after the chosen minutes away, and right at start.
+// While switching apps the screen is covered too when "Hide screen in recent apps" is on.
+import { useEffect, useRef, useState } from 'react';
+import { AppState, View } from 'react-native';
+import { useSession } from '@/auth/session';
+import { usePrefs } from '@/prefs/store';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Button, Text, useUi } from '@/ui';
+import { Lock } from '@/ui/icons';
+import { hideScreen, unlock } from './appLockNative';
+
+export function AppLockGate() {
+  const { t } = useUi();
+  const { palette, vars } = useTheme();
+  const lock = usePrefs((s) => s.appLock);
+  const signedIn = useSession((s) => s.session !== null);
+  const active = lock.enabled && signedIn;
+  const [locked, setLocked] = useState(active);
+  const [covered, setCovered] = useState(false);
+  const leftAt = useRef<number | null>(null);
+  const tryUnlock = async () => {
+    if (await unlock(t('appLock.prompt'))) setLocked(false);
+  };
+
+  useEffect(() => {
+    void hideScreen(active && lock.hideInRecents);
+  }, [active, lock.hideInRecents]);
+
+  useEffect(() => {
+    if (!active) return;
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'background' || s === 'inactive') {
+        leftAt.current ??= Date.now();
+        if (lock.hideInRecents) setCovered(true);
+      } else if (s === 'active') {
+        setCovered(false);
+        const away = leftAt.current ? Date.now() - leftAt.current : 0;
+        leftAt.current = null;
+        if (away >= lock.after * 60_000 && (lock.after > 0 || away > 0)) {
+          setLocked(true);
+          void tryUnlock();
+        }
+      }
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- tryUnlock only reads t, which is stable
+  }, [active, lock.after, lock.hideInRecents]);
+
+  // Ask once at start when the app opens locked (the prompt answers later, not during the effect)
+  useEffect(() => {
+    if (!active) return;
+    const id = setTimeout(() => void tryUnlock(), 0);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on start
+  }, []);
+
+  if (!active || (!locked && !covered)) return null;
+  return (
+    <View
+      style={[vars, { position: 'absolute', inset: 0 }]}
+      className="items-center justify-center gap-5 bg-canvas px-8"
+      accessibilityViewIsModal
+    >
+      <View className="h-20 w-20 items-center justify-center rounded-pill bg-brand-50">
+        <Lock size={36} color={palette.brand700} strokeWidth={1.75} />
+      </View>
+      <Text accessibilityRole="header" variant="title" className="text-center">
+        {t('appLock.locked')}
+      </Text>
+      <Text variant="body" tone="ink-600" className="text-center">
+        {t('appLock.lockedHint')}
+      </Text>
+      {locked ? (
+        <Button label={t('appLock.unlock')} block onPress={() => void tryUnlock()} />
+      ) : null}
+    </View>
+  );
+}

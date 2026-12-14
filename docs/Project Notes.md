@@ -131,3 +131,9 @@ Today is **5 Dec 2026**.
 - Search keeps the words read from a bill on its document (`documents.extracted.text`, up to 4,000 characters) so "found SAMSUNG in bill text" works offline. PDFs aren't read on the phone, so their words aren't searchable until server reading (AI, P1).
 - Calendar: "This month" in the design is a dropdown; the app has previous / next buttons and "This month" to come back.
 - Hindi written in development for step 5: `claim.*`, `home.*` (new keys), `calendar.*` (new keys), `search.*`, `itemDetail.claim`. Fault chip names per category are dev-written in both languages.
+
+## 14 Dec 2026: Phase 2, MVP step 6 (first half: Settings)
+
+- Stitch: the Stitch MCP still answers "Precondition check failed" to every screen generation (tried three ways on 14 Dec), so the Feedback and Update screens were built from the PRD wording; their Stitch prompts are in `Designs/README.md`. Once generated there, adjust the screens to match.
+- Settings: Language, Mode and Theme open sheets instead of separate screens; the design's "Forwarding" row waits for email forwarding (beta), and the plan badge waits for paid plans.
+- Hindi written in development for step 6 (no Hindi design text): `settings.*` (new keys), `appLock.*`, `privacy.*`, `deleteAccount.*`, `exportData.*`, `help.*`, `simple.*`, `feedback.*`, `update.*`, `offline.*`, `freeLimit.*`, `family.noVault*`.

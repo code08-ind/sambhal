@@ -36,3 +36,14 @@ jest.mock('@infinitered/react-native-mlkit-text-recognition', () => ({ recognize
 
 // eslint-disable-next-line import/first -- the mock must be registered before i18n loads the store
 import '@/lib/i18n';
+
+// Phone lock and screenshot blocking are native; tests don't need them
+jest.mock('expo-local-authentication', () => ({
+  authenticateAsync: jest.fn(async () => ({ success: true })),
+  getEnrolledLevelAsync: jest.fn(async () => 2),
+  SecurityLevel: { NONE: 0 },
+}));
+jest.mock('expo-screen-capture', () => ({
+  preventScreenCaptureAsync: jest.fn(async () => undefined),
+  allowScreenCaptureAsync: jest.fn(async () => undefined),
+}));

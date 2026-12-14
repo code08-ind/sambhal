@@ -1,3 +1,3 @@
-import { DisplaySettings } from '@/features/settings/DisplaySettings';
+import { SettingsScreen } from '@/features/settings/SettingsScreen';
 
-export default DisplaySettings;
+export default SettingsScreen;

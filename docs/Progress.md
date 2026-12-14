@@ -291,6 +291,15 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Tests: 13 new (claims, Home, Calendar, Search; English and Hindi).
 - [ ] Check on a real phone: camera, PDF merging, WhatsApp and email hand-off.
 
+**Step 6 status (14 Dec 2026, in progress; paused at the user's request):**
+- [x] Settings (Designs/Settings): account card, Language / Mode / Theme sheets, Reminders and quiet hours, App lock, Privacy and consents, Export my data, Plan (Free; plans come with the store launch), Help and support, Send feedback, sign out, Delete account, version. Update available card on top.
+- [x] App lock (Settings - App lock): the phone's own unlock (fingerprint / face, PIN fallback), lock after 0 / 1 / 5 / 15 minutes away, hide the screen in recent apps (also blocks screenshots). "Phone PIN only" left out: the phone decides which method its prompt shows.
+- [x] Privacy and consents (FR-SET-1): AI reading, email forwarding, analytics; each change is a new `consents` row (needs internet). Export (FR-SHR-1): PDF summary and CSV made on the phone; the ZIP with bill files waits for file storage.
+- [x] Delete account (FR-SET-2): dialog with tick and "DELETE"; new Edge Function `account-delete` marks the profile deleted, removes family memberships, blocks sign-in and signs out every phone; the purge after 30 days is `cron-purge` (with the hosted accounts). Tested.
+- [x] Send feedback (FR-SET-6): Bug / Something's not right / Idea, message, reply email, device details; kept on the phone and sent when online (new `feedback` table). Screenshot waits for file storage.
+- [x] Update available (FR-SET-7): new `app_releases` table; notification once per version outside quiet hours, Settings card with What's new, Please update screen when below the minimum version (or when sync gets 426). Over-the-air updates join with the EAS account.
+- [ ] Still to do in step 6: Simple Mode screens (Home, My things, Help tabs; read reminders aloud, bigger text), Home - Empty, Offline banner, Family - No vault, Free limit reached; the Stitch designs for Feedback and Update (prompts in `Designs/README.md`). Then the Phase 2 review agents.
+
 **Web preview (14 Dec):** `pnpm db:start` and `pnpm functions:serve` at the root, then in `apps/mobile` run `pnpm web` and `pnpm web:proxy`, and open http://localhost:8082 (one tab only). Sign-in codes arrive in Mailpit at http://localhost:56324. Web-only stand-ins (`*.web.ts`) cover the scanner, secure storage and the FTS search index.
 
 **Added 14 Dec 2026 (user request): Feedback and updates, built in step 6** (FR-SET-6, FR-SET-7):
@@ -390,7 +399,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** MVP step 5 (Claim Mode, Home, Calendar, Search) is built (see "Step 5 status"); next is step 6 (Settings, Feedback, Update available, empty states, polish). When step 6 is done, Phase 2 ends with the three review agents (Code Reviewer, Manual QA, End-to-end testing on Sonnet 5.5) over all work so far; then fix what they report. Earlier: Previously: MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** MVP step 6 is half done (see "Step 6 status": Settings, app lock, privacy, export, delete account, feedback and update are built); next are Simple Mode, Home - Empty, Offline, Family - No vault and Free limit reached, then the rest of step 6 (Settings, Feedback, Update available, empty states, polish). When step 6 is done, Phase 2 ends with the three review agents (Code Reviewer, Manual QA, End-to-end testing on Sonnet 5.5) over all work so far; then fix what they report. Earlier: Previously: MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

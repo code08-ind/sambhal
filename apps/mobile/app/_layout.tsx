@@ -17,6 +17,8 @@ import { DatabaseGate } from '@/db/DatabaseGate';
 import { CaptureHost } from '@/features/capture/CaptureHost';
 import { notificationsSupported } from '@/notifications/native';
 import { ReminderHost } from '@/reminders/ReminderHost';
+import { AppLockGate } from '@/features/settings/AppLockGate';
+import { UpdateHost } from '@/features/update/UpdateHost';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 startSessionListener();
@@ -69,6 +71,8 @@ export default function RootLayout() {
           <CaptureHost />
           {/* Phone notifications only: the web preview has none */}
           {notificationsSupported ? <ReminderHost /> : null}
+          <UpdateHost />
+          <AppLockGate />
         </DatabaseGate>
       </ThemeProvider>
     </SafeAreaProvider>

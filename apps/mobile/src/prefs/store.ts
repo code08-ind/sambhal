@@ -12,6 +12,15 @@ export type UiMode = 'standard' | 'simple';
 /** What to do with the account's profile after the next sync (see prefs/profile.ts) */
 export type ProfileSync = 'push' | 'pull' | null;
 
+/** App lock (Settings - App lock): minutes away before it locks again */
+export type LockAfter = 0 | 1 | 5 | 15;
+export interface AppLock {
+  enabled: boolean;
+  after: LockAfter;
+  /** Hide the screen in recent apps and block screenshots */
+  hideInRecents: boolean;
+}
+
 interface Prefs {
   theme: ThemeChoice;
   /** null until the user picks one; until then the phone's language is used */
@@ -26,6 +35,14 @@ interface Prefs {
   /** The notification permission has been asked for once (FR-AUTH-5) */
   notificationsAsked: boolean;
   profileSync: ProfileSync;
+  appLock: AppLock;
+  /** Consents as last saved (FR-SET-1), so the screen shows them offline */
+  consents: Partial<Record<'ai_processing' | 'email_ingest' | 'analytics', boolean>>;
+  /** Text size step for Simple Mode's "Make text bigger" (0 = normal) */
+  textBoost: 0 | 1 | 2;
+  setAppLock: (change: Partial<AppLock>) => void;
+  setConsents: (c: Prefs['consents']) => void;
+  setTextBoost: (n: 0 | 1 | 2) => void;
   setTheme: (theme: ThemeChoice) => void;
   setLanguage: (language: Language) => void;
   setUiMode: (mode: UiMode) => void;
@@ -49,6 +66,12 @@ export const usePrefs = create<Prefs>()(
       ownedTypes: [],
       notificationsAsked: false,
       profileSync: null,
+      appLock: { enabled: false, after: 5, hideInRecents: true },
+      consents: {},
+      textBoost: 0,
+      setAppLock: (change) => set((s) => ({ appLock: { ...s.appLock, ...change } })),
+      setConsents: (consents) => set({ consents }),
+      setTextBoost: (textBoost) => set({ textBoost }),
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
       setUiMode: (uiMode) => set({ uiMode }),
@@ -57,7 +80,8 @@ export const usePrefs = create<Prefs>()(
       setOwnedTypes: (ownedTypes) => set({ ownedTypes }),
       setNotificationsAsked: () => set({ notificationsAsked: true }),
       setProfileSync: (profileSync) => set({ profileSync }),
-      resetAccount: () => set({ setupDone: false, ownedTypes: [], profileSync: null }),
+      resetAccount: () =>
+        set({ setupDone: false, ownedTypes: [], profileSync: null, consents: {} }),
     }),
     {
       name: 'sambhal-prefs',

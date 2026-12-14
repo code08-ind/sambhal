@@ -11,6 +11,7 @@ import { db } from '@/db/client';
 import i18n from '@/lib/i18n';
 import { config, functionsUrl } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
+import { flushFeedback } from '@/features/feedback/model';
 import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
 import { createSyncEngine, type SyncEngine } from './engine';
@@ -69,6 +70,8 @@ export async function syncNow(): Promise<void> {
     await getEngine().sync();
     // The profile may have just arrived: save or adopt display choices, and back them up at once
     if (applyProfileSync(db, session.user.id) === 'pushed') await getEngine().sync();
+    // Feedback written offline goes out with the next successful sync (FR-SET-6)
+    void flushFeedback().catch(() => undefined);
     dataChanged(); // pulled rows may have changed what screens show
     useSyncStatus.setState({
       running: false,
