@@ -58,6 +58,7 @@ const draftFrom = (over: Partial<CaptureDraft> = {}): CaptureDraft => ({
   sha: 'a'.repeat(64),
   previewUri: 'file:///p1.jpg',
   fields: {},
+  text: null,
   read: 'read',
   duplicate: null,
   ...over,

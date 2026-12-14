@@ -48,6 +48,15 @@ const config: ExpoConfig = {
       'react-native-document-scanner-plugin',
       { cameraPermission: 'Sambhal uses the camera to scan your bills and warranty cards.' },
     ],
+    // Fault photo for a warranty claim (FR-CLM-2)
+    [
+      'expo-image-picker',
+      {
+        cameraPermission: 'Sambhal uses the camera to scan your bills and warranty cards.',
+        photosPermission: 'Sambhal lets you pick a photo of a fault for your warranty claim.',
+        microphonePermission: false,
+      },
+    ],
     // Share a bill into Sambhal from other apps (FR-CAP-3). The iOS share extension comes with iOS (phase 4).
     [
       'expo-sharing',

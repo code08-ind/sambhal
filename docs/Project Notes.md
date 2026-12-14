@@ -120,3 +120,14 @@ Today is **5 Dec 2026**.
 - Renewal chips: insurance, PUC, AMC, ID documents and other show a chip ("in 11 days", "42 days", "expires 3 Feb 2031"); servicing and subscriptions only when late, as in the design.
 - Hindi written in development for step 4 (no Hindi design text for these strings), all in `packages/shared/i18n/hi.json`: `renewals.*`, `renewalKind.*`, `renewalTitle.*`, `repeat.*`, `renewalForm.*`, `renewal.*`, `reminders.*`, `remind.*`, `settings.reminders/remindersHint`, `home.renewals`, `capture.alreadyKept`, `itemDetail.reminders/renewalsTitle/addRenewal`. Check against the Hindi designs of Renewals, Add renewal, Renewal Detail, Reminder timing and Settings - Reminders in the native-speaker review.
 - Fixed via the web preview: the reminder host crashed the web page (notification responses don't exist on the web), now phone-only; the web time field was cut off.
+
+## 14 Dec 2026: Phase 2, MVP step 5 (Claim Mode, Home, Calendar, Search)
+
+- Brand phone numbers: the design shows "Call LG 1800-315-9999". No checked list of service numbers exists yet (`service_centres` is empty), and a wrong number is worse than none, so "Call {brand}" opens a web search for the brand's customer care number. Fill `service_centres` before beta (Pending items).
+- WhatsApp and email open with the message filled in; the PDF can't be attached through a link, so Share PDF is the way to send the kit with its bills. Every way of sending is recorded on the claim, and the first one is "Claim kit sent" on Claim status.
+- The kit PDF is a cover page (HTML, so Hindi text renders) followed by the bills: PDFs are copied page by page and JPEG / PNG photos are fitted to A4 with `pdf-lib`. WebP photos are left out (pdf-lib can't read them).
+- "Add follow-up reminder" makes a one-time renewal "Follow up {brand} claim" due in 7 days, reminded on the day, so it shows on Renewals, Home and Calendar.
+- Home header: the design has a bell; there is no notifications inbox in the MVP, so the header has Search and Settings (Settings had no other way in once Home was built). "Things protected" counts items with a live warranty, AMC or insurance (a return window alone doesn't count). The greeting uses the first word of the profile name only when it looks like a name (not an email prefix with digits); otherwise "Namaste".
+- Search keeps the words read from a bill on its document (`documents.extracted.text`, up to 4,000 characters) so "found SAMSUNG in bill text" works offline. PDFs aren't read on the phone, so their words aren't searchable until server reading (AI, P1).
+- Calendar: "This month" in the design is a dropdown; the app has previous / next buttons and "This month" to come back.
+- Hindi written in development for step 5: `claim.*`, `home.*` (new keys), `calendar.*` (new keys), `search.*`, `itemDetail.claim`. Fault chip names per category are dev-written in both languages.

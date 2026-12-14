@@ -18,3 +18,4 @@ export * from './Switch';
 export * from './Checkbox';
 export * from './Stepper';
 export * from './TimeField';
+export * from './GradientCard';

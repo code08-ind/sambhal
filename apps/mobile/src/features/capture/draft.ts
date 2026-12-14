@@ -30,6 +30,8 @@ export interface CaptureDraft {
   /** An image to show on Check details (the first scanned page, or the photo) */
   previewUri: string | null;
   fields: BillFields;
+  /** Text read from the bill on the phone (kept for Search), or null when not read */
+  text: string | null;
   /** 'nothing': an image with no readable text (Upload error); 'skipped': a PDF, not read on the phone */
   read: 'read' | 'nothing' | 'skipped';
   duplicate: Duplicate | null;
@@ -58,6 +60,7 @@ async function finish(
     bytes,
     pages,
     fields,
+    text: text?.trim() ? text.trim() : null,
     read: text === null ? 'skipped' : Object.keys(fields).length ? 'read' : 'nothing',
     duplicate: hit
       ? {
@@ -123,7 +126,11 @@ function keep(
 ) {
   const id = makeId();
   const localUri = native.keepFile(draft.fileUri, `${id}.${extFor(draft.mime)}`);
-  const extracted = Object.fromEntries(Object.entries(draft.fields).map(([k, v]) => [k, v.value]));
+  const extracted: Record<string, unknown> = Object.fromEntries(
+    Object.entries(draft.fields).map(([k, v]) => [k, v.value]),
+  );
+  // The bill's words, for offline search (FR-ORG-1); capped so the row stays small
+  if (draft.text) extracted.text = draft.text.slice(0, 4000);
   addDocument(
     db,
     {

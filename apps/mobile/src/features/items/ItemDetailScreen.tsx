@@ -9,8 +9,9 @@ import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, CoverageBars, IconButton, StatusChip, Text, useUi } from '@/ui';
-import { ArrowLeft, Ellipsis } from '@/ui/icons';
+import { ArrowLeft, ChevronRight, Ellipsis } from '@/ui/icons';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
+import { claimsForItem, isOpen } from '@/features/claims/model';
 import { RenewalCard } from '@/features/renewals/RenewalCard';
 import { renewalsForItem } from '@/features/renewals/model';
 import { ReminderChips } from '@/reminders/ReminderChips';
@@ -122,6 +123,11 @@ export function ItemDetailScreen({ id }: { id: string }) {
   const [actions, setActions] = useState(false);
   const [timing, setTiming] = useState(false);
   const settings = useReminderSettings();
+  const claims = useMemo(
+    () => claimsForItem(db, id),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
+    [id, version],
+  );
   const renewals = useMemo(
     () => renewalsForItem(db, id, today),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
@@ -230,6 +236,37 @@ export function ItemDetailScreen({ id }: { id: string }) {
             <Button label={t('itemActions.addCoverage')} onPress={() => editCoverage()} />
           </Card>
         )}
+
+        {item.status === 'active' && !item.archived_at ? (
+          <Button
+            label={t('itemDetail.claim')}
+            block
+            onPress={() => router.push({ pathname: '/items/[id]/claim', params: { id: item.id } })}
+          />
+        ) : null}
+
+        {claims.map((c) => (
+          <Pressable
+            key={c.id}
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/claims/[id]', params: { id: c.id } })}
+          >
+            <Card className="flex-row items-center gap-3">
+              <View
+                className={`h-2.5 w-2.5 rounded-pill ${isOpen(c) ? 'bg-expiring-dot' : 'bg-covered-dot'}`}
+              />
+              <Text variant="body" weight="500" className="flex-1">
+                {isOpen(c)
+                  ? t('claim.openClaim', { status: t(`claim.${c.status}`) })
+                  : t('claim.pastClaim', {
+                      status: t(`claim.${c.status}`),
+                      date: formatDate(c.closed_on ?? c.opened_on, language),
+                    })}
+              </Text>
+              <ChevronRight size={20} color={palette.ink600} />
+            </Card>
+          </Pressable>
+        ))}
 
         {lead && lead.status !== 'expired' && !item.archived_at && item.status === 'active' ? (
           <ReminderChips

@@ -1,0 +1,31 @@
+import { brandGradient } from '@sambhal/tokens';
+import type { ReactNode } from 'react';
+import { View, type ViewProps } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+/** Brand gradient card (Home hero): green #23854A -> #0F6B3A at 135°, solid white text on it */
+export function GradientCard({
+  children,
+  className,
+  ...rest
+}: ViewProps & { children: ReactNode; className?: string }) {
+  return (
+    <View {...rest} className={`overflow-hidden rounded-lg p-5 ${className ?? ''}`}>
+      <Svg
+        style={{ position: 'absolute', inset: 0 }}
+        width="100%"
+        height="100%"
+        preserveAspectRatio="none"
+      >
+        <Defs>
+          <LinearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={brandGradient.start} />
+            <Stop offset="1" stopColor={brandGradient.end} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#brand)" />
+      </Svg>
+      {children}
+    </View>
+  );
+}

@@ -1,0 +1,28 @@
+// Web preview only: no camera or PDF merging; the kit is the cover page printed by the browser.
+import { Linking } from 'react-native';
+
+export async function takeFaultPhoto(): Promise<string | null> {
+  return null;
+}
+
+export interface KitFile {
+  uri: string;
+  mime: string;
+}
+
+export async function buildKitPdf(coverHtml: string): Promise<string> {
+  return `data:text/html;charset=utf-8,${encodeURIComponent(coverHtml)}`;
+}
+
+export async function sharePdf(uri: string): Promise<void> {
+  window.open(uri, '_blank');
+}
+
+export async function openUrl(url: string): Promise<boolean> {
+  try {
+    await Linking.openURL(url);
+    return true;
+  } catch {
+    return false;
+  }
+}

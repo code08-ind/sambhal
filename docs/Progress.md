@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 4 done (capture and reminders need a phone check); next is step 5 |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); next is step 6 |
 
 ## Pending items to watch
 
@@ -34,6 +34,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [ ] Email sender for sign-in codes (SMTP, e.g. Resend or Amazon SES, on the Sambhal domain), and the code email template (`supabase/templates/code.html`) and 10-minute code expiry set in both hosted projects. Supabase's built-in sender only allows a few emails an hour | First tester sign-ins | 1. Foundations (with the accounts) | 03_API_DESIGN.md section 3 |
 | [ ] Move the domain's DNS to Cloudflare (for bill forwarding) | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] App icon and the 8 category illustrations | Play listing, beta | 3. Closed beta | 06_DESIGN_DOC.md section 10 |
+| [ ] Brand service numbers (`service_centres`, 02_DB_DESIGN.md 4.8): fill with checked numbers so Claim Mode can call the brand directly; until then "Call {brand}" searches the web | Beta | 3. Closed beta | Project Notes, step 5 |
 | [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
 | [ ] Native-speaker review of all Hindi strings | Before v1 | 4. v1 launch | "Handled in development" below |
 | [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
@@ -281,6 +282,15 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Check on a real phone: scanner, text reading and share-in are native and untested until a dev build.
 - Left out: Voice (Plus, v1), Forward by email (beta), Renewal document on share (step 4), duplicate by details (P1).
 
+**Step 5 status (14 Dec 2026):**
+- [x] Claim Mode (Claim Step 1, Step 2, Claim Success, Claim - Warranty expired; FR-CLM-1 to 4): what's wrong (fault chips per category, description, optional photo with the camera or gallery), the kit to review (details, which documents to send, the message in English or Hindi, editable), then WhatsApp, email, "Call {brand}" (finds the service number on the web, see note), Share PDF (cover page plus the bills, merged on the phone with `pdf-lib`), and Add follow-up reminder (a one-time renewal in 7 days). Expired or no warranty: extended warranty / AMC, the brand's service, a local repair shop, Add an AMC renewal.
+- [x] Claim status (Claim Tracking; FR-CLM-5): timeline (kit sent with how and when, technician visited, resolved, rejected), complaint number with copy, notes, Add update, Mark resolved. Item Detail has Claim warranty and the item's claims.
+- [x] Home (Designs/Home): greeting, things protected and total value, Expiring soon (opens Items filtered), Renewals due this month, Needs attention (returns, warranties within 30 days, renewals due or late), This week strip. Search and Settings in the header (see note).
+- [x] Calendar (Calendar, Calendar - List view; FR-ORG-3): month grid with a dot per day by urgency, previous and next month, the chosen day's list; List view of everything ahead by day.
+- [x] Search (Search, Search - No results; FR-ORG-1): items (FTS5 prefix search: name, brand, model, serial, store), words on bills (text read on the phone is now kept on the document), renewals; All / Items / Documents / Renewals; highlight; works offline.
+- [x] Tests: 13 new (claims, Home, Calendar, Search; English and Hindi).
+- [ ] Check on a real phone: camera, PDF merging, WhatsApp and email hand-off.
+
 **Web preview (14 Dec):** `pnpm db:start` and `pnpm functions:serve` at the root, then in `apps/mobile` run `pnpm web` and `pnpm web:proxy`, and open http://localhost:8082 (one tab only). Sign-in codes arrive in Mailpit at http://localhost:56324. Web-only stand-ins (`*.web.ts`) cover the scanner, secure storage and the FTS search index.
 
 **Added 14 Dec 2026 (user request): Feedback and updates, built in step 6** (FR-SET-6, FR-SET-7):
@@ -380,7 +390,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** MVP step 4 (renewals and reminders) is built (see "Step 4 status"); next is MVP step 5 (Claim Mode, Home, Calendar, Search), then step 6 (Settings, Feedback, Update available, empty states, polish). When step 6 is done, Phase 2 ends with the three review agents (Code Reviewer, Manual QA, End-to-end testing on Sonnet 5.5) over all work so far; then fix what they report. Earlier: Previously: MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** MVP step 5 (Claim Mode, Home, Calendar, Search) is built (see "Step 5 status"); next is step 6 (Settings, Feedback, Update available, empty states, polish). When step 6 is done, Phase 2 ends with the three review agents (Code Reviewer, Manual QA, End-to-end testing on Sonnet 5.5) over all work so far; then fix what they report. Earlier: Previously: MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

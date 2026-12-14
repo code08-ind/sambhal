@@ -1,0 +1,302 @@
+// Home (Designs/Home; 06_DESIGN_DOC.md section 6.1): greeting, things protected and their value,
+// Expiring soon and Renewals due, Needs attention, and the week ahead.
+import { addDays, formatDate, formatMoney } from '@sambhal/shared';
+import { eq } from 'drizzle-orm';
+import { router } from 'expo-router';
+import { createElement, useMemo } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSession } from '@/auth/session';
+import { useDataVersion, useToday } from '@/data/changes';
+import { db } from '@/db/client';
+import { profiles } from '@/db/schema';
+import { useAddSheet } from '@/features/capture/actions';
+import { useItemFilters } from '@/features/items/useItems';
+import { listItems } from '@/features/items/model';
+import { dueThisMonth, listRenewals } from '@/features/renewals/model';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Button, Card, EmptyState, GradientCard, IconButton, StatusChip, Text, useUi } from '@/ui';
+import { ChevronRight, Search, Settings } from '@/ui/icons';
+import { agenda, type AgendaEntry, countByDay, homeSummary, needsAttention } from './agenda';
+import { attentionSub, attentionTitle, entryIcon } from './entryText';
+
+/**
+ * The first name to greet with, or null. A profile made at sign-up is named after the email
+ * ("amit.k" or "preview.1797231057"); only a word that looks like a name is used.
+ */
+export function greetName(displayName: string | null | undefined): string | null {
+  const first = displayName?.trim().split(/[\s._-]+/)[0] ?? '';
+  if (!first || first.length > 20 || /[\d@]/.test(first)) return null;
+  return first.charAt(0).toUpperCase() + first.slice(1);
+}
+
+const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+export const weekday = (date: string) => DAY_KEYS[new Date(`${date}T12:00:00`).getDay()]!;
+
+function Bars() {
+  // The hero's decorative bars (Design Doc 6.1): white, the last one faded
+  return (
+    <View
+      className="flex-row items-end gap-1.5"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {[14, 20, 26, 32, 38, 44].map((h, i) => (
+        <View
+          key={h}
+          className="w-1.5 rounded-pill bg-white"
+          style={{ height: h, opacity: i === 5 ? 0.45 : 1 }}
+        />
+      ))}
+    </View>
+  );
+}
+
+function AttentionCard({ e }: { e: AgendaEntry }) {
+  const { t } = useUi();
+  const { palette } = useTheme();
+  const title = attentionTitle(e, t);
+  const sub = attentionSub(e, t);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[title, sub].filter(Boolean).join(', ')}
+      onPress={() => router.push(e.url as never)}
+      className="flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90"
+    >
+      <View className="h-14 w-14 items-center justify-center rounded-pill bg-surface-2">
+        {createElement(entryIcon(e), { size: 24, color: palette.ink900, strokeWidth: 1.75 })}
+      </View>
+      <View className="flex-1 gap-1">
+        <Text variant="headline" numberOfLines={2}>
+          {title}
+        </Text>
+        {sub ? (
+          <Text variant="body" tone="ink-600" numberOfLines={1}>
+            {sub}
+          </Text>
+        ) : null}
+      </View>
+      <View className="items-center gap-3 self-stretch justify-between py-1">
+        <View
+          className={`h-2.5 w-2.5 rounded-pill ${e.urgency === 'urgent' || e.urgency === 'past' ? 'bg-expired-dot' : 'bg-expiring-dot'}`}
+        />
+        <ChevronRight size={20} color={palette.ink600} />
+      </View>
+    </Pressable>
+  );
+}
+
+export function HomeScreen() {
+  const { t, language } = useUi();
+  const today = useToday();
+  const version = useDataVersion((s) => s.version);
+  const userId = useSession((s) => s.session?.user.id ?? null);
+  const data = useMemo(() => {
+    const items = listItems(db, today);
+    const renewals = listRenewals(db, today);
+    const entries = agenda(db, today);
+    const name = userId
+      ? db.select({ n: profiles.display_name }).from(profiles).where(eq(profiles.id, userId)).get()
+          ?.n
+      : null;
+    return { items, renewals, entries, name: greetName(name) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
+  }, [today, version, userId]);
+
+  const summary = homeSummary(data.items);
+  const attention = needsAttention(data.entries);
+  const renewalsDue = dueThisMonth(data.renewals, today).length;
+  const byDay = countByDay(data.entries);
+  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  const empty = !data.items.length && !data.renewals.length;
+
+  const header = (
+    <View className="flex-row items-center gap-3 pb-4 pt-4">
+      <Text accessibilityRole="header" variant="display" className="flex-1" numberOfLines={2}>
+        {data.name ? t('home.greeting', { name: data.name }) : t('home.hello')}
+      </Text>
+      <View className="shrink-0 flex-row gap-2">
+        <IconButton icon={Search} label={t('home.search')} onPress={() => router.push('/search')} />
+        <IconButton
+          icon={Settings}
+          label={t('settings.open')}
+          onPress={() => router.push('/settings')}
+        />
+      </View>
+    </View>
+  );
+
+  return (
+    <SafeAreaView edges={['top']} className="flex-1">
+      <ScrollView
+        contentContainerClassName="gap-4 px-5"
+        contentContainerStyle={{ paddingBottom: 112 }}
+      >
+        {header}
+        {empty ? (
+          <>
+            <EmptyState
+              title={t('home.emptyTitle')}
+              actionLabel={t('home.getStarted')}
+              onAction={() => useAddSheet.getState().show()}
+            />
+            <Button
+              label={t('home.renewals')}
+              variant="tonal"
+              block
+              onPress={() => router.push('/renewals')}
+            />
+          </>
+        ) : (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${t('home.covered')}: ${summary.protectedCount} ${t('home.protected', { count: summary.protectedCount })}, ${t('home.totalValue', { value: formatMoney(summary.totalValue) })}`}
+              onPress={() => router.push('/items')}
+            >
+              <GradientCard className="gap-1">
+                <Text variant="body" tone="on-brand">
+                  {t('home.covered')}
+                </Text>
+                <View className="flex-row items-end justify-between gap-3">
+                  <View className="flex-1">
+                    <View className="flex-row flex-wrap items-baseline gap-x-2">
+                      <Text variant="metricXl" tone="on-brand" tabular>
+                        {String(summary.protectedCount)}
+                      </Text>
+                      <Text variant="headline" tone="on-brand">
+                        {t('home.protected', { count: summary.protectedCount })}
+                      </Text>
+                    </View>
+                    <Text variant="body" tone="on-brand" tabular>
+                      {t('home.totalValue', { value: formatMoney(summary.totalValue) })}
+                    </Text>
+                  </View>
+                  <Bars />
+                </View>
+              </GradientCard>
+            </Pressable>
+
+            <View className="flex-row gap-3">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${t('home.expiringSoon')}: ${summary.expiringSoon}, ${t('home.within30')}`}
+                onPress={() => {
+                  useItemFilters.setState((s) => ({
+                    filters: { ...s.filters, status: 'expiring' },
+                  }));
+                  router.push('/items');
+                }}
+                className="flex-1"
+              >
+                <Card className="min-h-40 gap-2">
+                  <Text variant="label" tone="ink-600">
+                    {t('home.expiringSoon')}
+                  </Text>
+                  <Text variant="metricL" tabular>
+                    {String(summary.expiringSoon)}
+                  </Text>
+                  <StatusChip status="expiring" label={t('home.within30')} />
+                </Card>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${t('home.renewalsDue')}: ${renewalsDue}, ${t('home.thisMonth')}`}
+                onPress={() => router.push('/renewals')}
+                className="flex-1"
+              >
+                <Card className="min-h-40 gap-2">
+                  <Text variant="label" tone="ink-600">
+                    {t('home.renewalsDue')}
+                  </Text>
+                  <Text variant="metricL" tabular>
+                    {String(renewalsDue)}
+                  </Text>
+                  <Text variant="body" tone="ink-600" className="mt-auto">
+                    {t('home.thisMonth')}
+                  </Text>
+                </Card>
+              </Pressable>
+            </View>
+
+            <View className="mt-2 flex-row items-center justify-between">
+              <Text accessibilityRole="header" variant="title">
+                {t('home.needsAttention', { count: attention.length })}
+              </Text>
+              {attention.length > 3 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({ pathname: '/calendar', params: { view: 'list' } })}
+                  hitSlop={12}
+                >
+                  <Text variant="label" weight="600" tone="brand-700">
+                    {`${t('common.seeAll')} ›`}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+            {attention.length ? (
+              attention.slice(0, 3).map((e) => <AttentionCard key={e.key} e={e} />)
+            ) : (
+              <Text variant="body" tone="ink-600">
+                {t('home.allClear')}
+              </Text>
+            )}
+
+            <View className="mt-2 flex-row items-center justify-between">
+              <Text accessibilityRole="header" variant="title">
+                {t('home.thisWeek')}
+              </Text>
+              <Text variant="body" tone="ink-600" tabular>
+                {formatDate(today, language)}
+              </Text>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="gap-3"
+            >
+              {week.map((d) => {
+                const count = byDay.get(d)?.length ?? 0;
+                const isToday = d === today;
+                const day = t(`calendar.day.${weekday(d)}`);
+                const tone = isToday ? 'on-brand' : 'ink-900';
+                const cell = (
+                  <View className="w-[76px] items-center gap-1 py-4">
+                    <Text variant="label" tone={isToday ? 'on-brand' : 'ink-600'}>
+                      {day}
+                    </Text>
+                    <Text variant="headline" tone={tone} tabular>
+                      {String(Number(d.slice(8)))}
+                    </Text>
+                    <Text variant="label" tone={isToday ? 'on-brand' : 'ink-600'}>
+                      {t('home.due', { count })}
+                    </Text>
+                  </View>
+                );
+                return (
+                  <Pressable
+                    key={d}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('home.weekA11y', {
+                      day: `${day} ${Number(d.slice(8))}`,
+                      count,
+                    })}
+                    onPress={() => router.push({ pathname: '/calendar', params: { date: d } })}
+                  >
+                    {isToday ? (
+                      <GradientCard className="p-0">{cell}</GradientCard>
+                    ) : (
+                      <Card className="p-0">{cell}</Card>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
