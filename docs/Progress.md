@@ -18,7 +18,7 @@
 | Web dashboard (desktop) | Done (home page, log in, items, get the app), English / Hindi / dark |
 | Clickable prototype (3 key flows) | Done (English light), see Prototype |
 | Design images for developers | Done: `Designs/` folder, one folder per screen with English, Hindi and Dark PNGs (see `Designs/README.md`) |
-| Design code (`Design Code/`) | Matches Stitch exactly as of 13 Dec 2026, all 249 screens (checked through the Stitch MCP) |
+| Design code (`Design Code/`) | Matches Stitch exactly as of 13 Dec 2026, all 249 screens (checked through the Stitch MCP); 18 Feedback and Update frames added 14 Dec (267) |
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
@@ -298,12 +298,12 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Delete account (FR-SET-2): dialog with tick and "DELETE"; new Edge Function `account-delete` marks the profile deleted, removes family memberships, blocks sign-in and signs out every phone; the purge after 30 days is `cron-purge` (with the hosted accounts). Tested.
 - [x] Send feedback (FR-SET-6): Bug / Something's not right / Idea, message, reply email, device details; kept on the phone and sent when online (new `feedback` table). Screenshot waits for file storage.
 - [x] Update available (FR-SET-7): new `app_releases` table; notification once per version outside quiet hours, Settings card with What's new, Please update screen when below the minimum version (or when sync gets 426). Over-the-air updates join with the EAS account.
-- [ ] Still to do in step 6: Simple Mode screens (Home, My things, Help tabs; read reminders aloud, bigger text), Home - Empty, Offline banner, Family - No vault, Free limit reached; the Stitch designs for Feedback and Update (prompts in `Designs/README.md`). Then the Phase 2 review agents.
+- [ ] Still to do in step 6: Simple Mode screens (Home, My things, Help tabs; read reminders aloud, bigger text), Home - Empty, Offline banner, Family - No vault, Free limit reached. Then the Phase 2 review agents.
 
 **Web preview (14 Dec):** `pnpm db:start` and `pnpm functions:serve` at the root, then in `apps/mobile` run `pnpm web` and `pnpm web:proxy`, and open http://localhost:8082 (one tab only). Sign-in codes arrive in Mailpit at http://localhost:56324. Web-only stand-ins (`*.web.ts`) cover the scanner, secure storage and the FTS search index.
 
 **Added 14 Dec 2026 (user request): Feedback and updates, built in step 6** (FR-SET-6, FR-SET-7):
-- [ ] Designs for Settings - Feedback, Feedback sent, Update available (Settings row and sheet), Please update: made in Stitch, exported to `Designs/`.
+- [x] Designs for Settings - Feedback, Feedback sent, Settings - Update available, Update sheet, Please update, Update notification: made in Stitch (English, Hindi, Dark), exported to `Designs/` and `Design Code/` on 14 Dec.
 - [ ] Send feedback: type (Bug, Something's not right, Idea), message, optional screenshot and reply email; app version, phone, OS and language attached. New server table `feedback` (insert-only for the signed-in user, readable by the team only); on the phone a queue sends it when online. Screenshots wait for file storage (R2).
 - [ ] Update check: over-the-air updates with `expo-updates` (needs the EAS account) and store releases from a new server table `app_releases` (platform, latest version, minimum supported version, what's new in English and Hindi). Local notification once per new version, outside quiet hours; tapping it opens the Update sheet. Play's in-app update flow when the Play Console account exists.
 

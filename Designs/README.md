@@ -96,7 +96,13 @@ Images re-rendered or made on 13 Dec 2026 were rendered with headless Chromium f
 1. Home's "Renewals due 2 this month" counts car insurance and PUC; Renewals also lists the RO purifier service on 16 Dec. Compute counts from real data and decide whether services count as renewals. **Decided 14 Dec 2026: they count** (the real count from the example data is 3; fix the Home mockup when next editing it).
 2. All Hindi copy needs a native-speaker review before release (see Progress.md).
 
-## To generate in Stitch (added 14 Dec 2026, for MVP step 6)
+## Feedback and update screens (added 14 Dec 2026, for MVP step 6)
+
+**Done 14 Dec 2026:** the user generated all six in Stitch (English, Hindi, Dark; 18 frames, Stitch now has 267 screens). Claude downloaded their HTML through the Stitch MCP into `Design Code/` and rendered each at 390 px wide, 2x, into `Designs/<screen>/English.png`, `Hindi.png`, `Dark.png`. The app's Hindi text was matched to these frames. The Hindi frames write full month names ("5 दिसंबर 2026"); the app keeps the short ones used everywhere else ("5 दिसं 2026").
+
+The Stitch MCP can't create screens in this project ("Precondition check failed"; it works only in projects made through the MCP), so new screens are generated in the Stitch website from prompts like the ones below.
+
+### Prompts used
 
 The Stitch MCP can't create screens ("Precondition check failed"), so paste each prompt into the Stitch website (project Sambhal, design system "Calm Paper"), then make the " - Hindi" and " - Dark" versions. Claude checks and fixes them through the MCP and exports them here. Example data: today 5 Dec 2026, Amit, amit.k@gmail.com, app version 1.0.3, new version 1.1.0.
 

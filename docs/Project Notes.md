@@ -134,6 +134,6 @@ Today is **5 Dec 2026**.
 
 ## 14 Dec 2026: Phase 2, MVP step 6 (first half: Settings)
 
-- Stitch: the Stitch MCP still answers "Precondition check failed" to every screen generation (tried three ways on 14 Dec), so the Feedback and Update screens were built from the PRD wording; their Stitch prompts are in `Designs/README.md`. Once generated there, adjust the screens to match.
+- Stitch: the MCP can't generate screens inside the Sambhal project ("Precondition check failed"; a test project made through the MCP worked, then was deleted). The user generated the six Feedback and Update screens on the Stitch website from the prompts in `Designs/README.md`; Claude exported them and matched the app's Hindi to them (feedback is "प्रतिक्रिया" in the designs).
 - Settings: Language, Mode and Theme open sheets instead of separate screens; the design's "Forwarding" row waits for email forwarding (beta), and the plan badge waits for paid plans.
 - Hindi written in development for step 6 (no Hindi design text): `settings.*` (new keys), `appLock.*`, `privacy.*`, `deleteAccount.*`, `exportData.*`, `help.*`, `simple.*`, `feedback.*`, `update.*`, `offline.*`, `freeLimit.*`, `family.noVault*`.

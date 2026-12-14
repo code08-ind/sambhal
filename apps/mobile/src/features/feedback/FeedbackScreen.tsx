@@ -1,5 +1,6 @@
 // Send feedback (FR-SET-6; Settings - Feedback, Feedback sent — designs to come from Stitch):
 // what it's about, the message, an optional reply email, and what's sent with it.
+import { formatDate } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
@@ -68,7 +69,7 @@ export function FeedbackScreen() {
             {`${t(`feedback.${e.kind}`)} · ${e.message}`}
           </Text>
           <Text variant="caption" tone="ink-600">
-            {`${e.createdAt.slice(0, 10)} · ${e.sent ? t('feedback.stateSent') : t('feedback.stateWaiting')}`}
+            {`${formatDate(e.createdAt.slice(0, 10), language)} · ${e.sent ? t('feedback.stateSent') : t('feedback.stateWaiting')}`}
           </Text>
         </View>
       ))}
