@@ -1,0 +1,140 @@
+// Renewals (Designs/Renewals; FR-REN-1): Upcoming, All and Done, grouped by due month, with
+// "Later" beyond the next six months. Empty: suggestions from What do you own.
+import { ownedTypeInfo, type RenewalKind } from '@sambhal/shared';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { usePrefs } from '@/prefs/store';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Button, Chip, IconButton, SegmentedControl, Text, useUi } from '@/ui';
+import { ArrowLeft, CalendarPlus, Plus } from '@/ui/icons';
+import { monthHeading } from './look';
+import { groupRenewals, type RenewalTab, renewalsForTab } from './model';
+import { RenewalCard } from './RenewalCard';
+import { useRenewals } from './useRenewals';
+
+const openRenewal = (id: string) => router.push({ pathname: '/renewals/[id]', params: { id } });
+const addRenewal = (kind?: RenewalKind) =>
+  router.push({ pathname: '/renewals/new', params: kind ? { kind } : {} });
+
+/** Renewal kinds worth suggesting from what the user said they own (FR-AUTH-4) */
+export function suggestedKinds(owned: readonly (keyof typeof ownedTypeInfo)[]): RenewalKind[] {
+  const out = new Set<RenewalKind>();
+  for (const o of owned) for (const k of ownedTypeInfo[o].renewals) out.add(k);
+  return [...out];
+}
+
+function Empty() {
+  const { t } = useUi();
+  const { palette } = useTheme();
+  const owned = usePrefs((s) => s.ownedTypes);
+  const kinds = suggestedKinds(owned);
+  return (
+    <View className="items-center gap-5 px-4 pt-12">
+      <View className="h-32 w-32 items-center justify-center rounded-xl bg-surface">
+        <CalendarPlus size={52} color={palette.ink400} strokeWidth={1.5} />
+      </View>
+      <Text variant="headline" className="text-center">
+        {t('renewals.emptyTitle')}
+      </Text>
+      <Text variant="body" tone="ink-600" className="text-center">
+        {t('renewals.emptyBody')}
+      </Text>
+      {kinds.length ? (
+        <View className="w-full gap-3">
+          <Text variant="label" tone="ink-600" className="text-center">
+            {t('renewals.suggested')}
+          </Text>
+          <View className="flex-row flex-wrap justify-center gap-2">
+            {kinds.map((k) => (
+              <Chip
+                key={k}
+                label={t(`renewalTitle.${k}`)}
+                selected={false}
+                onPress={() => addRenewal(k)}
+              />
+            ))}
+          </View>
+        </View>
+      ) : null}
+      <View className="items-center">
+        <Button label={t('renewals.add')} onPress={() => addRenewal()} />
+      </View>
+    </View>
+  );
+}
+
+export function RenewalsScreen() {
+  const { t, language } = useUi();
+  const { renewals, today } = useRenewals();
+  const [tab, setTab] = useState<RenewalTab>('upcoming');
+  const shown = renewalsForTab(renewals, tab);
+  const groups = tab === 'done' ? [{ key: 'done', renewals: shown }] : groupRenewals(shown, today);
+
+  return (
+    <SafeAreaView className="flex-1">
+      <ScrollView contentContainerClassName="px-5 pb-12">
+        <View className="flex-row items-center justify-between pt-4">
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton
+            icon={Plus}
+            label={t('renewals.add')}
+            onPress={() => addRenewal()}
+            variant="primary"
+          />
+        </View>
+        <Text accessibilityRole="header" variant="display" className="mb-4 mt-5">
+          {t('renewals.title')}
+        </Text>
+
+        {!renewals.length ? (
+          <Empty />
+        ) : (
+          <>
+            <SegmentedControl<RenewalTab>
+              label={t('renewals.tabs')}
+              layout="fill"
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: 'upcoming', label: t('renewals.upcoming') },
+                { value: 'all', label: t('renewals.all') },
+                { value: 'done', label: t('renewals.done') },
+              ]}
+            />
+            {tab === 'done' && !shown.length ? (
+              <Text variant="body" tone="ink-600" className="mt-8 text-center">
+                {t('renewals.doneEmpty')}
+              </Text>
+            ) : null}
+            {groups.map((g) =>
+              g.renewals.length ? (
+                <View key={g.key}>
+                  {g.key !== 'done' ? (
+                    <Text accessibilityRole="header" variant="headline" className="mb-3 mt-6">
+                      {g.key === 'later' ? t('renewals.later') : monthHeading(g.key, language)}
+                    </Text>
+                  ) : (
+                    <View className="h-6" />
+                  )}
+                  <View className="gap-3">
+                    {g.renewals.map((r) => (
+                      <RenewalCard
+                        key={r.id}
+                        r={r}
+                        today={today}
+                        doneView={tab === 'done'}
+                        onPress={() => openRenewal(r.id)}
+                      />
+                    ))}
+                  </View>
+                </View>
+              ) : null,
+            )}
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

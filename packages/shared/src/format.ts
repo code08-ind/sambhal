@@ -47,3 +47,12 @@ export function parseRupees(text: string): number | null {
   const paise = Number(whole) * 100 + Number(frac.padEnd(2, '0'));
   return Number.isSafeInteger(paise) ? paise : null;
 }
+
+/** '09:00' -> '9:00 am', '21:00' -> '9:00 pm' (as the designs write times, in both languages) */
+export function formatTime(hhmm: string): string {
+  const m = /^(\d{1,2}):(\d{2})/.exec(hhmm);
+  if (!m) throw new Error(`Expected a time as HH:MM, got "${hhmm}"`);
+  const h = Number(m[1]);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${m[2]} ${h < 12 ? 'am' : 'pm'}`;
+}

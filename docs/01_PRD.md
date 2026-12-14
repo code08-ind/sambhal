@@ -249,6 +249,8 @@ Acceptance: every reminder opens the exact item or renewal it refers to.
 | FR-SET-3 | Light, dark and high-contrast themes; follow the system by default | P0 |
 | FR-SET-4 | Simple Mode switch | P0 |
 | FR-SET-5 | Manage plan (opens the store subscription page) | P1 |
+| FR-SET-6 | Send feedback from Settings: report a bug, an issue or an idea with a message (and optionally a screenshot and a reply email); app version, phone model, OS and language are attached automatically. Works offline: kept on the phone and sent when online. The user sees "Sent, thank you" and a list of what they sent | P0 |
+| FR-SET-7 | Updates: the app checks for a newer version (an over-the-air update or a new store release). When one is found it shows a notification ("Sambhal 1.2 is ready"), once per version and outside quiet hours, and an "Update available" row at the top of Settings with what's new; tapping it restarts into the update or opens the store page. A version below the minimum supported one shows a full-screen "Please update" | P0 |
 
 ## 9. Non-functional requirements
 

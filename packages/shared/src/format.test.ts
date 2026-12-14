@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatMoney, groupIndian, parseRupees } from './format';
+import { formatDate, formatMoney, groupIndian, parseRupees, formatTime } from './format';
 
 describe('formatDate', () => {
   it('writes dates as the designs do', () => {
@@ -47,5 +47,14 @@ describe('parseRupees', () => {
 
   it.each(['', 'abc', '-5', '3.499', '₹', '1e5'])('rejects %s', (text) => {
     expect(parseRupees(text)).toBeNull();
+  });
+});
+
+describe('formatTime', () => {
+  it('writes 12-hour times', () => {
+    expect(formatTime('09:00')).toBe('9:00 am');
+    expect(formatTime('21:00:00')).toBe('9:00 pm');
+    expect(formatTime('00:30')).toBe('12:30 am');
+    expect(formatTime('12:05')).toBe('12:05 pm');
   });
 });

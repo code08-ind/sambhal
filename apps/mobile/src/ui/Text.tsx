@@ -11,7 +11,8 @@ export type Tone =
   | 'brand-700'
   | 'covered-600'
   | 'expiring-700'
-  | 'expired-700';
+  | 'expired-700'
+  | 'on-highlight';
 
 const toneClass: Record<Tone, string> = {
   'ink-900': 'text-ink-900',
@@ -23,6 +24,7 @@ const toneClass: Record<Tone, string> = {
   'covered-600': 'text-covered-600',
   'expiring-700': 'text-expiring-700',
   'expired-700': 'text-expired-700',
+  'on-highlight': 'text-on-highlight',
 };
 
 export interface AppTextProps extends TextProps {

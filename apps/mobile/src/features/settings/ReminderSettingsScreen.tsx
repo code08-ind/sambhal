@@ -1,0 +1,140 @@
+// Settings - Reminders (Designs/Settings - Reminders; FR-REM-1, 2, 5): default timing for each kind
+// of deadline, quiet hours, family reminders and the monthly digest (Plus, later).
+import { formatTime, type ReminderGroup, reminderGroups } from '@sambhal/shared';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSession } from '@/auth/session';
+import { db } from '@/db/client';
+import { notificationsAllowed, notificationsSupported } from '@/notifications/native';
+import { askForNotifications } from '@/notifications/permission';
+import { ReminderChips } from '@/reminders/ReminderChips';
+import { rescheduleReminders } from '@/reminders/ReminderHost';
+import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
+import { saveReminderSettings, useReminderSettings } from '@/reminders/settings';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Button, Card, IconButton, SwitchRow, Text, TimeField, toast, useUi } from '@/ui';
+import { ArrowLeft, ChevronRight } from '@/ui/icons';
+
+export function ReminderSettingsScreen() {
+  const { t } = useUi();
+  const { palette } = useTheme();
+  const settings = useReminderSettings();
+  const userId = useSession((s) => s.session?.user.id ?? null);
+  const [editing, setEditing] = useState<ReminderGroup | null>(null);
+  const [allowed, setAllowed] = useState(true);
+
+  useEffect(() => {
+    if (notificationsSupported) void notificationsAllowed().then(setAllowed);
+  }, []);
+
+  const save = (change: Parameters<typeof saveReminderSettings>[2]) => {
+    if (!userId || !saveReminderSettings(db, userId, change)) {
+      toast({ message: t('reminders.notReady') });
+    }
+  };
+
+  return (
+    <SafeAreaView className="flex-1">
+      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+        <View className="flex-row items-center gap-3 pt-4">
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
+            {t('reminders.settingsTitle')}
+          </Text>
+          <View className="w-12" />
+        </View>
+
+        {!allowed ? (
+          <Card className="gap-3 bg-expiring-50">
+            <Text variant="body">{t('reminders.offOnPhone')}</Text>
+            <Button
+              label={t('reminders.turnOn')}
+              variant="secondary"
+              onPress={async () => {
+                const ok = await askForNotifications(t('remind.channel'));
+                setAllowed(ok);
+                if (ok) void rescheduleReminders();
+              }}
+            />
+          </Card>
+        ) : null}
+
+        <Text variant="headline" accessibilityRole="header" className="mt-2">
+          {t('reminders.defaultTiming')}
+        </Text>
+        {reminderGroups.map((g) => (
+          <ReminderChips
+            key={g}
+            title={t(`reminders.group.${g}`)}
+            offsets={settings.offsets[g]}
+            onEdit={() => setEditing(g)}
+          />
+        ))}
+        <Text variant="caption" tone="ink-600">
+          {t('reminders.defaultsNote')}
+        </Text>
+
+        <Text variant="headline" accessibilityRole="header" className="mt-4">
+          {t('reminders.quietHours')}
+        </Text>
+        <Card>
+          <View className="flex-row gap-3">
+            <TimeField
+              label={t('reminders.from')}
+              value={settings.quietStart}
+              onChange={(quietStart) => save({ quietStart })}
+            />
+            <TimeField
+              label={t('reminders.to')}
+              value={settings.quietEnd}
+              onChange={(quietEnd) => save({ quietEnd })}
+            />
+          </View>
+        </Card>
+
+        <Card className="mt-2 py-2">
+          <SwitchRow
+            label={t('reminders.family')}
+            hint={t('reminders.familyHint')}
+            value={settings.family}
+            onChange={(family) => save({ family })}
+            divider
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('reminders.digest')}, ${t('reminders.plus')}`}
+            onPress={() => toast({ message: t('reminders.comingSoon') })}
+            className="min-h-14 flex-row items-center gap-3 py-2"
+          >
+            <Text variant="body" className="flex-1">
+              {t('reminders.digest')}
+            </Text>
+            <View className="rounded-pill bg-highlight-400 px-3 py-1">
+              <Text variant="label" weight="600" tone="on-highlight">
+                {t('reminders.plus')}
+              </Text>
+            </View>
+            <ChevronRight size={20} color={palette.ink600} />
+          </Pressable>
+        </Card>
+        <Text variant="caption" tone="ink-600">
+          {`${t('reminders.timeOfDay')}: ${formatTime(settings.time)}`}
+        </Text>
+      </ScrollView>
+
+      {editing ? (
+        <ReminderTimingSheet
+          visible
+          defaultsMode
+          onClose={() => setEditing(null)}
+          group={editing}
+          subtitle={t(`reminders.group.${editing}`)}
+          value={settings.offsets[editing]}
+          onSave={(o) => save({ offsets: { ...settings.offsets, [editing]: o } })}
+        />
+      ) : null}
+    </SafeAreaView>
+  );
+}

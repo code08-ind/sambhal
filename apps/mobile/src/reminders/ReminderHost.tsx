@@ -1,0 +1,144 @@
+// Lives at the root of the app: keeps the phone's reminders in step with the data (after every
+// change, sync, language change and return to the app), and handles taps on reminders: opening the
+// right item or renewal, Mark renewed and Remind tomorrow.
+import type { Language } from '@sambhal/shared/i18n';
+import { formatDate, localStamp, localToday } from '@sambhal/shared';
+import {
+  DEFAULT_ACTION_IDENTIFIER,
+  type NotificationResponse,
+  useLastNotificationResponse,
+} from 'expo-notifications';
+import { router } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { AppState } from 'react-native';
+import { useSession } from '@/auth/session';
+import { useDataVersion } from '@/data/changes';
+import { db } from '@/db/client';
+import { getRenewal, markRenewed } from '@/features/renewals/model';
+import i18n from '@/lib/i18n';
+import {
+  ACTION_RENEW,
+  ACTION_SNOOZE,
+  nativeNotifications,
+  notificationsAllowed,
+  notificationsSupported,
+  setUpNotifications,
+} from '@/notifications/native';
+import { reconcile } from '@/notifications/scheduler';
+import { usePrefs } from '@/prefs/store';
+import { toast, useUi } from '@/ui';
+import { wantedReminders } from './plan';
+import { getReminderSettings } from './settings';
+import { type SourceTable, snoozeUntilTomorrow, useSnoozes } from './snoozes';
+
+let running: Promise<void> | null = null;
+let again = false;
+
+/** Reschedules reminders now (one run at a time; a request during a run runs once more after it) */
+export async function rescheduleReminders(): Promise<void> {
+  if (!notificationsSupported) return;
+  if (running) {
+    again = true;
+    return running;
+  }
+  running = (async () => {
+    try {
+      do {
+        again = false;
+        const userId = useSession.getState().session?.user.id ?? null;
+        if (!userId || !(await notificationsAllowed())) return;
+        const t = i18n.t.bind(i18n);
+        await setUpNotifications(t);
+        const wanted = wantedReminders(db, {
+          settings: getReminderSettings(db, userId),
+          now: localStamp(new Date()),
+          t,
+          language: (i18n.language === 'hi' ? 'hi' : 'en') as Language,
+          snoozes: useSnoozes.getState().at,
+        });
+        await reconcile(db, wanted, nativeNotifications);
+      } while (again);
+    } catch {
+      // Never break the app over reminders; the next change or foreground tries again
+    } finally {
+      running = null;
+    }
+  })();
+  return running;
+}
+
+/** What a tap on a reminder (or one of its buttons) does */
+export function handleReminderResponse(
+  actionId: string,
+  data: { url?: unknown; table?: unknown; id?: unknown },
+  userId: string | null,
+): void {
+  const t = i18n.t.bind(i18n);
+  const url = typeof data.url === 'string' ? data.url : null;
+  const table =
+    data.table === 'renewals' || data.table === 'coverages' ? (data.table as SourceTable) : null;
+  const id = typeof data.id === 'string' ? data.id : null;
+  if (actionId === ACTION_SNOOZE && table && id) {
+    snoozeUntilTomorrow(table, id, getReminderSettings(db, userId));
+    toast({ message: t('remind.snoozed') });
+    void rescheduleReminders();
+    return;
+  }
+  if (actionId === ACTION_RENEW && table === 'renewals' && id) {
+    const r = getRenewal(db, id, localToday());
+    if (r) {
+      const next = markRenewed(db, r, localToday(), r.amount_paise);
+      const lang = i18n.language === 'hi' ? 'hi' : 'en';
+      toast({
+        message: next
+          ? t('renewal.renewedNext', { date: formatDate(next, lang) })
+          : t('renewal.renewedDone'),
+      });
+      if (url) router.push(url as never);
+      return;
+    }
+  }
+  if (url) router.push(url as never);
+}
+
+export function ReminderHost() {
+  const version = useDataVersion((s) => s.version);
+  const userId = useSession((s) => s.session?.user.id ?? null);
+  const setupDone = usePrefs((s) => s.setupDone);
+  const snoozes = useSnoozes((s) => s.at);
+  const { language } = useUi();
+  const response = useLastNotificationResponse();
+  const handled = useRef<string | null>(null);
+
+  // Reschedule after changes (debounced: a sync can write many rows)
+  useEffect(() => {
+    if (!userId) return;
+    const timer = setTimeout(() => void rescheduleReminders(), 800);
+    return () => clearTimeout(timer);
+  }, [version, userId, language, snoozes]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') void rescheduleReminders();
+    });
+    return () => sub.remove();
+  }, []);
+
+  // A tap on a reminder: act once it can be handled (signed in and set up)
+  useEffect(() => {
+    if (!response || !userId || !setupDone) return;
+    const key = `${response.notification.request.identifier}|${response.notification.date}|${response.actionIdentifier}`;
+    if (handled.current === key) return;
+    handled.current = key;
+    handleReminderResponse(
+      responseAction(response),
+      (response.notification.request.content.data ?? {}) as Record<string, unknown>,
+      userId,
+    );
+  }, [response, userId, setupDone]);
+
+  return null;
+}
+
+const responseAction = (r: NotificationResponse) =>
+  r.actionIdentifier === DEFAULT_ACTION_IDENTIFIER ? 'open' : r.actionIdentifier;

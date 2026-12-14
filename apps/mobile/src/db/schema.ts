@@ -192,6 +192,11 @@ export const renewals = sqliteTable(
     reminder_offsets: text('reminder_offsets', { mode: 'json' }).$type<number[]>(),
     remind_user_ids: text('remind_user_ids', { mode: 'json' }).$type<string[]>(),
     notes: text('notes'),
+    /** Past renewals, newest first: [{ done_on, due_on, amount_paise }] (02_DB_DESIGN.md 12.2) */
+    history: text('history', { mode: 'json' })
+      .$type<{ done_on: string; due_on: string; amount_paise: number | null }[]>()
+      .notNull()
+      .default(sql`'[]'`),
     ...syncColumns,
   },
   (t) => [index('renewals_due_on').on(t.due_on)],
@@ -303,8 +308,12 @@ export const scheduled_notifications = sqliteTable('scheduled_notifications', {
   notification_id: text('notification_id').primaryKey(),
   source_table: text('source_table', { enum: ['coverages', 'renewals'] }).notNull(),
   source_id: text('source_id').notNull(),
+  /** Days before the deadline; -1 for a snooze ("Remind tomorrow") */
   offset_days: integer('offset_days').notNull(),
+  /** Local 'YYYY-MM-DDTHH:MM' */
   fire_at: text('fire_at').notNull(),
+  /** Title and body it was scheduled with, so a renamed item gets its reminder rewritten */
+  signature: text('signature').notNull().default(''),
 });
 
 // search_index (FTS5) and its triggers are in a hand-written migration: Drizzle has no FTS5 support.

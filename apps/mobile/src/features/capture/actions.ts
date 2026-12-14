@@ -7,16 +7,24 @@ import { useSession } from '@/auth/session';
 import { db } from '@/db/client';
 import { personalVaultId } from '@/features/items/model';
 import { toast } from '@/ui';
-import { attachToItem, type CaptureDraft, captureFile, captureScan, useCapture } from './draft';
+import type { DocumentOwner } from './documents';
+import {
+  attachToItem,
+  attachToRenewal,
+  type CaptureDraft,
+  captureFile,
+  captureScan,
+  useCapture,
+} from './draft';
 import { pickBillFile } from './native';
 
 /** The Add sheet: open or not, and whether it adds to an item that exists */
 export const useAddSheet = create<{
   open: boolean;
-  attachTo: { id: string; name: string } | null;
+  attachTo: DocumentOwner | null;
   busy: boolean;
   error: string | null;
-  show: (attachTo?: { id: string; name: string }) => void;
+  show: (attachTo?: DocumentOwner) => void;
   close: () => void;
 }>((set) => ({
   open: false,
@@ -33,15 +41,17 @@ export const currentVault = () => {
 };
 
 /** Shows a captured file: duplicates and new items go to Check details; attachments save at once */
-export function openDraft(
-  draft: CaptureDraft,
-  attachTo: { id: string; name: string } | null,
-  t: TFunction,
-) {
+export function openDraft(draft: CaptureDraft, attachTo: DocumentOwner | null, t: TFunction) {
   const vault = currentVault();
   if (attachTo && vault && !draft.duplicate) {
-    attachToItem(db, draft, vault, attachTo.id);
+    if (attachTo.kind === 'renewal') attachToRenewal(db, draft, vault, attachTo.id);
+    else attachToItem(db, draft, vault, attachTo.id);
     toast({ message: t('toast.added', { name: attachTo.name }) });
+    return;
+  }
+  if (attachTo?.kind === 'renewal') {
+    // Check details makes items; for a renewal, just say the file is already kept
+    toast({ message: t('capture.alreadyKept') });
     return;
   }
   useCapture.getState().set(draft);

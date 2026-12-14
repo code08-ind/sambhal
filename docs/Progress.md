@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Step 2 done; step 3 (capture) built, needs a phone check |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 4 done (capture and reminders need a phone check); next is step 5 |
 
 ## Pending items to watch
 
@@ -30,7 +30,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 
 | Item | Needed by | Phase | Where it's covered |
 | --- | --- | --- | --- |
-| [ ] Decide whether the RO purifier service counts as a "renewal" on Home | MVP step 4 (renewals) | 2. MVP build | `Designs/README.md`, "Still to handle in code" |
+| [x] Decide whether the RO purifier service counts as a "renewal" on Home: yes, everything on Renewals counts (14 Dec) | MVP step 4 (renewals) | 2. MVP build | `Designs/README.md`, "Still to handle in code" |
 | [ ] Email sender for sign-in codes (SMTP, e.g. Resend or Amazon SES, on the Sambhal domain), and the code email template (`supabase/templates/code.html`) and 10-minute code expiry set in both hosted projects. Supabase's built-in sender only allows a few emails an hour | First tester sign-ins | 1. Foundations (with the accounts) | 03_API_DESIGN.md section 3 |
 | [ ] Move the domain's DNS to Cloudflare (for bill forwarding) | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] App icon and the 8 category illustrations | Play listing, beta | 3. Closed beta | 06_DESIGN_DOC.md section 10 |
@@ -249,7 +249,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 | 3 | Capture: Add Sheet, Scanner (ML Kit / VisionKit) to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast | FR-CAP-1 to 4 |
 | 4 | Renewals and reminders: Renewals list, Add renewal, Renewal Detail, repeat rules, local notifications with default timings, Reminder timing, quiet hours, notification opens the right item | FR-REN-1 to 4; FR-REM-1, 2, 3, 5 |
 | 5 | Claim Mode (steps 1–2, kit PDF, call/WhatsApp/email/share, tracking, expired case); Home, Calendar, Search (offline, FTS5) | FR-CLM-1 to 5; FR-ORG-1 to 3 |
-| 6 | Settings: theme, Simple Mode screens (Help without a helper), app lock (Settings - App lock), consents, export PDF/CSV, delete account; Home - Empty, Offline, Family - No vault ("Coming soon"), Free limit reached states; polish and bug fixing | FR-AUTH-6; FR-SET-1 to 4; FR-SHR-1 |
+| 6 | Settings: theme, Simple Mode screens (Help without a helper), app lock (Settings - App lock), consents, export PDF/CSV, delete account, **Send feedback** and **Update available** (notification, Settings row, Please update); Home - Empty, Offline, Family - No vault ("Coming soon"), Free limit reached states; polish and bug fixing | FR-AUTH-6; FR-SET-1 to 4, 6, 7; FR-SHR-1 |
 
 **Step 1 status (14 Dec 2026):**
 - [x] Welcome in full (illustration card, days-left pill with Coverage Bars, icon rows, EN / हिं).
@@ -283,7 +283,24 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 **Web preview (14 Dec):** `pnpm db:start` and `pnpm functions:serve` at the root, then in `apps/mobile` run `pnpm web` and `pnpm web:proxy`, and open http://localhost:8082 (one tab only). Sign-in codes arrive in Mailpit at http://localhost:56324. Web-only stand-ins (`*.web.ts`) cover the scanner, secure storage and the FTS search index.
 
-Decide in step 4 (renewals): does a recurring service (for example the RO purifier) count in Home's "Renewals due" number? See `Designs/README.md`, "Still to handle in code".
+**Added 14 Dec 2026 (user request): Feedback and updates, built in step 6** (FR-SET-6, FR-SET-7):
+- [ ] Designs for Settings - Feedback, Feedback sent, Update available (Settings row and sheet), Please update: made in Stitch, exported to `Designs/`.
+- [ ] Send feedback: type (Bug, Something's not right, Idea), message, optional screenshot and reply email; app version, phone, OS and language attached. New server table `feedback` (insert-only for the signed-in user, readable by the team only); on the phone a queue sends it when online. Screenshots wait for file storage (R2).
+- [ ] Update check: over-the-air updates with `expo-updates` (needs the EAS account) and store releases from a new server table `app_releases` (platform, latest version, minimum supported version, what's new in English and Hindi). Local notification once per new version, outside quiet hours; tapping it opens the Update sheet. Play's in-app update flow when the Play Console account exists.
+
+**Step 4 status (14 Dec 2026):**
+- [x] Rules in `packages/shared`: default reminder timing per group (warranty 30/7/1, return window 2/0, insurance and PUC 15/3/0, other renewals 7/1), the user's own defaults read from the profile, quiet hours, when each reminder fires (`reminders.ts`); repeat rules and next due date (`renewals.ts`). 16 tests.
+- [x] Renewals (Designs/Renewals): Upcoming, All, Done; grouped by month with Later; chips and date pills as designed; suggestions from What do you own when empty. Reached from Home (until the real Home in step 5) and from the item's Renewal card.
+- [x] Add and Edit renewal: the eight kinds, name, linked item, provider, policy or reference number, amount, next due date, One time or every N days, months or years (defaults per kind), reminders.
+- [x] Renewal Detail: days to go with the period bar, details, reminders, documents (policy PDF, certificate; FR-REN-4), history, Snooze, Mark as renewed (date and amount, next due date, Undo), edit and delete.
+- [x] Reminder timing sheet (Reminder timing, Reminder timing - LG): days before, custom days, time of day with quiet hours, "Use these for all …". On renewals, on Item Detail (lead coverage) and on Add / Edit coverage.
+- [x] Settings - Reminders: default timing for each group, quiet hours, family reminders (saved for the server's P1 push), monthly digest (Plus, later).
+- [x] Local notifications (FR-REM-3): scheduled on the phone from coverages and renewals, kept in step after every change; a tap opens the item or renewal; "Mark renewed" and "Remind tomorrow" buttons. Cancelled on sign-out.
+- [x] New column `renewals.history` (server and phone), synced; the two-phone test now covers a renewal.
+- [x] Tests: 16 shared, 34 app (model, planner, scheduler, screens in English and Hindi), 1 more two-phone sync test.
+- [ ] Check on a real phone: notifications only fire on a phone (needs a dev build).
+- Decided: services count as renewals on Home (see Project Notes, step 4).
+
 
 **Test**
 - [ ] Unit tests: coverage status and days-left maths, reminder scheduling and quiet hours, renewal repeat rules, OCR field rules, entitlements.
@@ -363,7 +380,7 @@ Decide in step 4 (renewals): does a recurring service (for example the RO purifi
 
 ## Next steps
 
-1. **Resume here:** MVP step 3 (capture) is built (see "Step 3 status"); next is MVP step 4 (renewals and reminders). Previously: MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** MVP step 4 (renewals and reminders) is built (see "Step 4 status"); next is MVP step 5 (Claim Mode, Home, Calendar, Search), then step 6 (Settings, Feedback, Update available, empty states, polish). When step 6 is done, Phase 2 ends with the three review agents (Code Reviewer, Manual QA, End-to-end testing on Sonnet 5.5) over all work so far; then fix what they report. Earlier: Previously: MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

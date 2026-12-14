@@ -1,0 +1,76 @@
+// expo-notifications behind the NotificationApi, and the reminder buttons (Designs/Push notification).
+import {
+  cancelScheduledNotificationAsync,
+  getPermissionsAsync,
+  IosAuthorizationStatus,
+  SchedulableTriggerInputTypes,
+  scheduleNotificationAsync,
+  setNotificationCategoryAsync,
+  setNotificationHandler,
+} from 'expo-notifications';
+import type { TFunction } from 'i18next';
+import { Platform } from 'react-native';
+import type { NotificationApi } from './scheduler';
+import { REMINDER_CHANNEL } from './permission';
+
+/** Local notifications exist only on phones (the web preview has none) */
+export const notificationsSupported = Platform.OS !== 'web';
+
+export const nativeNotifications: NotificationApi = {
+  async schedule(r, at) {
+    await scheduleNotificationAsync({
+      identifier: r.id,
+      content: {
+        title: r.title,
+        body: r.body,
+        data: { url: r.url, table: r.source_table, id: r.source_id },
+        categoryIdentifier: r.category,
+      },
+      trigger: { type: SchedulableTriggerInputTypes.DATE, date: at, channelId: REMINDER_CHANNEL },
+    });
+  },
+  async cancel(id) {
+    await cancelScheduledNotificationAsync(id);
+  },
+};
+
+export async function notificationsAllowed(): Promise<boolean> {
+  if (!notificationsSupported) return false;
+  const p = await getPermissionsAsync().catch(() => null);
+  return !!p && (p.granted || p.ios?.status === IosAuthorizationStatus.PROVISIONAL);
+}
+
+export const ACTION_RENEW = 'renew';
+export const ACTION_SNOOZE = 'snooze';
+
+let handlerSet = false;
+
+/** Shows reminders while the app is open, and sets the buttons in the current language */
+export async function setUpNotifications(t: TFunction): Promise<void> {
+  if (!notificationsSupported) return;
+  if (!handlerSet) {
+    handlerSet = true;
+    setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: false,
+        shouldSetBadge: false,
+      }),
+    });
+  }
+  const buttons = [
+    {
+      identifier: ACTION_RENEW,
+      buttonTitle: t('remind.markRenewed'),
+      options: { opensAppToForeground: true },
+    },
+    {
+      identifier: ACTION_SNOOZE,
+      buttonTitle: t('remind.remindTomorrow'),
+      options: { opensAppToForeground: true },
+    },
+  ];
+  await setNotificationCategoryAsync('renewal', buttons).catch(() => undefined);
+  await setNotificationCategoryAsync('coverage', [buttons[1]!]).catch(() => undefined);
+}

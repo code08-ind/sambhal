@@ -1,9 +1,9 @@
 // Add coverage / Edit coverage (Designs/Add coverage, Add coverage - Return window; FR-ITEM-2, 3).
 // Warranty, extended warranty, part warranty (with the part's name) or return window. Length is a
-// preset (years, or days for a return window) or a custom last day. Reminder timing (step 4) and
-// attaching the terms (step 3) come with their steps.
+// preset (years, or days for a return window) or a custom last day, and its reminders (FR-REM-2).
 import {
   coverageEnd,
+  coverageGroup,
   coverageStatus,
   daysBetween,
   formatDate,
@@ -29,6 +29,9 @@ import {
   useUi,
 } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
+import { ReminderChips } from '@/reminders/ReminderChips';
+import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
+import { useReminderSettings } from '@/reminders/settings';
 import { type CoverageKind, deleteCoverage, getItem, saveCoverage, updateItem } from './model';
 
 type FormKind = Extract<
@@ -95,6 +98,9 @@ export function CoverageFormScreen({
   );
   const [customEnd, setCustomEnd] = useState<string | null>(existing?.ends_on ?? null);
   const [errors, setErrors] = useState<{ part?: string; start?: string }>({});
+  const [offsets, setOffsets] = useState<number[] | null>(existing?.reminder_offsets ?? null);
+  const [timing, setTiming] = useState(false);
+  const settings = useReminderSettings();
 
   if (!detail || !item) {
     return (
@@ -145,7 +151,7 @@ export function CoverageFormScreen({
         provider,
         starts_on: start,
         ends_on: end,
-        reminder_offsets: existing?.reminder_offsets ?? null,
+        reminder_offsets: offsets,
       },
       existing?.id,
     );
@@ -328,6 +334,12 @@ export function CoverageFormScreen({
             </Card>
           ) : null}
 
+          <ReminderChips
+            title={t('itemDetail.reminders')}
+            offsets={offsets ?? settings.offsets[coverageGroup(kind)]}
+            onEdit={() => setTiming(true)}
+          />
+
           {existing ? (
             <Button
               label={t('coverageForm.delete')}
@@ -355,6 +367,21 @@ export function CoverageFormScreen({
           </View>
         </View>
       </KeyboardAvoidingView>
+      <ReminderTimingSheet
+        visible={timing}
+        onClose={() => setTiming(false)}
+        group={coverageGroup(kind)}
+        value={offsets ?? settings.offsets[coverageGroup(kind)]}
+        subtitle={
+          end
+            ? t(isReturn ? 'reminders.subtitleReturn' : 'reminders.subtitleWarranty', {
+                name: item.name,
+                date: formatDate(end, language),
+              })
+            : item.name
+        }
+        onSave={(o, forAll) => setOffsets(forAll ? null : o)}
+      />
     </SafeAreaView>
   );
 }

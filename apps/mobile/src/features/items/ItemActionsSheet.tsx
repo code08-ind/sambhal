@@ -19,7 +19,7 @@ import {
 } from '@/ui/icons';
 import { deleteItem, type Item, setArchived, setItemStatus } from './model';
 
-function Row({
+export function ActionRow({
   icon: Icon,
   label,
   hint,
@@ -124,8 +124,12 @@ export function ItemActionsSheet({
   return (
     <BottomSheet visible={visible} onClose={onClose} title={item.name}>
       <View className="gap-1">
-        <Row icon={Pencil} label={t('itemActions.editDetails')} onPress={go('/items/[id]/edit')} />
-        <Row
+        <ActionRow
+          icon={Pencil}
+          label={t('itemActions.editDetails')}
+          onPress={go('/items/[id]/edit')}
+        />
+        <ActionRow
           icon={ShieldPlus}
           label={t('itemActions.addCoverage')}
           onPress={go('/items/[id]/coverage')}
@@ -135,19 +139,19 @@ export function ItemActionsSheet({
       <View className="gap-1">
         {active ? (
           <>
-            <Row
+            <ActionRow
               icon={IndianRupee}
               label={t('itemActions.markSold')}
               hint={stop}
               onPress={run(() => setItemStatus(db, item.id, 'sold'))}
             />
-            <Row
+            <ActionRow
               icon={Gift}
               label={t('itemActions.markGivenAway')}
               hint={stop}
               onPress={run(() => setItemStatus(db, item.id, 'given_away'))}
             />
-            <Row
+            <ActionRow
               icon={Recycle}
               label={t('itemActions.markDisposed')}
               hint={stop}
@@ -155,18 +159,18 @@ export function ItemActionsSheet({
             />
           </>
         ) : (
-          <Row
+          <ActionRow
             icon={Undo2}
             label={t('itemDetail.undoState')}
             onPress={run(() => setItemStatus(db, item.id, 'active'))}
           />
         )}
-        <Row
+        <ActionRow
           icon={Archive}
           label={item.archived_at ? t('itemActions.unarchive') : t('itemActions.archive')}
           onPress={run(() => setArchived(db, item.id, !item.archived_at))}
         />
-        <Row
+        <ActionRow
           icon={Trash2}
           label={t('itemActions.delete')}
           destructive

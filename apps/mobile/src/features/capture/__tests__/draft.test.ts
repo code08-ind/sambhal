@@ -106,7 +106,7 @@ describe('capture', () => {
     expect(listItems(db, TODAY)[0]).toMatchObject({ id, source: 'scan' });
     expect(getItem(db, id, TODAY)?.lead?.daysLeft).toBe(723);
 
-    const [doc] = documentsFor(db, id);
+    const [doc] = documentsFor(db, { kind: 'item', id: id });
     expect(doc).toMatchObject({
       vault_id: VAULT,
       item_id: id,
@@ -162,7 +162,10 @@ describe('capture', () => {
       'upload',
     );
     attachToItem(db, card, VAULT, id, makeId);
-    expect(documentsFor(db, id).map((d) => d.mime_type)).toEqual(['application/pdf', 'image/jpeg']);
+    expect(documentsFor(db, { kind: 'item', id: id }).map((d) => d.mime_type)).toEqual([
+      'application/pdf',
+      'image/jpeg',
+    ]);
     expect(db.select().from(documents).all()).toHaveLength(2);
   });
 });

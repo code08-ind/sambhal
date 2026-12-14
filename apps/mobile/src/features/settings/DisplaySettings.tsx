@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { ChevronLeft } from '@/ui/icons';
-import { ScrollView, View } from 'react-native';
+import { Bell, ChevronLeft, ChevronRight } from '@/ui/icons';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { setLanguage } from '@/lib/i18n';
 import { requestProfilePush } from '@/prefs/profile';
 import { type ThemeChoice, type UiMode, usePrefs } from '@/prefs/store';
 import { useSession } from '@/auth/session';
+import { useTheme } from '@/theme/ThemeProvider';
 import { IconButton, ScreenHeader, SegmentedControl, Text, useUi } from '@/ui';
 import { SignOutSection } from './SignOutSection';
 
@@ -15,6 +16,7 @@ import { SignOutSection } from './SignOutSection';
  */
 export function DisplaySettings() {
   const { t, language } = useUi();
+  const { palette } = useTheme();
   const { theme, uiMode, setTheme, setUiMode } = usePrefs();
   const signedIn = useSession((s) => s.session !== null);
   // Signed in: also save to the profile, so the choice follows the account to other phones
@@ -77,6 +79,24 @@ export function DisplaySettings() {
               {t('settings.highContrastHint')}
             </Text>
           </View>
+
+          {signedIn ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${t('settings.reminders')}. ${t('settings.remindersHint')}`}
+              onPress={() => router.push('/settings/reminders')}
+              className="min-h-16 flex-row items-center gap-4 rounded-lg bg-surface px-5 py-4"
+            >
+              <Bell size={24} color={palette.ink900} strokeWidth={1.75} />
+              <View className="flex-1">
+                <Text variant="bodyL">{t('settings.reminders')}</Text>
+                <Text variant="body" tone="ink-600">
+                  {t('settings.remindersHint')}
+                </Text>
+              </View>
+              <ChevronRight size={20} color={palette.ink600} />
+            </Pressable>
+          ) : null}
 
           {signedIn ? <SignOutSection /> : null}
         </View>

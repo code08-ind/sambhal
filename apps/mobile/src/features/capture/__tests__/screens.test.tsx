@@ -121,7 +121,7 @@ describe('Check details', () => {
       category: 'appliance',
     });
     expect(getItem(mockDb, item!.id, TODAY)?.lead?.daysLeft).toBe(723);
-    expect(documentsFor(mockDb, item!.id)).toHaveLength(1);
+    expect(documentsFor(mockDb, { kind: 'item', id: item!.id })).toHaveLength(1);
     expect(useCapture.getState().draft).toBeNull();
     expect(useToast.getState().toast?.message).toBe('Saved. Covered until 27 Nov 2028.');
     expect(router.replace).toHaveBeenCalledWith({
@@ -214,9 +214,9 @@ describe('Add sheet', () => {
       mime: 'image/jpeg',
       name: 'card.jpg',
     });
-    useAddSheet.getState().show({ id, name: 'TV' });
+    useAddSheet.getState().show({ kind: 'item', id, name: 'TV' });
     await runCapture('upload', ((k: string) => k) as never);
-    expect(documentsFor(mockDb, id)).toHaveLength(2);
+    expect(documentsFor(mockDb, { kind: 'item', id: id })).toHaveLength(2);
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -273,7 +273,7 @@ describe('Save to Sambhal', () => {
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: 'Add to item' }));
     });
-    expect(documentsFor(mockDb, id)).toHaveLength(2);
+    expect(documentsFor(mockDb, { kind: 'item', id: id })).toHaveLength(2);
     expect(useToast.getState().toast?.message).toBe('Added to LG Washing Machine.');
   });
 

@@ -8,15 +8,15 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, Text, toast, useUi } from '@/ui';
 import { FileText, Image as ImageIcon, Paperclip } from '@/ui/icons';
 import { useAddSheet } from './actions';
-import { documentsFor } from './documents';
+import { type DocumentOwner, documentsFor } from './documents';
 import { fileExists, openFile } from './native';
 
-export function DocumentsSection({ itemId, itemName }: { itemId: string; itemName: string }) {
+export function DocumentsSection({ owner }: { owner: DocumentOwner }) {
   const { t } = useUi();
   const { palette } = useTheme();
   const version = useDataVersion((s) => s.version);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
-  const docs = useMemo(() => documentsFor(db, itemId), [itemId, version]);
+  const docs = useMemo(() => documentsFor(db, owner), [owner.kind, owner.id, version]);
 
   return (
     <Card className="gap-3">
@@ -47,10 +47,10 @@ export function DocumentsSection({ itemId, itemName }: { itemId: string; itemNam
         );
       })}
       <Button
-        label={t('docs.add')}
+        label={owner.kind === 'renewal' ? t('renewalForm.attach') : t('docs.add')}
         variant="tonal"
         icon={<Paperclip size={18} color={palette.brand700} />}
-        onPress={() => useAddSheet.getState().show({ id: itemId, name: itemName })}
+        onPress={() => useAddSheet.getState().show(owner)}
       />
     </Card>
   );

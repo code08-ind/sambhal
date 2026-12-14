@@ -341,6 +341,12 @@ export function saveCoverage(
   return rowId;
 }
 
+/** Changes only a coverage's reminder timing (null = the user's defaults) */
+export function setCoverageReminders(db: Db, id: string, offsets: number[] | null): void {
+  saveRow(db, 'coverages', { id, reminder_offsets: offsets });
+  dataChanged();
+}
+
 export function deleteCoverage(db: Db, id: string): void {
   deleteRow(db, 'coverages', id);
   dataChanged();

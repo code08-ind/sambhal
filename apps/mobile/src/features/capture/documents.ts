@@ -42,7 +42,9 @@ export function findDocumentBySha(db: Db, vaultId: string, sha: string) {
 
 export interface NewDocument {
   vaultId: string;
-  itemId: string;
+  /** The item or the renewal (a policy PDF, a PUC certificate; FR-REN-4) it belongs to */
+  itemId?: string | null;
+  renewalId?: string | null;
   sha: string;
   mime: BillMime;
   bytes: number;
@@ -55,7 +57,7 @@ export interface NewDocument {
   extracted?: Record<string, unknown> | null;
 }
 
-/** Records a kept file as a document of an item. The id must match the kept file's name. */
+/** Records a kept file as a document of an item or a renewal. The id must match the kept file's name. */
 export function addDocument(
   db: Db,
   d: NewDocument,
@@ -65,8 +67,9 @@ export function addDocument(
   saveRow(db, 'documents', {
     id,
     vault_id: d.vaultId,
-    item_id: d.itemId,
-    kind: d.kind ?? 'invoice',
+    item_id: d.itemId ?? null,
+    renewal_id: d.renewalId ?? null,
+    kind: d.kind ?? (d.renewalId ? 'policy' : 'invoice'),
     file_key: `v/${d.vaultId}/d/${id}.${extFor(d.mime)}`,
     mime_type: d.mime,
     bytes: d.bytes,
@@ -95,12 +98,15 @@ export interface ItemDocument extends DocumentRow {
   localUri: string | null;
 }
 
-export function documentsFor(db: Db, itemId: string): ItemDocument[] {
+export type DocumentOwner = { kind: 'item' | 'renewal'; id: string; name: string };
+
+export function documentsFor(db: Db, owner: Pick<DocumentOwner, 'kind' | 'id'>): ItemDocument[] {
+  const of = owner.kind === 'item' ? documents.item_id : documents.renewal_id;
   return db
     .select({ doc: documents, local: local_files.local_path })
     .from(documents)
     .leftJoin(local_files, eq(local_files.document_id, documents.id))
-    .where(and(eq(documents.item_id, itemId), isNull(documents.deleted_at)))
+    .where(and(eq(of, owner.id), isNull(documents.deleted_at)))
     .orderBy(asc(documents.created_at))
     .all()
     .map((r) => ({ ...r.doc, localUri: r.local ?? null }));

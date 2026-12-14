@@ -114,7 +114,13 @@ export async function captureFile(
   );
 }
 
-function keep(db: Db, draft: CaptureDraft, vaultId: string, itemId: string, makeId: () => string) {
+function keep(
+  db: Db,
+  draft: CaptureDraft,
+  vaultId: string,
+  owner: { itemId?: string; renewalId?: string },
+  makeId: () => string,
+) {
   const id = makeId();
   const localUri = native.keepFile(draft.fileUri, `${id}.${extFor(draft.mime)}`);
   const extracted = Object.fromEntries(Object.entries(draft.fields).map(([k, v]) => [k, v.value]));
@@ -122,7 +128,7 @@ function keep(db: Db, draft: CaptureDraft, vaultId: string, itemId: string, make
     db,
     {
       vaultId,
-      itemId,
+      ...owner,
       sha: draft.sha,
       mime: draft.mime,
       bytes: draft.bytes,
@@ -154,7 +160,7 @@ export function saveNewItem(
       undefined,
       makeId,
     );
-  keep(db, draft, vaultId, itemId, makeId);
+  keep(db, draft, vaultId, { itemId }, makeId);
   return itemId;
 }
 
@@ -166,5 +172,16 @@ export function attachToItem(
   itemId: string,
   makeId: () => string = newId,
 ): string {
-  return keep(db, draft, vaultId, itemId, makeId);
+  return keep(db, draft, vaultId, { itemId }, makeId);
+}
+
+/** Adds the file to a renewal (a policy PDF or certificate; FR-REN-4) */
+export function attachToRenewal(
+  db: Db,
+  draft: CaptureDraft,
+  vaultId: string,
+  renewalId: string,
+  makeId: () => string = newId,
+): string {
+  return keep(db, draft, vaultId, { renewalId }, makeId);
 }

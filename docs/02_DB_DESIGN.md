@@ -705,3 +705,12 @@ Seed: `warranty_defaults` starts with a 12-month default for appliances, electro
 
 - `profiles.reminder_defaults` now also holds `owned_types`: the tiles picked on What do you own (FR-AUTH-4), as keys from `packages/shared/src/ownedTypes.ts` (`fridge`, `ac`, `washing_machine`, `tv`, `phone`, `laptop`, `car`, `bike`, `water_purifier`, `inverter`, `health_insurance`, `other`). Readers ignore unknown keys. MVP steps 2 and 4 use them to suggest items and renewal reminders (each key maps to an item category and renewal kinds in that file).
 
+
+- `renewals.history jsonb not null default '[]'` (`20261214110000_renewal_history.sql`; device migration `0003_renewal_history`): past renewals, newest first, each `{ done_on, due_on, amount_paise }`, at most 200. Mark as renewed (FR-REN-3) adds one; `last_done_on` stays the newest entry's day. Renewal Detail shows them as History.
+- Device only: `scheduled_notifications.signature` (title, body and link the reminder was scheduled with), so a renamed item or a language change rewrites its scheduled reminders. Snoozes ("Remind tomorrow") are kept in the phone's key-value store, not in the database.
+- `profiles.reminder_defaults` also holds `offsets` (days before for each group: `warranty`, `return_window`, `insurance`, `other_renewal`), `time` ('HH:MM', default 09:00) and `family` (boolean, default true). Missing keys mean the PRD defaults (`packages/shared/src/reminders.ts`).
+
+### 12.3 Planned for MVP step 6 (added 14 December 2026)
+
+- `feedback` (FR-SET-6): `id uuid`, `user_id uuid` (references profiles), `kind text` ('bug', 'issue', 'idea'), `message text` (1 to 4000 characters), `reply_email text` (optional), `app_version text`, `platform text`, `os_version text`, `device_model text`, `language text`, `screenshot_key text` (optional, once file storage exists), `created_at`. RLS: a signed-in user can insert rows with their own `user_id` and read their own; nobody can update or delete from the app. Not synced; the phone keeps a queue and sends when online.
+- `app_releases` (FR-SET-7): `platform text` ('android', 'ios'), `latest_version text`, `min_supported_version text`, `notes_en text`, `notes_hi text`, `released_at`. Readable by anyone (also before sign-in), written only by the team.

@@ -1,6 +1,6 @@
 // Item Detail (Designs/Item Detail; 06_DESIGN_DOC.md section 6.3). Photo, documents, service history
 // and Claim warranty arrive with their steps (3, P1 and 5); until then the hero shows the item's icon.
-import { formatDate, formatMoney } from '@sambhal/shared';
+import { coverageGroup, formatDate, formatMoney } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -11,10 +11,15 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, CoverageBars, IconButton, StatusChip, Text, useUi } from '@/ui';
 import { ArrowLeft, Ellipsis } from '@/ui/icons';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
+import { RenewalCard } from '@/features/renewals/RenewalCard';
+import { renewalsForItem } from '@/features/renewals/model';
+import { ReminderChips } from '@/reminders/ReminderChips';
+import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
+import { useReminderSettings } from '@/reminders/settings';
 import { coverageTitle, timeLeft } from './coverageText';
 import { ItemActionsSheet } from './ItemActionsSheet';
 import { ItemIcon } from './ItemIcon';
-import { type CoverageNow, getItem } from './model';
+import { type CoverageNow, getItem, setCoverageReminders } from './model';
 
 const barTone: Record<CoverageNow['status'], string> = {
   covered: 'bg-covered-dot',
@@ -115,6 +120,13 @@ export function ItemDetailScreen({ id }: { id: string }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
   const detail = useMemo(() => getItem(db, id, today), [id, today, version]);
   const [actions, setActions] = useState(false);
+  const [timing, setTiming] = useState(false);
+  const settings = useReminderSettings();
+  const renewals = useMemo(
+    () => renewalsForItem(db, id, today),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
+    [id, today, version],
+  );
 
   const back = (
     <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
@@ -219,13 +231,45 @@ export function ItemDetailScreen({ id }: { id: string }) {
           </Card>
         )}
 
+        {lead && lead.status !== 'expired' && !item.archived_at && item.status === 'active' ? (
+          <ReminderChips
+            title={t('itemDetail.reminders')}
+            offsets={lead.reminder_offsets ?? settings.offsets[coverageGroup(lead.kind)]}
+            onEdit={() => setTiming(true)}
+          />
+        ) : null}
+
         {coverages
           .filter((c) => c !== lead)
           .map((c) => (
             <OtherCoverage key={c.id} c={c} onPress={() => editCoverage(c.id)} />
           ))}
 
-        <DocumentsSection itemId={item.id} itemName={item.name} />
+        <DocumentsSection owner={{ kind: 'item', id: item.id, name: item.name }} />
+
+        {renewals.length ? (
+          <View className="gap-3">
+            <Text variant="headline" accessibilityRole="header" className="mt-2">
+              {t('itemDetail.renewalsTitle')}
+            </Text>
+            {renewals.map((r) => (
+              <RenewalCard
+                key={r.id}
+                r={r}
+                today={today}
+                onPress={() => router.push({ pathname: '/renewals/[id]', params: { id: r.id } })}
+              />
+            ))}
+          </View>
+        ) : null}
+        {item.category === 'vehicle' || renewals.length ? (
+          <Button
+            label={t('itemDetail.addRenewal')}
+            variant="tonal"
+            block
+            onPress={() => router.push({ pathname: '/renewals/new', params: { itemId: item.id } })}
+          />
+        ) : null}
 
         {lead ? (
           <Button
@@ -238,6 +282,21 @@ export function ItemDetailScreen({ id }: { id: string }) {
       </ScrollView>
 
       <ItemActionsSheet item={item} visible={actions} onClose={() => setActions(false)} />
+      {lead ? (
+        <ReminderTimingSheet
+          visible={timing}
+          onClose={() => setTiming(false)}
+          group={coverageGroup(lead.kind)}
+          value={lead.reminder_offsets ?? settings.offsets[coverageGroup(lead.kind)]}
+          subtitle={t(
+            lead.kind === 'return_window'
+              ? 'reminders.subtitleReturn'
+              : 'reminders.subtitleWarranty',
+            { name: item.name, date: formatDate(lead.ends_on, language) },
+          )}
+          onSave={(o, forAll) => setCoverageReminders(db, lead.id, forAll ? null : o)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

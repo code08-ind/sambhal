@@ -93,5 +93,16 @@ Images re-rendered or made on 13 Dec 2026 were rendered with headless Chromium f
 
 ## Still to handle in code
 
-1. Home's "Renewals due 2 this month" counts car insurance and PUC; Renewals also lists the RO purifier service on 16 Dec. Compute counts from real data and decide whether services count as renewals.
+1. Home's "Renewals due 2 this month" counts car insurance and PUC; Renewals also lists the RO purifier service on 16 Dec. Compute counts from real data and decide whether services count as renewals. **Decided 14 Dec 2026: they count** (the real count from the example data is 3; fix the Home mockup when next editing it).
 2. All Hindi copy needs a native-speaker review before release (see Progress.md).
+
+## To generate in Stitch (added 14 Dec 2026, for MVP step 6)
+
+The Stitch MCP can't create screens ("Precondition check failed"), so paste each prompt into the Stitch website (project Sambhal, design system "Calm Paper"), then make the " - Hindi" and " - Dark" versions. Claude checks and fixes them through the MCP and exports them here. Example data: today 5 Dec 2026, Amit, amit.k@gmail.com, app version 1.0.3, new version 1.1.0.
+
+1. **Settings - Feedback.** Mobile, light. Round white back button, centred title "Send feedback". Intro (grey): "Found a bug or have an idea? Tell us. We read every message." White card "What is it about?" with three choice pills: "Bug" (selected: black fill, white text, bug icon), "Something's not right" (alert-circle), "Idea" (lightbulb). Card with a multi-line filled input "Your message": "The Saved toast covers the tab bar on my phone after scanning a bill." and counter "76 / 4000". Row tile "Add a screenshot" (image-plus icon, chevron). Input "Reply email (optional)": amit.k@gmail.com. Grey info tile with smartphone icon: "We'll include: Sambhal 1.0.3 · Android 15 · Redmi Note 13 · English". Full-width black pill "Send feedback"; under it a green link "See what you've sent (2)". No tab bar.
+2. **Feedback sent.** Same header. Centre: green tick in a pale green circle, title "Thank you, Amit", text "We got your message. If you gave an email, we'll reply there." List card "What you've sent": "Bug · The Saved toast covers the tab bar… · 5 Dec 2026 · Sent" and "Idea · Show AMC visits on the Calendar · 28 Nov 2026 · Sent". Black pill "Done".
+3. **Settings - Update available.** The Settings screen (as designed) with, at the very top, a brand-gradient card (green #23854A to #0F6B3A, solid white text): download icon, "Update available", "Sambhal 1.1.0 · you have 1.0.3", white pill button "Update" with dark text. Settings rows below include a new row "Send feedback" (message-square icon, chevron) in the Help section.
+4. **Update sheet.** Bottom sheet over Settings: title "What's new in 1.1.0", bullets "Renewals list and reminders", "Faster scanning", "Fixes for Hindi dates"; small grey "About 12 MB · Wi-Fi recommended"; black pill "Update now", text button "Later".
+5. **Please update.** Full screen, no header: Sambhal logo, title "Please update Sambhal", text "This version (1.0.1) no longer works with your account's backup. Update to keep your bills safe." Black pill "Update now"; grey small "Your data on this phone is safe."
+6. **Update notification.** Like "Push notification": lock screen card "Sambhal · now", title "Sambhal 1.1.0 is ready", body "Renewals list, faster scanning and fixes. Tap to update." Actions "Update" (black) and "Later".

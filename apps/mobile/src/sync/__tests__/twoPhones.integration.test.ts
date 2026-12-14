@@ -2,7 +2,7 @@
 // through the real sync-push and sync-pull functions (docs/Progress.md, Phase 1 "Exit").
 import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { items, sync_issues } from '@/db/schema';
+import { items, renewals, sync_issues } from '@/db/schema';
 import { createHttpSyncApi } from '@/sync/api';
 import { createSyncEngine } from '@/sync/engine';
 import { deleteRow, saveRow } from '@/sync/local';
@@ -55,6 +55,7 @@ beforeAll(async () => {
 afterAll(async () => {
   if (!userId) return;
   const del = (p: string) => rest(p, { method: 'DELETE', key: serviceKey });
+  await del(`/rest/v1/renewals?vault_id=eq.${vaultId}`);
   await del(`/rest/v1/items?vault_id=eq.${vaultId}`);
   await del(`/rest/v1/entitlements?user_id=eq.${userId}`);
   await del(`/rest/v1/vault_members?user_id=eq.${userId}`);
@@ -139,5 +140,30 @@ describe('two phones, one user', () => {
     await a.engine.sync();
     await b.engine.sync();
     expect(itemOn(b, id)?.deleted_at).toBeTruthy();
+  });
+
+  it('a renewal marked as renewed on A, with its history and reminders, reaches B', async () => {
+    const rid = randomUUID();
+    saveRow(a.db, 'renewals', {
+      id: rid,
+      vault_id: vaultId,
+      kind: 'vehicle_insurance',
+      title: 'Car insurance',
+      due_on: '2027-12-16',
+      repeat_unit: 'year',
+      repeat_every: 1,
+      amount_paise: 1_520_000,
+      last_done_on: '2026-12-10',
+      reminder_offsets: [15, 3, 0],
+      history: [{ done_on: '2026-12-10', due_on: '2026-12-16', amount_paise: 1_520_000 }],
+    });
+    const pushed = await a.engine.sync();
+    expect(pushed.pushed).toBe(1);
+    await b.engine.sync();
+    expect(b.db.select().from(renewals).where(eq(renewals.id, rid)).get()).toMatchObject({
+      due_on: '2027-12-16',
+      reminder_offsets: [15, 3, 0],
+      history: [{ done_on: '2026-12-10', due_on: '2026-12-16', amount_paise: 1_520_000 }],
+    });
   });
 });
