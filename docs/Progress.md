@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: onboarding (MVP step 1) built except the Launch screen |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Step 2 next |
 
 ## Pending items to watch
 
@@ -256,8 +256,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Choose mode, What do you own, Allow notifications, with the 3-step header and Skip. Mode applies on Continue; owned types are saved on the profile (`reminder_defaults.owned_types`, 02_DB_DESIGN.md section 12.2); the notification prompt (`expo-notifications`, Android channel "Reminders") only shows after tapping Allow.
 - [x] Routing: a new account goes from Enter the code to onboarding; a returning account goes to Home and takes its mode, theme and owned types from the profile after the first sync (a language picked on Welcome is kept and saved). An onboarding left half-way resumes on the next start. Settings changes are saved to the profile too (`apps/mobile/src/prefs/profile.ts`).
 - [x] Tests: screen tests in English, Hindi and Simple Mode; profile push and pull against the device database; start routing.
-- [ ] Launch screen with its motion (Design Doc 6.0). Its soft 3D objects are the category illustrations still to be commissioned; build it with them, or with placeholders if they are late.
-- [ ] Continue with Google (waits for the Google Cloud and Supabase accounts).
+- [x] Launch screen with its motion (Design Doc 6.0), 14 Dec. Shown on a new install, before Welcome. The six household objects are the design's own vector drawings, ported to `react-native-svg` (`apps/mobile/src/features/launch/LaunchArt.tsx`); swap in the commissioned illustrations there when they arrive. Motion uses Reanimated: objects spring in from their corners (600 ms, 60 ms stagger), logo scales 0.6 → 1 with a 400 ms fade, tagline fades up 300 ms later, buttons slide up last; Reduce Motion fades only. Tested in English and Hindi.
+- [ ] Continue with Google: moved to later (14 Dec), done together with creating the accounts (Google Cloud, Supabase hosted).
 - [ ] Check on a real phone (needs a dev build); no emulator on the development Mac.
 
 Decide in step 4 (renewals): does a recurring service (for example the RO purifier) count in Home's "Renewals due" number? See `Designs/README.md`, "Still to handle in code".
@@ -340,7 +340,7 @@ Decide in step 4 (renewals): does a recurring service (for example the RO purifi
 
 ## Next steps
 
-1. **Resume here:** MVP step 1 (onboarding) is built except the Launch screen and Google sign-in (see "Step 1 status" under Phase 2). Next is MVP step 2: Items and coverages (Items list, filters, Item Detail, Edit item, Manual entry, coverages, item actions), which also brings the list rows, bottom sheet and toasts left over from the Phase 1 UI kit. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** MVP step 1 (Launch and onboarding) is done; Google sign-in moves to when the accounts are created (see "Step 1 status" under Phase 2). Next is MVP step 2: Items and coverages (Items list, filters, Item Detail, Edit item, Manual entry, coverages, item actions), which also brings the list rows, bottom sheet and toasts left over from the Phase 1 UI kit. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

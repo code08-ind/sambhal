@@ -18,5 +18,12 @@ jest.mock(
   () => require('react-native-safe-area-context/jest/mock').default,
 );
 
+// Reanimated runs animations on a native thread; tests use a small stand-in
+jest.mock(
+  'react-native-reanimated',
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factories can't use import
+  () => require('./src/test/reanimatedStub'),
+);
+
 // eslint-disable-next-line import/first -- the mock must be registered before i18n loads the store
 import '@/lib/i18n';

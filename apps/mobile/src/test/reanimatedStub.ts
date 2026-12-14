@@ -1,0 +1,28 @@
+// A small stand-in for react-native-reanimated in Jest. Reanimated's own mock starts its native
+// runtime, which fails under Jest with Reanimated 4 and Worklets. Covers only what the app uses;
+// add to it as screens use more. Animations finish at once.
+import { useRef } from 'react';
+import { View } from 'react-native';
+
+const interpolate = (value: number, input: number[], output: number[]) => {
+  const [i0 = 0, i1 = 1] = input;
+  const [o0 = 0, o1 = 1] = output;
+  const t = Math.min(1, Math.max(0, (value - i0) / (i1 - i0)));
+  return o0 + t * (o1 - o0);
+};
+
+const stub = {
+  __esModule: true,
+  default: { View },
+  Easing: { out: () => (t: number) => t, cubic: (t: number) => t },
+  Extrapolation: { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' },
+  interpolate,
+  useSharedValue: <T>(initial: T) => useRef({ value: initial }).current,
+  useAnimatedStyle: <T>(build: () => T) => build(),
+  useReducedMotion: () => false,
+  withDelay: <T>(_ms: number, animation: T) => animation,
+  withSpring: <T>(to: T) => to,
+  withTiming: <T>(to: T) => to,
+};
+
+export = stub;

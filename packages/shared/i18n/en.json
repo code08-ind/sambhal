@@ -21,6 +21,16 @@
     "family": "Family",
     "add": "Add new bill or warranty"
   },
+  "launch": {
+    "motto": "सब संभाल के रखें।",
+    "tagline": "Every bill, warranty and renewal - safely kept.",
+    "getStarted": "Get started",
+    "haveAccount": "Already a member?",
+    "logIn": "Log in",
+    "chipCovered": "Covered",
+    "chipDays": "723 days",
+    "chipRenews": "Renews 16 Dec"
+  },
   "welcome": {
     "title": "Every bill, warranty and renewal. Safely kept.",
     "body": "Add a bill in seconds. We remind you before anything expires.",
