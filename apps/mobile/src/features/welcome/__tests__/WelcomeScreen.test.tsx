@@ -20,6 +20,12 @@ describe('WelcomeScreen', () => {
       'Every bill, warranty and renewal. Safely kept.',
     );
     expect(screen.getByText('723 days left')).toBeOnTheScreen();
+    expect(
+      screen.getByRole('image', {
+        name: 'A fridge, a washing machine and a phone. Warranty: 723 days left.',
+      }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Share with family')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Get started' })).toBeOnTheScreen();
   });
 

@@ -698,3 +698,7 @@ Tests: `supabase/tests` (pgTAP) checks each vault table as owner, member, viewer
 
 Seed: `warranty_defaults` starts with a 12-month default for appliances, electronics, gadgets and furniture. Brand and part rows are added once checked against real warranty cards.
 
+### 12.2 Phase 2 additions (14 December 2026)
+
+No schema change. `profiles.reminder_defaults` now also holds `owned_types`: the tiles picked on What do you own (FR-AUTH-4), as keys from `packages/shared/src/ownedTypes.ts` (`fridge`, `ac`, `washing_machine`, `tv`, `phone`, `laptop`, `car`, `bike`, `water_purifier`, `inverter`, `health_insurance`, `other`). Readers ignore unknown keys. MVP steps 2 and 4 use them to suggest items and renewal reminders (each key maps to an item category and renewal kinds in that file).
+

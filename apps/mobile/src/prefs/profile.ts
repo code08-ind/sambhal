@@ -1,0 +1,66 @@
+// Keeps the phone's display choices and the account's profile in step (FR-AUTH-2, FR-AUTH-3, FR-SET-3).
+//
+// The profile reaches the phone with the first sync after sign-in, so a change can't always be
+// written straight away. Instead a flag is left in prefs and handled after each sync, once the
+// profile row is on the phone:
+// - 'push': this phone's choices win (after onboarding, or a change in Settings).
+// - 'pull': the account's choices win (after logging in on this phone), so a parent who uses
+//   Simple Mode gets it back on a new phone. The language picked on Welcome is kept and saved.
+import { eq } from 'drizzle-orm';
+import { readOwnedTypes } from '@sambhal/shared';
+import { profiles } from '@/db/schema';
+import type { Db } from '@/db/types';
+import { setLanguage } from '@/lib/i18n';
+import { saveRow } from '@/sync/local';
+import { type ThemeChoice, usePrefs } from './store';
+
+type ProfileTheme = (typeof profiles.$inferSelect)['theme'];
+
+const toProfileTheme = (t: ThemeChoice): ProfileTheme =>
+  t === 'highContrast' ? 'high_contrast' : t;
+const fromProfileTheme = (t: ProfileTheme): ThemeChoice =>
+  t === 'high_contrast' ? 'highContrast' : t;
+
+/** Asks for this phone's choices to be saved to the profile at the next chance */
+export function requestProfilePush(): void {
+  usePrefs.getState().setProfileSync('push');
+}
+
+/**
+ * Runs a pending push or pull if the profile is on the phone. Returns 'pushed' when a change was
+ * queued for sync, 'done' when nothing more is needed, and 'waiting' when the profile hasn't
+ * arrived yet (the flag stays for the next sync).
+ */
+export function applyProfileSync(db: Db, userId: string): 'pushed' | 'done' | 'waiting' {
+  const prefs = usePrefs.getState();
+  if (!prefs.profileSync) return 'done';
+  const row = db.select().from(profiles).where(eq(profiles.id, userId)).get();
+  if (!row || row.server_seq === 0) return 'waiting';
+
+  if (prefs.profileSync === 'pull') {
+    prefs.setUiMode(row.ui_mode);
+    prefs.setTheme(fromProfileTheme(row.theme));
+    prefs.setOwnedTypes(readOwnedTypes(row.reminder_defaults.owned_types));
+    if (!prefs.language) setLanguage(row.language);
+  }
+
+  // After a pull only the language can differ (when it was picked on this phone)
+  const now = usePrefs.getState();
+  const wanted = {
+    ui_mode: now.uiMode,
+    theme: toProfileTheme(now.theme),
+    language: now.language ?? row.language,
+    reminder_defaults: { ...row.reminder_defaults, owned_types: now.ownedTypes },
+  };
+  const changed =
+    wanted.ui_mode !== row.ui_mode ||
+    wanted.theme !== row.theme ||
+    wanted.language !== row.language ||
+    JSON.stringify(readOwnedTypes(row.reminder_defaults.owned_types)) !==
+      JSON.stringify(now.ownedTypes);
+
+  now.setProfileSync(null);
+  if (!changed) return 'done';
+  saveRow(db, 'profiles', { id: userId, ...wanted });
+  return 'pushed';
+}

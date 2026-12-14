@@ -1,10 +1,17 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { usePrefs } from '@/prefs/store';
 import { EmailEntryScreen } from '../EmailEntryScreen';
 import { RESEND_AFTER_S, VerifyScreen } from '../VerifyScreen';
 
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  router: {
+    push: jest.fn(),
+    replace: jest.fn(),
+    back: jest.fn(),
+    canDismiss: () => false,
+    dismissAll: jest.fn(),
+  },
 }));
 
 const mockSignInWithOtp = jest.fn();
@@ -64,7 +71,7 @@ describe('Create account / Log in', () => {
 });
 
 describe('Enter the code', () => {
-  it('verifies as soon as six digits are in, then opens Home', async () => {
+  it('verifies as soon as six digits are in, then sets up the new account', async () => {
     await render(<VerifyScreen email="amit.k@gmail.com" mode="signUp" />);
     expect(screen.getByText('We sent a 6-digit code to amit.k@gmail.com')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('6-digit verification code'), '48 21-36');
@@ -73,7 +80,15 @@ describe('Enter the code', () => {
       token: '482136',
       type: 'email',
     });
+    expect(router.replace).toHaveBeenCalledWith('/onboarding/mode');
+    expect(usePrefs.getState().setupDone).toBe(false);
+  });
+
+  it('after Log in, opens Home and takes display choices from the account', async () => {
+    await render(<VerifyScreen email="amit.k@gmail.com" mode="logIn" />);
+    await fireEvent.changeText(screen.getByLabelText('6-digit verification code'), '482136');
     expect(router.replace).toHaveBeenCalledWith('/home');
+    expect(usePrefs.getState()).toMatchObject({ setupDone: true, profileSync: 'pull' });
   });
 
   it('says when a code is wrong and clears it', async () => {

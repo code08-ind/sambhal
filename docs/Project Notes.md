@@ -88,3 +88,10 @@ Today is **5 Dec 2026**.
 - Local development: Sambhal's local Supabase uses ports 563xx so it can run beside other local Supabase projects. With three stacks running, Docker Desktop (8 GB) stopped once; give Docker more memory or stop stacks you aren't using.
 - Sign-in, 13 Dec: the Enter the code screen uses the phone's own number keyboard under six digit boxes instead of the drawn keypad in the design, so iOS can fill the code from Mail and screen readers work normally. Google and Apple buttons are hidden until those sign-ins are set up. The error messages on the sign-in screens and the sign-out warning about changes not yet backed up were written in development (not in the designs): include them in the Hindi review.
 
+## 14 Dec 2026: Phase 2, MVP step 1 (onboarding)
+
+- Hindi written in development (not in the designs), for the native-speaker review: "{{total}} में से चरण {{step}}" (spoken step count), "{{count}} चुना गया" (one selected; the design only has "5 चुने गए"), the spoken descriptions of the two illustrations ("फ़्रिज, वॉशिंग मशीन और फ़ोन। वारंटी: 723 दिन बाकी।", "घंटी और हरे सही के निशान वाला कैलेंडर"), and the Android notification channel name "रिमाइंडर".
+- Welcome: the three page dots under the benefits are left out. The design has no second or third page, and dots that don't page would mislead screen readers.
+- The Welcome and Allow notifications illustrations are the Stitch images, shrunk to 1032 px JPEGs (66 KB and 52 KB) in `apps/mobile/assets/onboarding`. Replace them when the commissioned illustrations arrive.
+- Skip on each onboarding step skips that step only (keeps the current mode, saves no picks); Skip and Not now on the last step both finish without the system prompt.
+

@@ -30,7 +30,7 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
   },
-  plugins: ['expo-router', 'expo-localization', 'expo-font'],
+  plugins: ['expo-router', 'expo-localization', 'expo-font', 'expo-notifications'],
   experiments: {
     typedRoutes: true,
   },

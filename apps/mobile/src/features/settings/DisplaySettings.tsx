@@ -3,6 +3,7 @@ import { ChevronLeft } from '@/ui/icons';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { setLanguage } from '@/lib/i18n';
+import { requestProfilePush } from '@/prefs/profile';
 import { type ThemeChoice, type UiMode, usePrefs } from '@/prefs/store';
 import { useSession } from '@/auth/session';
 import { IconButton, ScreenHeader, SegmentedControl, Text, useUi } from '@/ui';
@@ -16,6 +17,13 @@ export function DisplaySettings() {
   const { t, language } = useUi();
   const { theme, uiMode, setTheme, setUiMode } = usePrefs();
   const signedIn = useSession((s) => s.session !== null);
+  // Signed in: also save to the profile, so the choice follows the account to other phones
+  const andSave =
+    <T,>(change: (value: T) => void) =>
+    (value: T) => {
+      change(value);
+      if (signedIn) requestProfilePush();
+    };
 
   return (
     <SafeAreaView className="flex-1">
@@ -31,7 +39,7 @@ export function DisplaySettings() {
             <SegmentedControl
               label={t('settings.language')}
               value={language}
-              onChange={setLanguage}
+              onChange={andSave(setLanguage)}
               options={[
                 { value: 'en', label: 'English' },
                 { value: 'hi', label: 'हिंदी' },
@@ -44,7 +52,7 @@ export function DisplaySettings() {
             <SegmentedControl<UiMode>
               label={t('settings.mode')}
               value={uiMode}
-              onChange={setUiMode}
+              onChange={andSave(setUiMode)}
               options={[
                 { value: 'standard', label: t('settings.modeStandard') },
                 { value: 'simple', label: t('settings.modeSimple') },
@@ -57,7 +65,7 @@ export function DisplaySettings() {
             <SegmentedControl<ThemeChoice>
               label={t('settings.theme')}
               value={theme}
-              onChange={setTheme}
+              onChange={andSave(setTheme)}
               options={[
                 { value: 'system', label: t('settings.themeSystem') },
                 { value: 'light', label: t('settings.themeLight') },

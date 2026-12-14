@@ -1,9 +1,12 @@
 import { Redirect } from 'expo-router';
 import { useSession } from '@/auth/session';
+import { usePrefs } from '@/prefs/store';
 
-/** Start: Home when signed in, otherwise Welcome */
+/** Start: Welcome when signed out; onboarding if a new account left it half-way; otherwise Home */
 export default function Start() {
   const { session, ready } = useSession();
+  const setupDone = usePrefs((s) => s.setupDone);
   if (!ready) return null; // reading the saved session takes a moment
-  return <Redirect href={session ? '/home' : '/welcome'} />;
+  if (!session) return <Redirect href="/welcome" />;
+  return <Redirect href={setupDone ? '/home' : '/onboarding/mode'} />;
 }

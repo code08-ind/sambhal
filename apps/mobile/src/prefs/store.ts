@@ -3,11 +3,14 @@
 import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { OwnedType } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import type { ThemeName } from '@sambhal/tokens';
 
 export type ThemeChoice = 'system' | ThemeName;
 export type UiMode = 'standard' | 'simple';
+/** What to do with the account's profile after the next sync (see prefs/profile.ts) */
+export type ProfileSync = 'push' | 'pull' | null;
 
 interface Prefs {
   theme: ThemeChoice;
@@ -16,10 +19,23 @@ interface Prefs {
   uiMode: UiMode;
   /** Set once the user leaves the Welcome screen */
   onboarded: boolean;
+  /** Set when the signed-in account has finished (or skipped) Choose mode to Allow notifications */
+  setupDone: boolean;
+  /** Picked on What do you own (FR-AUTH-4); also saved on the profile */
+  ownedTypes: OwnedType[];
+  /** The notification permission has been asked for once (FR-AUTH-5) */
+  notificationsAsked: boolean;
+  profileSync: ProfileSync;
   setTheme: (theme: ThemeChoice) => void;
   setLanguage: (language: Language) => void;
   setUiMode: (mode: UiMode) => void;
   setOnboarded: () => void;
+  setSetupDone: (done: boolean) => void;
+  setOwnedTypes: (types: OwnedType[]) => void;
+  setNotificationsAsked: () => void;
+  setProfileSync: (next: ProfileSync) => void;
+  /** On sign-out: forget what belongs to the account, keep the phone's display choices */
+  resetAccount: () => void;
 }
 
 export const usePrefs = create<Prefs>()(
@@ -29,10 +45,19 @@ export const usePrefs = create<Prefs>()(
       language: null,
       uiMode: 'standard',
       onboarded: false,
+      setupDone: false,
+      ownedTypes: [],
+      notificationsAsked: false,
+      profileSync: null,
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
       setUiMode: (uiMode) => set({ uiMode }),
       setOnboarded: () => set({ onboarded: true }),
+      setSetupDone: (setupDone) => set({ setupDone }),
+      setOwnedTypes: (ownedTypes) => set({ ownedTypes }),
+      setNotificationsAsked: () => set({ notificationsAsked: true }),
+      setProfileSync: (profileSync) => set({ profileSync }),
+      resetAccount: () => set({ setupDone: false, ownedTypes: [], profileSync: null }),
     }),
     {
       name: 'sambhal-prefs',

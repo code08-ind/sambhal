@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Last updated | 13 December 2026 |
+| Last updated | 14 December 2026 |
 | Design source | Google Stitch project: https://stitch.google.com/projects/15366964742358407206 |
 | Related docs | 01_PRD.md, 05_TECH_STACK.md, 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md (v1.2), Project Notes.md |
 
@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phase 0 code set up on 13 Dec 2026 (monorepo, tokens, i18n, Expo app, web shell, CI). Accounts and the first EAS build are left for later; Phase 1 next |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: onboarding (MVP step 1) built except the Launch screen |
 
 ## Pending items to watch
 
@@ -251,6 +251,15 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 | 5 | Claim Mode (steps 1–2, kit PDF, call/WhatsApp/email/share, tracking, expired case); Home, Calendar, Search (offline, FTS5) | FR-CLM-1 to 5; FR-ORG-1 to 3 |
 | 6 | Settings: theme, Simple Mode screens (Help without a helper), app lock (Settings - App lock), consents, export PDF/CSV, delete account; Home - Empty, Offline, Family - No vault ("Coming soon"), Free limit reached states; polish and bug fixing | FR-AUTH-6; FR-SET-1 to 4; FR-SHR-1 |
 
+**Step 1 status (14 Dec 2026):**
+- [x] Welcome in full (illustration card, days-left pill with Coverage Bars, icon rows, EN / हिं).
+- [x] Choose mode, What do you own, Allow notifications, with the 3-step header and Skip. Mode applies on Continue; owned types are saved on the profile (`reminder_defaults.owned_types`, 02_DB_DESIGN.md section 12.2); the notification prompt (`expo-notifications`, Android channel "Reminders") only shows after tapping Allow.
+- [x] Routing: a new account goes from Enter the code to onboarding; a returning account goes to Home and takes its mode, theme and owned types from the profile after the first sync (a language picked on Welcome is kept and saved). An onboarding left half-way resumes on the next start. Settings changes are saved to the profile too (`apps/mobile/src/prefs/profile.ts`).
+- [x] Tests: screen tests in English, Hindi and Simple Mode; profile push and pull against the device database; start routing.
+- [ ] Launch screen with its motion (Design Doc 6.0). Its soft 3D objects are the category illustrations still to be commissioned; build it with them, or with placeholders if they are late.
+- [ ] Continue with Google (waits for the Google Cloud and Supabase accounts).
+- [ ] Check on a real phone (needs a dev build); no emulator on the development Mac.
+
 Decide in step 4 (renewals): does a recurring service (for example the RO purifier) count in Home's "Renewals due" number? See `Designs/README.md`, "Still to handle in code".
 
 **Test**
@@ -331,7 +340,7 @@ Decide in step 4 (renewals): does a recurring service (for example the RO purifi
 
 ## Next steps
 
-1. **Resume here:** Phase 1 is done except the parts that need accounts (Google sign-in, R2 files, Sentry, deploys, the email sender). Next is Phase 2, MVP step 1: the full Welcome, Choose mode, What do you own, Allow notifications. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** MVP step 1 (onboarding) is built except the Launch screen and Google sign-in (see "Step 1 status" under Phase 2). Next is MVP step 2: Items and coverages (Items list, filters, Item Detail, Edit item, Manual entry, coverages, item actions), which also brings the list rows, bottom sheet and toasts left over from the Phase 1 UI kit. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

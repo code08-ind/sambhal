@@ -5,7 +5,9 @@ import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type AuthErrorKey, requestCode, verifyCode } from '@/auth/emailCode';
+import { resetTo } from '@/lib/nav';
 import { supabase } from '@/lib/supabase';
+import { usePrefs } from '@/prefs/store';
 import { Button, IconButton, Text, useUi } from '@/ui';
 import { ChevronLeft } from '@/ui/icons';
 import type { EmailMode } from './EmailEntryScreen';
@@ -41,7 +43,17 @@ export function VerifyScreen({ email, mode }: { email: string; mode: EmailMode }
       setCode('');
       return;
     }
-    router.replace('/home'); // the signed-in part of the app takes over from here
+    const prefs = usePrefs.getState();
+    if (mode === 'signUp') {
+      // New account: set it up (Choose mode, What do you own, Allow notifications)
+      prefs.setSetupDone(false);
+      resetTo('/onboarding/mode');
+    } else {
+      // Returning: take mode and theme from the account once its profile has synced
+      prefs.setSetupDone(true);
+      prefs.setProfileSync('pull');
+      resetTo('/home');
+    }
   }
 
   async function resend() {

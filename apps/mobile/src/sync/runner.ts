@@ -10,6 +10,7 @@ import { db } from '@/db/client';
 import i18n from '@/lib/i18n';
 import { config, functionsUrl } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
+import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
 import { createSyncEngine, type SyncEngine } from './engine';
 import { newId } from './ids';
@@ -60,10 +61,13 @@ function getEngine(): SyncEngine {
 
 /** Runs one sync now (also used after a local change, to back it up quickly) */
 export async function syncNow(): Promise<void> {
-  if (!useSession.getState().session || useSyncStatus.getState().upgradeRequired) return;
+  const session = useSession.getState().session;
+  if (!session || useSyncStatus.getState().upgradeRequired) return;
   useSyncStatus.setState({ running: true });
   try {
     await getEngine().sync();
+    // The profile may have just arrived: save or adopt display choices, and back them up at once
+    if (applyProfileSync(db, session.user.id) === 'pushed') await getEngine().sync();
     useSyncStatus.setState({
       running: false,
       lastSyncedAt: new Date().toISOString(),
