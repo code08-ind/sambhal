@@ -713,5 +713,10 @@ Seed: `warranty_defaults` starts with a 12-month default for appliances, electro
 ### 12.3 Planned for MVP step 6 (added 14 December 2026)
 
 - `feedback` (FR-SET-6): `id uuid`, `user_id uuid` (references profiles), `kind text` ('bug', 'issue', 'idea'), `message text` (1 to 4000 characters), `reply_email text` (optional), `app_version text`, `platform text`, `os_version text`, `device_model text`, `language text`, `screenshot_key text` (optional, once file storage exists), `created_at`. RLS: a signed-in user can insert rows with their own `user_id` and read their own; nobody can update or delete from the app. Not synced; the phone keeps a queue and sends when online.
+- Planned for the closed beta (FR-CAP-10, added 14 Dec 2026): `capture_source` gets `'whatsapp'` (server enum and the phone's `source` lists). New server-only tables, no client policies:
+  - `whatsapp_links`: `user_id uuid primary key` (references profiles, cascade), `phone_e164 text unique`, `target_vault uuid`, `linked_at`, `enabled boolean default true`.
+  - `whatsapp_link_codes`: `code text primary key` (6 characters, no look-alike letters), `user_id`, `expires_at` (15 minutes).
+  - `whatsapp_messages`: `id uuid`, `user_id` (nullable for unknown numbers; those rows keep only a hash of the number), `wamid text unique`, `kind text` ('image', 'document', 'text', 'other'), `received_at`, `state` (same values as `inbound_emails.state`), `reject_reason`, `draft_item_id`. Kept 30 days like inbound emails.
+  - Media goes to R2 at `v/{vault_id}/d/{document_id}.{ext}` once it becomes a document; nothing raw is kept for WhatsApp. `usage_counters` metric `inbound` covers email and WhatsApp together.
 - `app_releases` (FR-SET-7): `platform text` ('android', 'ios'), `latest_version text`, `min_supported_version text`, `notes_en text`, `notes_hi text`, `released_at`. Readable by anyone (also before sign-in), written only by the team.
 - Built 14 Dec 2026: `20261214120000_settings.sql` adds `feedback`, `app_releases` and the `consents` insert policy as planned above (pgTAP: `supabase/tests/settings.test.sql`).

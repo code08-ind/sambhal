@@ -88,6 +88,7 @@ flowchart LR
 | pg_cron | Triggers scheduled functions | No |
 | Cloudflare R2 | Files, OCR text, claim kits, exports, backups | Yes |
 | Email Worker | Receives forwarded bills, stores raw email and attachments, calls the inbound webhook | No |
+| WhatsApp Cloud API (Meta) | Sambhal's WhatsApp number; delivers users' messages to `webhook-whatsapp` and sends the replies | No |
 | Next.js site | Home page, legal pages, web dashboard | No |
 | RevenueCat | Store purchases and subscription state | Yes (mirrored to `entitlements`) |
 | Expo push | Delivers push notifications to FCM and APNs | No |
@@ -135,6 +136,13 @@ If the phone is offline, the item and reminders are saved locally at once. The f
 3. The Worker parses it with `postal-mime`, stores the raw email and attachments in R2, and calls `/webhook-inbound` with an HMAC signature.
 4. The function checks the sender against the user's verified addresses, consent and quota, then creates a **draft** item (`source = 'email'`) with its documents.
 5. Push: "New bill from Croma: LG washing machine. Review?" The draft syncs to the phone; the user confirms in one tap.
+
+### 3.2a Bill sent on WhatsApp (FR-CAP-10)
+
+1. Once: Add sheet → "Connect WhatsApp" → the app gets a one-time code from `/whatsapp-link` and opens WhatsApp with "LINK K7X2Q9" typed to Sambhal's number; the user taps Send and the number is linked.
+2. Later the user sends or forwards a bill photo, PDF or order message to that chat.
+3. Meta calls `/webhook-whatsapp`; the function checks the signature, the linked number, consent and quota, downloads the media from the Graph API and stores it in R2.
+4. It creates a **draft** item (`source = 'whatsapp'`) with its documents, replies in the chat, and sends the push "New bill from WhatsApp. Review?". The draft syncs to the phone like a forwarded email.
 
 ### 3.3 Reminders
 
@@ -280,6 +288,7 @@ The Supabase free plan allows 2 active projects, which covers staging and produc
 | File storage | Cloudflare R2 | Supabase Free has 1 GB of files; R2 charges no egress |
 | Web hosting | Cloudflare Workers | Vercel's free plan forbids commercial use |
 | Email bills | Forwarding address | Gmail API access needs a yearly third-party security assessment |
+| WhatsApp bills | Users message Sambhal's own WhatsApp Business number (Cloud API) | WhatsApp is where most Indian bills and order messages already arrive; user-started chats cost little or nothing; no access to the user's chats is needed |
 | Sync | Custom (`server_seq` cursor + outbox) | Simple, free, fits the data model; PowerSync can replace it later |
 | Purchases | App only, through RevenueCat | One payment path to build and test |
 | Publisher | Individual account | No company for now; adds Google Play's 12-tester, 14-day test |

@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | **PostgREST** (supabase-js) | Web dashboard; app for simple reads | Direct table reads and writes, always under row-level security |
 | **Edge Functions** (`/functions/v1/*`) | App, web, workers | Anything that needs server logic: sync, signed URLs, AI, invites, billing, export, deletion |
-| **Webhooks in** | RevenueCat, Cloudflare Email Worker | Subscription changes, forwarded bills |
+| **Webhooks in** | RevenueCat, Cloudflare Email Worker, WhatsApp Cloud API | Subscription changes, forwarded bills |
 | **Scheduled functions** | Supabase cron (`pg_cron` + `pg_net`) | Daily reminders, purge, usage resets |
 
 The phone app writes through **sync** (section 4), never row by row, so offline edits and online edits follow one path.
@@ -338,6 +338,7 @@ Every membership change writes to `audit_log` and bumps `server_seq` so other me
   "usage": { "ai_extract": 12, "inbound": 4, "storage_bytes": 183500800 },
   "consents": { "ai_processing": true, "email_ingest": true, "analytics": false },
   "inbound_address": "amit.k7x2@sambhal.yourdomain.com",
+  "whatsapp": { "linked_number": "+91 98•••••210", "sambhal_number": "+91 80 0000 0000" },
   "min_app_version": "1.0.0"
 }
 ```
@@ -370,13 +371,26 @@ Signed with HMAC-SHA256 over the body using a shared secret (`X-Sambhal-Signatur
 
 Server steps: look up the address; reject if disabled, the sender isn't one of the user's verified addresses, consent is missing, or the monthly quota is used; create a draft item with its documents; send a push "New bill from Croma. Review?".
 
+### 10.3 `GET` and `POST /webhook-whatsapp` (from Meta's WhatsApp Cloud API; FR-CAP-10)
+
+- `GET`: Meta's subscription check (`hub.mode`, `hub.verify_token`, `hub.challenge`); answers the challenge when the token matches.
+- `POST`: checked with `X-Hub-Signature-256` (HMAC-SHA256 of the raw body with the Meta app secret, compared in constant time). Answers 200 quickly and does the work in the background; Meta retries otherwise. Message IDs (`wamid`) are stored to ignore repeats.
+- A message whose text is `LINK <code>` links the sender's number to the account that made the code (`POST /whatsapp-link` below), then replies "Linked. Send or forward any bill here."
+- From a linked number with consent and quota left: an image or document is downloaded through the Graph API media URL, stored in R2, and becomes a **draft** item (`source = 'whatsapp'`) with its document; a text message alone (an order confirmation) becomes a draft with the text as a note. Several files sent within 2 minutes join one draft. Reply in the chat ("Got it: Croma bill. Review it in Sambhal") and push "New bill from WhatsApp. Review?".
+- Not linked, consent off, quota used, or an unsupported type (voice, video, sticker): a short reply saying why and what to do; nothing is stored.
+
+### 10.4 `POST /whatsapp-link` and `DELETE /whatsapp-link` (app, signed in)
+
+- `POST` returns `{ "code": "K7X2Q9", "expires_at": "...", "open_url": "https://wa.me/918000000000?text=LINK%20K7X2Q9" }`; the code lasts 15 minutes. The app opens `open_url`; the user taps Send.
+- `DELETE` unlinks the number. One number per account and one account per number; linking a number already used elsewhere asks the other account to unlink first.
+
 ## 11. Scheduled jobs
 
 | Job | Schedule (IST) | Work |
 | --- | --- | --- |
 | `cron-reminders` | Every 15 minutes | Send due `reminders` rows by push, respecting quiet hours; mark sent or failed (3 attempts) |
 | `cron-plan-reminders` | Daily 02:30 | Create server reminder rows for the next 14 days from coverages and renewals |
-| `cron-purge` | Daily 03:30 | Purge soft-deleted rows over 30 days old and their R2 files; delete old reminders and inbound emails |
+| `cron-purge` | Daily 03:30 | Purge soft-deleted rows over 30 days old and their R2 files; delete old reminders, inbound emails and WhatsApp messages |
 | `cron-usage-reset` | 1st of month 00:05 | Start new monthly usage counters |
 | `cron-health` | Hourly | Check database size, MAU and egress against upgrade triggers; alert by email |
 

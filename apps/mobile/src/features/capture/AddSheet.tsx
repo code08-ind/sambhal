@@ -1,5 +1,5 @@
 // Add Sheet (Designs/Add Sheet; Design Doc 6.4): Scan bill, Upload, Type it in. Voice (Plus, v1)
-// and Forward bills by email (beta, needs the domain on Cloudflare) come later.
+// and Forward bills by email and WhatsApp (beta, FR-CAP-6 and FR-CAP-10) come later.
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';

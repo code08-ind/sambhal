@@ -19,7 +19,7 @@ Sambhal keeps every bill, warranty and household renewal in one place for Indian
 The market already has many warranty trackers, so Sambhal competes on five things:
 
 1. **Weekly use, not yearly.** Return windows, servicing, insurance, PUC and subscriptions, not only warranties.
-2. **Almost no effort to add a bill.** Scan, share from any app, forward an email, or type it in.
+2. **Almost no effort to add a bill.** Scan, share from any app, forward an email or a WhatsApp message, or type it in.
 3. **The best claim experience.** Claim Mode builds the full claim kit when something breaks.
 4. **Built for Indian families.** A shared family vault, English and Hindi, and Simple Mode for older users.
 5. **Privacy as a feature.** Encrypted storage, no ads, no data selling, and AI only with consent.
@@ -97,7 +97,7 @@ Design rule: if Sunita can add a bill and find it again without help, the app is
 | `items.cloud_limit` | 100 items | Unlimited | Unlimited |
 | `storage.bytes` | Within 100 items | 5 GB | 20 GB shared |
 | `renewals.limit` | 10 | Unlimited | Unlimited |
-| `inbound.monthly` (forwarded bills) | 10 | Unlimited | Unlimited |
+| `inbound.monthly` (forwarded bills, email and WhatsApp together) | 10 | Unlimited | Unlimited |
 | `ai.extract.monthly` | 5 | Unlimited, fair use (300) | Unlimited, fair use (300 per member) |
 | `ai.qa` ("Is this covered?") | No | Yes | Yes |
 | `ai.complaint_draft` | No | Yes | Yes |
@@ -113,7 +113,7 @@ Fair-use numbers are starting values, set in server configuration so they can ch
 | Release | Timing (estimate) | Scope |
 | --- | --- | --- |
 | MVP | Weeks 1 to 8 | Capture, items, coverages, return windows, renewals, local reminders, Claim Mode, search, export, app lock, offline sync, Simple Mode, English and Hindi, free tier only |
-| Closed beta | Weeks 9 to 12 | Android testers (at least 12 opted in for 14 days in a row, as Google Play requires for new personal accounts), email forwarding, family vault, AI extraction behind a feature flag, Next.js home page |
+| Closed beta | Weeks 9 to 12 | Android testers (at least 12 opted in for 14 days in a row, as Google Play requires for new personal accounts), email forwarding, WhatsApp forwarding, family vault, AI extraction behind a feature flag, Next.js home page |
 | v1 public launch | Months 4 to 6 | Play Store then App Store, Plus and Family plans, voice add, web dashboard (view, add, download) |
 | v2 | Months 7 to 12 | AI coverage questions and complaint drafting, monthly email digest, WhatsApp reminders (paid), service centre directory, optional end-to-end encrypted items |
 
@@ -148,11 +148,13 @@ Acceptance: a new user goes from install to their first saved item in under 60 s
 | FR-CAP-7 | AI extraction: product, brand, model, serial, purchase date, price, GST, line items, printed warranty terms | P1 |
 | FR-CAP-8 | Add by voice in English and Hindi | P1 |
 | FR-CAP-9 | Duplicate detection by file hash, and by store, date and amount | P1 |
+| FR-CAP-10 | Forward bills on WhatsApp: the user links their WhatsApp number once, then sends or forwards a bill photo, PDF or order message to Sambhal's WhatsApp number; each becomes a draft to review, like a forwarded email. Sambhal replies in the chat ("Got it: Croma bill. Review it in Sambhal") | P1 |
 
 Acceptance:
 - Scanned documents are stored as PDFs of about 200 to 400 KB per page.
 - Fields the reader is unsure of are highlighted for review.
 - No bill is saved without the user confirming it, except a manual entry.
+- WhatsApp forwarding (FR-CAP-10, added 14 Dec 2026 at the user's request): linking is one tap ("Connect WhatsApp" opens a chat with Sambhal's number with a one-time code filled in; sending it links that number). Messages from numbers not linked to an account get a reply explaining how to link, and nothing is stored. Only photos, PDFs and text are read; voice notes, videos and stickers get a polite "Send a photo or PDF of the bill". Bills count towards `inbound.monthly`. Turning off the forwarding consent, or Unlink, stops it at once. Sambhal never messages first; it only replies within WhatsApp's 24-hour window (no template cost).
 - Duplicates (FR-CAP-9): the exact same file is never stored twice in a vault; a bill whose store, date and amount match a saved one shows a warning but can be saved anyway.
 
 ### 8.3 Items and coverages
@@ -244,7 +246,7 @@ Acceptance: every reminder opens the exact item or renewal it refers to.
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| FR-SET-1 | Separate opt-in consents for AI processing, email ingestion and analytics, each revocable | P0 |
+| FR-SET-1 | Separate opt-in consents for AI processing, bill forwarding (email and WhatsApp) and analytics, each revocable | P0 |
 | FR-SET-2 | Delete account in the app and on the web; data erased within 30 days, backups within 35 days | P0 |
 | FR-SET-3 | Light, dark and high-contrast themes; follow the system by default | P0 |
 | FR-SET-4 | Simple Mode switch | P0 |
@@ -313,4 +315,5 @@ Analytics are opt-in. No bill content, amounts or names are sent.
 
 - [ ] Trademark check for "Sambhal" before public launch
 - [ ] Move the portfolio domain's DNS to Cloudflare (needed for bill forwarding)
+- [ ] WhatsApp forwarding (FR-CAP-10): a Meta Business account, a WhatsApp Business Platform app (Cloud API, no reseller fees) and a phone number not used in the WhatsApp app; display name "Sambhal" needs Meta's approval. Check Meta's current India pricing before beta (user-started chats and replies within 24 hours were free in 2025)
 - [ ] Chartered accountant advice on income tax and GST before charging users

@@ -420,7 +420,7 @@ Order: Launch → Welcome → Sign up or Log in → Verify email → Choose mode
 
 ### 6.4 Add flow
 
-1. **Add sheet:** Scan · Upload · Forward email (shows the address with Copy) · Type it in · Voice (Plus).
+1. **Add sheet:** Scan · Upload · Type it in · Voice (Plus) · "Forward bills" card with two rows: Email (the address with Copy) and WhatsApp (Sambhal's number with "Open WhatsApp", or "Connect WhatsApp" before the number is linked).
 2. **Scanner** (native).
 3. **Review:** document preview on top (pinch to zoom), fields below, AI sparkle and amber "Please check" hints, warranty suggestion chips ("1 year", "2 years", "Custom").
 4. **Success toast** with "Add reminder for return window?" when the store is an online retailer.
@@ -450,7 +450,7 @@ Vault card with member avatars, plan badge, "Invite" tonal button; members list 
 
 ### 6.8 Settings
 
-Grouped list: Profile · Language (English / हिंदी) · Mode (Standard / Simple) · Theme · Reminders and quiet hours · App lock · Forwarding address · Privacy and consents · Export my data · Plan · Help · Delete account.
+Grouped list: Profile · Language (English / हिंदी) · Mode (Standard / Simple) · Theme · Reminders and quiet hours · App lock · Forwarding (email address, WhatsApp number with Unlink) · Privacy and consents · Export my data · Plan · Help · Delete account.
 
 ### 6.9 Paywall
 
@@ -502,7 +502,7 @@ Every Standard feature stays reachable under "My things" → item → actions, a
 | **Search** | Focused pill search field with Cancel; chips All · Items · Documents · Renewals; grouped results with the match highlighted, including matches in bill text; "Works offline" caption. |
 | **Renewal detail** | Status chip and big days-left number, linear meter, provider / policy / premium / repeat rows, reminder chips with Edit, documents, history; footer Snooze + "Mark as renewed". |
 | **Claim tracking** | Vertical timeline: Claim kit sent → Technician visited → Resolved (or Rejected); complaint number with copy; notes; "Add update" and "Mark resolved". |
-| **Privacy and consents** | Separate switches for AI reading of bills, email forwarding inbox and usage analytics, each with a plain-language line; Export my data; Delete account ("Erased within 30 days"). |
+| **Privacy and consents** | Separate switches for AI reading of bills, bill forwarding (email and WhatsApp) and usage analytics, each with a plain-language line; Export my data; Delete account ("Erased within 30 days"). |
 | **Settings - App lock** | "Lock Sambhal" switch; unlock with fingerprint or face (phone PIN as fallback) or phone PIN only; lock after Right away / 1 / 5 (default) / 15 minutes; hide screen in recent apps; note that the phone PIN always unlocks (FR-AUTH-6). |
 | **Free limit reached** | Sheet shown when a Free user saves item 101: "Saved on this phone only", the item with a "Not backed up" chip, what still works (reminders on this phone), what happens next, See plans / Not now. Items over the limit keep a "Not backed up" chip on their card (03_API_DESIGN.md section 4.1). |
 

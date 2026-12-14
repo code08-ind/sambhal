@@ -33,6 +33,8 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [x] Decide whether the RO purifier service counts as a "renewal" on Home: yes, everything on Renewals counts (14 Dec) | MVP step 4 (renewals) | 2. MVP build | `Designs/README.md`, "Still to handle in code" |
 | [ ] Email sender for sign-in codes (SMTP, e.g. Resend or Amazon SES, on the Sambhal domain), and the code email template (`supabase/templates/code.html`) and 10-minute code expiry set in both hosted projects. Supabase's built-in sender only allows a few emails an hour | First tester sign-ins | 1. Foundations (with the accounts) | 03_API_DESIGN.md section 3 |
 | [ ] Move the domain's DNS to Cloudflare (for bill forwarding) | Beta | 3. Closed beta | 01_PRD.md section 13 |
+| [ ] Meta Business account, WhatsApp Business Platform app and a Sambhal phone number (for WhatsApp forwarding, FR-CAP-10) | Beta | 3. Closed beta | 01_PRD.md section 13 |
+| [ ] Designs: Add Sheet with the WhatsApp row, Connect WhatsApp, Settings forwarding rows (prompts in `Designs/README.md`) | Beta | 3. Closed beta | `Designs/README.md` |
 | [ ] App icon and the 8 category illustrations | Play listing, beta | 3. Closed beta | 06_DESIGN_DOC.md section 10 |
 | [ ] Brand service numbers (`service_centres`, 02_DB_DESIGN.md 4.8): fill with checked numbers so Claim Mode can call the brand directly; until then "Call {brand}" searches the web | Beta | 3. Closed beta | Project Notes, step 5 |
 | [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
@@ -338,6 +340,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 **Build and develop (P1 beta scope)**
 - [ ] Email forwarding: Cloudflare Email Worker (`postal-mime`), `webhook-inbound`, Email drafts screen (FR-CAP-6). Needs the domain's DNS on Cloudflare.
+- [ ] WhatsApp forwarding (FR-CAP-10, added 14 Dec 2026 at the user's request): `webhook-whatsapp`, `whatsapp-link`, the three tables in 02_DB_DESIGN.md 12.3, `capture_source 'whatsapp'`, the WhatsApp row on the Add sheet and in Settings, Connect WhatsApp, reuse the Email drafts screen as "Forwarded bills". Needs the Meta Business account and a phone number; the code and tests can be written before (signature check and replies with recorded Meta payloads).
 - [ ] Family vault: create, invite by link/QR (7-day expiry), accept, roles, move item between vaults, reminder recipients, leave vault (FR-FAM-1 to 6).
 - [ ] Server push reminders as backup and for family members (FR-REM-4), using `pg_cron`.
 - [ ] AI extraction behind a feature flag, with its own consent (FR-CAP-7); duplicate detection (FR-CAP-9).
@@ -347,7 +350,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 **Test**
 - [ ] Maestro: family invite flow added.
 - [ ] pgTAP: family roles and vault moves.
-- [ ] Function tests: inbound email (signature check, attachments), AI extract (quota, consent off).
+- [ ] Function tests: inbound email (signature check, attachments), WhatsApp (signature, link code, unknown number, media download, quota), AI extract (quota, consent off).
 - [ ] Restore the nightly backup into a scratch project once.
 - [ ] Native-speaker review of all Hindi strings starts.
 
