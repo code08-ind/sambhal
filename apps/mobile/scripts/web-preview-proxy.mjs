@@ -5,7 +5,8 @@
 import http from 'node:http';
 import net from 'node:net';
 
-const TARGET = { host: '127.0.0.1', port: 8081 };
+// Another project using 8081? Run `pnpm exec expo start --web --port 8181` and set TARGET_PORT=8181
+const TARGET = { host: '127.0.0.1', port: Number(process.env.TARGET_PORT ?? 8081) };
 const PORT = Number(process.env.PORT ?? 8082);
 const isolation = {
   'cross-origin-embedder-policy': 'credentialless',
@@ -27,7 +28,7 @@ const server = http.createServer((req, res) => {
   );
   upstream.on('error', () => {
     res.writeHead(502, { 'content-type': 'text/plain' });
-    res.end('Expo dev server is not running on port 8081');
+    res.end('Expo dev server is not running on port ' + TARGET.port);
   });
   req.pipe(upstream);
 });

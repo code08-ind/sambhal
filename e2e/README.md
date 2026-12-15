@@ -1,0 +1,34 @@
+# End-to-end tests
+
+Drive the app's web preview in Chrome against the local backend. Slow and needs servers, so the
+script is called `e2e`, not `test`: it never runs in the unit-test CI.
+
+## What must be running
+
+- The web preview at <http://localhost:8082> (`E2E_BASE_URL` to change)
+- The local Supabase stack, with its API at <http://127.0.0.1:56321> and the database container
+  `supabase_db_sambhal` (the tests use `docker exec ... psql` to seed and to check what reached the
+  server; `E2E_DB_CONTAINER` to change)
+- Mailpit at <http://127.0.0.1:56324> for the sign-in codes (`E2E_MAILPIT` to change)
+- Google Chrome installed (Playwright uses it, no browser download)
+
+## Run
+
+```sh
+pnpm --filter @sambhal/e2e e2e                         # everything
+pnpm --filter @sambhal/e2e e2e tests/items.spec.ts     # one file
+E2E_WORKERS=1 pnpm --filter @sambhal/e2e e2e           # one test at a time
+```
+
+Don't start two runs at once: the clean-up at the end deletes every account either run made.
+
+## How it works
+
+- Every test makes its own `e2e-<uuid>@example.com` account and its own browser context (the app's
+  database lives in the browser profile). Accounts are deleted at the end of the run.
+- A test fails on any uncaught page error or console error that isn't on the short allow-list in
+  `helpers.ts` (or allowed in that test with `allowError`, with a reason).
+- `forceSync(page)` makes the app sync now instead of waiting for its 60 second timer.
+- The local auth server allows about 30 sign-in codes per 5 minutes; the sign-in helper waits and
+  asks again when it says "Too many tries".
+- Tests marked `test.fixme` are app defects that were reproduced; the reason is next to each.

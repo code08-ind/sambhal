@@ -1,0 +1,15 @@
+{
+  "name": "@sambhal/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "End-to-end tests: the app's web preview against the local Supabase stack",
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}
