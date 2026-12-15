@@ -7,5 +7,6 @@ export function useUi() {
   const { t, i18n } = useTranslation();
   const language: Language = i18n.language === 'hi' ? 'hi' : 'en';
   const mode = usePrefs((s) => s.uiMode);
+  usePrefs((s) => s.textBoost); // textStyle reads it
   return { t, language, mode, simple: mode === 'simple' };
 }

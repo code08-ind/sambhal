@@ -6,13 +6,18 @@ import { useTheme } from '@/theme/ThemeProvider';
 export function Card({
   children,
   className,
+  flush,
   ...rest
-}: ViewProps & { children: ReactNode; className?: string }) {
+}: ViewProps & {
+  children: ReactNode;
+  className?: string;
+  /** No padding, for content that brings its own */ flush?: boolean;
+}) {
   const { name } = useTheme();
   return (
     <View
       {...rest}
-      className={`rounded-lg bg-surface p-5 ${name === 'highContrast' ? 'border border-ink-900' : ''} ${className ?? ''}`}
+      className={`rounded-lg bg-surface ${flush ? '' : 'p-5'} ${name === 'highContrast' ? 'border border-ink-900' : ''} ${className ?? ''}`}
     >
       {children}
     </View>

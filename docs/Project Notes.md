@@ -146,3 +146,13 @@ Today is **5 Dec 2026**.
 - "Bill forwarding" is one consent for email and WhatsApp (`email_ingest` in the database). Connect WhatsApp turns it on and says so.
 - To see it in the web preview, copy `supabase/functions/.env.example` to `.env` with made-up values and restart `pnpm functions:serve`.
 - Hindi written in development: `forwarding.*` (except discard and review, from the Email drafts design), `itemDetail.notes`, `privacy.email_ingest` and its hint, and the chat replies in `supabase/functions/_shared/whatsapp.ts`.
+
+## 15 Dec 2026: Phase 2, MVP step 6 (second half: Simple Mode, empty and limit states)
+
+- Simple Mode's Help tab has a "More" list (Renewals, Calendar, Search, Settings), not in the design: without it there is no way back to Settings or Standard Mode. Home's fourth button says "Help", not "Help / Call Amit", until family helpers exist (FR-FAM-5).
+- Cover in years is rounded down, with two weeks' grace: 723 days reads "Covered for 2 years", 600 days "for 1 year".
+- "Make text bigger" adds 15% a step, twice, then goes back to normal. It also works in Standard Mode (Settings, Help). Tab labels keep their size so three fit side by side.
+- Family - No vault: no "tell me when it's ready" button, because nothing would send that message yet.
+- Offline: the design's "Couldn't upload the bill · Retry" toast waits for file upload (R2). The banner needs the new `expo-network` state; reading aloud uses the new `expo-speech`. Check both on a real phone.
+- Free limit: the phone counts all its items; the server counts items in vaults the user owns. They are the same until family vaults exist; revisit `apps/mobile/src/sync/requeue.ts` then, and call it after an upgrade.
+- Hindi written in development: `help.familySoon/normalSize/cannotRead/moreTitle/aAdd/aWarranty/readIntro*/stop/bigger*`, `simple.nothingComing/noWarranty/empty`, `family.soon*`, `home.startForward*`, `freeLimit.plansSoon`. The rest now matches the Hindi designs.

@@ -36,6 +36,8 @@ export { default as FileText } from 'lucide-react-native/icons/file-text';
 export { default as FileUp } from 'lucide-react-native/icons/file-up';
 export { default as Gauge } from 'lucide-react-native/icons/gauge';
 export { default as Gift } from 'lucide-react-native/icons/gift';
+export { default as HandHeart } from 'lucide-react-native/icons/hand-heart';
+export { default as HeartHandshake } from 'lucide-react-native/icons/heart-handshake';
 export { default as HeartPulse } from 'lucide-react-native/icons/heart-pulse';
 export { default as House } from 'lucide-react-native/icons/house';
 export { default as IdCard } from 'lucide-react-native/icons/id-card';
@@ -84,6 +86,7 @@ export { default as TriangleAlert } from 'lucide-react-native/icons/triangle-ale
 export { default as Tv } from 'lucide-react-native/icons/tv';
 export { default as Type } from 'lucide-react-native/icons/type';
 export { default as Undo2 } from 'lucide-react-native/icons/undo-2';
+export { default as User } from 'lucide-react-native/icons/user';
 export { default as UserPlus } from 'lucide-react-native/icons/user-plus';
 export { default as Users } from 'lucide-react-native/icons/users';
 export { default as Volume2 } from 'lucide-react-native/icons/volume-2';

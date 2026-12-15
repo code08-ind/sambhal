@@ -2,10 +2,11 @@
 // through the real sync-push and sync-pull functions (docs/Progress.md, Phase 1 "Exit").
 import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { items, renewals, sync_issues } from '@/db/schema';
+import { coverages, items, outbox, renewals, sync_issues } from '@/db/schema';
 import { createHttpSyncApi } from '@/sync/api';
 import { createSyncEngine } from '@/sync/engine';
 import { deleteRow, saveRow } from '@/sync/local';
+import { unbackedItems } from '@/sync/requeue';
 import { localStack } from '@/test/localStack';
 import { memoryDb } from '@/test/memoryDb';
 
@@ -56,6 +57,7 @@ afterAll(async () => {
   if (!userId) return;
   const del = (p: string) => rest(p, { method: 'DELETE', key: serviceKey });
   await del(`/rest/v1/renewals?vault_id=eq.${vaultId}`);
+  await del(`/rest/v1/coverages?vault_id=eq.${vaultId}`);
   await del(`/rest/v1/items?vault_id=eq.${vaultId}`);
   await del(`/rest/v1/entitlements?user_id=eq.${userId}`);
   await del(`/rest/v1/vault_members?user_id=eq.${userId}`);
@@ -165,5 +167,33 @@ describe('two phones, one user', () => {
       reminder_offsets: [15, 3, 0],
       history: [{ done_on: '2026-12-10', due_on: '2026-12-16', amount_paise: 1_520_000 }],
     });
+  });
+
+  it('item 101 waits on the phone, and backs up with its warranty once an older item goes', async () => {
+    const ids = Array.from({ length: 101 }, () => randomUUID());
+    ids.forEach((itemId, n) =>
+      saveRow(a.db, 'items', { id: itemId, vault_id: vaultId, name: `Thing ${n + 1}` }),
+    );
+    const last = ids[100]!;
+    const cover = randomUUID();
+    saveRow(a.db, 'coverages', {
+      id: cover,
+      vault_id: vaultId,
+      item_id: last,
+      kind: 'warranty',
+      starts_on: '2026-12-01',
+      ends_on: '2027-11-30',
+    });
+    await a.engine.sync();
+    expect([...unbackedItems(a.db)]).toEqual([last]);
+    await a.engine.sync(); // still no room: nothing is sent again
+    expect(a.db.select().from(outbox).all()).toHaveLength(0);
+
+    deleteRow(a.db, 'items', ids[0]!);
+    await a.engine.sync();
+    expect(unbackedItems(a.db).size).toBe(0);
+    await b.engine.sync();
+    expect(itemOn(b, last)?.name).toBe('Thing 101');
+    expect(b.db.select().from(coverages).where(eq(coverages.id, cover)).get()?.item_id).toBe(last);
   });
 });

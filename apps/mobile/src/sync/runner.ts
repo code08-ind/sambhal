@@ -1,4 +1,5 @@
 // When sync runs (03_API_DESIGN.md section 4.2): on sign-in, when the app comes to the foreground,
+// when the connection comes back,
 // and every 60 seconds while it is open. Failures are kept quiet and retried on the next run; the
 // outbox keeps every change until the server has it.
 import Storage from 'expo-sqlite/kv-store';
@@ -17,6 +18,7 @@ import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
 import { createSyncEngine, type SyncEngine } from './engine';
 import { newId } from './ids';
+import { useBackOnline } from './offline';
 
 const INTERVAL_MS = 60_000;
 
@@ -94,6 +96,7 @@ export async function syncNow(): Promise<void> {
 /** Keeps sync running while someone is signed in. Use once, in the signed-in part of the app. */
 export function useSyncRunner(): void {
   const signedIn = useSession((s) => s.session !== null);
+  useBackOnline(syncNow);
 
   useEffect(() => {
     if (!signedIn) return;

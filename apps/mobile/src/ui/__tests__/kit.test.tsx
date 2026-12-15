@@ -132,12 +132,13 @@ describe('TabBar', () => {
   }));
 
   it('labels every tab for screen readers and shows the label only on the active one', async () => {
-    const navigate = jest.fn();
+    const navigateToTab = jest.fn();
     const onAdd = jest.fn();
     await render(
       <TabBar
         state={{ index: 0, routes }}
-        navigation={{ navigate, emit: () => ({ defaultPrevented: false }) }}
+        navigateToTab={navigateToTab}
+        emitter={{ emit: () => ({ defaultPrevented: false }) as never }}
         onAdd={onAdd}
       />,
     );
@@ -146,7 +147,7 @@ describe('TabBar', () => {
     expect(screen.queryByText('Items')).toBeNull();
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Items' }));
-    expect(navigate).toHaveBeenCalledWith('items');
+    expect(navigateToTab).toHaveBeenCalledWith('items-k');
     await fireEvent.press(screen.getByRole('button', { name: 'Add new bill or warranty' }));
     expect(onAdd).toHaveBeenCalled();
   });

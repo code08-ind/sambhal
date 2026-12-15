@@ -10,14 +10,17 @@ import { useSession } from '@/auth/session';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
-import { useAddSheet } from '@/features/capture/actions';
 import { ToReviewCard } from '@/features/forwarding/ForwardCard';
 import { useItemFilters } from '@/features/items/useItems';
 import { listItems } from '@/features/items/model';
 import { dueThisMonth, listRenewals } from '@/features/renewals/model';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, EmptyState, GradientCard, IconButton, StatusChip, Text, useUi } from '@/ui';
+import { Card, GradientCard, IconButton, StatusChip, Text, useUi } from '@/ui';
 import { ChevronRight, Search, Settings } from '@/ui/icons';
+import { OfflineBanner } from '@/features/shell/OfflineBanner';
+import { SimpleHomeScreen } from '@/features/simple/SimpleHomeScreen';
+import { useOffline, usePendingIds } from '@/sync/offline';
+import { EmptyHome } from './EmptyHome';
 import { agenda, type AgendaEntry, countByDay, homeSummary, needsAttention } from './agenda';
 import { attentionSub, attentionTitle, entryIcon } from './entryText';
 
@@ -53,7 +56,7 @@ function Bars() {
   );
 }
 
-function AttentionCard({ e }: { e: AgendaEntry }) {
+function AttentionCard({ e, notSynced }: { e: AgendaEntry; notSynced: boolean }) {
   const { t } = useUi();
   const { palette } = useTheme();
   const title = attentionTitle(e, t);
@@ -61,7 +64,9 @@ function AttentionCard({ e }: { e: AgendaEntry }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[title, sub].filter(Boolean).join(', ')}
+      accessibilityLabel={[title, sub, notSynced ? t('offline.notSynced') : null]
+        .filter(Boolean)
+        .join(', ')}
       onPress={() => router.push(e.url as never)}
       className="flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90"
     >
@@ -77,6 +82,13 @@ function AttentionCard({ e }: { e: AgendaEntry }) {
             {sub}
           </Text>
         ) : null}
+        {notSynced ? (
+          <View className="self-start rounded-pill bg-surface-2 px-3 py-1">
+            <Text variant="label" tone="ink-600">
+              {t('offline.notSynced')}
+            </Text>
+          </View>
+        ) : null}
       </View>
       <View className="items-center gap-3 self-stretch justify-between py-1">
         <View
@@ -89,7 +101,9 @@ function AttentionCard({ e }: { e: AgendaEntry }) {
 }
 
 export function HomeScreen() {
-  const { t, language } = useUi();
+  const { t, language, simple } = useUi();
+  const offline = useOffline();
+  const pending = usePendingIds();
   const today = useToday();
   const version = useDataVersion((s) => s.version);
   const userId = useSession((s) => s.session?.user.id ?? null);
@@ -111,6 +125,8 @@ export function HomeScreen() {
   const byDay = countByDay(data.entries);
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i));
   const empty = !data.items.length && !data.renewals.length;
+
+  if (simple) return <SimpleHomeScreen name={data.name} attention={attention} />;
 
   const header = (
     <View className="flex-row items-center gap-3 pb-4 pt-4">
@@ -135,21 +151,10 @@ export function HomeScreen() {
         contentContainerStyle={{ paddingBottom: 112 }}
       >
         {header}
+        <OfflineBanner />
         <ToReviewCard />
         {empty ? (
-          <>
-            <EmptyState
-              title={t('home.emptyTitle')}
-              actionLabel={t('home.getStarted')}
-              onAction={() => useAddSheet.getState().show()}
-            />
-            <Button
-              label={t('home.renewals')}
-              variant="tonal"
-              block
-              onPress={() => router.push('/renewals')}
-            />
-          </>
+          <EmptyHome />
         ) : (
           <>
             <Pressable
@@ -239,7 +244,16 @@ export function HomeScreen() {
               ) : null}
             </View>
             {attention.length ? (
-              attention.slice(0, 3).map((e) => <AttentionCard key={e.key} e={e} />)
+              attention.slice(0, 3).map((e) => (
+                <AttentionCard
+                  key={e.key}
+                  e={e}
+                  // The entry's own row (its key is 'c:' or 'r:' and the id), or its item
+                  notSynced={
+                    offline && (pending.has(e.key.slice(2)) || pending.has(e.item?.id ?? ''))
+                  }
+                />
+              ))
             ) : (
               <Text variant="body" tone="ink-600">
                 {t('home.allClear')}
@@ -288,9 +302,9 @@ export function HomeScreen() {
                     onPress={() => router.push({ pathname: '/calendar', params: { date: d } })}
                   >
                     {isToday ? (
-                      <GradientCard className="p-0">{cell}</GradientCard>
+                      <GradientCard flush>{cell}</GradientCard>
                     ) : (
-                      <Card className="p-0">{cell}</Card>
+                      <Card flush>{cell}</Card>
                     )}
                   </Pressable>
                 );

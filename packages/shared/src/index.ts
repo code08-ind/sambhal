@@ -6,3 +6,4 @@ export * from './ownedTypes';
 export * from './billText';
 export * from './reminders';
 export * from './renewals';
+export * from './plans';

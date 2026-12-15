@@ -7,9 +7,5 @@ export default function ItemsLayout() {
   const { session, ready } = useSession();
   useSyncRunner();
   if (ready && !session) return <Redirect href="/welcome" />;
-  return (
-    <Stack
-      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}
-    />
-  );
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

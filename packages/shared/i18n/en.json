@@ -129,7 +129,13 @@
     "weekA11y": "{{day}}, {{count}} due",
     "protected_one": "thing protected",
     "protected_other": "things protected",
-    "hello": "Namaste"
+    "hello": "Namaste",
+    "startScan": "Scan a bill",
+    "startScanHint": "Snap a paper invoice or upload PDF",
+    "startForward": "Forward on WhatsApp",
+    "startForwardHint": "Send bills to Sambhal's chat",
+    "startRenewal": "Add a renewal",
+    "startRenewalHint": "Car insurance, PUC"
   },
   "items": {
     "title": "Items",
@@ -214,11 +220,13 @@
   },
   "family": {
     "title": "Family",
-    "emptyTitle": "Share bills and reminders with your family",
-    "noVaultTitle": "Family sharing is coming soon",
-    "noVaultBody": "Share bills, warranties and reminders with your family in one vault. Everyone gets reminders, and parents can use Simple Mode.",
-    "notify": "Tell me when it is ready",
-    "notifyDone": "We'll tell you when family sharing is ready."
+    "noVaultTitle": "Share bills with your family",
+    "noVaultBody": "One place for the fridge bill, the car insurance and Papa's phone warranty. Everyone sees what's due.",
+    "pointReminders": "Choose who gets each reminder",
+    "pointParents": "Help parents who use Simple Mode",
+    "pointPrivate": "Your own things stay private in My things",
+    "soonTitle": "Coming soon",
+    "soonBody": "Family vaults arrive in a later version of Sambhal."
   },
   "settings": {
     "title": "Settings",
@@ -887,7 +895,7 @@
     "title": "Help",
     "askFamily": "Ask family to help",
     "askFamilyHint": "Invite someone to look after your things",
-    "familySoon": "Family sharing comes in the next version. Until then, share your phone screen or this app with them.",
+    "familySoon": "Family sharing is coming in a later version.",
     "broke": "Something broke",
     "brokeTitle": "Which thing broke?",
     "readAloud": "Read my reminders aloud",
@@ -903,10 +911,13 @@
     "write": "Write to Sambhal support",
     "readIntro_one": "You have {{count}} reminder coming up.",
     "readIntro_other": "You have {{count}} reminders coming up.",
-    "stop": "Stop reading"
+    "stop": "Stop reading",
+    "biggerGlyph": "Aa",
+    "normalSize": "Make text normal size",
+    "cannotRead": "This phone can't read aloud in this language.",
+    "moreTitle": "More"
   },
   "simple": {
-    "home": "Home",
     "things": "My things",
     "help": "Help",
     "addBill": "Add a bill",
@@ -920,7 +931,8 @@
     "covered": "Covered",
     "over": "Warranty over",
     "noWarranty": "No warranty saved",
-    "empty": "Nothing saved yet. Add your first bill."
+    "empty": "Nothing saved yet. Add your first bill.",
+    "greeting": "Namaste, {{name}} ji"
   },
   "feedback": {
     "title": "Send feedback",
@@ -961,7 +973,9 @@
     "cantOpen": "Couldn't open the store. Update Sambhal from the Play Store."
   },
   "offline": {
-    "banner": "You're offline. Changes are saved on this phone and back up when you're online."
+    "banner": "You are offline. Changes will sync when you are back online.",
+    "pending": "Pending {{count}}",
+    "notSynced": "Not synced"
   },
   "freeLimit": {
     "title": "Saved on this phone only",

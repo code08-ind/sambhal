@@ -7,10 +7,18 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 export function GradientCard({
   children,
   className,
+  flush,
   ...rest
-}: ViewProps & { children: ReactNode; className?: string }) {
+}: ViewProps & {
+  children: ReactNode;
+  className?: string;
+  /** No padding, for content that brings its own */ flush?: boolean;
+}) {
   return (
-    <View {...rest} className={`overflow-hidden rounded-lg p-5 ${className ?? ''}`}>
+    <View
+      {...rest}
+      className={`overflow-hidden rounded-lg ${flush ? '' : 'p-5'} ${className ?? ''}`}
+    >
       <Svg
         style={{ position: 'absolute', inset: 0 }}
         width="100%"

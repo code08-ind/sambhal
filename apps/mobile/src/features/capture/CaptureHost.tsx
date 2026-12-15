@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
 import { useSession } from '@/auth/session';
+import { FreeLimitSheet } from '@/features/limits/FreeLimitSheet';
 import { usePrefs } from '@/prefs/store';
 import { ToastHost } from '@/ui';
 import { AddSheet } from './AddSheet';
@@ -48,6 +49,7 @@ export function CaptureHost() {
       {/* Sharing into the app exists only on phones */}
       {Platform.OS !== 'web' ? <ShareWatcher /> : null}
       <AddSheet />
+      <FreeLimitSheet />
       <ToastHost />
     </>
   );

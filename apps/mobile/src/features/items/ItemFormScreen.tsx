@@ -25,6 +25,7 @@ import { BillPreview } from '@/features/capture/BillPreview';
 import { runCapture } from '@/features/capture/actions';
 import { type CaptureDraft, saveNewItem, useCapture } from '@/features/capture/draft';
 import { DuplicateSheet } from '@/features/capture/DuplicateSheet';
+import { tellIfOverLimit } from '@/features/limits/FreeLimitSheet';
 import { markForwarded } from '@/features/forwarding/model';
 import {
   Button,
@@ -197,7 +198,9 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
         );
       }
     }
-    savedToast(t, language, store, warrantyEnd, id);
+    if (!tellIfOverLimit(id, t('freeLimit.title'))) {
+      savedToast(t, language, store, warrantyEnd, id);
+    }
     router.replace({ pathname: '/items/[id]', params: { id } });
   }
 

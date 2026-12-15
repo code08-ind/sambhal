@@ -1,7 +1,7 @@
 import { hindi, simpleMode, type } from '@sambhal/tokens';
 import type { Language } from '@sambhal/shared/i18n';
 import type { TextStyle } from 'react-native';
-import type { UiMode } from '@/prefs/store';
+import { type UiMode, usePrefs } from '@/prefs/store';
 
 export type TypeVariant = keyof typeof type;
 export type Weight = '400' | '500' | '600';
@@ -19,17 +19,19 @@ export const fontFamilies: Record<Language, Record<Weight, string>> = {
 /**
  * Size, line height, tracking and font for a type token (06_DESIGN_DOC.md sections 3.2 to 3.4):
  * Hindi adds 4 to the line height and drops negative tracking; Simple Mode scales text by 1.25,
- * line height by 1.2 more, and uses at least weight 500.
+ * line height by 1.2 more, and uses at least weight 500. "Make text bigger" (Help) adds 15% a step;
+ * useUi re-renders the callers when it changes.
  */
 export function textStyle(
   variant: TypeVariant,
   language: Language,
   mode: UiMode,
   weight?: Weight,
+  boost: number = usePrefs.getState().textBoost,
 ): TextStyle {
   const t = type[variant];
   const simple = mode === 'simple';
-  const scale = simple ? simpleMode.textScale : 1;
+  const scale = (simple ? simpleMode.textScale : 1) * (1 + 0.15 * boost);
   const size = Math.round(t.size * scale);
   let line = Math.round(t.line * scale * (simple ? simpleMode.lineScale : 1));
   if (language === 'hi') line += hindi.lineHeightAdd;

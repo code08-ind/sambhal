@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is half done. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built; the Phase 2 review is next. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account |
 
 ## Pending items to watch
 
@@ -300,7 +300,11 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Delete account (FR-SET-2): dialog with tick and "DELETE"; new Edge Function `account-delete` marks the profile deleted, removes family memberships, blocks sign-in and signs out every phone; the purge after 30 days is `cron-purge` (with the hosted accounts). Tested.
 - [x] Send feedback (FR-SET-6): Bug / Something's not right / Idea, message, reply email, device details; kept on the phone and sent when online (new `feedback` table). Screenshot waits for file storage.
 - [x] Update available (FR-SET-7): new `app_releases` table; notification once per version outside quiet hours, Settings card with What's new, Please update screen when below the minimum version (or when sync gets 426). Over-the-air updates join with the EAS account.
-- [ ] Still to do in step 6: Simple Mode screens (Home, My things, Help tabs; read reminders aloud, bigger text), Home - Empty, Offline banner, Family - No vault, Free limit reached. Then the Phase 2 review agents.
+- [x] Simple Mode (15 Dec): Home with four big buttons and Coming up; My things with one plain line each; Help tab (read reminders aloud with the phone's voice in English or Hindi, bigger text in two steps, questions, support) with a More list to Renewals, Calendar, Search and Settings; "Something broke" picks a thing and opens its claim.
+- [x] Home - Empty, Offline banner on Home (pending count, "Not synced" on the things affected; syncs as soon as the connection is back), Family - No vault with a Coming soon note, Free limit reached (sheet at item 101, then a toast; "Not backed up" on the item's card).
+- [x] Sync: items refused over the free limit are kept marked and queued again, with their warranties, bills, renewals and claims, once older items are removed. Before this they were never retried. Tested against the real functions.
+- [x] Fixed: tapping a tab crashed the app (Expo Router 58 changed what it gives a custom tab bar; a type cast hid it). Fixed: screens had transparent backgrounds, so tabs drew over each other. `tabs.test.tsx` now taps the real tab navigator.
+- [ ] Phase 2 review agents: Code Reviewer, Manual QA, End-to-end testing; then fix what they report.
 
 **Web preview (14 Dec):** `pnpm db:start` and `pnpm functions:serve` at the root, then in `apps/mobile` run `pnpm web` and `pnpm web:proxy`, and open http://localhost:8082 (one tab only). Sign-in codes arrive in Mailpit at http://localhost:56324. Web-only stand-ins (`*.web.ts`) cover the scanner, secure storage and the FTS search index.
 
@@ -404,7 +408,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** WhatsApp forwarding is built (15 Dec). MVP step 6 is half done (see "Step 6 status": Settings, app lock, privacy, export, delete account, feedback and update are built); next are Simple Mode, Home - Empty, Offline, Family - No vault and Free limit reached, then the rest of step 6 (Settings, Feedback, Update available, empty states, polish). When step 6 is done, Phase 2 ends with the three review agents (Code Reviewer, Manual QA, End-to-end testing on Sonnet 5.5) over all work so far; then fix what they report. Earlier: Previously: MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** MVP step 6 is built (15 Dec) and so is WhatsApp forwarding. Next: the three review agents over all of Phase 2 (Code Reviewer, Manual QA, End-to-end testing on Sonnet 5.5), fix what they report, then Phase 3. Google sign-in, file storage and everything else that needs accounts waits for them (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

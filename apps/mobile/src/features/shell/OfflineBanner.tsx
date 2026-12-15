@@ -1,0 +1,33 @@
+// "You are offline" with how many changes are waiting (Designs/Offline), on Home.
+import { View } from 'react-native';
+import { useOffline, usePendingIds } from '@/sync/offline';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Text, useUi } from '@/ui';
+import { CloudOff } from '@/ui/icons';
+
+export function OfflineBanner() {
+  const { t } = useUi();
+  const { palette } = useTheme();
+  const offline = useOffline();
+  const pending = usePendingIds().size;
+  if (!offline) return null;
+  return (
+    <View
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      className="flex-row items-center gap-3 rounded-lg bg-expiring-50 px-4 py-3"
+    >
+      <CloudOff size={20} color={palette.expiring700} />
+      <Text variant="body" tone="expiring-700" className="flex-1">
+        {t('offline.banner')}
+      </Text>
+      {pending ? (
+        <View className="rounded-pill bg-surface px-3 py-1">
+          <Text variant="label" tone="expiring-700" tabular>
+            {t('offline.pending', { count: pending })}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}

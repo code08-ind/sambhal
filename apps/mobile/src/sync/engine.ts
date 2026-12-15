@@ -3,6 +3,7 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
 import { outbox, sync_issues, sync_state } from '@/db/schema';
 import type { Db } from '@/db/types';
 import type { PullResult, PushChange, PushResult, SyncApi } from './api';
+import { PLAN_REQUIRED, requeueUnbacked } from './requeue';
 import {
   isSyncedTable,
   pickColumns,
@@ -51,6 +52,18 @@ export function createSyncEngine(options: {
     return db.select().from(sync_state).where(eq(sync_state.id, 1)).get()!;
   }
 
+  function clearPlanIssue(tx: Tx, table: string, id: string) {
+    tx.delete(sync_issues)
+      .where(
+        and(
+          eq(sync_issues.table_name, table),
+          eq(sync_issues.row_id, id),
+          eq(sync_issues.code, PLAN_REQUIRED),
+        ),
+      )
+      .run();
+  }
+
   function logIssue(
     tx: Tx,
     entry: {
@@ -62,6 +75,8 @@ export function createSyncEngine(options: {
       local?: unknown;
     },
   ) {
+    // One row per item over the plan's limit, however often it is tried (requeue.ts)
+    if (entry.code === PLAN_REQUIRED) clearPlanIssue(tx, entry.table, entry.id);
     tx.insert(sync_issues)
       .values({
         table_name: entry.table,
@@ -149,6 +164,7 @@ export function createSyncEngine(options: {
           .where(eq(t.id, a.id))
           .run();
         settle(a.table, a.id, a.server_seq);
+        clearPlanIssue(tx, a.table, a.id);
         report.pushed++;
       }
       for (const c of result.conflicts) {
@@ -296,6 +312,7 @@ export function createSyncEngine(options: {
       removedVaults: 0,
     };
     state();
+    requeueUnbacked(db, now);
     // Push until the outbox is empty (or 10 batches, to bound one run)
     for (let i = 0; i < 10 && (await pushOnce(report)); i++) {
       if (
@@ -310,7 +327,9 @@ export function createSyncEngine(options: {
     await pull(report);
     const cutoff = new Date(now().getTime() - ISSUE_DAYS * 86_400_000).toISOString();
     db.delete(sync_issues)
-      .where(sql`${sync_issues.created_at} < ${cutoff}`)
+      .where(
+        sql`${sync_issues.created_at} < ${cutoff} and ${sync_issues.code} is not ${PLAN_REQUIRED}`,
+      )
       .run();
     return report;
   }

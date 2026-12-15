@@ -7,9 +7,5 @@ export default function OnboardingLayout() {
   const { session, ready } = useSession();
   useSyncRunner(); // so the new profile arrives while the user picks
   if (ready && !session) return <Redirect href="/welcome" />;
-  return (
-    <Stack
-      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}
-    />
-  );
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

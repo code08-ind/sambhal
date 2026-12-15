@@ -8,6 +8,7 @@ import { coverages, documents, items, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { newId } from '@/sync/ids';
 import { deleteRow, saveRow } from '@/sync/local';
+import { unbackedItems } from '@/sync/requeue';
 
 export type Item = typeof items.$inferSelect;
 export type Coverage = typeof coverages.$inferSelect;
@@ -63,6 +64,8 @@ export interface ItemSummary extends Item {
   lead: CoverageNow | null;
   /** Sold, given away, disposed or archived: listed apart, no reminders */
   inactive: boolean;
+  /** Over the free plan's limit: on this phone only */
+  unbacked: boolean;
 }
 
 /** All items on the phone (not deleted), with their lead coverage for `today` */
@@ -88,11 +91,13 @@ export function listItems(db: Db, today: string): ItemSummary[] {
     list.push(coverageNow(c, today));
     byItem.set(c.item_id, list);
   }
+  const unbacked = unbackedItems(db);
   return rows.map((r) => ({
     ...r,
     category: asCategory(r.category),
     lead: leadCoverage(byItem.get(r.id) ?? []),
     inactive: r.status !== 'active' || r.archived_at !== null,
+    unbacked: unbacked.has(r.id),
   }));
 }
 

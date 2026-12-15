@@ -5,9 +5,5 @@ import { useSession } from '@/auth/session';
 export default function CaptureLayout() {
   const { session, ready } = useSession();
   if (ready && !session) return <Redirect href="/welcome" />;
-  return (
-    <Stack
-      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}
-    />
-  );
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

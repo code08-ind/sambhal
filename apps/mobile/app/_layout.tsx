@@ -45,9 +45,7 @@ function ThemedStack() {
   return (
     <NavigationTheme value={navTheme}>
       <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}
-      />
+      <Stack screenOptions={{ headerShown: false }} />
     </NavigationTheme>
   );
 }

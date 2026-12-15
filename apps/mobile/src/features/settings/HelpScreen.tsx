@@ -1,83 +1,145 @@
 // Help (Designs/Simple Mode - Help (no helper)): family help (coming with Family), Something broke,
-// read reminders aloud, bigger text, common questions, write to support. Used from Settings now;
-// Simple Mode's Help tab reuses it in the rest of step 6.
+// read reminders aloud, bigger text, common questions, write to support. The Help tab in Simple
+// Mode, where it also leads to everything without its own button (Design Doc 6.10, "More"); opened
+// from Settings in Standard Mode.
+import * as Speech from 'expo-speech';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useToday } from '@/data/changes';
+import { db } from '@/db/client';
+import { agenda, needsAttention } from '@/features/home/agenda';
+import { attentionSub, attentionTitle } from '@/features/home/entryText';
+import { BigButton } from '@/features/simple/BigButton';
+import { usePrefs } from '@/prefs/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card, IconButton, Text, toast, useUi } from '@/ui';
 import {
   ArrowLeft,
   ChevronDown,
   ChevronRight,
-  type LucideIcon,
+  ChevronUp,
+  Square,
   UserPlus,
+  Volume2,
   Wrench,
 } from '@/ui/icons';
 
-function Big({
-  icon: Icon,
-  label,
-  hint,
-  onPress,
-}: {
-  icon: LucideIcon;
-  label: string;
-  hint?: string;
-  onPress: () => void;
-}) {
+/** Reads the coming reminders in the app's language; tap again to stop */
+function ReadAloud() {
+  const { t, language } = useUi();
+  const today = useToday();
+  const [reading, setReading] = useState(false);
+  useEffect(() => () => void Speech.stop(), []);
+
+  function toggle() {
+    if (reading) {
+      void Speech.stop();
+      setReading(false);
+      return;
+    }
+    const list = needsAttention(agenda(db, today));
+    const done = () => setReading(false);
+    const text = list.length
+      ? `${t('help.readIntro', { count: list.length })} ${list
+          .map((e) =>
+            // A return window's title doesn't say which thing
+            [attentionTitle(e, t), e.kind === 'return' ? attentionSub(e, t) : null]
+              .filter(Boolean)
+              .join(', ')
+              .replaceAll(' · ', ', '),
+          )
+          .join('. ')}`
+      : t('help.nothingToRead');
+    setReading(true);
+    Speech.speak(text.slice(0, Speech.maxSpeechInputLength), {
+      language: language === 'hi' ? 'hi-IN' : 'en-IN',
+      rate: 0.9,
+      onDone: done,
+      onStopped: done,
+      onError: () => {
+        done();
+        toast({ message: t('help.cannotRead') });
+      },
+    });
+  }
+
+  return (
+    <BigButton
+      icon={reading ? Square : Volume2}
+      label={reading ? t('help.stop') : t('help.readAloud')}
+      chevron={!reading}
+      onPress={toggle}
+    />
+  );
+}
+
+function Line({ label, onPress, last }: { label: string; onPress: () => void; last?: boolean }) {
   const { palette } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={hint ? `${label}. ${hint}` : label}
       onPress={onPress}
-      className="min-h-20 flex-row items-center gap-4 rounded-lg bg-surface px-5 py-4"
+      className={`min-h-14 flex-row items-center gap-3 py-3 ${last ? '' : 'border-b border-line'}`}
     >
-      <View className="h-14 w-14 items-center justify-center rounded-pill bg-surface-2">
-        <Icon size={26} color={palette.ink900} strokeWidth={1.75} />
-      </View>
-      <View className="flex-1">
-        <Text variant="headline">{label}</Text>
-        {hint ? (
-          <Text variant="body" tone="ink-600">
-            {hint}
-          </Text>
-        ) : null}
-      </View>
-      <ChevronRight size={22} color={palette.ink600} />
+      <Text variant="bodyL" className="flex-1">
+        {label}
+      </Text>
+      <ChevronRight size={20} color={palette.ink600} />
     </Pressable>
   );
 }
 
-export function HelpScreen({ back = true }: { back?: boolean }) {
+export function HelpScreen({ tab = false }: { tab?: boolean }) {
   const { t } = useUi();
   const { palette } = useTheme();
+  const { textBoost, setTextBoost } = usePrefs();
   const [open, setOpen] = useState<string | null>(null);
   const qa = [
     ['qAdd', 'aAdd'],
     ['qWarranty', 'aWarranty'],
   ] as const;
+
+  function bigger() {
+    const next = textBoost === 2 ? 0 : ((textBoost + 1) as 1 | 2);
+    setTextBoost(next);
+    toast({ message: next ? t('help.biggerDone') : t('help.biggerReset') });
+  }
+
   return (
-    <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-28">
-        <View className="flex-row items-center gap-4 pt-4">
-          {back ? (
+    <SafeAreaView edges={tab ? ['top'] : undefined} className="flex-1">
+      <ScrollView contentContainerClassName="gap-3 px-5 pb-32">
+        <View className="flex-row items-center gap-4 pb-2 pt-4">
+          {tab ? null : (
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
-          ) : null}
-          <Text accessibilityRole="header" variant="display">
+          )}
+          <Text accessibilityRole="header" variant="display" className="flex-1">
             {t('help.title')}
           </Text>
         </View>
-        <Big
+        <BigButton
+          brand
+          chevron
           icon={UserPlus}
           label={t('help.askFamily')}
           hint={t('help.askFamilyHint')}
           onPress={() => toast({ message: t('help.familySoon') })}
         />
-        <Big icon={Wrench} label={t('help.broke')} onPress={() => router.push('/items')} />
-        <Text variant="title" accessibilityRole="header" className="mt-2">
+        <BigButton
+          chevron
+          icon={Wrench}
+          label={t('help.broke')}
+          onPress={() => router.push('/broke')}
+        />
+        <ReadAloud />
+        <BigButton
+          chevron
+          glyph={t('help.biggerGlyph')}
+          label={textBoost === 2 ? t('help.normalSize') : t('help.bigger')}
+          onPress={bigger}
+        />
+        <Text variant="title" accessibilityRole="header" className="mt-4">
           {t('help.questions')}
         </Text>
         <Card className="py-1">
@@ -92,7 +154,11 @@ export function HelpScreen({ back = true }: { back?: boolean }) {
                 <Text variant="bodyL" className="flex-1">
                   {t(`help.${q}`)}
                 </Text>
-                <ChevronDown size={20} color={palette.ink600} />
+                {open === q ? (
+                  <ChevronUp size={20} color={palette.ink600} />
+                ) : (
+                  <ChevronDown size={20} color={palette.ink600} />
+                )}
               </Pressable>
               {open === q ? (
                 <Text variant="body" tone="ink-600" className="pb-3">
@@ -101,17 +167,21 @@ export function HelpScreen({ back = true }: { back?: boolean }) {
               ) : null}
             </View>
           ))}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/settings/feedback')}
-            className="min-h-14 flex-row items-center py-3"
-          >
-            <Text variant="bodyL" className="flex-1">
-              {t('help.write')}
-            </Text>
-            <ChevronRight size={20} color={palette.ink600} />
-          </Pressable>
+          <Line last label={t('help.write')} onPress={() => router.push('/settings/feedback')} />
         </Card>
+        {tab ? (
+          <>
+            <Text variant="title" accessibilityRole="header" className="mt-4">
+              {t('help.moreTitle')}
+            </Text>
+            <Card className="py-1">
+              <Line label={t('home.renewals')} onPress={() => router.push('/renewals')} />
+              <Line label={t('tabs.calendar')} onPress={() => router.navigate('/calendar')} />
+              <Line label={t('home.search')} onPress={() => router.push('/search')} />
+              <Line last label={t('settings.title')} onPress={() => router.push('/settings')} />
+            </Card>
+          </>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

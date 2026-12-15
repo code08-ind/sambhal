@@ -2,6 +2,7 @@ import { formatDate } from '@sambhal/shared';
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { CoverageBars, StatusChip, Text, useUi } from '@/ui';
+import { CloudOff } from '@/ui/icons';
 import { ItemIcon } from './ItemIcon';
 import { inactiveLabel, leadLabel } from './look';
 import type { ItemSummary } from './model';
@@ -25,7 +26,9 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[item.name, sub, status].filter(Boolean).join(', ')}
+      accessibilityLabel={[item.name, sub, status, item.unbacked ? t('freeLimit.notBacked') : null]
+        .filter(Boolean)
+        .join(', ')}
       onPress={onPress}
       className={`flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90 ${name === 'highContrast' ? 'border border-ink-900' : ''} ${item.inactive ? 'opacity-70' : ''}`}
     >
@@ -46,7 +49,7 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
             {sub}
           </Text>
         ) : null}
-        <View className="mt-1">
+        <View className="mt-1 gap-2">
           {!item.inactive && item.lead ? (
             <StatusChip status={item.lead.status} label={status} />
           ) : (
@@ -54,6 +57,14 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
               {status}
             </Text>
           )}
+          {item.unbacked ? (
+            <View className="flex-row items-center gap-1.5">
+              <CloudOff size={16} color={palette.expiring700} />
+              <Text variant="label" tone="expiring-700">
+                {t('freeLimit.notBacked')}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </View>
       {!item.inactive && item.lead ? (
