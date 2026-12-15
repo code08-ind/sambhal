@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { signOut } from '@/auth/signOut';
 import { db } from '@/db/client';
+import { local_files } from '@/db/schema';
 import { pendingCount } from '@/sync/local';
 import { syncNow } from '@/sync/runner';
 import { Button, Card, Text, useUi } from '@/ui';
@@ -14,6 +15,7 @@ export function SignOutSection() {
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [hasLocalFiles] = useState(() => !!db.select().from(local_files).limit(1).get());
 
   async function confirm() {
     setBusy(true);
@@ -48,6 +50,11 @@ export function SignOutSection() {
       <Text variant="body" tone="ink-600">
         {t('auth.signOutBody')}
       </Text>
+      {hasLocalFiles ? (
+        <Text variant="body" tone="ink-600">
+          {t('auth.filesStay')}
+        </Text>
+      ) : null}
       {pending > 0 ? (
         <Text variant="body" tone="expired-700">
           {t('auth.pendingWarning', { count: pending })}

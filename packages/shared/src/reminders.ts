@@ -167,3 +167,6 @@ export function fromStamp(stamp: string): Date {
   const [h, min] = time.split(':').map(Number) as [number, number];
   return new Date(y, m - 1, d, h, min);
 }
+
+/** The day a timestamp falls on for the user: 00:30 in India is still the day before in UTC */
+export const localDay = (iso: string): string => localStamp(new Date(iso)).slice(0, 10);

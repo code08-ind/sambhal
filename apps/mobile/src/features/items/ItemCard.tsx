@@ -1,5 +1,6 @@
 import { formatDate } from '@sambhal/shared';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
+import { usePrefs } from '@/prefs/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { CoverageBars, StatusChip, Text, useUi } from '@/ui';
 import { CloudOff } from '@/ui/icons';
@@ -9,7 +10,11 @@ import type { ItemSummary } from './model';
 
 /** Item card on the Items list (Designs/Items): icon tile, name, store · date, status, mini bars */
 export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => void }) {
-  const { t, language } = useUi();
+  const { t, language, simple } = useUi();
+  // The bars repeat the status in a picture: they go first when the name needs the room
+  const bigger = usePrefs((s) => s.textBoost > 0);
+  const { width, fontScale } = useWindowDimensions();
+  const roomy = width >= 360 && fontScale <= 1.3 && !simple && !bigger;
   const { name, palette } = useTheme();
   const sub = [
     item.store_name,
@@ -45,7 +50,7 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
           {item.name}
         </Text>
         {sub ? (
-          <Text variant="body" tone="ink-600" numberOfLines={1} tabular>
+          <Text variant="body" tone="ink-600" numberOfLines={2} tabular>
             {sub}
           </Text>
         ) : null}
@@ -67,7 +72,7 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
           ) : null}
         </View>
       </View>
-      {!item.inactive && item.lead ? (
+      {roomy && !item.inactive && item.lead ? (
         <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           <CoverageBars
             share={item.lead.share}

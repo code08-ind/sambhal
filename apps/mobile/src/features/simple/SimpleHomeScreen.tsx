@@ -82,7 +82,7 @@ export function SimpleHomeScreen({
                   {e.daysLeft > 0 ? (
                     <StatusChip
                       status={urgent ? 'expired' : 'expiring'}
-                      label={t('itemDetail.days', { count: e.daysLeft })}
+                      label={t('status.daysLeft', { count: e.daysLeft })}
                     />
                   ) : null}
                 </View>

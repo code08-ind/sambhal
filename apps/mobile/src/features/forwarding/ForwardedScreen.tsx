@@ -1,6 +1,7 @@
 // Forwarded bills (Designs/Email drafts, renamed; FR-CAP-10): what the user sent to Sambhal, each
 // with Discard and Review. Review fetches the file and opens Check details; nothing is an item
 // until it is saved there.
+import { goBack } from '@/lib/nav';
 import { formatDate, formatMoney, formatTime } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -41,7 +42,7 @@ function BillCard({
   const today = useToday();
   const at = new Date(bill.received_at);
   const day = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
-  const time = formatTime(`${pad(at.getHours())}:${pad(at.getMinutes())}`);
+  const time = formatTime(`${pad(at.getHours())}:${pad(at.getMinutes())}`, language);
   const said = messageFields(bill);
   const found = [
     said.store?.value ?? said.brand?.value,
@@ -136,7 +137,7 @@ export function ForwardedScreen() {
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
         <View className="flex-row items-center gap-4 pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="title" className="flex-1">
             {t('forwarding.listTitle')}
           </Text>

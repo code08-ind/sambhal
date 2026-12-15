@@ -1,5 +1,6 @@
 // Privacy and consents (Designs/Privacy and consents; FR-SET-1): each consent on its own switch,
 // saved to the server as a new row (history kept); export; delete account.
+import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -24,7 +25,7 @@ export function PrivacyScreen() {
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
         <View className="flex-row items-center gap-4 pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="title" className="flex-1">
             {t('privacy.title')}
           </Text>

@@ -82,6 +82,11 @@ describe('field rules', () => {
     expect(amountsIn('₹32,990')).toEqual([3299000]);
   });
 
+  it('never takes a phone or order number for the total', () => {
+    expect(readBill('Total Amount 32,990.00  Ph 9876543210').total?.value).toBe(3299000);
+    expect(readBill('Grand Total 45000\nCustomer care 18001234567').total?.value).toBe(4500000);
+  });
+
   it('checks the GSTIN check character', () => {
     expect(gstinValid('27AAPFU0939F1ZV')).toBe(true); // a real, published GSTIN
     expect(gstinValid('27AAACI5524J1ZK')).toBe(true);

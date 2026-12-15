@@ -1,6 +1,6 @@
 // Duplicate warning - Same file (Design Doc 6.4): the exact file is already in the vault, so there
 // is no "Save anyway" (the database keeps one copy per vault).
-import { formatDate, formatMoney } from '@sambhal/shared';
+import { formatDate, formatMoney, localDay } from '@sambhal/shared';
 import { View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Button, Text, useUi } from '@/ui';
@@ -33,7 +33,7 @@ export function DuplicateSheet({
             <FileCheck size={22} color={palette.covered600} />
           </View>
           <Text variant="body" tone="ink-600" className="flex-1">
-            {t('duplicate.body', { date: formatDate(duplicate.savedAt.slice(0, 10), language) })}
+            {t('duplicate.body', { date: formatDate(localDay(duplicate.savedAt), language) })}
           </Text>
         </View>
         {duplicate.itemName ? (

@@ -3,7 +3,11 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { useAddSheet } from '@/features/capture/actions';
-import { items, vaults } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { claims, items, vaults } from '@/db/schema';
+import { agenda } from '@/features/home/agenda';
+import { createRenewal, getRenewal } from '@/features/renewals/model';
+import { saveRow } from '@/sync/local';
 import type { Db } from '@/db/types';
 import i18n from '@/lib/i18n';
 import { memoryDb } from '@/test/memoryDb';
@@ -11,7 +15,7 @@ import { CoverageFormScreen } from '../CoverageFormScreen';
 import { ItemDetailScreen } from '../ItemDetailScreen';
 import { ItemFormScreen } from '../ItemFormScreen';
 import { ItemsScreen } from '../ItemsScreen';
-import { createItem, getItem, listItems, saveCoverage } from '../model';
+import { createItem, deleteItem, getItem, listItems, saveCoverage, setArchived } from '../model';
 import { useItemFilters } from '../useItems';
 
 let mockDb: Db;
@@ -25,7 +29,7 @@ jest.mock('@/data/changes', () => ({
   useToday: () => '2026-12-05', // the designs' "today"
 }));
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
 }));
 jest.mock('@/sync/runner', () => ({ useSyncRunner: jest.fn(), syncNow: jest.fn() }));
 
@@ -350,5 +354,75 @@ describe('Add coverage', () => {
     expect(screen.getByRole('radio', { name: '2 yr' })).toBeChecked();
     await fireEvent.press(screen.getByRole('button', { name: 'Delete coverage' }));
     expect(getItem(mockDb, washer, TODAY)?.coverages).toHaveLength(0);
+  });
+
+  it('starts on 1 year, with its chip selected', async () => {
+    const { washer } = seed();
+    await render(<CoverageFormScreen itemId={washer} kind="amc" />);
+    expect(screen.getByRole('radio', { name: '1 yr' })).toBeChecked();
+    expect(screen.getByText(/Covered until 27 Nov 2027/)).toBeOnTheScreen();
+  });
+
+  it('says what is wrong with a last day before the start', async () => {
+    const mixer = add('Mixer', { purchase_date: '2026-12-01' });
+    const cover = saveCoverage(
+      mockDb,
+      { id: mixer, vault_id: VAULT },
+      { kind: 'insurance', starts_on: '2026-11-01', ends_on: '2026-11-20' },
+      undefined,
+      makeId,
+    );
+    await render(<CoverageFormScreen itemId={mixer} coverageId={cover} />);
+    await fireEvent.press(screen.getByRole('radio', { name: /^Purchase date/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save coverage' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('The last day must be after the start');
+    expect(router.back).not.toHaveBeenCalled();
+  });
+});
+
+describe('Deleting an item', () => {
+  it('takes its renewals and claims along, so nothing keeps reminding', () => {
+    const { washer } = seed();
+    const renewal = createRenewal(mockDb, VAULT, {
+      kind: 'amc',
+      title: 'Washer AMC',
+      item_id: washer,
+      due_on: '2027-01-10',
+      repeat: null,
+    });
+    const alone = createRenewal(mockDb, VAULT, {
+      kind: 'puc',
+      title: 'PUC',
+      due_on: '2027-01-10',
+      repeat: null,
+    });
+    const claim = saveRow(mockDb, 'claims', {
+      id: makeId(),
+      vault_id: VAULT,
+      item_id: washer,
+      status: 'open',
+      opened_on: TODAY,
+    });
+    deleteItem(mockDb, washer);
+    expect(getRenewal(mockDb, renewal, TODAY)).toBeNull();
+    expect(getRenewal(mockDb, alone, TODAY)).not.toBeNull();
+    expect(
+      mockDb.select().from(claims).where(eq(claims.id, claim.id)).get()?.deleted_at,
+    ).toBeTruthy();
+  });
+
+  it('an archived item keeps its renewals but they go quiet', () => {
+    const { washer } = seed();
+    createRenewal(mockDb, VAULT, {
+      kind: 'amc',
+      title: 'Washer AMC',
+      item_id: washer,
+      due_on: '2026-12-20',
+      repeat: null,
+    });
+    const has = () => agenda(mockDb, TODAY).some((e) => e.renewal?.title === 'Washer AMC');
+    expect(has()).toBe(true);
+    setArchived(mockDb, washer, true);
+    expect(has()).toBe(false);
   });
 });

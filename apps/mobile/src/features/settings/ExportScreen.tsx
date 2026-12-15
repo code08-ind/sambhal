@@ -1,6 +1,6 @@
 // Export my data (Designs/Export data; FR-SHR-1). The full ZIP backup waits for file storage.
+import { goBack } from '@/lib/nav';
 import { localToday } from '@sambhal/shared';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -68,7 +68,7 @@ export function ExportScreen() {
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
         <View className="flex-row items-center gap-3 pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
             {t('exportData.title')}
           </Text>

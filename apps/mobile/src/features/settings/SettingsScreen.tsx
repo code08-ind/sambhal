@@ -1,5 +1,6 @@
 // Settings (Designs/Settings): account, display (language, mode, theme), reminders, app lock,
 // privacy, export, plan, help, feedback, sign out and delete account. Update available on top.
+import { goBack } from '@/lib/nav';
 import { formatTime } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
@@ -35,6 +36,7 @@ import {
   Trash2,
 } from '@/ui/icons';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { NotBackedUpCard } from './NotBackedUpCard';
 import { RowGroup, SettingsRow } from './SettingsRow';
 import { SignOutSection } from './SignOutSection';
 
@@ -136,13 +138,14 @@ export function SettingsScreen() {
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-5 pb-12">
         <View className="flex-row items-center gap-4 pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="display">
             {t('settings.title')}
           </Text>
         </View>
 
         <UpdateCard />
+        {signedIn ? <NotBackedUpCard /> : null}
 
         {signedIn ? (
           <Card
@@ -189,7 +192,7 @@ export function SettingsScreen() {
             <SettingsRow
               icon={Bell}
               label={t('settings.remindersRow')}
-              value={`${formatTime(reminders.quietStart)} - ${formatTime(reminders.quietEnd)}`}
+              value={`${formatTime(reminders.quietStart, language)} - ${formatTime(reminders.quietEnd, language)}`}
               onPress={() => router.push('/settings/reminders')}
               last
             />

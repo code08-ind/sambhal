@@ -7,7 +7,7 @@ import { documents, items, local_files } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { newId } from '@/sync/ids';
 import { saveRow } from '@/sync/local';
-import type { BillMime } from './native';
+import { type BillMime, keptFile } from './native';
 
 export type DocumentRow = typeof documents.$inferSelect;
 export type DocumentSource = DocumentRow['source'];
@@ -109,5 +109,9 @@ export function documentsFor(db: Db, owner: Pick<DocumentOwner, 'kind' | 'id'>):
     .where(and(eq(of, owner.id), isNull(documents.deleted_at)))
     .orderBy(asc(documents.created_at))
     .all()
-    .map((r) => ({ ...r.doc, localUri: r.local ?? null }));
+    .map((r) => ({
+      ...r.doc,
+      // Found by name first: the saved address is lost on sign-out and goes stale on iOS updates
+      localUri: keptFile(`${r.doc.id}.${extFor(r.doc.mime_type)}`) ?? r.local ?? null,
+    }));
 }

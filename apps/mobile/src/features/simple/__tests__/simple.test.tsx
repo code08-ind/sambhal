@@ -32,7 +32,13 @@ jest.mock('@/data/changes', () => ({
   useToday: () => '2026-12-05',
 }));
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn() },
+  router: {
+    push: jest.fn(),
+    replace: jest.fn(),
+    back: jest.fn(),
+    canGoBack: () => true,
+    navigate: jest.fn(),
+  },
 }));
 
 const USER = '11111111-1111-4111-8111-111111111111';

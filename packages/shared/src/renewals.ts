@@ -18,12 +18,22 @@ export function shiftByRepeat(due: string, r: Repeat, times = 1): string {
 /**
  * The next due date after marking a renewal done on `today`: one period after the current due
  * date, and further while that is still today or earlier (renewing a monthly bill three months
- * late doesn't leave it overdue).
+ * late doesn't leave it overdue). A bill due on the 31st comes due on 28 Feb and then on 31 Mar
+ * again: `previousDue` (the due date before this one) tells a short month from a chosen 28th.
  */
-export function nextDueDate(due: string, r: Repeat, today: string): string {
-  let next = shiftByRepeat(due, r);
-  for (let i = 0; next <= today && i < 10_000; i++) next = shiftByRepeat(next, r);
-  return next;
+export function nextDueDate(due: string, r: Repeat, today: string, previousDue?: string): string {
+  const day = (d: string) => Number(d.slice(8));
+  const monthEnd = day(addDays(due, 1)) === 1;
+  const anchor =
+    r.unit !== 'day' && monthEnd && previousDue ? Math.max(day(due), day(previousDue)) : day(due);
+  for (let i = 1; i < 10_000; i++) {
+    let next = shiftByRepeat(due, r, i);
+    while (r.unit !== 'day' && day(next) < anchor && day(addDays(next, 1)) !== 1) {
+      next = addDays(next, 1);
+    }
+    if (next > today) return next;
+  }
+  return shiftByRepeat(due, r);
 }
 
 /** Usual repeat for a new renewal of each kind (null = one time) */

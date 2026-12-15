@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { Modal, Pressable, TextInput, View } from 'react-native';
 import { signOut } from '@/auth/signOut';
 import { db } from '@/db/client';
+import { deleteKeptFiles } from '@/features/capture/native';
 import { items } from '@/db/schema';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Checkbox, Text, toast, useUi } from '@/ui';
@@ -39,6 +40,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
       return;
     }
     await signOut(db).catch(() => undefined);
+    deleteKeptFiles();
     toast({ message: t('deleteAccount.done') });
     router.replace('/welcome');
   };

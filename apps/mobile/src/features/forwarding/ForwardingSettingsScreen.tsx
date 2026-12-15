@@ -1,6 +1,7 @@
 // Settings - Bill forwarding (prompt 5 in Designs/README.md): the linked WhatsApp, Unlink, and this
 // month's use. The email address joins it with email forwarding (FR-CAP-6).
-import { formatDate } from '@sambhal/shared';
+import { goBack } from '@/lib/nav';
+import { formatDate, localDay } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -32,7 +33,7 @@ export function ForwardingSettingsScreen() {
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
         <View className="flex-row items-center gap-4 pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="title" className="flex-1">
             {t('forwarding.settingsTitle')}
           </Text>
@@ -50,7 +51,7 @@ export function ForwardingSettingsScreen() {
                     ? [
                         status.phone ? maskPhone(status.phone) : null,
                         t('forwarding.linkedOn', {
-                          date: formatDate(status.linked_at.slice(0, 10), language),
+                          date: formatDate(localDay(status.linked_at), language),
                         }),
                       ]
                         .filter(Boolean)

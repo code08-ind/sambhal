@@ -57,7 +57,8 @@ export async function pickBillFile(): Promise<PickedFile | null> {
   if (res.canceled) return null;
   const file = res.result;
   const mime = asBillMime(file.type, file.name);
-  return mime ? { uri: file.uri, mime, name: file.name } : null;
+  if (!mime) throw new Error('Not a PDF or photo'); // says so on the Add sheet
+  return { uri: file.uri, mime, name: file.name };
 }
 
 // A4 at 72 dpi, the size expo-print works in
@@ -132,6 +133,29 @@ export function keepFile(uri: string, name: string): string {
   if (dest.exists) dest.delete();
   new File(uri).copySync(dest);
   return dest.uri;
+}
+
+/** Where a kept file is now. The folder's address changes when iOS updates the app, so ask each time. */
+export function keptFile(name: string): string | null {
+  try {
+    const f = new File(Paths.document, 'bills', name);
+    return f.exists ? f.uri : null;
+  } catch {
+    return null;
+  }
+}
+
+/** On deleting the account: every bill, and files made from them (claim kits, exports, downloads) */
+export function deleteKeptFiles(): void {
+  try {
+    const bills = new Directory(Paths.document, 'bills');
+    if (bills.exists) bills.delete();
+    for (const f of new Directory(Paths.cache).list()) {
+      if (f instanceof File && /\.(pdf|csv|html|jpe?g|png|webp)$/i.test(f.name)) f.delete();
+    }
+  } catch {
+    // Nothing more can be done from here; the phone clears the rest with the app
+  }
 }
 
 export function fileExists(uri: string): boolean {

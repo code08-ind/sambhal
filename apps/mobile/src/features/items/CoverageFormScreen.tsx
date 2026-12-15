@@ -1,6 +1,7 @@
 // Add coverage / Edit coverage (Designs/Add coverage, Add coverage - Return window; FR-ITEM-2, 3).
 // Warranty, extended warranty, part warranty (with the part's name) or return window. Length is a
 // preset (years, or days for a return window) or a custom last day, and its reminders (FR-REM-2).
+import { goBack } from '@/lib/nav';
 import {
   coverageEnd,
   coverageGroup,
@@ -10,7 +11,6 @@ import {
   localToday,
   windowEnd,
 } from '@sambhal/shared';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -94,7 +94,7 @@ export function CoverageFormScreen({
       ? presetFor(initialKind, existing.starts_on, existing.ends_on)
       : initialKind === 'return_window'
         ? 7
-        : 12,
+        : 1, // years
   );
   const [customEnd, setCustomEnd] = useState<string | null>(existing?.ends_on ?? null);
   const [errors, setErrors] = useState<{ part?: string; start?: string }>({});
@@ -106,7 +106,7 @@ export function CoverageFormScreen({
     return (
       <SafeAreaView className="flex-1 px-5">
         <View className="pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
         <Text variant="bodyL" className="mt-8">
           {t('itemDetail.notFound')}
@@ -130,13 +130,15 @@ export function CoverageFormScreen({
 
   const changeKind = (k: FormKind) => {
     setKind(k);
-    if ((k === 'return_window') !== isReturn) setLength(k === 'return_window' ? 7 : 12);
+    if ((k === 'return_window') !== isReturn) setLength(k === 'return_window' ? 7 : 1);
   };
 
   function save() {
     const next: typeof errors = {};
     if (kind === 'part_warranty' && !part.trim()) next.part = t('coverageForm.partError');
-    if (!start || !end) next.start = t('coverageForm.startError');
+    if (!start) next.start = t('coverageForm.startError');
+    else if (!end)
+      next.start = t(customEnd ? 'coverageForm.endBeforeStart' : 'coverageForm.endError');
     setErrors(next);
     if (Object.keys(next).length || !start || !end || !item) return;
     if (from === 'delivery' && delivery !== item.delivery_date) {
@@ -155,7 +157,7 @@ export function CoverageFormScreen({
       },
       existing?.id,
     );
-    router.back();
+    goBack();
   }
 
   const summary =
@@ -202,7 +204,7 @@ export function CoverageFormScreen({
       >
         <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
           <View className="flex-row items-center gap-4 pt-4">
-            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
             <Text accessibilityRole="header" variant="headline" className="flex-1">
               {existing ? t('coverageForm.editTitle') : t('coverageForm.addTitle')}
             </Text>
@@ -347,7 +349,7 @@ export function CoverageFormScreen({
               block
               onPress={() => {
                 deleteCoverage(db, existing.id);
-                router.back();
+                goBack();
               }}
             />
           ) : null}
@@ -355,12 +357,7 @@ export function CoverageFormScreen({
 
         <View className="flex-row gap-3 border-t border-line px-5 pb-2 pt-3">
           <View className="flex-1">
-            <Button
-              label={t('common.cancel')}
-              variant="secondary"
-              block
-              onPress={() => router.back()}
-            />
+            <Button label={t('common.cancel')} variant="secondary" block onPress={() => goBack()} />
           </View>
           <View className="flex-1">
             <Button label={t('coverageForm.save')} block onPress={save} />

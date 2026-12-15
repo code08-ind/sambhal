@@ -28,7 +28,7 @@ jest.mock('@/data/changes', () => ({
   useToday: () => '2026-12-05',
 }));
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
 }));
 jest.mock('@/sync/runner', () => ({ useSyncRunner: jest.fn(), syncNow: jest.fn() }));
 
@@ -237,7 +237,7 @@ describe('Settings - Reminders', () => {
     await render(<ReminderSettingsScreen />);
     expect(screen.getByText('शांत समय')).toBeOnTheScreen();
     expect(
-      within(screen.getByRole('button', { name: 'से, 9:00 pm' })).getByText('9:00 pm'),
+      within(screen.getByRole('button', { name: 'से, रात 9:00' })).getByText('रात 9:00'),
     ).toBeOnTheScreen();
   });
 });

@@ -29,7 +29,7 @@ export interface TimeFieldProps {
 }
 
 export function TimeField({ label, value, onChange, look = 'tile' }: TimeFieldProps) {
-  const { t, simple } = useUi();
+  const { t, language, simple } = useUi();
   const { palette } = useTheme();
   const [iosOpen, setIosOpen] = useState(false);
   const [draft, setDraft] = useState(value);
@@ -45,7 +45,7 @@ export function TimeField({ label, value, onChange, look = 'tile' }: TimeFieldPr
       setIosOpen(true);
     }
   };
-  const shown = formatTime(value);
+  const shown = formatTime(value, language);
   return (
     <>
       <Pressable

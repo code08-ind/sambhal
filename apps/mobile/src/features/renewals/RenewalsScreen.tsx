@@ -1,5 +1,6 @@
 // Renewals (Designs/Renewals; FR-REN-1): Upcoming, All and Done, grouped by due month, with
 // "Later" beyond the next six months. Empty: suggestions from What do you own.
+import { goBack } from '@/lib/nav';
 import { ownedTypeInfo, type RenewalKind } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -76,7 +77,7 @@ export function RenewalsScreen() {
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="px-5 pb-12">
         <View className="flex-row items-center justify-between pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <IconButton
             icon={Plus}
             label={t('renewals.add')}

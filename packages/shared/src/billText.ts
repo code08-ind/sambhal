@@ -158,6 +158,8 @@ export function amountsIn(line: string): number[] {
   )) {
     const whole = Number(m[1]!.replace(/,/g, ''));
     if (!Number.isFinite(whole)) continue;
+    // 7 or more digits with no commas or paise is a phone, order or invoice number, not a price
+    if (!m[2] && /^\d{7,}$/.test(m[1]!)) continue;
     out.push(whole * 100 + Number((m[2] ?? '').padEnd(2, '0')));
   }
   return out;

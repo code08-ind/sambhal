@@ -40,14 +40,15 @@ export const pagesToPdf = async (_pages: readonly string[]): Promise<string> => 
 const blobs = new Map<string, Blob>();
 
 export async function pickBillFile(): Promise<PickedFile | null> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = billMimes.join(',');
     input.onchange = () => {
       const f = input.files?.[0];
       const mime = f ? asBillMime(f.type, f.name) : null;
-      if (!f || !mime) return resolve(null);
+      if (!f) return resolve(null);
+      if (!mime) return reject(new Error('Not a PDF or photo'));
       const uri = URL.createObjectURL(f);
       blobs.set(uri, f);
       resolve({ uri, mime, name: f.name });
@@ -89,6 +90,8 @@ export function fileInfo(uri: string): { bytes: number; data: Uint8Array } {
 }
 
 export const keepFile = (uri: string, _name: string): string => uri;
+export const keptFile = (_name: string): string | null => null;
+export const deleteKeptFiles = (): void => undefined;
 export const fileExists = (uri: string): boolean => blobs.has(uri);
 export async function openFile(uri: string): Promise<void> {
   window.open(uri, '_blank');

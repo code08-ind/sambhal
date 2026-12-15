@@ -11,7 +11,7 @@ import {
 import type { TFunction } from 'i18next';
 import { Platform } from 'react-native';
 import type { NotificationApi } from './scheduler';
-import { REMINDER_CHANNEL } from './permission';
+import { createReminderChannel, REMINDER_CHANNEL } from './permission';
 
 /** Local notifications exist only on phones (the web preview has none) */
 export const notificationsSupported = Platform.OS !== 'web';
@@ -59,6 +59,9 @@ export async function setUpNotifications(t: TFunction): Promise<void> {
       }),
     });
   }
+  // Also here: a phone set up before, or with onboarding skipped, may not have the channel yet
+  if (Platform.OS === 'android')
+    await createReminderChannel(t('remind.channel')).catch(() => undefined);
   const buttons = [
     {
       identifier: ACTION_RENEW,

@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built; the Phase 2 review is next. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account |
 
 ## Pending items to watch
 
@@ -304,7 +304,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Home - Empty, Offline banner on Home (pending count, "Not synced" on the things affected; syncs as soon as the connection is back), Family - No vault with a Coming soon note, Free limit reached (sheet at item 101, then a toast; "Not backed up" on the item's card).
 - [x] Sync: items refused over the free limit are kept marked and queued again, with their warranties, bills, renewals and claims, once older items are removed. Before this they were never retried. Tested against the real functions.
 - [x] Fixed: tapping a tab crashed the app (Expo Router 58 changed what it gives a custom tab bar; a type cast hid it). Fixed: screens had transparent backgrounds, so tabs drew over each other. `tabs.test.tsx` now taps the real tab navigator.
-- [ ] Phase 2 review agents: Code Reviewer, Manual QA, End-to-end testing; then fix what they report.
+- [x] Phase 2 review agents (15 Dec): Code Reviewer, Manual QA and End-to-end testing over all work so far. What they found and what was fixed: Project Notes.md, "Phase 2 review". End-to-end suite in `e2e/` (19 flows; see `e2e/README.md`).
 
 **Web preview (14 Dec):** `pnpm db:start` and `pnpm functions:serve` at the root, then in `apps/mobile` run `pnpm web` and `pnpm web:proxy`, and open http://localhost:8082 (one tab only). Sign-in codes arrive in Mailpit at http://localhost:56324. Web-only stand-ins (`*.web.ts`) cover the scanner, secure storage and the FTS search index.
 
@@ -408,7 +408,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** MVP step 6 is built (15 Dec) and so is WhatsApp forwarding. Next: the three review agents over all of Phase 2 (Code Reviewer, Manual QA, End-to-end testing on Sonnet 5.5), fix what they report, then Phase 3. Google sign-in, file storage and everything else that needs accounts waits for them (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** Phase 2 is built, reviewed and fixed (15 Dec), except the parts that need accounts (Google sign-in, file storage, push, store builds: Phase 0, "Left for later"; pending items above) and the checks on a real phone. Next is Phase 3 (closed beta): family vaults and email forwarding can start without accounts; most of the rest needs them.
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

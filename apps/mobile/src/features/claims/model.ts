@@ -1,7 +1,7 @@
 // Claims (MVP step 5; FR-CLM-1 to 5): open a claim on an item's warranty, record how the kit was
 // sent, and track it (open, technician visited, resolved, rejected). Each change is also a
 // claim event, so the timeline on Claim status can show when and how.
-import { daysBetween } from '@sambhal/shared';
+import { daysBetween, localDay } from '@sambhal/shared';
 import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { dataChanged } from '@/data/changes';
 import { claim_events, claims, items } from '@/db/schema';
@@ -9,6 +9,8 @@ import type { Db } from '@/db/types';
 import { type CoverageNow, type ItemDetail } from '@/features/items/model';
 import { newId } from '@/sync/ids';
 import { saveRow } from '@/sync/local';
+
+const dayOf = (iso: string | undefined) => (iso ? localDay(iso) : null);
 
 export type Claim = typeof claims.$inferSelect;
 export type ClaimEvent = typeof claim_events.$inferSelect;
@@ -188,15 +190,14 @@ export interface TimelineStep {
 export function timeline(d: ClaimDetail): TimelineStep[] {
   const { claim, events } = d;
   const sent = events.find((e) => e.channel) ?? null;
-  const at = (s: ClaimStatus) =>
-    events.find((e) => e.status === s)?.created_at.slice(0, 10) ?? null;
+  const at = (s: ClaimStatus) => dayOf(events.find((e) => e.status === s)?.created_at);
   const visited = at('technician_visited');
   const status = claim.status;
   return [
     {
       key: 'sent',
       state: 'done',
-      date: sent?.created_at.slice(0, 10) ?? claim.opened_on,
+      date: dayOf(sent?.created_at) ?? claim.opened_on,
       channel: sent?.channel ?? null,
     },
     {

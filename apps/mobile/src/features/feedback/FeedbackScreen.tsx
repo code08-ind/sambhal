@@ -1,7 +1,7 @@
 // Send feedback (FR-SET-6; Settings - Feedback, Feedback sent — designs to come from Stitch):
 // what it's about, the message, an optional reply email, and what's sent with it.
-import { formatDate } from '@sambhal/shared';
-import { router } from 'expo-router';
+import { goBack } from '@/lib/nav';
+import { formatDate, localDay } from '@sambhal/shared';
 import { useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -69,7 +69,7 @@ export function FeedbackScreen() {
             {`${t(`feedback.${e.kind}`)} · ${e.message}`}
           </Text>
           <Text variant="caption" tone="ink-600">
-            {`${formatDate(e.createdAt.slice(0, 10), language)} · ${e.sent ? t('feedback.stateSent') : t('feedback.stateWaiting')}`}
+            {`${formatDate(localDay(e.createdAt), language)} · ${e.sent ? t('feedback.stateSent') : t('feedback.stateWaiting')}`}
           </Text>
         </View>
       ))}
@@ -81,7 +81,7 @@ export function FeedbackScreen() {
       <SafeAreaView className="flex-1">
         <ScrollView contentContainerClassName="gap-5 px-5 pb-10">
           <View className="pt-4">
-            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           </View>
           <View className="items-center gap-3 py-6" accessibilityLiveRegion="polite">
             <View className="h-20 w-20 items-center justify-center rounded-pill bg-covered-50">
@@ -95,7 +95,7 @@ export function FeedbackScreen() {
             </Text>
           </View>
           {entries.length ? list : null}
-          <Button label={t('common.done')} block onPress={() => router.back()} />
+          <Button label={t('common.done')} block onPress={() => goBack()} />
         </ScrollView>
       </SafeAreaView>
     );
@@ -105,7 +105,7 @@ export function FeedbackScreen() {
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-5 pb-10" keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center gap-3 pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
             {t('feedback.title')}
           </Text>

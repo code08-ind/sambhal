@@ -1,5 +1,6 @@
 // Create account and Log in (Designs/sign_up, Designs/log_in): email, then a 6-digit code.
 // Google and Apple buttons are added when their sign-in is set up (needs the accounts).
+import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -44,7 +45,7 @@ export function EmailEntryScreen({
             <IconButton
               icon={ChevronLeft}
               label={t('auth.backToWelcome')}
-              onPress={() => router.back()}
+              onPress={() => goBack()}
             />
           </View>
           <Text accessibilityRole="header" variant="display" className="mt-8">

@@ -39,7 +39,7 @@ jest.mock('@/data/changes', () => ({
   useToday: () => '2026-12-05',
 }));
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
 }));
 jest.mock('@/features/capture/native', () => ({
   ...jest.requireActual('@/features/capture/native'),

@@ -13,13 +13,23 @@ export function AppLockGate() {
   const { t } = useUi();
   const { palette, vars } = useTheme();
   const lock = usePrefs((s) => s.appLock);
-  const signedIn = useSession((s) => s.session !== null);
-  const active = lock.enabled && signedIn;
-  const [locked, setLocked] = useState(active);
+  // Until the saved session has been read, assume there is one: the app must not show for a moment
+  const active = useSession((s) => s.session !== null || !s.ready) && lock.enabled;
+  const [locked, setLocked] = useState(lock.enabled);
+  const asked = useRef(false);
+  const prompting = useRef(false);
   const [covered, setCovered] = useState(false);
   const leftAt = useRef<number | null>(null);
   const tryUnlock = async () => {
-    if (await unlock(t('appLock.prompt'))) setLocked(false);
+    if (prompting.current) return;
+    prompting.current = true;
+    try {
+      if (await unlock(t('appLock.prompt'))) setLocked(false);
+    } finally {
+      // The phone's own prompt sends the app away and back; that isn't leaving it
+      leftAt.current = null;
+      prompting.current = false;
+    }
   };
 
   useEffect(() => {
@@ -30,10 +40,13 @@ export function AppLockGate() {
     if (!active) return;
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'background' || s === 'inactive') {
-        leftAt.current ??= Date.now();
+        if (prompting.current) return;
+        // 'inactive' (iOS: a call, the app switcher) only covers; leaving is 'background'
+        if (s === 'background') leftAt.current ??= Date.now();
         if (lock.hideInRecents) setCovered(true);
       } else if (s === 'active') {
         setCovered(false);
+        if (prompting.current) return;
         const away = leftAt.current ? Date.now() - leftAt.current : 0;
         leftAt.current = null;
         if (away >= lock.after * 60_000 && (lock.after > 0 || away > 0)) {
@@ -47,12 +60,15 @@ export function AppLockGate() {
   }, [active, lock.after, lock.hideInRecents]);
 
   // Ask once at start when the app opens locked (the prompt answers later, not during the effect)
+  const signedIn = useSession((s) => s.session !== null);
   useEffect(() => {
-    if (!active) return;
+    if (!signedIn || asked.current) return;
+    asked.current = true;
+    if (!lock.enabled) return;
     const id = setTimeout(() => void tryUnlock(), 0);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on start
-  }, []);
+  }, [signedIn]);
 
   if (!active || (!locked && !covered)) return null;
   return (

@@ -1,5 +1,6 @@
 // My things in Simple Mode (Designs/Simple Mode - My things), and the same list to pick from after
 // "Something broke" (opens the claim for that thing).
+import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -60,7 +61,7 @@ export function WhatBrokeScreen() {
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-3 px-5 pb-10">
         <View className="flex-row items-center gap-4 pb-2 pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="title" className="flex-1">
             {t('help.brokeTitle')}
           </Text>

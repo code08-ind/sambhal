@@ -26,6 +26,8 @@ interface Prefs {
   /** null until the user picks one; until then the phone's language is used */
   language: Language | null;
   uiMode: UiMode;
+  /** Whose data is on this phone (auth/account.ts) */
+  accountId: string | null;
   /** Set once the user leaves the Welcome screen */
   onboarded: boolean;
   /** Set when the signed-in account has finished (or skipped) Choose mode to Allow notifications */
@@ -40,6 +42,7 @@ interface Prefs {
   consents: Partial<Record<'ai_processing' | 'email_ingest' | 'analytics', boolean>>;
   /** Text size step for Simple Mode's "Make text bigger" (0 = normal) */
   textBoost: 0 | 1 | 2;
+  setAccountId: (id: string) => void;
   setAppLock: (change: Partial<AppLock>) => void;
   setConsents: (c: Prefs['consents']) => void;
   setTextBoost: (n: 0 | 1 | 2) => void;
@@ -61,6 +64,7 @@ export const usePrefs = create<Prefs>()(
       theme: 'system',
       language: null,
       uiMode: 'standard',
+      accountId: null,
       onboarded: false,
       setupDone: false,
       ownedTypes: [],
@@ -69,6 +73,7 @@ export const usePrefs = create<Prefs>()(
       appLock: { enabled: false, after: 5, hideInRecents: true },
       consents: {},
       textBoost: 0,
+      setAccountId: (accountId) => set({ accountId }),
       setAppLock: (change) => set((s) => ({ appLock: { ...s.appLock, ...change } })),
       setConsents: (consents) => set({ consents }),
       setTextBoost: (textBoost) => set({ textBoost }),
@@ -81,7 +86,7 @@ export const usePrefs = create<Prefs>()(
       setNotificationsAsked: () => set({ notificationsAsked: true }),
       setProfileSync: (profileSync) => set({ profileSync }),
       resetAccount: () =>
-        set({ setupDone: false, ownedTypes: [], profileSync: null, consents: {} }),
+        set({ accountId: null, setupDone: false, ownedTypes: [], profileSync: null, consents: {} }),
     }),
     {
       name: 'sambhal-prefs',

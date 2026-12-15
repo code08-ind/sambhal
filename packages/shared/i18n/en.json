@@ -135,7 +135,8 @@
     "startForward": "Forward on WhatsApp",
     "startForwardHint": "Send bills to Sambhal's chat",
     "startRenewal": "Add a renewal",
-    "startRenewalHint": "Car insurance, PUC"
+    "startRenewalHint": "Car insurance, PUC",
+    "protected_zero": "things protected"
   },
   "items": {
     "title": "Items",
@@ -300,7 +301,8 @@
     "signOutBody": "Your bills stay safe in your account. Reminders on this phone will stop until you sign in again.",
     "pendingWarning_one": "{{count}} change hasn't been backed up yet, because the phone is offline. If you sign out now, it will be lost.",
     "pendingWarning_other": "{{count}} changes haven't been backed up yet, because the phone is offline. If you sign out now, they will be lost.",
-    "signOutAnyway": "Sign out anyway"
+    "signOutAnyway": "Sign out anyway",
+    "filesStay": "Photos and PDFs of bills aren't backed up yet. They stay on this phone, and show again when you sign in here."
   },
   "itemForm": {
     "addTitle": "Add item",
@@ -375,7 +377,7 @@
     "unarchive": "Unarchive",
     "delete": "Delete item",
     "deleteTitle": "Delete {{name}}?",
-    "deleteBody": "This removes the item and its warranties from all your phones. It can't be undone."
+    "deleteBody": "This removes the item with its bills, warranties, renewals and claims from all your phones. It can't be undone."
   },
   "coverageForm": {
     "addTitle": "Add coverage",
@@ -405,7 +407,9 @@
     "endsOn": "Last covered day",
     "returnEndsOn": "Last day to return",
     "returnClosesToday": "Return closes today, {{date}}",
-    "coveredUntilToday": "Covered until today, {{date}}"
+    "coveredUntilToday": "Covered until today, {{date}}",
+    "endError": "Pick the last day",
+    "endBeforeStart": "The last day must be after the start"
   },
   "capture": {
     "addTitle": "Add a bill or policy",
@@ -420,7 +424,8 @@
     "scanFailed": "Couldn't open the scanner. Try Upload instead.",
     "fileFailed": "Couldn't open this file. Pick a PDF or a photo.",
     "notReady": "Your account is still being set up. Try again in a moment.",
-    "alreadyKept": "This file is already saved in Sambhal."
+    "alreadyKept": "This file is already saved in Sambhal.",
+    "tooLarge": "This file is over 20 MB. Pick a smaller one, or scan the bill instead."
   },
   "review": {
     "title": "Check details",
@@ -562,7 +567,8 @@
     "fewer": "Fewer",
     "more": "More",
     "saved": "Saved {{name}}",
-    "repeatEvery": "Repeat every {{count}}"
+    "repeatEvery": "Repeat every {{count}}",
+    "dueError": "Pick the next due date"
   },
   "renewal": {
     "dueToday": "Due today",
@@ -1025,5 +1031,11 @@
     "openFailed": "Couldn't get this bill. Check your internet and try again.",
     "toReview_one": "{{count}} forwarded bill to review",
     "toReview_other": "{{count}} forwarded bills to review"
+  },
+  "notBackedUp": {
+    "body_one": "{{count}} change couldn't be backed up. It is saved on this phone only.",
+    "body_other": "{{count}} changes couldn't be backed up. They are saved on this phone only.",
+    "retry": "Try again",
+    "still": "Still not backed up. Please send us feedback so we can help."
   }
 }

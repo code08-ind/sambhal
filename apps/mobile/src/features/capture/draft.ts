@@ -47,14 +47,19 @@ export const useCapture = create<{
   set: (d: CaptureDraft | null) => void;
 }>((set) => ({ draft: null, set: (draft) => set({ draft }) }));
 
+/** The server's limit for one file (documents.bytes) */
+export const MAX_BILL_BYTES = 20 * 1024 * 1024;
+export class FileTooLargeError extends Error {}
+
 async function finish(
   db: Db,
   vaultId: string,
   base: Pick<CaptureDraft, 'source' | 'mime' | 'name' | 'previewUri'> & { fileUri: string },
   textFrom: string | null,
 ): Promise<CaptureDraft> {
-  const sha = await native.sha256(base.fileUri);
   const { bytes, data } = native.fileInfo(base.fileUri);
+  if (bytes > MAX_BILL_BYTES) throw new FileTooLargeError();
+  const sha = await native.sha256(base.fileUri);
   const pages = base.mime === 'application/pdf' ? countPdfPages(data) : 1;
   const text = textFrom ? await native.readImageText(textFrom) : null;
   const fields = text ? readBill(text) : {};
@@ -157,7 +162,7 @@ function keep(
     Object.entries(draft.fields).map(([k, v]) => [k, v.value]),
   );
   // The bill's words, for offline search (FR-ORG-1); capped so the row stays small
-  if (draft.text) extracted.text = draft.text.slice(0, 4000);
+  if (draft.text) extracted.text = clip(draft.text, 4000);
   addDocument(
     db,
     {
@@ -175,6 +180,9 @@ function keep(
   );
   return id;
 }
+
+/** Whole characters only, and no NUL: the server refuses half an emoji and NUL in text */
+const clip = (s: string, max: number) => [...s.replaceAll('\u0000', '')].slice(0, max).join('');
 
 const hasFile = (d: CaptureDraft): d is CaptureDraft & { fileUri: string } => d.fileUri !== null;
 
@@ -198,7 +206,7 @@ export function saveNewItem(
     );
   if (hasFile(draft)) keep(db, draft, vaultId, { itemId }, makeId);
   else if (draft.text) {
-    saveRow(db, 'items', { id: itemId, notes: [...draft.text].slice(0, 2000).join('') });
+    saveRow(db, 'items', { id: itemId, notes: clip(draft.text, 2000) });
     dataChanged();
   }
   return itemId;

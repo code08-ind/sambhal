@@ -1,6 +1,7 @@
 // Claim warranty (Designs/Claim Step 1, Claim Step 2, Claim Success, Claim - Warranty expired;
 // FR-CLM-1 to 4): what's wrong (with an optional photo), the kit to review (details, documents,
 // message in English or Hindi), then send it by WhatsApp, email, a call or a shared PDF.
+import { goBack } from '@/lib/nav';
 import { addDays, formatDate } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import { router } from 'expo-router';
@@ -147,7 +148,7 @@ function Expired({
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
         <View className="flex-row items-center gap-3 pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <View className="flex-1 items-center">
             <Text accessibilityRole="header" variant="headline">
               {t('claim.title')}
@@ -210,7 +211,7 @@ function Expired({
             router.push({ pathname: '/renewals/new', params: { kind: 'amc', itemId: item.id } })
           }
         />
-        <Button label={t('common.close')} variant="secondary" block onPress={() => router.back()} />
+        <Button label={t('common.close')} variant="secondary" block onPress={() => goBack()} />
       </View>
     </SafeAreaView>
   );
@@ -276,7 +277,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
     return (
       <SafeAreaView className="flex-1 px-5">
         <View className="pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
         <Text variant="bodyL" className="mt-8">
           {t('itemDetail.notFound')}
@@ -375,7 +376,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
         <Header
           title={t('claim.title')}
           sub={stepSub}
-          onBack={() => (step === 2 ? setStep(1) : router.back())}
+          onBack={() => (step === 2 ? setStep(1) : goBack())}
         />
         <Progress step={claimId ? 3 : step} />
 
@@ -582,7 +583,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
             label={step === 1 ? t('common.cancel') : t('common.back')}
             variant="secondary"
             block
-            onPress={() => (step === 1 ? router.back() : setStep(1))}
+            onPress={() => (step === 1 ? goBack() : setStep(1))}
           />
         </View>
         <View className="flex-1">

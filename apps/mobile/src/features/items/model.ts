@@ -4,7 +4,17 @@
 import { type CoverageStatus, coverageStatus, daysBetween, remainingShare } from '@sambhal/shared';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { dataChanged } from '@/data/changes';
-import { coverages, documents, items, vaults } from '@/db/schema';
+import {
+  claim_events,
+  claims,
+  coverages,
+  documents,
+  items,
+  renewals,
+  service_events,
+  vaults,
+} from '@/db/schema';
+import { deleteRenewal } from '@/features/renewals/model';
 import type { Db } from '@/db/types';
 import { newId } from '@/sync/ids';
 import { deleteRow, saveRow } from '@/sync/local';
@@ -290,7 +300,7 @@ export function setArchived(db: Db, id: string, archived: boolean, now = new Dat
   dataChanged();
 }
 
-/** Deletes the item with its coverages and documents (they sync as deletes) */
+/** Deletes the item with everything that belongs to it: a deleted car's insurance must not keep reminding */
 export function deleteItem(db: Db, id: string): void {
   const own = db
     .select({ id: coverages.id })
@@ -304,6 +314,23 @@ export function deleteItem(db: Db, id: string): void {
     .where(and(eq(documents.item_id, id), isNull(documents.deleted_at)))
     .all();
   for (const d of docs) deleteRow(db, 'documents', d.id);
+  const linked = <T extends typeof renewals | typeof claims | typeof service_events>(t: T) =>
+    db
+      .select({ id: t.id })
+      .from(t as typeof renewals)
+      .where(and(eq(t.item_id, id), isNull(t.deleted_at)))
+      .all();
+  for (const r of linked(renewals)) deleteRenewal(db, r.id);
+  for (const s of linked(service_events)) deleteRow(db, 'service_events', s.id);
+  for (const c of linked(claims)) {
+    const events = db
+      .select({ id: claim_events.id })
+      .from(claim_events)
+      .where(and(eq(claim_events.claim_id, c.id), isNull(claim_events.deleted_at)))
+      .all();
+    for (const e of events) deleteRow(db, 'claim_events', e.id);
+    deleteRow(db, 'claims', c.id);
+  }
   deleteRow(db, 'items', id);
   dataChanged();
 }

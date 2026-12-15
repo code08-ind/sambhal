@@ -12,7 +12,9 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from
 import { useMemo } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { claimPhone } from '@/auth/account';
 import { startSessionListener } from '@/auth/session';
+import { db } from '@/db/client';
 import { DatabaseGate } from '@/db/DatabaseGate';
 import { CaptureHost } from '@/features/capture/CaptureHost';
 import { ForwardingHost } from '@/features/forwarding/ForwardingHost';
@@ -22,7 +24,7 @@ import { AppLockGate } from '@/features/settings/AppLockGate';
 import { UpdateHost } from '@/features/update/UpdateHost';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
-startSessionListener();
+startSessionListener((userId) => claimPhone(db, userId));
 
 function ThemedStack() {
   const { name, palette } = useTheme();

@@ -2,6 +2,7 @@
 // read reminders aloud, bigger text, common questions, write to support. The Help tab in Simple
 // Mode, where it also leads to everything without its own button (Design Doc 6.10, "More"); opened
 // from Settings in Standard Mode.
+import { goBack } from '@/lib/nav';
 import * as Speech from 'expo-speech';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -112,7 +113,7 @@ export function HelpScreen({ tab = false }: { tab?: boolean }) {
       <ScrollView contentContainerClassName="gap-3 px-5 pb-32">
         <View className="flex-row items-center gap-4 pb-2 pt-4">
           {tab ? null : (
-            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           )}
           <Text accessibilityRole="header" variant="display" className="flex-1">
             {t('help.title')}

@@ -115,7 +115,7 @@ export function wantedReminders(db: Db, input: PlanInput): WantedReminder[] {
 
   // Renewals not finished (a one-time renewal that's done has none)
   for (const r of listRenewals(db, today)) {
-    if (r.state === 'done') continue;
+    if (r.state === 'done' || r.itemInactive) continue;
     const offsets = r.reminder_offsets ?? settings.offsets[renewalGroup(r.kind)];
     const verb =
       r.kind === 'id_document'

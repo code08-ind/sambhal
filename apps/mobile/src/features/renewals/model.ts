@@ -4,6 +4,7 @@
 import {
   addDays,
   daysBetween,
+  localDay,
   nextDueDate,
   readHistory,
   type Repeat,
@@ -45,6 +46,8 @@ export interface RenewalNow extends Renewal {
   itemName: string | null;
   /** Second line for the item ("MH 12 AB 3456"): its serial or model */
   itemDetail: string | null;
+  /** Its item is sold, given away, disposed or archived: no reminders, like its warranties (FR-ITEM-7) */
+  itemInactive: boolean;
 }
 
 export const DUE_SOON_DAYS = 30;
@@ -57,11 +60,12 @@ export function repeatOf(r: Pick<Renewal, 'repeat_unit' | 'repeat_every'>): Repe
 export const isFinished = (r: Pick<Renewal, 'repeat_unit' | 'last_done_on'>) =>
   !r.repeat_unit && r.last_done_on !== null;
 
-function withToday(
-  r: Renewal,
-  today: string,
-  item: { name: string; serial_no: string | null; model: string | null } | undefined,
-): RenewalNow {
+type LinkedItem = Pick<
+  typeof items.$inferSelect,
+  'name' | 'serial_no' | 'model' | 'status' | 'archived_at'
+>;
+
+function withToday(r: Renewal, today: string, item: LinkedItem | undefined): RenewalNow {
   const daysLeft = daysBetween(today, r.due_on);
   const state: RenewalState = isFinished(r)
     ? 'done'
@@ -78,14 +82,21 @@ function withToday(
     history: readHistory(r.history),
     itemName: item?.name ?? null,
     itemDetail: item ? (item.serial_no ?? item.model) : null,
+    itemInactive: !!item && (item.status !== 'active' || item.archived_at !== null),
   };
 }
 
 function itemsById(db: Db, ids: string[]) {
-  if (!ids.length)
-    return new Map<string, { name: string; serial_no: string | null; model: string | null }>();
+  if (!ids.length) return new Map<string, LinkedItem>();
   const rows = db
-    .select({ id: items.id, name: items.name, serial_no: items.serial_no, model: items.model })
+    .select({
+      id: items.id,
+      name: items.name,
+      serial_no: items.serial_no,
+      model: items.model,
+      status: items.status,
+      archived_at: items.archived_at,
+    })
     .from(items)
     .where(and(inArray(items.id, ids), isNull(items.deleted_at)))
     .all();
@@ -176,7 +187,7 @@ export function dueThisMonth(list: readonly RenewalNow[], today: string): Renewa
 export function elapsedShare(r: RenewalNow, today: string): number {
   const start = r.repeat
     ? shiftByRepeat(r.due_on, r.repeat, -1)
-    : (r.last_done_on ?? r.created_at.slice(0, 10));
+    : (r.last_done_on ?? localDay(r.created_at));
   const total = daysBetween(start, r.due_on);
   if (total <= 0) return r.daysLeft <= 0 ? 1 : 0;
   return Math.min(1, Math.max(0, daysBetween(start, today) / total));
@@ -260,7 +271,9 @@ export function markRenewed(
   const repeat = repeatOf(r);
   const entry: RenewalDone = { done_on: doneOn, due_on: r.due_on, amount_paise: amountPaise };
   const history = [entry, ...readHistory(r.history)].slice(0, 200);
-  const next = repeat ? nextDueDate(r.due_on, repeat, doneOn) : null;
+  const next = repeat
+    ? nextDueDate(r.due_on, repeat, doneOn, readHistory(r.history)[0]?.due_on)
+    : null;
   saveRow(db, 'renewals', {
     id: r.id,
     last_done_on: doneOn,
@@ -272,8 +285,8 @@ export function markRenewed(
   return next;
 }
 
-/** Undo the last "Mark as renewed" (from the toast) */
-export function undoRenewed(db: Db, id: string): void {
+/** Undo the last "Mark as renewed" (from the toast). `amountBefore`: the amount it had until then. */
+export function undoRenewed(db: Db, id: string, amountBefore: number | null): void {
   const r = db.select().from(renewals).where(eq(renewals.id, id)).get();
   if (!r) return;
   const [last, ...rest] = readHistory(r.history);
@@ -281,6 +294,7 @@ export function undoRenewed(db: Db, id: string): void {
   saveRow(db, 'renewals', {
     id,
     due_on: last.due_on,
+    amount_paise: amountBefore,
     history: rest,
     last_done_on: rest[0]?.done_on ?? null,
   });

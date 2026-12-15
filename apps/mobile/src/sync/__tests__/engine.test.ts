@@ -1,8 +1,9 @@
 import { eq } from 'drizzle-orm';
 import { items, outbox, sync_issues, sync_state, vault_members, vaults } from '@/db/schema';
 import type { PullResult, PushResult, SyncApi } from '@/sync/api';
-import { createSyncEngine } from '@/sync/engine';
-import { saveRow } from '@/sync/local';
+import { AccountChangedError, createSyncEngine } from '@/sync/engine';
+import { deleteRow, saveRow } from '@/sync/local';
+import { rejectedRows, retryRejected } from '@/sync/rejected';
 import { memoryDb } from '@/test/memoryDb';
 
 const V1 = '10000000-0000-0000-0000-000000000001';
@@ -99,6 +100,68 @@ describe('sync engine', () => {
 
     expect(db.select().from(outbox).get()).toMatchObject({ row_id: 'a', base_seq: 81 });
     expect(db.select().from(items).get()?.room).toBe('Kitchen');
+  });
+
+  it('deletes on the server what was deleted here while its first push was in flight', async () => {
+    const db = memoryDb();
+    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Fridge' });
+    const pushed: string[] = [];
+    const api: SyncApi = {
+      async push(body) {
+        pushed.push(body.changes[0]!.op);
+        if (pushed.length === 1) deleteRow(db, 'items', 'a');
+        return {
+          applied: [{ table: 'items', id: 'a', server_seq: 80 + pushed.length }],
+          conflicts: [],
+          rejected: [],
+        };
+      },
+      pull: async (q) => emptyPull(q.since),
+    };
+    await createSyncEngine({ db, api, deviceId: 'dev' }).sync();
+    expect(pushed).toEqual(['upsert', 'delete']);
+    expect(db.select().from(outbox).all()).toHaveLength(0);
+  });
+
+  it('throws away answers meant for someone who is no longer signed in', async () => {
+    const db = memoryDb();
+    let user: string | null = 'A';
+    const { api } = fakeApi({});
+    api.pull = async () => {
+      user = 'B';
+      return { ...emptyPull(), rows: { items: [serverItem('a', 5)] }, next_since: 5 };
+    };
+    const engine = createSyncEngine({ db, api, deviceId: 'dev', account: () => user });
+    await expect(engine.sync()).rejects.toThrow(AccountChangedError);
+    expect(db.select().from(items).all()).toHaveLength(0);
+  });
+
+  it('remembers a refused change until it is accepted, and can send it again', async () => {
+    const db = memoryDb();
+    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Fridge' });
+    const refused = { table: 'items', id: 'a', code: 'invalid_request', message: 'no' };
+    const { api, calls } = fakeApi({
+      push: [
+        { ...noPush, rejected: [refused] },
+        { ...noPush, rejected: [refused] },
+        { ...noPush, applied: [{ table: 'items', id: 'a', server_seq: 9 }] },
+      ],
+    });
+    let now = new Date('2026-12-01T00:00:00Z');
+    const engine = createSyncEngine({ db, api, deviceId: 'dev', now: () => now });
+    await engine.sync();
+    now = new Date('2026-12-30T00:00:00Z'); // long after other issues are cleared
+    await engine.sync();
+    expect(rejectedRows(db)).toEqual([{ table: 'items', id: 'a', serverSeq: 0 }]);
+    expect(calls.push).toHaveLength(1);
+
+    retryRejected(db);
+    await engine.sync();
+    expect(db.select().from(sync_issues).all()).toHaveLength(1);
+    retryRejected(db);
+    await engine.sync();
+    expect(rejectedRows(db)).toEqual([]);
+    expect(db.select().from(items).get()?.server_seq).toBe(9);
   });
 
   it('takes the server row when the server wins, and keeps the lost version for 7 days', async () => {

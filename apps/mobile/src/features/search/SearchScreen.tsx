@@ -1,4 +1,5 @@
 // Search (Designs/Search, Search - No results; FR-ORG-1): works offline, as you type.
+import { goBack } from '@/lib/nav';
 import { formatDate } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -125,7 +126,7 @@ export function SearchScreen() {
         </View>
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           hitSlop={8}
           className="min-h-11 justify-center"
         >

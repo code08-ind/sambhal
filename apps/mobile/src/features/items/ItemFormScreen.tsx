@@ -4,6 +4,7 @@
 // With a captured bill (Designs/Review Details, "Check details") the form starts from what was read
 // on the bill, marks each read value (sparkle when sure, amber "Please check" when not), shows the
 // bill at the top, and saves the bill with the new item.
+import { goBack } from '@/lib/nav';
 import {
   type BillFields,
   coverageEnd,
@@ -171,7 +172,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     };
     if (editing && start) {
       updateItem(db, start.id, fields);
-      router.back();
+      goBack();
       return;
     }
     const vault = userId ? personalVaultId(db, userId) : null;
@@ -221,7 +222,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
       : t('itemForm.addSubtitle');
   const discard = () => {
     useCapture.getState().set(null);
-    router.back();
+    goBack();
   };
 
   return (
@@ -232,7 +233,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
       >
         <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
           <View className="flex-row items-center gap-4 pt-4">
-            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
             <View className="flex-1">
               <Text accessibilityRole="header" variant="headline">
                 {title}
@@ -250,7 +251,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
               draft={draft}
               onRetake={() => {
                 useCapture.getState().set(null);
-                router.back();
+                goBack();
                 void runCapture(draft.source === 'scan' ? 'scan' : 'upload', t);
               }}
             />
@@ -479,7 +480,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
               label={t('common.cancel')}
               variant="secondary"
               block
-              onPress={draft ? discard : () => router.back()}
+              onPress={draft ? discard : () => goBack()}
             />
           </View>
           <View className="flex-1">

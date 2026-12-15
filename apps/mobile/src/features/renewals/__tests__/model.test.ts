@@ -108,7 +108,7 @@ describe('Mark as renewed (FR-REN-3)', () => {
     expect(renewalsForTab(listRenewals(db, TODAY), 'upcoming').map((r) => r.title)).not.toContain(
       'Passport',
     );
-    undoRenewed(db, ids.passport);
+    undoRenewed(db, ids.passport, passport.amount_paise);
     expect(getRenewal(db, ids.passport, TODAY)).toMatchObject({
       state: 'later',
       last_done_on: null,
@@ -141,5 +141,16 @@ describe('Mark as renewed (FR-REN-3)', () => {
       db.select().from(documents).where(eq(documents.id, 'd1')).get()?.deleted_at,
     ).not.toBeNull();
     expect(db.select().from(renewals).all()).toHaveLength(6);
+  });
+
+  it('undo also brings back the amount', () => {
+    const ids = seedRenewals(db, makeId);
+    const before = getRenewal(db, ids.insurance, TODAY)!;
+    markRenewed(db, before, TODAY, 9_999_900);
+    undoRenewed(db, ids.insurance, before.amount_paise);
+    expect(getRenewal(db, ids.insurance, TODAY)).toMatchObject({
+      due_on: before.due_on,
+      amount_paise: before.amount_paise,
+    });
   });
 });

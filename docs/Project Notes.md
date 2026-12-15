@@ -156,3 +156,28 @@ Today is **5 Dec 2026**.
 - Offline: the design's "Couldn't upload the bill · Retry" toast waits for file upload (R2). The banner needs the new `expo-network` state; reading aloud uses the new `expo-speech`. Check both on a real phone.
 - Free limit: the phone counts all its items; the server counts items in vaults the user owns. They are the same until family vaults exist; revisit `apps/mobile/src/sync/requeue.ts` then, and call it after an upgrade.
 - Hindi written in development: `help.familySoon/normalSize/cannotRead/moreTitle/aAdd/aWarranty/readIntro*/stop/bigger*`, `simple.nothingComing/noWarranty/empty`, `family.soon*`, `home.startForward*`, `freeLimit.plansSoon`. The rest now matches the Hindi designs.
+
+## 15 Dec 2026: Phase 2 review
+
+Three agents checked everything so far. Fixed, each with a test unless noted:
+
+- Data: the phone's database now belongs to one account. It is kept when a login merely expires, and cleared on sign-out or when someone else signs in (`apps/mobile/src/auth/account.ts`); a sync in flight for the old account is thrown away. Clearing it for someone else also drops changes the first person hadn't backed up.
+- Data: changes the server refuses are kept on record, shown in Settings ("couldn't be backed up", Try again), and no longer lost silently. Files over 20 MB are refused with a message. Deleting a thing while its first backup is on the way no longer leaves it on the server.
+- Bill files: signing out kept them on the phone but lost track of them. They are now found by name, so they show again after signing back in (and after an iOS update moves the app's folder). Sign-out says they stay on this phone; deleting the account removes them. Phone-only, so not tested on a device.
+- Access: a signed-in user could pass the 100-item limit, or change their profile's email and deletion mark, by calling the database directly. Closed in `20261215120000_review_fixes.sql`.
+- App lock: locked from the first frame (before it waited for the saved session), and the phone's own unlock prompt no longer counts as leaving the app.
+- Add coverage started on 12 years instead of 1. Monthly renewals on the 31st drifted to the 28th for good after February. Undo after Mark as renewed left the new amount. Phone numbers on the Total line were read as the price.
+- Deleting an item now deletes its renewals, service history and claims too. Renewals of sold or archived items stop reminding, like their warranties.
+- Dates from timestamps use the phone's day (they showed the day before until 5:30 am). Hindi times read "रात 9:00", as in the designs.
+- Layout: item cards on narrow phones and with big text, the tab bar at 320 px, the chip on Simple Home. The on-screen Back goes Home when there is nothing behind it; unknown links go to the start. The calendar's day list follows the month.
+
+Left as they are:
+
+- A purchase date in the future can be typed in the web preview only; the phone's date picker stops at today.
+- The Filters sheet lists statuses in a different order from the tabs, as in the designs.
+- A forwarded bill's item name starts empty: a message's title is rarely the thing's name.
+- A deleted account's login works until it expires (up to an hour), but it can no longer reach the things and bills saved in its vaults.
+- `whatsapp_messages` is cleared by `cron-purge`, with the hosted accounts.
+- Not checkable without a phone: the claim kit's fault photo may print blank on Android (it uses a file address in the PDF), and on-device reading covers Latin letters only, so Hindi-only bills won't be read.
+
+Hindi written in development: `notBackedUp.*`, `auth.filesStay`, `capture.tooLarge`, `coverageForm.endError/endBeforeStart`, `renewalForm.dueError`, `itemActions.deleteBody`, and the दोपहर / शाम times.

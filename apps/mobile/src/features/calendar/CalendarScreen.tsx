@@ -134,6 +134,15 @@ export function CalendarScreen() {
   const byDay = useMemo(() => countByDay(entries), [entries]);
   const dayList = byDay.get(selected) ?? [];
   const ahead = entries.filter((e) => e.date >= today);
+  // The list under the month follows it: today, or the first day with something due, or the 1st
+  const showMonth = (m: string) => {
+    setMonth(m);
+    setSelected(
+      m === today.slice(0, 7)
+        ? today
+        : (entries.find((e) => e.date.startsWith(m))?.date ?? `${m}-01`),
+    );
+  };
   const listGroups = [...countByDay(ahead)];
 
   const header = (
@@ -174,15 +183,12 @@ export function CalendarScreen() {
                 <IconButton
                   icon={ChevronLeft}
                   label={t('calendar.prev')}
-                  onPress={() => setMonth(addMonths(`${month}-01`, -1).slice(0, 7))}
+                  onPress={() => showMonth(addMonths(`${month}-01`, -1).slice(0, 7))}
                 />
                 {month !== today.slice(0, 7) ? (
                   <Pressable
                     accessibilityRole="button"
-                    onPress={() => {
-                      setMonth(today.slice(0, 7));
-                      setSelected(today);
-                    }}
+                    onPress={() => showMonth(today.slice(0, 7))}
                     className="min-h-11 justify-center rounded-pill bg-surface-2 px-3"
                   >
                     <Text variant="label" weight="600">
@@ -193,7 +199,7 @@ export function CalendarScreen() {
                 <IconButton
                   icon={ChevronRight}
                   label={t('calendar.next')}
-                  onPress={() => setMonth(addMonths(`${month}-01`, 1).slice(0, 7))}
+                  onPress={() => showMonth(addMonths(`${month}-01`, 1).slice(0, 7))}
                 />
               </View>
               <View className="flex-row">

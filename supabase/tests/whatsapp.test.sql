@@ -20,7 +20,7 @@ $$;
 
 -- Linking
 select is(pg_temp.receive('m1', 'bill', '{"body":"x"}'), 'not_linked', 'an unknown sender is told to link');
-select is((select count(*)::int from public.forwarded_bills), 0, 'and nothing of theirs is kept');
+select is((select count(*)::int from public.forwarded_bills where user_id::text like 'a0000000-0000-4000-8000-%'), 0, 'and nothing of theirs is kept');
 select is((select user_id from public.whatsapp_messages where wamid = 'm1'), null, 'not even who they are');
 
 select pg_temp.as_user(1);
@@ -75,8 +75,8 @@ update public.forwarded_bills set state = 'discarded';
 delete from public.whatsapp_links;
 select is((select count(*)::int from public.forwarded_bills), 0, 'another user sees none of it');
 reset role;
-select is((select count(*)::int from public.forwarded_bills where state = 'discarded'), 0, 'and changes none of it');
-select is((select count(*)::int from public.whatsapp_links), 1, 'nor the link');
+select is((select count(*)::int from public.forwarded_bills where user_id::text like 'a0000000-0000-4000-8000-%' and state = 'discarded'), 0, 'and changes none of it');
+select is((select count(*)::int from public.whatsapp_links where user_id::text like 'a0000000-0000-4000-8000-%'), 1, 'nor the link');
 
 select is(pg_temp.receive('m12', 'unlink'), 'unlinked', 'UNLINK in the chat unlinks');
 

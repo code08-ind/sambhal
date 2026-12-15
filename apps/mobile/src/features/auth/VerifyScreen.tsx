@@ -1,11 +1,10 @@
 // Enter the code (Designs/verify_email). Six boxes drawn over one hidden number field, so the phone's
 // own keyboard, iOS code autofill and screen readers all work.
-import { router } from 'expo-router';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type AuthErrorKey, requestCode, verifyCode } from '@/auth/emailCode';
-import { resetTo } from '@/lib/nav';
+import { goBack, resetTo } from '@/lib/nav';
 import { supabase } from '@/lib/supabase';
 import { usePrefs } from '@/prefs/store';
 import { Button, IconButton, Text, useUi } from '@/ui';
@@ -69,7 +68,7 @@ export function VerifyScreen({ email, mode }: { email: string; mode: EmailMode }
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="grow px-5 pb-10" keyboardShouldPersistTaps="handled">
         <View className="pt-4">
-          <IconButton icon={ChevronLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ChevronLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
         <Text accessibilityRole="header" variant="display" className="mt-8">
           {t('auth.verifyTitle')}
@@ -80,7 +79,7 @@ export function VerifyScreen({ email, mode }: { email: string; mode: EmailMode }
           </Text>
           <Pressable
             accessibilityRole="link"
-            onPress={() => router.back()}
+            onPress={() => goBack()}
             className="min-h-12 justify-center"
           >
             <Text variant="body" weight="600" tone="brand-600">

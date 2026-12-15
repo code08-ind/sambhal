@@ -19,7 +19,7 @@ jest.mock('@/db/client', () => ({
   },
 }));
 jest.mock('expo-router', () => ({
-  router: { back: jest.fn(), push: jest.fn(), replace: jest.fn() },
+  router: { back: jest.fn(), canGoBack: () => true, push: jest.fn(), replace: jest.fn() },
 }));
 jest.mock('../SignOutSection', () => ({ SignOutSection: () => null }));
 

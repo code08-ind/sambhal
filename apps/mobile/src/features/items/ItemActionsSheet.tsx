@@ -1,5 +1,6 @@
 // Item actions (Designs/Item actions): edit, add coverage, sold / given away / disposed (FR-ITEM-7),
 // archive, delete. Service record, resale PDF and family vault come in later phases.
+import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -107,7 +108,7 @@ export function ItemActionsSheet({
             block
             onPress={run(() => {
               deleteItem(db, item.id);
-              router.back();
+              goBack();
             })}
           />
           <Button

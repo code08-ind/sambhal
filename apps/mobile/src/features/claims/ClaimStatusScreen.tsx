@@ -1,8 +1,8 @@
 // Claim status (Designs/Claim Tracking; FR-CLM-5): the timeline (kit sent, technician visited,
 // resolved, rejected), the complaint number with copy, notes, Add update and Mark resolved.
+import { goBack } from '@/lib/nav';
 import { formatDate } from '@sambhal/shared';
 import { setStringAsync } from 'expo-clipboard';
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -90,9 +90,7 @@ export function ClaimStatusScreen({ id }: { id: string }) {
   const [sheet, setSheet] = useState<'update' | 'ticket' | null>(null);
   const [ticket, setTicketText] = useState('');
 
-  const back = (
-    <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
-  );
+  const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!d) {
     return (
       <SafeAreaView className="flex-1 px-5">

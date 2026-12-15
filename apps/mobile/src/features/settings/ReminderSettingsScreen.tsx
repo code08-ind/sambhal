@@ -1,7 +1,7 @@
 // Settings - Reminders (Designs/Settings - Reminders; FR-REM-1, 2, 5): default timing for each kind
 // of deadline, quiet hours, family reminders and the monthly digest (Plus, later).
+import { goBack } from '@/lib/nav';
 import { formatTime, type ReminderGroup, reminderGroups } from '@sambhal/shared';
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,7 +18,7 @@ import { Button, Card, IconButton, SwitchRow, Text, TimeField, toast, useUi } fr
 import { ArrowLeft, ChevronRight } from '@/ui/icons';
 
 export function ReminderSettingsScreen() {
-  const { t } = useUi();
+  const { t, language } = useUi();
   const { palette } = useTheme();
   const settings = useReminderSettings();
   const userId = useSession((s) => s.session?.user.id ?? null);
@@ -39,7 +39,7 @@ export function ReminderSettingsScreen() {
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
         <View className="flex-row items-center gap-3 pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
             {t('reminders.settingsTitle')}
           </Text>
@@ -120,7 +120,7 @@ export function ReminderSettingsScreen() {
           </Pressable>
         </Card>
         <Text variant="caption" tone="ink-600">
-          {`${t('reminders.timeOfDay')}: ${formatTime(settings.time)}`}
+          {`${t('reminders.timeOfDay')}: ${formatTime(settings.time, language)}`}
         </Text>
       </ScrollView>
 

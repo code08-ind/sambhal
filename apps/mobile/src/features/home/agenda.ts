@@ -54,7 +54,7 @@ export function agenda(db: Db, today: string): AgendaEntry[] {
     });
   }
   for (const r of listRenewals(db, today)) {
-    if (r.state === 'done') continue;
+    if (r.state === 'done' || r.itemInactive) continue;
     out.push({
       key: `r:${r.id}`,
       date: r.due_on,

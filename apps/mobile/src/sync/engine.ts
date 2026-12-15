@@ -3,7 +3,7 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
 import { outbox, sync_issues, sync_state } from '@/db/schema';
 import type { Db } from '@/db/types';
 import type { PullResult, PushChange, PushResult, SyncApi } from './api';
-import { PLAN_REQUIRED, requeueUnbacked } from './requeue';
+import { requeueUnbacked } from './requeue';
 import {
   isSyncedTable,
   pickColumns,
@@ -21,6 +21,11 @@ const PULL_PAGE = 500;
 const ISSUE_DAYS = 7;
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+/** Someone else signed in (or the user signed out) during a sync: its answers are thrown away */
+export class AccountChangedError extends Error {
+  override name = 'AccountChangedError';
+}
 
 export interface SyncReport {
   pushed: number;
@@ -40,10 +45,19 @@ export function createSyncEngine(options: {
   api: SyncApi;
   deviceId: string;
   now?: () => Date;
+  /** Who is signed in now */
+  account?: () => string | null;
 }): SyncEngine {
   const { db, api, deviceId } = options;
   const now = options.now ?? (() => new Date());
   let running: Promise<SyncReport> | null = null;
+  let startedBy: string | null = null;
+
+  /** After every answer, before writing it: is this still the account that asked? */
+  function sameAccount<T>(answer: T): T {
+    if (options.account && options.account() !== startedBy) throw new AccountChangedError();
+    return answer;
+  }
 
   function state() {
     const s = db.select().from(sync_state).where(eq(sync_state.id, 1)).get();
@@ -52,13 +66,13 @@ export function createSyncEngine(options: {
     return db.select().from(sync_state).where(eq(sync_state.id, 1)).get()!;
   }
 
-  function clearPlanIssue(tx: Tx, table: string, id: string) {
+  function clearRejected(tx: Tx, table: string, id: string) {
     tx.delete(sync_issues)
       .where(
         and(
           eq(sync_issues.table_name, table),
           eq(sync_issues.row_id, id),
-          eq(sync_issues.code, PLAN_REQUIRED),
+          eq(sync_issues.kind, 'rejected'),
         ),
       )
       .run();
@@ -75,8 +89,8 @@ export function createSyncEngine(options: {
       local?: unknown;
     },
   ) {
-    // One row per item over the plan's limit, however often it is tried (requeue.ts)
-    if (entry.code === PLAN_REQUIRED) clearPlanIssue(tx, entry.table, entry.id);
+    // One record per refused row, however often it is tried (rejected.ts, requeue.ts)
+    if (entry.kind === 'rejected') clearRejected(tx, entry.table, entry.id);
     tx.insert(sync_issues)
       .values({
         table_name: entry.table,
@@ -137,11 +151,13 @@ export function createSyncEngine(options: {
     }
     if (changes.length === 0) return true;
 
-    const result: PushResult = await api.push({
-      device_id: deviceId,
-      schema_version: SCHEMA_VERSION,
-      changes,
-    });
+    const result: PushResult = sameAccount(
+      await api.push({
+        device_id: deviceId,
+        schema_version: SCHEMA_VERSION,
+        changes,
+      }),
+    );
 
     db.transaction((tx) => {
       // Clears the outbox entry unless the row was edited again while the push was in flight;
@@ -164,7 +180,25 @@ export function createSyncEngine(options: {
           .where(eq(t.id, a.id))
           .run();
         settle(a.table, a.id, a.server_seq);
-        clearPlanIssue(tx, a.table, a.id);
+        // Deleted here while its first push was on the way: the server has it now, so delete it there
+        const gone = tx
+          .select({ deleted: t.deleted_at })
+          .from(t)
+          .where(eq(t.id, a.id))
+          .get()?.deleted;
+        if (gone && sent.get(`${a.table}:${a.id}`)?.op === 'upsert') {
+          tx.insert(outbox)
+            .values({
+              table_name: a.table,
+              row_id: a.id,
+              op: 'delete',
+              base_seq: a.server_seq,
+              created_at: now().toISOString(),
+            })
+            .onConflictDoNothing()
+            .run();
+        }
+        clearRejected(tx, a.table, a.id);
         report.pushed++;
       }
       for (const c of result.conflicts) {
@@ -197,6 +231,14 @@ export function createSyncEngine(options: {
           local,
         });
         settle(r.table, r.id, null);
+        // A pull may have skipped the server's newer version while this change was waiting: look again
+        const seq = Number(local?.server_seq ?? 0);
+        if (seq > 0) {
+          tx.update(sync_state)
+            .set({ last_pull_seq: sql`min(${sync_state.last_pull_seq}, ${seq})` })
+            .where(eq(sync_state.id, 1))
+            .run();
+        }
         report.rejected++;
       }
       tx.update(sync_state)
@@ -259,11 +301,13 @@ export function createSyncEngine(options: {
   async function pull(report: SyncReport) {
     for (;;) {
       const s = state();
-      const page = await api.pull({
-        since: s.last_pull_seq,
-        limit: PULL_PAGE,
-        schema_version: SCHEMA_VERSION,
-      });
+      const page = sameAccount(
+        await api.pull({
+          since: s.last_pull_seq,
+          limit: PULL_PAGE,
+          schema_version: SCHEMA_VERSION,
+        }),
+      );
       db.transaction((tx) => {
         applyPage(tx, page, report);
         removeVaults(tx, page.removed_vaults, report);
@@ -286,12 +330,14 @@ export function createSyncEngine(options: {
     for (const vaultId of state().pending_vaults) {
       let since = 0;
       for (;;) {
-        const page = await api.pull({
-          since,
-          limit: PULL_PAGE,
-          vault_id: vaultId,
-          schema_version: SCHEMA_VERSION,
-        });
+        const page = sameAccount(
+          await api.pull({
+            since,
+            limit: PULL_PAGE,
+            vault_id: vaultId,
+            schema_version: SCHEMA_VERSION,
+          }),
+        );
         db.transaction((tx) => applyPage(tx, page, report));
         since = page.next_since;
         if (!page.has_more) break;
@@ -311,6 +357,7 @@ export function createSyncEngine(options: {
       pulled: 0,
       removedVaults: 0,
     };
+    startedBy = options.account?.() ?? null;
     state();
     requeueUnbacked(db, now);
     // Push until the outbox is empty (or 10 batches, to bound one run)
@@ -327,9 +374,7 @@ export function createSyncEngine(options: {
     await pull(report);
     const cutoff = new Date(now().getTime() - ISSUE_DAYS * 86_400_000).toISOString();
     db.delete(sync_issues)
-      .where(
-        sql`${sync_issues.created_at} < ${cutoff} and ${sync_issues.code} is not ${PLAN_REQUIRED}`,
-      )
+      .where(sql`${sync_issues.created_at} < ${cutoff} and ${sync_issues.kind} <> 'rejected'`)
       .run();
     return report;
   }

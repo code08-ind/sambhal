@@ -25,12 +25,15 @@ interface FeedbackStore {
   entries: FeedbackEntry[];
   add: (e: FeedbackEntry) => void;
   markSent: (id: string) => void;
+  /** The messages belong to the account: cleared with it */
+  clear: () => void;
 }
 
 export const useFeedback = create<FeedbackStore>()(
   persist(
     (set) => ({
       entries: [],
+      clear: () => set({ entries: [] }),
       add: (e) => set((s) => ({ entries: [e, ...s.entries].slice(0, 50) })),
       markSent: (id) =>
         set((s) => ({ entries: s.entries.map((e) => (e.id === id ? { ...e, sent: true } : e)) })),

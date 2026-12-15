@@ -48,11 +48,15 @@ export function parseRupees(text: string): number | null {
   return Number.isSafeInteger(paise) ? paise : null;
 }
 
-/** '09:00' -> '9:00 am', '21:00' -> '9:00 pm' (as the designs write times, in both languages) */
-export function formatTime(hhmm: string): string {
+/** '09:00' -> '9:00 am' or 'सुबह 9:00', '21:00' -> '9:00 pm' or 'रात 9:00' (Designs/Settings - Reminders) */
+export function formatTime(hhmm: string, language: Language): string {
   const m = /^(\d{1,2}):(\d{2})/.exec(hhmm);
   if (!m) throw new Error(`Expected a time as HH:MM, got "${hhmm}"`);
   const h = Number(m[1]);
   const h12 = h % 12 === 0 ? 12 : h % 12;
+  if (language === 'hi') {
+    const part = h < 4 || h >= 20 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : 'शाम';
+    return `${part} ${h12}:${m[2]}`;
+  }
   return `${h12}:${m[2]} ${h < 12 ? 'am' : 'pm'}`;
 }

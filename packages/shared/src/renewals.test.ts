@@ -19,6 +19,27 @@ describe('repeat rules', () => {
     expect(nextDueDate('2026-12-16', { unit: 'year', every: 1 }, '2026-12-16')).toBe('2027-12-16');
   });
 
+  it('comes back to the 31st after a short month', () => {
+    const monthly = { unit: 'month', every: 1 } as const;
+    const dues = ['2026-01-31'];
+    for (let i = 0; i < 5; i++) {
+      const due = dues.at(-1)!;
+      dues.push(nextDueDate(due, monthly, due, dues.at(-2)));
+    }
+    expect(dues).toEqual([
+      '2026-01-31',
+      '2026-02-28',
+      '2026-03-31',
+      '2026-04-30',
+      '2026-05-31',
+      '2026-06-30',
+    ]);
+    // A chosen 28th stays the 28th, and the 30th doesn't become the 31st
+    expect(nextDueDate('2026-02-28', monthly, '2026-02-28', '2026-01-28')).toBe('2026-03-28');
+    expect(nextDueDate('2026-02-28', monthly, '2026-02-28', '2026-01-30')).toBe('2026-03-30');
+    expect(nextDueDate('2026-02-28', monthly, '2026-02-28')).toBe('2026-03-28');
+  });
+
   it('skips periods already past when renewed late', () => {
     expect(nextDueDate('2026-09-20', { unit: 'month', every: 1 }, '2026-12-05')).toBe('2026-12-20');
   });

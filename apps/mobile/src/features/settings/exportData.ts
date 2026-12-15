@@ -13,11 +13,11 @@ export interface ExportOptions {
   includeArchived: boolean;
 }
 
-/** A CSV cell: quoted when needed; a leading = + - @ is prefixed so spreadsheets don't run it */
+/** A CSV cell: quoted when needed; a leading = + - @ tab or CR is prefixed so spreadsheets don't run it */
 export function csvCell(v: string | number | null | undefined): string {
   if (v === null || v === undefined) return '';
   let s = String(v);
-  if (/^[=+\-@]/.test(s)) s = `'${s}`;
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 }
 

@@ -52,9 +52,17 @@ describe('parseRupees', () => {
 
 describe('formatTime', () => {
   it('writes 12-hour times', () => {
-    expect(formatTime('09:00')).toBe('9:00 am');
-    expect(formatTime('21:00:00')).toBe('9:00 pm');
-    expect(formatTime('00:30')).toBe('12:30 am');
-    expect(formatTime('12:05')).toBe('12:05 pm');
+    expect(formatTime('09:00', 'en')).toBe('9:00 am');
+    expect(formatTime('21:00:00', 'en')).toBe('9:00 pm');
+    expect(formatTime('00:30', 'en')).toBe('12:30 am');
+    expect(formatTime('12:05', 'en')).toBe('12:05 pm');
+  });
+
+  it('writes them in Hindi as the designs do', () => {
+    expect(formatTime('21:00', 'hi')).toBe('रात 9:00');
+    expect(formatTime('08:00', 'hi')).toBe('सुबह 8:00');
+    expect(formatTime('13:30', 'hi')).toBe('दोपहर 1:30');
+    expect(formatTime('18:00', 'hi')).toBe('शाम 6:00');
+    expect(formatTime('00:30', 'hi')).toBe('रात 12:30');
   });
 });

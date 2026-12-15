@@ -1,5 +1,6 @@
 // Renewal Detail (Designs/Renewal Detail; FR-REN-3, 4; FR-REM-2): days to go with the period bar,
 // provider, policy number, amount, repeat, reminders, documents, history, Snooze and Mark as renewed.
+import { goBack } from '@/lib/nav';
 import { formatDate, formatMoney, parseRupees, renewalGroup } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -124,7 +125,7 @@ function MarkRenewedSheet({
       message: next
         ? t('renewal.renewedNext', { date: formatDate(next, language) })
         : t('renewal.renewedDone'),
-      action: { label: t('renewal.undo'), onPress: () => undoRenewed(db, r.id) },
+      action: { label: t('renewal.undo'), onPress: () => undoRenewed(db, r.id, r.amount_paise) },
     });
   };
   return (
@@ -159,9 +160,7 @@ export function RenewalDetailScreen({ id }: { id: string }) {
   const r = useMemo(() => getRenewal(db, id, today), [id, today, version]);
   const [sheet, setSheet] = useState<'actions' | 'delete' | 'timing' | 'renew' | null>(null);
 
-  const back = (
-    <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
-  );
+  const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!r) {
     return (
       <SafeAreaView className="flex-1 px-5">
@@ -335,7 +334,7 @@ export function RenewalDetailScreen({ id }: { id: string }) {
               setSheet(null);
               deleteRenewal(db, r.id);
               toast({ message: t('renewal.deleted', { name: r.title }) });
-              router.back();
+              goBack();
             }}
           />
           <Button

@@ -1,7 +1,7 @@
 // Settings - App lock (Designs/Settings - App lock): lock on open, when to lock again, hide the
 // screen in recent apps. The phone's own unlock is used (fingerprint or face, PIN as fallback); a
 // "phone PIN only" choice isn't offered because the phone decides which method it shows.
-import { router } from 'expo-router';
+import { goBack } from '@/lib/nav';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type LockAfter, usePrefs } from '@/prefs/store';
@@ -32,7 +32,7 @@ export function AppLockScreen() {
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
         <View className="flex-row items-center gap-4 pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="display">
             {t('appLock.title')}
           </Text>

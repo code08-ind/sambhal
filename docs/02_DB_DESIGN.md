@@ -716,6 +716,10 @@ Seed: `warranty_defaults` starts with a 12-month default for appliances, electro
 - `app_releases` (FR-SET-7): `platform text` ('android', 'ios'), `latest_version text`, `min_supported_version text`, `notes_en text`, `notes_hi text`, `released_at`. Readable by anyone (also before sign-in), written only by the team.
 - Built 14 Dec 2026: `20261214120000_settings.sql` adds `feedback`, `app_releases` and the `consents` insert policy as planned above (pgTAP: `supabase/tests/settings.test.sql`).
 
+### 12.3a Direct table access (15 December 2026)
+
+`20261215120000_review_fixes.sql` (pgTAP: `review_fixes.test.sql`): signed-in users may update only the profile columns a device may change, and the `items_limit` trigger applies the free plan's item limit to any insert or undelete, not only through `sync_push`.
+
 ### 12.4 WhatsApp forwarding (FR-CAP-10, built 15 December 2026)
 
 `20261215100000_whatsapp.sql`; pgTAP: `supabase/tests/whatsapp.test.sql`. `capture_source` gets `'whatsapp'` (and the phone's `source` lists).

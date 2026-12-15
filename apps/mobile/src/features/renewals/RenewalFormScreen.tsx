@@ -1,6 +1,7 @@
 // Add renewal / Edit renewal (Designs/Add renewal; FR-REN-1, 2, 4; FR-REM-2): what it is, name,
 // the item it's for, provider, policy or reference number, amount, next due date, how it repeats,
 // and its reminders. Documents are attached on the renewal once it's saved.
+import { goBack } from '@/lib/nav';
 import {
   defaultRepeat,
   formatDate,
@@ -90,7 +91,7 @@ export function RenewalFormScreen({
     return (
       <SafeAreaView className="flex-1 px-5">
         <View className="pt-4">
-          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
         <Text variant="bodyL" className="mt-8">
           {t('renewal.notFound')}
@@ -119,7 +120,7 @@ export function RenewalFormScreen({
     const name = title.trim() || t(`renewalTitle.${kind}`);
     const paise = amount.trim() ? parseRupees(amount) : null;
     if (amount.trim() && paise === null) next.amount = t('renewalForm.amountError');
-    if (!due) next.due = t('coverageForm.startError');
+    if (!due) next.due = t('renewalForm.dueError');
     setErrors(next);
     if (Object.keys(next).length || !due) return;
     const fields = {
@@ -135,7 +136,7 @@ export function RenewalFormScreen({
     };
     if (existing) {
       updateRenewal(db, existing.id, fields);
-      router.back();
+      goBack();
       return;
     }
     const vault = currentVault();
@@ -162,7 +163,7 @@ export function RenewalFormScreen({
       >
         <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
           <View className="flex-row items-center gap-4 pt-4">
-            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
+            <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
             <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
               {existing ? t('renewalForm.titleEdit') : t('renewalForm.titleNew')}
             </Text>
@@ -195,7 +196,7 @@ export function RenewalFormScreen({
                     weight="600"
                     tone={on ? 'on-primary' : 'ink-900'}
                     className="flex-1"
-                    numberOfLines={1}
+                    numberOfLines={2}
                   >
                     {t(`renewalKind.${k}`)}
                   </Text>
@@ -327,12 +328,7 @@ export function RenewalFormScreen({
 
         <View className="flex-row gap-3 border-t border-line px-5 pb-2 pt-3">
           <View className="flex-1">
-            <Button
-              label={t('common.cancel')}
-              variant="secondary"
-              block
-              onPress={() => router.back()}
-            />
+            <Button label={t('common.cancel')} variant="secondary" block onPress={() => goBack()} />
           </View>
           <View className="flex-1">
             <Button label={t('renewalForm.save')} block onPress={save} />

@@ -1,6 +1,7 @@
 // Item Detail (Designs/Item Detail; 06_DESIGN_DOC.md section 6.3). Photo, documents, service history
 // and Claim warranty arrive with their steps (3, P1 and 5); until then the hero shows the item's icon.
-import { coverageGroup, formatDate, formatMoney } from '@sambhal/shared';
+import { goBack } from '@/lib/nav';
+import { coverageGroup, formatDate, formatMoney, localDay } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -134,9 +135,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
     [id, today, version],
   );
 
-  const back = (
-    <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => router.back()} />
-  );
+  const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!detail) {
     return (
       <SafeAreaView className="flex-1 px-5">
@@ -207,11 +206,11 @@ export function ItemDetailScreen({ id }: { id: string }) {
             <Text variant="body">
               {item.archived_at
                 ? t('itemDetail.archivedNote', {
-                    date: formatDate(item.archived_at.slice(0, 10), language),
+                    date: formatDate(localDay(item.archived_at), language),
                   })
                 : t('itemDetail.inactive', {
                     state: t(`items.state.${item.status}`),
-                    date: formatDate(changed.slice(0, 10), language),
+                    date: formatDate(localDay(changed), language),
                   })}
             </Text>
           </Card>

@@ -55,7 +55,7 @@ function SheetBody({
   onSave,
   defaultsMode,
 }: ReminderTimingSheetProps) {
-  const { t } = useUi();
+  const { t, language } = useUi();
   const { palette } = useTheme();
   const settings = useReminderSettings();
   const userId = useSession((s) => s.session?.user.id ?? null);
@@ -167,8 +167,8 @@ function SheetBody({
         <TimeField label={t('reminders.timeOfDay')} value={time} onChange={setTime} look="row" />
         <Text variant="body" tone="ink-600">
           {t('reminders.quietApply', {
-            from: formatTime(settings.quietStart),
-            to: formatTime(settings.quietEnd),
+            from: formatTime(settings.quietStart, language),
+            to: formatTime(settings.quietEnd, language),
           })}
         </Text>
       </View>

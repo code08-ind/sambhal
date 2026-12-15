@@ -12,7 +12,7 @@ import { Button, Chip, ChipRow, IconButton, Text, toast, useUi } from '@/ui';
 import { FileText, ShieldCheck, X } from '@/ui/icons';
 import { currentVault } from './actions';
 import { useIncomingFile } from './CaptureHost';
-import { attachToItem, captureFile, useCapture } from './draft';
+import { attachToItem, captureFile, useCapture, FileTooLargeError } from './draft';
 
 export function ShareScreen() {
   const { t } = useUi();
@@ -53,9 +53,9 @@ export function ShareScreen() {
       useCapture.getState().set(draft);
       done();
       router.replace('/capture/review');
-    } catch {
+    } catch (e) {
       setBusy(false);
-      setError(t('capture.fileFailed'));
+      setError(t(e instanceof FileTooLargeError ? 'capture.tooLarge' : 'capture.fileFailed'));
     }
   }
 

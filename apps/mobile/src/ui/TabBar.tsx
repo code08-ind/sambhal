@@ -3,7 +3,7 @@
 // has three tabs (Home, My things, Help), always labelled, and adds from a big button on Home.
 import { CalendarDays, House, Layers, type LucideIcon, Package, Phone, Plus, Users } from './icons';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { brandGradient } from '@sambhal/tokens';
@@ -41,6 +41,8 @@ export function TabBar({ state, emitter, navigateToTab, onAdd }: TabBarProps) {
   const tabs = simple ? simpleTabs : standardTabs;
   const { palette, name } = useTheme();
   const insets = useSafeAreaInsets();
+  // On very narrow phones the active tab shows only its icon, or the last one slides under Add
+  const narrow = useWindowDimensions().width < 360 && !simple;
   const gradient = name !== 'highContrast'; // section 2.3: no gradients in high contrast
 
   return (
@@ -83,7 +85,7 @@ export function TabBar({ state, emitter, navigateToTab, onAdd }: TabBarProps) {
                 color={focused ? palette.onTabbarActive : palette.onTabbar}
                 opacity={focused ? 1 : 0.7}
               />
-              {focused || simple ? (
+              {(focused && !narrow) || simple ? (
                 <Text
                   variant="label"
                   maxFontSizeMultiplier={1.2}

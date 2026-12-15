@@ -14,6 +14,7 @@ import {
   type CaptureDraft,
   captureFile,
   captureScan,
+  FileTooLargeError,
   useCapture,
 } from './draft';
 import { pickBillFile } from './native';
@@ -86,9 +87,11 @@ export async function runCapture(kind: 'scan' | 'upload', t: TFunction): Promise
     useAddSheet.setState({
       busy: false,
       error:
-        kind === 'scan' && !(e instanceof Error && e.message === 'file')
-          ? t('capture.scanFailed')
-          : t('capture.fileFailed'),
+        e instanceof FileTooLargeError
+          ? t('capture.tooLarge')
+          : kind === 'scan' && !(e instanceof Error && e.message === 'file')
+            ? t('capture.scanFailed')
+            : t('capture.fileFailed'),
     });
   }
 }

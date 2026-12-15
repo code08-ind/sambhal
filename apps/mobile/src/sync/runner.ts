@@ -16,7 +16,7 @@ import { syncForwarded } from '@/features/forwarding/model';
 import { flushFeedback } from '@/features/feedback/model';
 import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
-import { createSyncEngine, type SyncEngine } from './engine';
+import { AccountChangedError, createSyncEngine, type SyncEngine } from './engine';
 import { newId } from './ids';
 import { useBackOnline } from './offline';
 
@@ -52,6 +52,7 @@ function getEngine(): SyncEngine {
   engine ??= createSyncEngine({
     db,
     deviceId: deviceId(),
+    account: () => useSession.getState().session?.user.id ?? null,
     api: createHttpSyncApi({
       functionsUrl: functionsUrl(),
       apiKey: config.supabaseKey,
@@ -84,6 +85,10 @@ export async function syncNow(): Promise<void> {
       lastError: null,
     });
   } catch (e) {
+    if (e instanceof AccountChangedError) {
+      useSyncStatus.setState({ running: false });
+      return syncNow(); // for whoever is signed in now, if anyone
+    }
     const upgrade = e instanceof SyncHttpError && e.upgradeRequired;
     useSyncStatus.setState({
       running: false,
