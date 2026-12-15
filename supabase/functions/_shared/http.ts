@@ -7,6 +7,7 @@ export type ErrorCode =
   | 'forbidden'
   | 'not_found'
   | 'method_not_allowed'
+  | 'too_large'
   | 'upgrade_required'
   | 'internal';
 
@@ -16,6 +17,7 @@ const STATUS: Record<ErrorCode, number> = {
   forbidden: 403,
   not_found: 404,
   method_not_allowed: 405,
+  too_large: 413,
   upgrade_required: 426,
   internal: 500,
 };
@@ -29,6 +31,7 @@ const MESSAGES: Record<ErrorCode, { en: string; hi: string }> = {
   forbidden: { en: 'You don’t have access to this.', hi: 'आपके पास इसकी अनुमति नहीं है।' },
   not_found: { en: 'This could not be found.', hi: 'यह नहीं मिला।' },
   method_not_allowed: { en: 'This request is not supported.', hi: 'यह अनुरोध समर्थित नहीं है।' },
+  too_large: { en: 'This file is too big.', hi: 'यह फ़ाइल बहुत बड़ी है।' },
   upgrade_required: {
     en: 'Please update the app to keep syncing.',
     hi: 'सिंक जारी रखने के लिए ऐप अपडेट करें।',

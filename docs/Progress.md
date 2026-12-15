@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Last updated | 14 December 2026 |
+| Last updated | 15 December 2026 |
 | Design source | Google Stitch project: https://stitch.google.com/projects/15366964742358407206 |
 | Related docs | 01_PRD.md, 05_TECH_STACK.md, 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md (v1.2), Project Notes.md |
 
@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); next is step 6 |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is half done. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account |
 
 ## Pending items to watch
 
@@ -340,7 +340,9 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 **Build and develop (P1 beta scope)**
 - [ ] Email forwarding: Cloudflare Email Worker (`postal-mime`), `webhook-inbound`, Email drafts screen (FR-CAP-6). Needs the domain's DNS on Cloudflare.
-- [ ] WhatsApp forwarding (FR-CAP-10, added 14 Dec 2026 at the user's request): `webhook-whatsapp`, `whatsapp-link`, the three tables in 02_DB_DESIGN.md 12.3, `capture_source 'whatsapp'`, the WhatsApp row on the Add sheet and in Settings, Connect WhatsApp, reuse the Email drafts screen as "Forwarded bills". Needs the Meta Business account and a phone number; the code and tests can be written before (signature check and replies with recorded Meta payloads).
+- [x] WhatsApp forwarding (FR-CAP-10), code and tests, 15 Dec 2026: `webhook-whatsapp`, `whatsapp-link`, `forwarded-file`, the tables in 02_DB_DESIGN.md 12.4, WhatsApp on the Add sheet, Connect WhatsApp, Forwarded bills, Settings - Bill forwarding, the "to review" card on Home. Hidden in the app until the number exists.
+- [ ] WhatsApp forwarding, once the Meta account and number exist: set the five secrets (`supabase/functions/.env.example`), point Meta's webhook at `webhook-whatsapp` (field `messages`), then try it from a real phone (photo, PDF, order message, a sender with a WhatsApp username).
+- [ ] WhatsApp forwarding, once R2 exists: store the file on arrival, so bills not reviewed within 7 days keep their file. Once server push exists: "New bill from WhatsApp. Review?".
 - [ ] Family vault: create, invite by link/QR (7-day expiry), accept, roles, move item between vaults, reminder recipients, leave vault (FR-FAM-1 to 6).
 - [ ] Server push reminders as backup and for family members (FR-REM-4), using `pg_cron`.
 - [ ] AI extraction behind a feature flag, with its own consent (FR-CAP-7); duplicate detection (FR-CAP-9).
@@ -402,7 +404,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** MVP step 6 is half done (see "Step 6 status": Settings, app lock, privacy, export, delete account, feedback and update are built); next are Simple Mode, Home - Empty, Offline, Family - No vault and Free limit reached, then the rest of step 6 (Settings, Feedback, Update available, empty states, polish). When step 6 is done, Phase 2 ends with the three review agents (Code Reviewer, Manual QA, End-to-end testing on Sonnet 5.5) over all work so far; then fix what they report. Earlier: Previously: MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
+1. **Resume here:** WhatsApp forwarding is built (15 Dec). MVP step 6 is half done (see "Step 6 status": Settings, app lock, privacy, export, delete account, feedback and update are built); next are Simple Mode, Home - Empty, Offline, Family - No vault and Free limit reached, then the rest of step 6 (Settings, Feedback, Update available, empty states, polish). When step 6 is done, Phase 2 ends with the three review agents (Code Reviewer, Manual QA, End-to-end testing on Sonnet 5.5) over all work so far; then fix what they report. Earlier: Previously: MVP step 3: Capture (Add sheet, Scanner to PDF, import from files, share-in, on-device OCR filling Review Details, Saved toast). Step 3 needs file storage: the R2 file functions wait for the Cloudflare account, so files will be kept on the phone first (the `local_files` table) and uploaded once R2 exists. Google sign-in waits for the accounts. Create the accounts when ready (Phase 0, "Left for later"; pending items above).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

@@ -1,7 +1,12 @@
 // Add Sheet (Designs/Add Sheet; Design Doc 6.4): Scan bill, Upload, Type it in. Voice (Plus, v1)
-// and Forward bills by email and WhatsApp (beta, FR-CAP-6 and FR-CAP-10) come later.
+// and Forward bills by email (beta, FR-CAP-6) come later. Connect WhatsApp (FR-CAP-10) shows in the
+// same sheet, because iOS can't open one sheet while another closes.
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ConnectWhatsApp } from '@/features/forwarding/ConnectWhatsApp';
+import { ForwardCard } from '@/features/forwarding/ForwardCard';
+import { loadForwardingStatus } from '@/features/forwarding/model';
 import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Text, useUi } from '@/ui';
 import { Camera, FileUp, type LucideIcon, Pencil } from '@/ui/icons';
@@ -45,7 +50,23 @@ function Tile({
 
 export function AddSheet() {
   const { t } = useUi();
-  const { open, attachTo, busy, error, close } = useAddSheet();
+  const { open, attachTo, busy, error, close: closeSheet } = useAddSheet();
+  const [connecting, setConnecting] = useState(false);
+  const close = () => {
+    setConnecting(false);
+    closeSheet();
+  };
+  useEffect(() => {
+    if (open && !attachTo) void loadForwardingStatus().catch(() => false);
+  }, [open, attachTo]);
+
+  if (connecting) {
+    return (
+      <BottomSheet visible={open} onClose={close} title={t('forwarding.connectHeading')}>
+        <ConnectWhatsApp onDone={close} />
+      </BottomSheet>
+    );
+  }
 
   return (
     <BottomSheet
@@ -81,6 +102,7 @@ export function AddSheet() {
           />
         ) : null}
       </View>
+      {!attachTo ? <ForwardCard onConnect={() => setConnecting(true)} /> : null}
       {busy ? (
         <View className="mt-5 flex-row items-center gap-3" accessibilityLiveRegion="polite">
           <ActivityIndicator />

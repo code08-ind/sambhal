@@ -2,10 +2,9 @@
 // the account's deletion. The profile is marked deleted now (the app stops syncing it), the user
 // leaves family vaults, every session is signed out and sign-in is blocked. cron-purge erases the
 // data after 30 days (with the hosted accounts).
-import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { fail, json, newRequestId } from '../_shared/http.ts';
-import { callerId } from '../_shared/supabase.ts';
+import { adminClient, callerId } from '../_shared/supabase.ts';
 
 const body = z.object({ confirm: z.literal('DELETE') });
 const ERASE_AFTER_DAYS = 30;
@@ -26,12 +25,7 @@ export async function handler(req: Request): Promise<Response> {
     return fail('invalid_request', requestId, { fields: { confirm: 'Type DELETE to confirm' } });
   }
 
-  const url = Deno.env.get('SUPABASE_URL');
-  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!url || !key) throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set');
-  const admin = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const admin = adminClient();
   const now = new Date();
 
   const steps = [
@@ -41,6 +35,8 @@ export async function handler(req: Request): Promise<Response> {
       .update({ deleted_at: now.toISOString() })
       .eq('user_id', userId)
       .is('deleted_at', null),
+    // Bills sent on WhatsApp stop at once, and the number can be used with another account
+    admin.from('whatsapp_links').delete().eq('user_id', userId),
   ];
   for (const step of steps) {
     const { error } = await step;

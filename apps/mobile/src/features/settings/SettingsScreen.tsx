@@ -3,13 +3,14 @@
 import { formatTime } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '@/auth/session';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
+import { loadForwardingStatus, useForwarding } from '@/features/forwarding/model';
 import { UpdateCard } from '@/features/update/UpdateCard';
 import { config } from '@/lib/config';
 import { setLanguage } from '@/lib/i18n';
@@ -25,6 +26,7 @@ import {
   Download,
   Languages,
   Lock,
+  MessageCircle,
   MessageSquare,
   ShieldCheck,
   SlidersHorizontal,
@@ -89,6 +91,10 @@ export function SettingsScreen() {
   const version = useDataVersion((s) => s.version);
   const { theme, uiMode, setTheme, setUiMode, appLock } = usePrefs();
   const reminders = useReminderSettings();
+  const forwarding = useForwarding((s) => s.status);
+  useEffect(() => {
+    if (signedIn) void loadForwardingStatus().catch(() => false);
+  }, [signedIn]);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [deleting, setDeleting] = useState(false);
   const name = useMemo(
@@ -199,6 +205,14 @@ export function SettingsScreen() {
                 value={appLock.enabled ? t('settings.on') : t('settings.off')}
                 onPress={() => router.push('/settings/app-lock')}
               />
+              {forwarding?.available ? (
+                <SettingsRow
+                  icon={MessageCircle}
+                  label={t('forwarding.settingsTitle')}
+                  value={forwarding.linked ? t('settings.on') : t('settings.off')}
+                  onPress={() => router.push('/settings/forwarding')}
+                />
+              ) : null}
               <SettingsRow
                 icon={ShieldCheck}
                 label={t('settings.privacy')}

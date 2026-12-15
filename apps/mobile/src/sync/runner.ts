@@ -11,6 +11,7 @@ import { db } from '@/db/client';
 import i18n from '@/lib/i18n';
 import { config, functionsUrl } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
+import { syncForwarded } from '@/features/forwarding/model';
 import { flushFeedback } from '@/features/feedback/model';
 import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
@@ -72,6 +73,8 @@ export async function syncNow(): Promise<void> {
     if (applyProfileSync(db, session.user.id) === 'pushed') await getEngine().sync();
     // Feedback written offline goes out with the next successful sync (FR-SET-6)
     void flushFeedback().catch(() => undefined);
+    // Bills forwarded on WhatsApp, waiting for review (FR-CAP-10)
+    void syncForwarded().catch(() => undefined);
     dataChanged(); // pulled rows may have changed what screens show
     useSyncStatus.setState({
       running: false,

@@ -1,5 +1,6 @@
 import { clearLocalData } from '@/db/reset';
 import type { Db } from '@/db/types';
+import { useForwarding } from '@/features/forwarding/model';
 import { supabase } from '@/lib/supabase';
 import { nativeNotifications, notificationsSupported } from '@/notifications/native';
 import { cancelAll } from '@/notifications/scheduler';
@@ -15,6 +16,7 @@ export async function signOut(db: Db): Promise<void> {
   // The account's reminders leave the phone with its data
   if (notificationsSupported) await cancelAll(db, nativeNotifications).catch(() => undefined);
   useSnoozes.getState().clear();
+  useForwarding.getState().clear();
   clearLocalData(db);
   usePrefs.getState().resetAccount();
 }

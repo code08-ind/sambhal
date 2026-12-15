@@ -34,5 +34,13 @@ export function userClient(req: Request): SupabaseClient | null {
   });
 }
 
+/** A client with full access, for work no user token covers. Check who is asking first. */
+export function adminClient(): SupabaseClient {
+  const url = Deno.env.get('SUPABASE_URL');
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !key) throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set');
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
 /** Postgres "insufficient privilege", raised by the sync functions when nobody is signed in */
 export const PG_FORBIDDEN = '42501';

@@ -369,20 +369,28 @@ Signed with HMAC-SHA256 over the body using a shared secret (`X-Sambhal-Signatur
 }
 ```
 
-Server steps: look up the address; reject if disabled, the sender isn't one of the user's verified addresses, consent is missing, or the monthly quota is used; create a draft item with its documents; send a push "New bill from Croma. Review?".
+Server steps: look up the address; reject if disabled, the sender isn't one of the user's verified addresses, consent is missing, or the monthly quota is used; add it to `forwarded_bills` (as WhatsApp does, 10.3) with its files; send a push "New bill from Croma. Review?".
 
 ### 10.3 `GET` and `POST /webhook-whatsapp` (from Meta's WhatsApp Cloud API; FR-CAP-10)
 
 - `GET`: Meta's subscription check (`hub.mode`, `hub.verify_token`, `hub.challenge`); answers the challenge when the token matches.
-- `POST`: checked with `X-Hub-Signature-256` (HMAC-SHA256 of the raw body with the Meta app secret, compared in constant time). Answers 200 quickly and does the work in the background; Meta retries otherwise. Message IDs (`wamid`) are stored to ignore repeats.
-- A message whose text is `LINK <code>` links the sender's number to the account that made the code (`POST /whatsapp-link` below), then replies "Linked. Send or forward any bill here."
-- From a linked number with consent and quota left: an image or document is downloaded through the Graph API media URL, stored in R2, and becomes a **draft** item (`source = 'whatsapp'`) with its document; a text message alone (an order confirmation) becomes a draft with the text as a note. Several files sent within 2 minutes join one draft. Reply in the chat ("Got it: Croma bill. Review it in Sambhal") and push "New bill from WhatsApp. Review?".
-- Not linked, consent off, quota used, or an unsupported type (voice, video, sticker): a short reply saying why and what to do; nothing is stored.
+- `POST`: checked with `X-Hub-Signature-256` (HMAC-SHA256 of the raw body with the Meta app secret, compared in constant time). No Supabase token (`verify_jwt` is off for this function). Records the messages, answers 200, and replies in the background. Answers 500 only if the database failed, so Meta sends them again; message IDs (`wamid`) make repeats harmless.
+- People are recognised by `from_user_id` (always sent). `from`, the phone number, is missing for people with a WhatsApp username; the reply then uses `recipient` instead of `to`.
+- `LINK <code>` links the sender to the account that made the code and replies with the account's masked email, so a link to the wrong account is noticed. `UNLINK` unlinks.
+- From a linked sender with consent and quota left: each photo, PDF or order message becomes one row in `forwarded_bills`, to review in the app. The file isn't downloaded yet (see 10.5). Reply: "Got it: invoice_4471.pdf. Open Sambhal to review and save it."
+- Not linked, consent off, quota used, or an unsupported type (voice, video, sticker): a short reply saying why and what to do; nothing is stored. Replies are in the account's language; unknown senders get English and Hindi. Reactions, system notes and group messages are ignored.
+- The push "New bill from WhatsApp. Review?" comes with server push (needs the Expo account); until then the chat reply and the card on Home tell the user.
+- Settings: `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_NUMBER` (`supabase/functions/.env.example`). With any missing, the webhook answers 404 and the app hides WhatsApp.
 
-### 10.4 `POST /whatsapp-link` and `DELETE /whatsapp-link` (app, signed in)
+### 10.4 `GET` and `POST /whatsapp-link` (app, signed in)
 
+- `GET` returns `{ "available": true, "number": "918000000000", "linked": true, "phone": "919876543210", "linked_at": "...", "used": 4, "limit": 10 }` (`phone` can be null; `limit` null means no limit).
 - `POST` returns `{ "code": "K7X2Q9", "expires_at": "...", "open_url": "https://wa.me/918000000000?text=LINK%20K7X2Q9" }`; the code lasts 15 minutes. The app opens `open_url`; the user taps Send.
-- `DELETE` unlinks the number. One number per account and one account per number; linking a number already used elsewhere asks the other account to unlink first.
+- Unlinking is a delete on `whatsapp_links` (RLS: own row). One WhatsApp per account and one account per WhatsApp; linking one already used elsewhere asks to send UNLINK first.
+
+### 10.5 `GET /forwarded-file?id=` (app, signed in)
+
+Streams the file of one of the caller's forwarded bills (RLS decides). It comes straight from WhatsApp, which keeps received files for 7 days; then 404, and the app asks to send the bill again. Files over 20 MB: 413. When R2 exists, `webhook-whatsapp` should store the file on arrival (`file_key`) and this should serve it from there, which removes the 7-day limit.
 
 ## 11. Scheduled jobs
 

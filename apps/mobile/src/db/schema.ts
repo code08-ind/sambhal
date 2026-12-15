@@ -97,7 +97,9 @@ export const items = sqliteTable(
     /** Set when archived: hidden from lists and reminders until brought back */
     archived_at: text('archived_at'),
     cover_document_id: text('cover_document_id'),
-    source: text('source', { enum: ['scan', 'upload', 'share', 'email', 'manual', 'voice', 'web'] })
+    source: text('source', {
+      enum: ['scan', 'upload', 'share', 'email', 'manual', 'voice', 'web', 'whatsapp'],
+    })
       .notNull()
       .default('manual'),
     notes: text('notes'),
@@ -133,7 +135,7 @@ export const documents = sqliteTable(
     extracted: text('extracted', { mode: 'json' }).$type<Record<string, unknown>>(),
     extracted_by: text('extracted_by', { enum: ['device', 'ai', 'user'] }),
     source: text('source', {
-      enum: ['scan', 'upload', 'share', 'email', 'manual', 'voice', 'web'],
+      enum: ['scan', 'upload', 'share', 'email', 'manual', 'voice', 'web', 'whatsapp'],
     }).notNull(),
     e2e_encrypted: integer('e2e_encrypted', { mode: 'boolean' }).notNull().default(false),
     ...syncColumns,

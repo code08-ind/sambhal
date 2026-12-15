@@ -137,3 +137,12 @@ Today is **5 Dec 2026**.
 - Stitch: the MCP can't generate screens inside the Sambhal project ("Precondition check failed"; a test project made through the MCP worked, then was deleted). The user generated the six Feedback and Update screens on the Stitch website from the prompts in `Designs/README.md`; Claude exported them and matched the app's Hindi to them (feedback is "प्रतिक्रिया" in the designs).
 - Settings: Language, Mode and Theme open sheets instead of separate screens; the design's "Forwarding" row waits for email forwarding (beta), and the plan badge waits for paid plans.
 - Hindi written in development for step 6 (no Hindi design text): `settings.*` (new keys), `appLock.*`, `privacy.*`, `deleteAccount.*`, `exportData.*`, `help.*`, `simple.*`, `feedback.*`, `update.*`, `offline.*`, `freeLimit.*`, `family.noVault*`.
+
+## 15 Dec 2026: WhatsApp bill forwarding (FR-CAP-10)
+
+- Built before its Stitch screens exist, from the prompts in `Designs/README.md` and the Email drafts design. Compare when the screens are made.
+- A forwarded bill is not a draft item: it waits in `forwarded_bills` until saved. One photo or PDF is one bill (the earlier plan joined files sent within 2 minutes, which would have merged different bills sent together).
+- An order message with no file becomes the item's note, shown on Item Detail as "Notes" (new card, only when there is a note).
+- "Bill forwarding" is one consent for email and WhatsApp (`email_ingest` in the database). Connect WhatsApp turns it on and says so.
+- To see it in the web preview, copy `supabase/functions/.env.example` to `.env` with made-up values and restart `pnpm functions:serve`.
+- Hindi written in development: `forwarding.*` (except discard and review, from the Email drafts design), `itemDetail.notes`, `privacy.email_ingest` and its hint, and the chat replies in `supabase/functions/_shared/whatsapp.ts`.

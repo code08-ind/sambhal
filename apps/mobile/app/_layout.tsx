@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { startSessionListener } from '@/auth/session';
 import { DatabaseGate } from '@/db/DatabaseGate';
 import { CaptureHost } from '@/features/capture/CaptureHost';
+import { ForwardingHost } from '@/features/forwarding/ForwardingHost';
 import { notificationsSupported } from '@/notifications/native';
 import { ReminderHost } from '@/reminders/ReminderHost';
 import { AppLockGate } from '@/features/settings/AppLockGate';
@@ -69,6 +70,7 @@ export default function RootLayout() {
         <DatabaseGate>
           <ThemedStack />
           <CaptureHost />
+          <ForwardingHost />
           {/* Phone notifications only: the web preview has none */}
           {notificationsSupported ? <ReminderHost /> : null}
           <UpdateHost />

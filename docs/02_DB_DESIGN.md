@@ -713,10 +713,16 @@ Seed: `warranty_defaults` starts with a 12-month default for appliances, electro
 ### 12.3 Planned for MVP step 6 (added 14 December 2026)
 
 - `feedback` (FR-SET-6): `id uuid`, `user_id uuid` (references profiles), `kind text` ('bug', 'issue', 'idea'), `message text` (1 to 4000 characters), `reply_email text` (optional), `app_version text`, `platform text`, `os_version text`, `device_model text`, `language text`, `screenshot_key text` (optional, once file storage exists), `created_at`. RLS: a signed-in user can insert rows with their own `user_id` and read their own; nobody can update or delete from the app. Not synced; the phone keeps a queue and sends when online.
-- Planned for the closed beta (FR-CAP-10, added 14 Dec 2026): `capture_source` gets `'whatsapp'` (server enum and the phone's `source` lists). New server-only tables, no client policies:
-  - `whatsapp_links`: `user_id uuid primary key` (references profiles, cascade), `phone_e164 text unique`, `target_vault uuid`, `linked_at`, `enabled boolean default true`.
-  - `whatsapp_link_codes`: `code text primary key` (6 characters, no look-alike letters), `user_id`, `expires_at` (15 minutes).
-  - `whatsapp_messages`: `id uuid`, `user_id` (nullable for unknown numbers; those rows keep only a hash of the number), `wamid text unique`, `kind text` ('image', 'document', 'text', 'other'), `received_at`, `state` (same values as `inbound_emails.state`), `reject_reason`, `draft_item_id`. Kept 30 days like inbound emails.
-  - Media goes to R2 at `v/{vault_id}/d/{document_id}.{ext}` once it becomes a document; nothing raw is kept for WhatsApp. `usage_counters` metric `inbound` covers email and WhatsApp together.
 - `app_releases` (FR-SET-7): `platform text` ('android', 'ios'), `latest_version text`, `min_supported_version text`, `notes_en text`, `notes_hi text`, `released_at`. Readable by anyone (also before sign-in), written only by the team.
 - Built 14 Dec 2026: `20261214120000_settings.sql` adds `feedback`, `app_releases` and the `consents` insert policy as planned above (pgTAP: `supabase/tests/settings.test.sql`).
+
+### 12.4 WhatsApp forwarding (FR-CAP-10, built 15 December 2026)
+
+`20261215100000_whatsapp.sql`; pgTAP: `supabase/tests/whatsapp.test.sql`. `capture_source` gets `'whatsapp'` (and the phone's `source` lists).
+
+- `forwarded_bills`: bills waiting for review. They are **not** items until the user saves them on Check details, so nothing half-filled shows in lists, reminders or the item limit. Columns: `id`, `user_id`, `channel` ('whatsapp', 'email'), `title`, `body` (caption or message), `file_name`, `mime_type`, `media_id` (Meta's), `file_key` (R2, later), `state` ('new', 'saved', 'discarded'), `item_id` (no foreign key: the item may sync later), `received_at`. RLS: a user reads their own and changes only `state` and `item_id`. Not synced; the phone reads the new ones after each sync and keeps a copy. Forwarded emails (FR-CAP-6) will use the same table in place of `inbound_emails.draft_item_id`.
+- `whatsapp_links`: `user_id` (primary key), `wa_user_id` (unique; Meta's business-scoped user id, which every webhook carries), `phone` (may be null: WhatsApp hides it for people with a username; only shown in Settings), `linked_at`. A user reads and deletes (unlinks) their own.
+- `whatsapp_link_codes` (server only): 6-character one-time `code`, one per user, 15 minutes.
+- `whatsapp_messages` (server only): `wamid` (primary key, so a repeat is ignored), `user_id` (null when the sender isn't linked; nothing about them is kept), `outcome`, `received_at`.
+- Functions: `new_whatsapp_link_code()` and `forwarding_status()` for the app; `whatsapp_receive(msg)` for the webhook (service role) does the repeat check, linking, consent, quota and insert in one transaction, so a failure leaves nothing behind and Meta's retry starts clean. `usage_counters` metric `inbound` counts email and WhatsApp together, by month on India time.
+- For `cron-purge` (with the hosted accounts): delete `whatsapp_messages` and reviewed `forwarded_bills` after 30 days.

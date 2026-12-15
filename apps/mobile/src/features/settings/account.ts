@@ -1,6 +1,6 @@
 // Account actions that need the server: consents (FR-SET-1) and deleting the account (FR-SET-2).
 import { useSession } from '@/auth/session';
-import { config, functionsUrl } from '@/lib/config';
+import { callFunction } from '@/lib/functions';
 import { supabase } from '@/lib/supabase';
 import { usePrefs } from '@/prefs/store';
 
@@ -45,20 +45,5 @@ export async function saveConsent(purpose: ConsentPurpose, granted: boolean): Pr
 
 /** Asks the server to delete the account. True when scheduled. */
 export async function requestAccountDeletion(): Promise<boolean> {
-  const token = (await supabase.auth.getSession()).data.session?.access_token;
-  if (!token) return false;
-  try {
-    const res = await fetch(`${functionsUrl()}/account-delete`, {
-      method: 'POST',
-      headers: {
-        apikey: config.supabaseKey,
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ confirm: 'DELETE' }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
+  return (await callFunction('account-delete', 'POST', { confirm: 'DELETE' }))?.ok ?? false;
 }

@@ -453,6 +453,11 @@
     }
   },
 
+  "functions": {
+    // Called by Meta, which has no Supabase token; the function checks Meta's signature instead
+    "webhook-whatsapp": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

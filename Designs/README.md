@@ -115,7 +115,7 @@ The Stitch MCP can't create screens ("Precondition check failed"), so paste each
 
 ## WhatsApp forwarding screens (added 14 Dec 2026, for the closed beta; FR-CAP-10)
 
-Not made yet. Paste each prompt into the Stitch website (project Sambhal, design system "Calm Paper"), then make the " - Hindi" and " - Dark" versions. Example data: Amit, linked number +91 98765 43210 (shown as +91 98••• ••210), Sambhal's WhatsApp number +91 80000 00000 (placeholder until the real number exists).
+Built in the app on 15 Dec 2026 from these prompts; the Stitch screens are not made yet. Paste each prompt into the Stitch website (project Sambhal, design system "Calm Paper"), then make the " - Hindi" and " - Dark" versions. Example data: Amit, linked number +91 98765 43210 (shown as +91 98••• ••210), Sambhal's WhatsApp number +91 80000 00000 (placeholder until the real number exists).
 
 1. **Add Sheet** (edit the existing screen). Keep the four tiles (Scan bill, Upload, Type it in, Voice with the Plus badge). Replace the "Forward bills by email" card with a card titled "Forward bills to Sambhal" holding two rows split by a thin divider: row 1, mail icon, "Email", mono text "amit.k7@bills.sambhal.in", tonal green pill "Copy"; row 2, WhatsApp-style chat icon (generic message-circle, not the WhatsApp logo), "WhatsApp", mono text "+91 80000 00000", tonal green pill "Open". Under the card, small grey text "Send a photo or PDF of any bill. It shows up here to review."
 2. **Add Sheet - WhatsApp not linked.** Same as 1, but row 2 reads "WhatsApp" with grey "Link your number once" and a black pill "Connect".

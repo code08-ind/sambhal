@@ -2,9 +2,11 @@
 // the phone, check it isn't saved already, then save it with a new item or attach it to one.
 import { type BillFields, readBill } from '@sambhal/shared';
 import { create } from 'zustand';
+import { dataChanged } from '@/data/changes';
 import type { Db } from '@/db/types';
 import { createItem, type ItemFields, saveCoverage } from '@/features/items/model';
 import { newId } from '@/sync/ids';
+import { saveRow } from '@/sync/local';
 import { addDocument, type DocumentSource, extFor, findDocumentBySha } from './documents';
 import * as native from './native';
 import { countPdfPages } from './pdfPages';
@@ -21,7 +23,8 @@ export interface Duplicate {
 
 export interface CaptureDraft {
   source: DocumentSource;
-  fileUri: string;
+  /** Null for a forwarded message with no file: its text becomes the item's note */
+  fileUri: string | null;
   mime: native.BillMime;
   name: string;
   pages: number;
@@ -35,6 +38,8 @@ export interface CaptureDraft {
   /** 'nothing': an image with no readable text (Upload error); 'skipped': a PDF, not read on the phone */
   read: 'read' | 'nothing' | 'skipped';
   duplicate: Duplicate | null;
+  /** Set when it came from Forwarded bills: marked there once saved or discarded */
+  forwardedId?: string;
 }
 
 export const useCapture = create<{
@@ -45,7 +50,7 @@ export const useCapture = create<{
 async function finish(
   db: Db,
   vaultId: string,
-  base: Pick<CaptureDraft, 'source' | 'fileUri' | 'mime' | 'name' | 'previewUri'>,
+  base: Pick<CaptureDraft, 'source' | 'mime' | 'name' | 'previewUri'> & { fileUri: string },
   textFrom: string | null,
 ): Promise<CaptureDraft> {
   const sha = await native.sha256(base.fileUri);
@@ -100,7 +105,7 @@ export async function captureFile(
   db: Db,
   vaultId: string,
   file: native.PickedFile,
-  source: 'upload' | 'share',
+  source: 'upload' | 'share' | 'whatsapp' | 'email',
 ): Promise<CaptureDraft> {
   const image = file.mime !== 'application/pdf';
   return finish(
@@ -117,9 +122,31 @@ export async function captureFile(
   );
 }
 
+/** A forwarded order message with no file. `fields` is what was read in it. */
+export function captureText(
+  text: string,
+  fields: BillFields,
+  source: 'whatsapp' | 'email',
+): CaptureDraft {
+  return {
+    source,
+    fileUri: null,
+    mime: 'application/pdf', // unused: there is no file
+    name: '',
+    pages: 0,
+    bytes: 0,
+    sha: '',
+    previewUri: null,
+    fields,
+    text,
+    read: Object.keys(fields).length ? 'read' : 'skipped',
+    duplicate: null,
+  };
+}
+
 function keep(
   db: Db,
-  draft: CaptureDraft,
+  draft: CaptureDraft & { fileUri: string },
   vaultId: string,
   owner: { itemId?: string; renewalId?: string },
   makeId: () => string,
@@ -149,6 +176,8 @@ function keep(
   return id;
 }
 
+const hasFile = (d: CaptureDraft): d is CaptureDraft & { fileUri: string } => d.fileUri !== null;
+
 /** Saves a new item from Check details, with its bill and, if chosen, its warranty */
 export function saveNewItem(
   db: Db,
@@ -167,7 +196,11 @@ export function saveNewItem(
       undefined,
       makeId,
     );
-  keep(db, draft, vaultId, { itemId }, makeId);
+  if (hasFile(draft)) keep(db, draft, vaultId, { itemId }, makeId);
+  else if (draft.text) {
+    saveRow(db, 'items', { id: itemId, notes: [...draft.text].slice(0, 2000).join('') });
+    dataChanged();
+  }
   return itemId;
 }
 
@@ -179,6 +212,7 @@ export function attachToItem(
   itemId: string,
   makeId: () => string = newId,
 ): string {
+  if (!hasFile(draft)) throw new Error('Nothing to attach');
   return keep(db, draft, vaultId, { itemId }, makeId);
 }
 
@@ -190,5 +224,6 @@ export function attachToRenewal(
   renewalId: string,
   makeId: () => string = newId,
 ): string {
+  if (!hasFile(draft)) throw new Error('Nothing to attach');
   return keep(db, draft, vaultId, { renewalId }, makeId);
 }

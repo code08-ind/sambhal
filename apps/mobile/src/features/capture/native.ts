@@ -91,6 +91,26 @@ export async function readImageText(uri: string): Promise<string> {
   }
 }
 
+/** Fetches a forwarded bill's file. 'gone': no longer kept (404); 'offline': anything else. */
+export async function downloadBill(
+  url: string,
+  headers: Record<string, string>,
+  id: string,
+  mime: BillMime,
+): Promise<PickedFile | 'gone' | 'offline'> {
+  const name = `${id}.${mime === 'application/pdf' ? 'pdf' : mime.slice('image/'.length)}`;
+  try {
+    const file = await File.downloadFileAsync(url, new File(Paths.cache, name), {
+      headers,
+      idempotent: true,
+    });
+    return { uri: file.uri, mime, name };
+  } catch (e) {
+    // The status is only in the message (expo-file-system, UnableToDownload)
+    return e instanceof Error && /\b(404|413)\b/.test(e.message) ? 'gone' : 'offline';
+  }
+}
+
 export async function sha256(uri: string): Promise<string> {
   return (await new File(uri).digest('SHA-256')).toLowerCase();
 }

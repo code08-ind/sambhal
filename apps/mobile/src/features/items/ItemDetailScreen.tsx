@@ -282,6 +282,15 @@ export function ItemDetailScreen({ id }: { id: string }) {
             <OtherCoverage key={c.id} c={c} onPress={() => editCoverage(c.id)} />
           ))}
 
+        {item.notes ? (
+          <Card className="gap-2">
+            <Text variant="title">{t('itemDetail.notes')}</Text>
+            <Text variant="body" selectable>
+              {item.notes}
+            </Text>
+          </Card>
+        ) : null}
+
         <DocumentsSection owner={{ kind: 'item', id: item.id, name: item.name }} />
 
         {renewals.length ? (

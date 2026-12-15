@@ -14,6 +14,22 @@ export function BillPreview({ draft, onRetake }: { draft: CaptureDraft; onRetake
   const { palette } = useTheme();
   const [typing, setTyping] = useState(false);
 
+  const { fileUri } = draft;
+
+  // A forwarded message with no file: show its words
+  if (fileUri === null) {
+    return (
+      <View className="gap-2 rounded-lg bg-surface p-4">
+        <Text variant="label" tone="ink-600">
+          {t('forwarding.message')}
+        </Text>
+        <Text variant="body" selectable numberOfLines={12}>
+          {draft.text}
+        </Text>
+      </View>
+    );
+  }
+
   if (draft.read === 'nothing' && !typing) {
     return (
       <View
@@ -58,7 +74,7 @@ export function BillPreview({ draft, onRetake }: { draft: CaptureDraft; onRetake
         accessibilityRole="imagebutton"
         accessibilityLabel={t('review.preview')}
         accessibilityHint={t('review.open')}
-        onPress={() => void openFile(draft.fileUri)}
+        onPress={() => void openFile(fileUri)}
         className="h-44 overflow-hidden rounded-lg bg-surface-2"
       >
         <Image
@@ -76,7 +92,7 @@ export function BillPreview({ draft, onRetake }: { draft: CaptureDraft; onRetake
       accessibilityRole="button"
       accessibilityLabel={`${draft.name}, ${t('review.pages', { count: draft.pages })}`}
       accessibilityHint={t('review.open')}
-      onPress={() => void openFile(draft.fileUri)}
+      onPress={() => void openFile(fileUri)}
       className="flex-row items-center gap-4 rounded-lg bg-surface p-4"
     >
       <View className="h-14 w-14 items-center justify-center rounded-md bg-expired-50">

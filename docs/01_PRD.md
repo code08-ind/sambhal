@@ -148,13 +148,13 @@ Acceptance: a new user goes from install to their first saved item in under 60 s
 | FR-CAP-7 | AI extraction: product, brand, model, serial, purchase date, price, GST, line items, printed warranty terms | P1 |
 | FR-CAP-8 | Add by voice in English and Hindi | P1 |
 | FR-CAP-9 | Duplicate detection by file hash, and by store, date and amount | P1 |
-| FR-CAP-10 | Forward bills on WhatsApp: the user links their WhatsApp number once, then sends or forwards a bill photo, PDF or order message to Sambhal's WhatsApp number; each becomes a draft to review, like a forwarded email. Sambhal replies in the chat ("Got it: Croma bill. Review it in Sambhal") | P1 |
+| FR-CAP-10 | Forward bills on WhatsApp: the user links their WhatsApp number once, then sends or forwards a bill photo, PDF or order message to Sambhal's WhatsApp number; each waits under Forwarded bills to review. Sambhal replies in the chat ("Got it: Croma bill. Review it in Sambhal") | P1 |
 
 Acceptance:
 - Scanned documents are stored as PDFs of about 200 to 400 KB per page.
 - Fields the reader is unsure of are highlighted for review.
 - No bill is saved without the user confirming it, except a manual entry.
-- WhatsApp forwarding (FR-CAP-10, added 14 Dec 2026 at the user's request): linking is one tap ("Connect WhatsApp" opens a chat with Sambhal's number with a one-time code filled in; sending it links that number). Messages from numbers not linked to an account get a reply explaining how to link, and nothing is stored. Only photos, PDFs and text are read; voice notes, videos and stickers get a polite "Send a photo or PDF of the bill". Bills count towards `inbound.monthly`. Turning off the forwarding consent, or Unlink, stops it at once. Sambhal never messages first; it only replies within WhatsApp's 24-hour window (no template cost).
+- WhatsApp forwarding (FR-CAP-10, added 14 Dec 2026 at the user's request): linking is one tap ("Connect WhatsApp" opens a chat with Sambhal's number with a one-time code filled in; sending it links that number). Messages from numbers not linked to an account get a reply explaining how to link, and nothing is stored. Only photos, PDFs and text are read; voice notes, videos and stickers get a polite "Send a photo or PDF of the bill". Bills count towards `inbound.monthly`. Turning off the forwarding consent, or Unlink, stops it at once. Sending UNLINK in the chat also unlinks. Each photo or PDF is one bill to review. Short chat ("hi", "thanks") gets a short how-to and doesn't count. People are recognised by WhatsApp's own user id, not their phone number, because WhatsApp hides the number of people who use a username. Sambhal never messages first; it only replies within WhatsApp's 24-hour window (no template cost).
 - Duplicates (FR-CAP-9): the exact same file is never stored twice in a vault; a bill whose store, date and amount match a saved one shows a warning but can be saved anyway.
 
 ### 8.3 Items and coverages

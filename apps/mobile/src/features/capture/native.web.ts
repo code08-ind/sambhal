@@ -56,6 +56,24 @@ export async function pickBillFile(): Promise<PickedFile | null> {
   });
 }
 
+export async function downloadBill(
+  url: string,
+  headers: Record<string, string>,
+  id: string,
+  mime: BillMime,
+): Promise<PickedFile | 'gone' | 'offline'> {
+  try {
+    const res = await fetch(url, { headers });
+    if (!res.ok) return res.status === 404 || res.status === 413 ? 'gone' : 'offline';
+    const blob = await res.blob();
+    const uri = URL.createObjectURL(blob);
+    blobs.set(uri, blob);
+    return { uri, mime, name: id };
+  } catch {
+    return 'offline';
+  }
+}
+
 export const readImageText = async (_uri: string): Promise<string> => '';
 
 export async function sha256(uri: string): Promise<string> {

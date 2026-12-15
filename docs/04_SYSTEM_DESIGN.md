@@ -134,15 +134,15 @@ If the phone is offline, the item and reminders are saved locally at once. The f
 1. The user forwards an order email to `name@sambhal.yourdomain.com`.
 2. Cloudflare Email Routing hands it to the Email Worker (free up to 100,000 events a day).
 3. The Worker parses it with `postal-mime`, stores the raw email and attachments in R2, and calls `/webhook-inbound` with an HMAC signature.
-4. The function checks the sender against the user's verified addresses, consent and quota, then creates a **draft** item (`source = 'email'`) with its documents.
+4. The function checks the sender against the user's verified addresses, consent and quota, then adds it to `forwarded_bills` with its files.
 5. Push: "New bill from Croma: LG washing machine. Review?" The draft syncs to the phone; the user confirms in one tap.
 
 ### 3.2a Bill sent on WhatsApp (FR-CAP-10)
 
 1. Once: Add sheet → "Connect WhatsApp" → the app gets a one-time code from `/whatsapp-link` and opens WhatsApp with "LINK K7X2Q9" typed to Sambhal's number; the user taps Send and the number is linked.
 2. Later the user sends or forwards a bill photo, PDF or order message to that chat.
-3. Meta calls `/webhook-whatsapp`; the function checks the signature, the linked number, consent and quota, downloads the media from the Graph API and stores it in R2.
-4. It creates a **draft** item (`source = 'whatsapp'`) with its documents, replies in the chat, and sends the push "New bill from WhatsApp. Review?". The draft syncs to the phone like a forwarded email.
+3. Meta calls `/webhook-whatsapp`; the function checks the signature, the linked sender, consent and quota, adds the bill to `forwarded_bills`, and replies in the chat.
+4. The app shows it on Home and under Forwarded bills. Review fetches the file through `/forwarded-file` (straight from WhatsApp until R2 exists; kept there for 7 days), reads it on the phone and opens Check details. Saving makes the item (`source = 'whatsapp'`).
 
 ### 3.3 Reminders
 

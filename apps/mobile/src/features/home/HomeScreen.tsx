@@ -11,6 +11,7 @@ import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
 import { useAddSheet } from '@/features/capture/actions';
+import { ToReviewCard } from '@/features/forwarding/ForwardCard';
 import { useItemFilters } from '@/features/items/useItems';
 import { listItems } from '@/features/items/model';
 import { dueThisMonth, listRenewals } from '@/features/renewals/model';
@@ -134,6 +135,7 @@ export function HomeScreen() {
         contentContainerStyle={{ paddingBottom: 112 }}
       >
         {header}
+        <ToReviewCard />
         {empty ? (
           <>
             <EmptyState

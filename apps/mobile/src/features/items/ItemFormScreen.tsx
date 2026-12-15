@@ -25,6 +25,7 @@ import { BillPreview } from '@/features/capture/BillPreview';
 import { runCapture } from '@/features/capture/actions';
 import { type CaptureDraft, saveNewItem, useCapture } from '@/features/capture/draft';
 import { DuplicateSheet } from '@/features/capture/DuplicateSheet';
+import { markForwarded } from '@/features/forwarding/model';
 import {
   Button,
   Card,
@@ -184,6 +185,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
         fields,
         warrantyEnd && bought ? { starts_on: bought, ends_on: warrantyEnd } : null,
       );
+      if (draft.forwardedId) markForwarded(draft.forwardedId, 'saved', id);
       useCapture.getState().set(null);
     } else {
       id = createItem(db, vault, fields);
@@ -488,11 +490,13 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
           onOpen={() => {
             const id = draft.duplicate?.itemId;
             setShowDuplicate(false);
+            if (draft.forwardedId) markForwarded(draft.forwardedId, 'saved', id);
             useCapture.getState().set(null);
             if (id) router.replace({ pathname: '/items/[id]', params: { id } });
           }}
           onDiscard={() => {
             setShowDuplicate(false);
+            if (draft.forwardedId) markForwarded(draft.forwardedId, 'discarded');
             discard();
           }}
         />
