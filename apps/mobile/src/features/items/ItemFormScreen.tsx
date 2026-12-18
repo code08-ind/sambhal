@@ -25,6 +25,7 @@ import { BillPreview } from '@/features/capture/BillPreview';
 import { runCapture } from '@/features/capture/actions';
 import { type CaptureDraft, saveNewItem, useCapture } from '@/features/capture/draft';
 import { DuplicateSheet } from '@/features/capture/DuplicateSheet';
+import { SimilarSheet } from '@/features/capture/SimilarSheet';
 import { tellIfOverLimit } from '@/features/limits/FreeLimitSheet';
 import { findDocumentBySha } from '@/features/capture/documents';
 import { useFamily } from '@/features/family/useFamily';
@@ -48,9 +49,12 @@ import {
   categories,
   type Category,
   createItem,
+  findSimilarItem,
   getItem,
   type ItemDetail,
+  type ItemFields,
   saveCoverage,
+  type SimilarItem,
   updateItem,
 } from './model';
 
@@ -141,12 +145,14 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   const [more, setMore] = useState(true);
   const [errors, setErrors] = useState<{ name?: string; price?: string; months?: string }>({});
 
+  const [similar, setSimilar] = useState<{ fields: ItemFields; match: SimilarItem } | null>(null);
+
   const onName = (v: string) => {
     setName(v);
     if (!categoryPicked) setCategory(guessCategory(v) ?? 'other');
   };
 
-  function save() {
+  function save(anyway = false) {
     const next: typeof errors = {};
     if (!name.trim()) next.name = t('itemForm.nameError');
     const paise = price.trim() ? parseRupees(price) : null;
@@ -183,6 +189,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
       toast({ message: t('capture.alreadyKept') });
       return;
     }
+    const match = anyway ? null : findSimilarItem(db, fields);
+    if (match) return setSimilar({ fields, match });
     const warrantyEnd = months && bought ? coverageEnd(bought, months) : null;
     let id: string;
     if (draft) {
@@ -509,10 +517,34 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
             />
           </View>
           <View className="flex-1">
-            <Button label={t('common.save')} block onPress={save} disabled={!vaultReady} />
+            <Button label={t('common.save')} block onPress={() => save()} disabled={!vaultReady} />
           </View>
         </View>
       </KeyboardAvoidingView>
+      {similar ? (
+        <SimilarSheet
+          fields={similar.fields}
+          similar={similar.match}
+          onClose={() => setSimilar(null)}
+          onSave={() => {
+            setSimilar(null);
+            save(true);
+          }}
+          onOpen={() => {
+            const { id } = similar.match.item;
+            setSimilar(null);
+            // The new bill is thrown away: it is the one already saved
+            if (draft?.forwardedId) markForwarded(draft.forwardedId, 'saved', id);
+            useCapture.getState().set(null);
+            router.replace({ pathname: '/items/[id]', params: { id } });
+          }}
+          onDiscard={() => {
+            setSimilar(null);
+            if (draft?.forwardedId) markForwarded(draft.forwardedId, 'discarded');
+            discard();
+          }}
+        />
+      ) : null}
       {draft?.duplicate && showDuplicate ? (
         <DuplicateSheet
           duplicate={draft.duplicate}

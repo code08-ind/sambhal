@@ -309,6 +309,38 @@ export function createItem(
   return id;
 }
 
+const same = (a: string | null | undefined, b: string | null | undefined) =>
+  (a ?? '').trim().toLowerCase().replace(/\s+/g, ' ') ===
+  (b ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+export interface SimilarItem {
+  item: Item;
+  sameName: boolean;
+}
+
+/**
+ * A saved item from the same shop, day and amount (FR-CAP-9): perhaps the same bill twice. All three
+ * must be there. One with the same name comes first.
+ */
+export function findSimilarItem(db: Db, f: ItemFields): SimilarItem | null {
+  const { store_name, purchase_date, price_paise } = f;
+  if (!store_name?.trim() || !purchase_date || !price_paise) return null;
+  const found = db
+    .select()
+    .from(items)
+    .where(
+      and(
+        eq(items.purchase_date, purchase_date),
+        eq(items.price_paise, price_paise),
+        isNull(items.deleted_at),
+      ),
+    )
+    .all()
+    .filter((i) => same(i.store_name, store_name))
+    .map((item) => ({ item, sameName: same(item.name, f.name) }));
+  return found.find((s) => s.sameName) ?? found[0] ?? null;
+}
+
 export function updateItem(db: Db, id: string, fields: ItemFields): void {
   saveRow(db, 'items', { id, ...cleanFields(fields) });
   dataChanged();

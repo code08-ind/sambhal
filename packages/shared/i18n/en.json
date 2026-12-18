@@ -608,7 +608,15 @@
     "sameFile": "Same file",
     "open": "Open saved item",
     "discard": "Discard new",
-    "hint": "A different bill for the same thing? Add it from the item's Documents."
+    "hint": "A different bill for the same thing? Add it from the item's Documents.",
+    "similarTitle": "This bill may already be saved",
+    "similarBody_one": "{{count}} key detail matches a saved bill.",
+    "similarBody_other": "{{count}} key details match a saved bill.",
+    "new": "New",
+    "savedOn": "Saved on {{date}}",
+    "saveAnyway": "Save anyway",
+    "matches": "matches",
+    "differs": "different"
   },
   "share": {
     "title": "Save to Sambhal",

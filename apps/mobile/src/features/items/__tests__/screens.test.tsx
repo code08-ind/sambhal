@@ -234,6 +234,63 @@ describe('Add item', () => {
   });
 });
 
+describe('Duplicate warning', () => {
+  // seed() has LG Washing Machine, Croma, 28 Nov 2026, ₹32,990
+  const type = async (name: string, store = ' croma ') => {
+    await render(<ItemFormScreen draft={{ ...draft, fields: filled(store) }} />);
+    await fireEvent.changeText(screen.getByLabelText('Item name'), name);
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  };
+  const draft = {
+    source: 'upload' as const,
+    fileUri: null,
+    mime: 'application/pdf' as const,
+    name: '',
+    pages: 0,
+    bytes: 0,
+    sha: '',
+    previewUri: null,
+    text: 'x',
+    read: 'read' as const,
+    duplicate: null,
+  };
+  const filled = (store: string) => ({
+    store: { value: store, confidence: 'high' as const },
+    date: { value: '2026-11-28', confidence: 'high' as const },
+    total: { value: 3299000, confidence: 'high' as const },
+  });
+
+  it('warns about the same shop, date and amount, and can save anyway', async () => {
+    seed();
+    const before = listItems(mockDb, TODAY).length;
+    await type('lg washing machine');
+    expect(screen.getByText('4 key details match a saved bill.')).toBeOnTheScreen();
+    expect(listItems(mockDb, TODAY)).toHaveLength(before);
+    await fireEvent.press(screen.getByRole('button', { name: 'Save anyway' }));
+    expect(listItems(mockDb, TODAY)).toHaveLength(before + 1);
+  });
+
+  it('opens the saved one instead', async () => {
+    const { washer } = seed();
+    const before = listItems(mockDb, TODAY).length;
+    await type('Washer');
+    expect(screen.getByText('3 key details match a saved bill.')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Open saved item' }));
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/items/[id]',
+      params: { id: washer },
+    });
+    expect(listItems(mockDb, TODAY)).toHaveLength(before);
+  });
+
+  it('says nothing when the shop differs', async () => {
+    seed();
+    const before = listItems(mockDb, TODAY).length;
+    await type('LG Washing Machine', 'Vijay Sales');
+    expect(listItems(mockDb, TODAY)).toHaveLength(before + 1);
+  });
+});
+
 describe('Edit item', () => {
   it('changes details and lists the coverages', async () => {
     const { washer } = seed();
