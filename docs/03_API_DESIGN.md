@@ -425,7 +425,7 @@ Streams the file of one of the caller's forwarded bills (RLS decides). It comes 
 | --- | --- | --- |
 | `cron-reminders` | Every 15 minutes | Send due `reminders` rows by push, respecting quiet hours; mark sent or failed (3 attempts) |
 | `cron-plan-reminders` | Daily 02:30 | Create server reminder rows for the next 14 days from coverages and renewals |
-| `cron-purge` | Daily 03:30 | Purge soft-deleted rows over 30 days old and their R2 files; delete old reminders, inbound emails and WhatsApp messages |
+| `cron-purge` | Daily 03:30 | Built 18 Dec 2026 as the database function `purge()`, run by `pg_cron` (02_DB_DESIGN.md 12.8): erases deleted accounts, blanks rows deleted over 30 days ago, deletes old reminders, forwarded bills and messages |
 | `cron-usage-reset` | 1st of month 00:05 | Start new monthly usage counters |
 | `cron-health` | Hourly | Check database size, MAU and egress against upgrade triggers; alert by email |
 

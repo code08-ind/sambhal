@@ -758,3 +758,19 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 ### 12.7 Website waitlist (FR-WEB-1, built 18 December 2026)
 
 `20261218140000_waitlist.sql`. `waitlist` (server only): `email` (primary key), `language`, `created_at`. The website calls `join_waitlist(email, language)` without signing in; it never says whether an address was already there, and stops at 500 new ones an hour. Delete the rows once everyone has been written to: the privacy policy promises it.
+
+### 12.8 Nightly purge (built 18 December 2026)
+
+`20261218160000_purge.sql`; pgTAP: `supabase/tests/purge.test.sql`. `pg_cron` runs `purge()` every night at 03:30 IST. The privacy policy (`apps/web/src/legal.ts`) promises these times: change both together.
+
+| What | When |
+| --- | --- |
+| Deleted accounts, with their own vaults, login and everything else (`erase_account`) | 29 days after deletion: a day early, so "within 30 days" always holds and sign-in is still blocked. What they shared stays with the family |
+| Deleted items, bills, warranties, renewals and claims | Blanked after 30 days, not removed: a phone that was off for months must still hear they are gone, or it would bring them back. Blanking syncs, so phones lose the old words too |
+| Forwarded bills | 30 days if saved or discarded, 90 if never reviewed |
+| `inbound_emails`, `whatsapp_messages`, ended invites, past reminders | 30 days |
+| `audit_log` | 1 year |
+
+- An account that can't be erased doesn't stop the others and is tried again the next night. `purge_runs` keeps the counts of each run (no personal data): no row for a day, or `failed` above 0, needs looking at (`health.yml`).
+- `files_to_delete` collects the keys of stored files whose document is gone. Nothing stores files yet; with R2, add the job that deletes them.
+- Not covered: the waitlist (delete it by hand once everyone has been written to), and backups, which must expire within 35 days (`backup.yml`).

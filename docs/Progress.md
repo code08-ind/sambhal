@@ -354,10 +354,12 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Family vault, once R2 exists: bill files reach the other members, and moving an item copies its uploaded files.
 - [ ] Family vault, on a real phone: scan an invite's QR code.
 - [x] Your name (18 Dec): tap the account card in Settings. It starts as the first part of the email, and family members see it. Not in a design yet.
+- [x] Nightly purge (18 Dec): erases accounts 29 days after deletion, blanks things deleted over 30 days ago, clears old forwarded bills and messages (02_DB_DESIGN.md 12.8).
+- [ ] Purge, with the hosted accounts: check `pg_cron` runs it, watch `purge_runs` in `health.yml`, keep backups for 35 days at most. Once R2 exists: delete the files in `files_to_delete`.
 - [ ] Server push reminders as backup and for family members (FR-REM-4), using `pg_cron`.
 - [ ] AI extraction behind a feature flag, with its own consent (FR-CAP-7); duplicate detection (FR-CAP-9).
 - [x] Website (FR-WEB-1), 18 Dec 2026: home page with the waitlist, privacy policy, terms, support, delete account (works without the app, hands over a family vault first) and the page behind invite links, in English and Hindi, light and dark (`apps/web`).
-- [ ] Website, before it is published: the domain, a contact mailbox someone reads, the legal review, and `cron-purge` running (the policy promises erasing within 30 days). Then `pnpm run deploy` in `apps/web`.
+- [ ] Website, before it is published: the domain, a contact mailbox someone reads, and the legal review. Then `pnpm run deploy` in `apps/web`.
 - [ ] Fix what testers report.
 
 **Test**
