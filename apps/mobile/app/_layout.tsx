@@ -18,6 +18,7 @@ import { db } from '@/db/client';
 import { DatabaseGate } from '@/db/DatabaseGate';
 import { CaptureHost } from '@/features/capture/CaptureHost';
 import { ForwardingHost } from '@/features/forwarding/ForwardingHost';
+import { retryForget } from '@/notifications/push';
 import { notificationsSupported } from '@/notifications/native';
 import { ReminderHost } from '@/reminders/ReminderHost';
 import { AppLockGate } from '@/features/settings/AppLockGate';
@@ -25,6 +26,7 @@ import { UpdateHost } from '@/features/update/UpdateHost';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 startSessionListener((userId) => claimPhone(db, userId));
+void retryForget().catch(() => undefined);
 
 function ThemedStack() {
   const { name, palette } = useTheme();

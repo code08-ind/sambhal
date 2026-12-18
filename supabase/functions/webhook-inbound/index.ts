@@ -36,6 +36,8 @@ export async function handle(
   const requestId = newRequestId();
   if (!config) return fail('not_found', requestId);
   if (req.method !== 'POST') return fail('method_not_allowed', requestId);
+  if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY)
+    return fail('too_large', requestId);
   const raw = await req.text();
   if (raw.length > MAX_BODY) return fail('too_large', requestId);
   if (!(await signed(req.headers, config.secret, raw))) return fail('unauthenticated', requestId);

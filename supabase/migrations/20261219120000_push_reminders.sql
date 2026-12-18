@@ -28,11 +28,28 @@ begin
       last_pull_seq = excluded.last_pull_seq, last_seen_at = now();
 end $$;
 
--- On sign-out: no more pushes to this phone
+-- On sign-out: no more pushes to this phone. The device id is a random one only that phone knows, so it
+-- is enough: a phone that was offline when its user signed out can still do this later, signed out or
+-- signed in as someone else.
 create or replace function public.forget_device(device uuid) returns void
 language sql security definer set search_path = '' as $$
-  delete from public.devices d where d.id = device and d.user_id = auth.uid()
+  delete from public.devices d where d.id = device
 $$;
+
+-- A time zone nobody knows would make every reminder run fail, for everyone
+create or replace function public.clean_time_zone() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  perform now() at time zone new.time_zone;
+  return new;
+exception when others then
+  new.time_zone := 'Asia/Kolkata';
+  return new;
+end $$;
+update public.profiles set time_zone = 'Asia/Kolkata'
+  where time_zone not in (select z.name from pg_catalog.pg_timezone_names z);
+create trigger profiles_time_zone before insert or update of time_zone on public.profiles
+  for each row execute function public.clean_time_zone();
 
 -- When --------------------------------------------------------------------------------------------------
 -- The same rules as the phone's (packages/shared/src/reminders.ts): change both together.
@@ -46,15 +63,20 @@ language sql immutable set search_path = '' as $$
     else 'warranty' end
 $$;
 
--- Days before: the row's own, else the person's for the group, else ours
+-- Days before: the row's own, else the person's for the group, else ours. Phones write these lists, so
+-- repeats and impossible days are dropped: one bad list must not stop everyone's reminders.
 create or replace function public.reminder_offsets(own int[], defaults jsonb, grp text) returns int[]
 language sql immutable set search_path = '' as $$
-  select coalesce(own,
-    case when jsonb_typeof(defaults->'offsets'->grp) = 'array' then
-      array(select (x.v #>> '{}')::int from jsonb_array_elements(defaults->'offsets'->grp) x(v)
-            where x.v #>> '{}' ~ '^\d{1,3}$' and (x.v #>> '{}')::int <= 365) end,
-    case grp when 'warranty' then array[30, 7, 1] when 'return_window' then array[2, 0]
-      when 'insurance' then array[15, 3, 0] else array[7, 1] end)
+  select case
+    when own is not null then
+      array(select distinct o from unnest(own) o where o between 0 and 365 order by o desc)
+    when jsonb_typeof(defaults->'offsets'->grp) = 'array' then
+      array(select distinct (x.v #>> '{}')::int o from jsonb_array_elements(defaults->'offsets'->grp) x(v)
+            where x.v #>> '{}' ~ '^\d{1,3}$' and (x.v #>> '{}')::int <= 365 order by o desc)
+    when grp = 'warranty' then array[30, 7, 1]
+    when grp = 'return_window' then array[2, 0]
+    when grp = 'insurance' then array[15, 3, 0]
+    else array[7, 1] end
 $$;
 
 -- The time of day, moved out of quiet hours without changing the day
@@ -198,11 +220,12 @@ begin
     timeout_milliseconds := 60000);
 end $$;
 
-revoke all on function public.register_device(uuid, text, text, text, bigint), public.forget_device(uuid),
+revoke all on function public.clean_time_zone(), public.register_device(uuid, text, text, text, bigint), public.forget_device(uuid),
   public.reminder_group(text), public.reminder_offsets(int[], jsonb, text), public.reminder_time(text, time, time),
   public.claim_due_reminders(timestamptz), public.claim_new_bills(timestamptz),
   public.reminders_sent(uuid[], text[], jsonb, text[]), public.call_cron(text) from public, anon, authenticated;
 grant execute on function public.register_device(uuid, text, text, text, bigint), public.forget_device(uuid) to authenticated;
+grant execute on function public.forget_device(uuid) to anon;
 grant execute on function public.claim_due_reminders(timestamptz), public.claim_new_bills(timestamptz),
   public.reminders_sent(uuid[], text[], jsonb, text[]), public.reminder_group(text), public.reminder_offsets(int[], jsonb, text),
   public.reminder_time(text, time, time) to service_role;

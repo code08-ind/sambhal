@@ -1,13 +1,15 @@
 import { sync_state } from '@/db/schema';
 import { memoryDb } from '@/test/memoryDb';
-import { forgetPhone, registerPhone } from '../push';
+import { forgetPhone, registerPhone, retryForget } from '../push';
 
 const mockCalls: [string, Record<string, unknown>][] = [];
 let mockProject: string | undefined;
 let mockAllowed = true;
+let mockOnline = true;
 jest.mock('@/lib/supabase', () => ({
   supabase: {
     rpc: async (fn: string, args: Record<string, unknown>) => {
+      if (!mockOnline) return { error: { message: 'offline' } };
       mockCalls.push([fn, args]);
       return { error: null };
     },
@@ -56,4 +58,13 @@ it('tells the server how far the phone has synced, and no more than it must', as
   expect(mockCalls).toHaveLength(3); // hello
   await forgetPhone();
   expect(mockCalls.at(-1)?.[0]).toBe('forget_device');
+
+  // Signed out offline: done before anything else once there is a connection, then not again
+  mockOnline = false;
+  await forgetPhone();
+  mockOnline = true;
+  await registerPhone(db, 120_000 + 8 * 3_600_000);
+  expect(mockCalls.slice(-2).map((c) => c[0])).toEqual(['forget_device', 'register_device']);
+  await retryForget();
+  expect(mockCalls.at(-1)?.[0]).toBe('register_device');
 });

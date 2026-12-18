@@ -29,6 +29,9 @@ export async function handle(
   }
   if (!config) return fail('not_found', requestId);
 
+  // The database checks the token, not only its contents, before the file is read or anything is spent
+  const { data: me, error: who } = await supabase.auth.getUser();
+  if (who || !me.user) return fail('unauthenticated', requestId);
   const mime = req.headers.get('Content-Type')?.split(';')[0]?.trim() ?? '';
   if (!BILL_MIMES.includes(mime)) {
     return fail('invalid_request', requestId, { fields: { 'Content-Type': 'Not a PDF or photo' } });
@@ -39,9 +42,6 @@ export async function handle(
   if (bytes.length > MAX_BYTES) return fail('too_large', requestId);
   if (!bytes.length) return fail('invalid_request', requestId);
 
-  // The database checks the token, not only its contents, before anything is spent
-  const { data: me, error: who } = await supabase.auth.getUser();
-  if (who || !me.user) return fail('unauthenticated', requestId);
   const db = admin();
   const { data: start, error } = await db.rpc('ai_start', {
     uid: me.user.id,

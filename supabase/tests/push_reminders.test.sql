@@ -1,6 +1,6 @@
 -- Server reminders: who gets a push, when, and only once.
 begin;
-select plan(32);
+select plan(37);
 insert into auth.users (id, email)
   select ('e1000000-0000-4000-8000-00000000000' || n)::uuid, 'push' || n || '@example.com' from generate_series(1, 3) n;
 create function pg_temp.u(n int) returns uuid language sql immutable as $$ select ('e1000000-0000-4000-8000-00000000000' || n)::uuid $$;
@@ -20,6 +20,8 @@ select is(public.reminder_time('nonsense', '21:00', '21:00'), '09:00'::time, 'a 
 select is(public.reminder_offsets(null, '{}', 'insurance'), array[15, 3, 0], 'our days');
 select is(public.reminder_offsets(null, '{"offsets":{"insurance":[10,"x",999]}}', 'insurance'), array[10], 'the person''s days');
 select is(public.reminder_offsets(array[5], '{"offsets":{"insurance":[10]}}', 'insurance'), array[5], 'the thing''s own days');
+select is(public.reminder_offsets(array[7, 7, null, -1, 2147483647], '{}', 'insurance'), array[7], 'repeats and nonsense are dropped');
+select is(public.reminder_offsets('{}', '{}', 'insurance'), '{}'::int[], 'no days means no reminders');
 select is(public.reminder_group('amc') || ' ' || public.reminder_group('renewal_amc'), 'warranty other_renewal', 'an AMC cover and an AMC renewal differ');
 
 -- Phones
@@ -50,6 +52,21 @@ update public.items set status = 'sold' where name = 'Fridge';
 select is(pg_temp.due('2027-01-30 03:35+00'), null, 'a sold thing is quiet');
 update public.items set status = 'active' where name = 'Fridge';
 
+-- One person's bad data must not stop the others' reminders
+update public.devices set last_pull_seq = 0 where push_token = pg_temp.tok(1);
+select pg_temp.as_user(3);
+select public.sync_push(jsonb_build_array(jsonb_build_object('table', 'profiles', 'op', 'upsert', 'base_seq', 999999999,
+  'row', jsonb_build_object('id', auth.uid(), 'time_zone', 'Nowhere/Land', 'updated_at', now()))));
+select is((select time_zone from public.profiles where id = auth.uid()), 'Asia/Kolkata', 'an unknown time zone is put right');
+select public.register_device('d1000000-0000-4000-8000-000000000009', 'android', 'ExponentPushToken[zzzzzzzzzzz]', '1.0', 0);
+insert into public.renewals (vault_id, kind, title, due_on, reminder_offsets)
+  select id, 'puc', 'Odd', '2027-01-30', array[0, 0, 32767] from public.vaults where owner_id = auth.uid();
+reset role;
+select is(pg_temp.due('2027-01-30 03:36+00'), pg_temp.tok(1) || ' 1,ExponentPushToken[zzzzzzzzzzz] 0', 'and odd lists of days stop nobody');
+set local role anon;
+select lives_ok($$select public.forget_device('d1000000-0000-4000-8000-000000000009')$$, 'a signed-out phone can still be forgotten');
+reset role;
+
 -- The family
 insert into public.vaults (id, kind, name, owner_id) values ('f1000000-0000-4000-8000-00000000000f', 'family', 'F', pg_temp.u(1));
 insert into public.vault_members (vault_id, user_id, role, gets_reminders) values
@@ -78,10 +95,9 @@ select public.register_device('d1000000-0000-4000-8000-000000000003', 'android',
 reset role;
 select is((select count(*)::int from public.devices where push_token = pg_temp.tok(1)), 1, 'a token has one owner');
 select pg_temp.as_user(2);
-select public.forget_device('d1000000-0000-4000-8000-000000000003');
 select public.forget_device('d1000000-0000-4000-8000-000000000002');
 reset role;
-select is((select string_agg(push_token, ',') from public.devices where user_id in (pg_temp.u(2), pg_temp.u(3))), pg_temp.tok(1), 'signing out forgets your own phone only');
+select is((select string_agg(push_token, ',') from public.devices where user_id in (pg_temp.u(2), pg_temp.u(3))), pg_temp.tok(1), 'signing out forgets the phone');
 select public.reminders_sent('{}', array[pg_temp.tok(1)]);
 select is((select count(*)::int from public.devices where push_token = pg_temp.tok(1)), 0, 'a dead token goes');
 

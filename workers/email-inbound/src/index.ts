@@ -43,6 +43,7 @@ export async function receive(
   const kept = files.map((f, i) => ({ ...f, key: `${folder}/${i}.${f.ext}` }));
   const drop = () => (kept.length ? env.FILES.delete(kept.map((f) => f.key)) : undefined);
   let outcome: Outcome;
+  let asked = false;
   try {
     for (const f of kept) {
       await env.FILES.put(f.key, f.data, { httpMetadata: { contentType: f.mime } });
@@ -57,6 +58,7 @@ export async function receive(
       files: kept.map((f) => ({ file_key: f.key, file_name: f.name, mime_type: f.mime })),
     });
     const timestamp = now();
+    asked = true;
     const res = await fetcher(env.WEBHOOK_URL, {
       method: 'POST',
       body: payload,
@@ -70,7 +72,9 @@ export async function receive(
     if (!res.ok) throw new Error(`webhook answered ${res.status}`);
     outcome = ((await res.json()) as { outcome: Outcome }).outcome;
   } catch (e) {
-    await drop();
+    // Once asked, the bill may be saved even though no answer came: then the files must stay. The next
+    // try gets "repeat" and drops only its own. Ones nobody needs go with the bucket's 90-day rule.
+    if (!asked) await drop();
     throw e; // not delivered: the sender's mail server tries again
   }
   if (outcome === 'saved') return;
