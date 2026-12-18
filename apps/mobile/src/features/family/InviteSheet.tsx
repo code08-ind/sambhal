@@ -10,16 +10,14 @@ import { config } from '@/lib/config';
 import { type Family, MAX_MEMBERS, type Role } from './model';
 import { QrCode } from './QrCode';
 import { createInvite, type Invite, inviteLink, setInviteRole, waitingInvites } from './server';
+import { clearUnshared, getUnshared, setUnshared } from './unsharedInvite';
 import { useAct } from './useAct';
 
 const roles = ['admin', 'member', 'viewer'] as const;
 
-/** An invite that was shown but not shared, to show again rather than make another */
-let unshared: { vaultId: string; invite: Invite } | null = null;
-
 async function nextInvite(vaultId: string, role: Role) {
-  const kept = unshared?.vaultId === vaultId ? unshared.invite : null;
-  unshared = null;
+  const kept = getUnshared(vaultId);
+  clearUnshared();
   // It may have been used (scanned) or cancelled since
   const live = kept && (await waitingInvites(vaultId))?.find((i) => i.id === kept.id);
   if (kept && live) return { ok: true as const, data: { ...kept, role: live.role } };
@@ -38,7 +36,7 @@ export function InviteSheet({ family, onClose }: { family: Family; onClose: () =
     act(
       () => nextInvite(family.id, role),
       (made) => {
-        unshared = { vaultId: family.id, invite: made };
+        setUnshared(family.id, made);
         setInvite(made);
         setShared(false);
         setCopied(false);
@@ -55,13 +53,13 @@ export function InviteSheet({ family, onClose }: { family: Family; onClose: () =
       () => setInviteRole(invite.id, role),
       () => {
         const next = { ...invite, role };
-        if (unshared) unshared = { vaultId: family.id, invite: next };
+        if (getUnshared(family.id)) setUnshared(family.id, next);
         setInvite(next);
       },
     );
   };
   const given = () => {
-    unshared = null;
+    clearUnshared();
     setShared(true);
   };
   const text = invite

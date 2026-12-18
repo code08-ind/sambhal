@@ -600,7 +600,24 @@
     "open": "Open",
     "pages_one": "{{count}} page",
     "pages_other": "{{count}} pages",
-    "preview": "Your bill"
+    "preview": "Your bill",
+    "aiOffer": "Let AI fill in the details",
+    "aiOfferBody": "This bill is sent to an AI service and read once. It isn't kept or used to train AI. Turns on AI reading; you can turn it off in Privacy and consents.",
+    "aiUse": "Read with AI",
+    "aiReading": "AI is reading your bill…",
+    "aiDone": "AI filled this from your bill. Please check it.",
+    "aiNothing": "AI couldn't find the details. Fill them in below.",
+    "aiFailed": "AI reading didn't work this time.",
+    "aiAgain": "Try AI again",
+    "aiQuota": "This month's AI readings are used up.",
+    "aiLeft_one": "{{count}} AI reading left this month",
+    "aiLeft_other": "{{count}} AI readings left this month",
+    "aiMore_one": "This bill has {{count}} more thing. Add it separately.",
+    "aiMore_other": "This bill has {{count}} more things. Add them separately.",
+    "aiParts": "Also on this bill",
+    "aiPart": "{{part}} warranty, {{length}}",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months"
   },
   "duplicate": {
     "title": "You've already saved this bill",
@@ -608,7 +625,15 @@
     "sameFile": "Same file",
     "open": "Open saved item",
     "discard": "Discard new",
-    "hint": "A different bill for the same thing? Add it from the item's Documents."
+    "hint": "A different bill for the same thing? Add it from the item's Documents.",
+    "similarTitle": "This bill may already be saved",
+    "similarBody_one": "{{count}} key detail matches a saved bill.",
+    "similarBody_other": "{{count}} key details match a saved bill.",
+    "new": "New",
+    "savedOn": "Saved on {{date}}",
+    "saveAnyway": "Save anyway",
+    "matches": "matches",
+    "differs": "different"
   },
   "share": {
     "title": "Save to Sambhal",
@@ -844,7 +869,11 @@
     "dueInDays_one": "is due in {{count}} day",
     "dueInDays_other": "is due in {{count}} days",
     "expiresInDays_one": "expires in {{count}} day",
-    "expiresInDays_other": "expires in {{count}} days"
+    "expiresInDays_other": "expires in {{count}} days",
+    "newBill": "New bill to review",
+    "newBills": "{{count}} new bills to review",
+    "newBillBody": "{{title}}. Tap to check and save it.",
+    "newBillNoTitle": "Tap to check and save it."
   },
   "claim": {
     "title": "Claim warranty",

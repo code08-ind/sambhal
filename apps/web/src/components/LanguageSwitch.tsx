@@ -1,10 +1,20 @@
 'use client';
 import { usePathname } from 'next/navigation';
+import { useSyncExternalStore } from 'react';
 import type { Lang } from '@/site';
 
 /** The same page in the other language. Plain links: the two languages have their own <html lang>. */
 export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
-  const path = usePathname().replace(/^\/hi(?=\/|$)/, '') || '/';
+  // The address bar, not the route: an invite link is /j/CODE there, but the page was built as /join.
+  // Null while the page starts up. React keeps the built links even where they differ, so `key` below
+  // makes new ones as soon as the address is known.
+  const route = usePathname();
+  const address = useSyncExternalStore(
+    () => () => undefined,
+    () => window.location.pathname,
+    () => null,
+  );
+  const path = (address ?? route).replace(/^\/hi(?=\/|$)/, '') || '/';
   const options = [
     { code: 'en', short: 'EN', name: 'English', to: path },
     { code: 'hi', short: 'हिं', name: 'हिंदी', to: path === '/' ? '/hi' : `/hi${path}` },
@@ -13,7 +23,7 @@ export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
     <nav aria-label={label} className="flex rounded-pill bg-surface p-1">
       {options.map((o) => (
         <a
-          key={o.code}
+          key={`${o.code}-${address === null ? 'built' : 'live'}`}
           href={o.to}
           hrefLang={o.code}
           lang={o.code}

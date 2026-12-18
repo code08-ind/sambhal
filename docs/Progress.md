@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account. Phase 3 started 18 Dec: family vaults and email forwarding built |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account. Phase 3: all code that needs no accounts built and reviewed (Dec 2026); the rest waits for the accounts, the domain and a phone |
 
 ## Pending items to watch
 
@@ -355,24 +355,28 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Family vault, on a real phone: scan an invite's QR code.
 - [x] Your name (18 Dec): tap the account card in Settings. It starts as the first part of the email, and family members see it. Not in a design yet.
 - [x] Nightly purge (18 Dec): erases accounts 29 days after deletion, blanks things deleted over 30 days ago, clears old forwarded bills and messages (02_DB_DESIGN.md 12.8).
-- [ ] Purge, with the hosted accounts: check `pg_cron` runs it, watch `purge_runs` in `health.yml`, keep backups for 35 days at most. Once R2 exists: delete the files in `files_to_delete`.
-- [ ] Server push reminders as backup and for family members (FR-REM-4), using `pg_cron`.
-- [ ] AI extraction behind a feature flag, with its own consent (FR-CAP-7); duplicate detection (FR-CAP-9).
+- [ ] Purge, with the hosted accounts: check `pg_cron` runs it, watch `purge_runs` in `health.yml`, and check the backup bucket deletes after 5 days. Once R2 exists: delete the files in `files_to_delete`.
+- [x] Server reminders (FR-REM-4), code and tests, 19 Dec: pushes to phones that haven't heard of a deadline, "new bill to review", delivery receipts. Off until the accounts exist.
+- [ ] Server reminders, once the Expo and Supabase accounts exist: `EAS_PROJECT_ID`, the FCM key in EAS, `CRON_SECRET`, and the two vault secrets (end of `20261219120000_push_reminders.sql`); then check on a real phone.
+- [x] AI bill reading (FR-CAP-7), code and tests, 19 Dec: offered on Check details, with its own consent and monthly quota. Off until the server has a key.
+- [ ] AI bill reading, once there is a Google AI key on a project with billing on (free projects may be used to improve Google's products): set `AI_API_KEY`, then try 20 or more real bills, Hindi ones too, and compare with what is printed.
+- [x] Duplicate detection (FR-CAP-9): the exact same file (Phase 2), and the same shop, date and amount, which can be saved anyway (19 Dec).
 - [x] Website (FR-WEB-1), 18 Dec 2026: home page with the waitlist, privacy policy, terms, support, delete account (works without the app, hands over a family vault first) and the page behind invite links, in English and Hindi, light and dark (`apps/web`).
 - [ ] Website, before it is published: the domain, a contact mailbox someone reads, and the legal review. Then `pnpm run deploy` in `apps/web`.
 - [ ] Fix what testers report.
 
 **Test**
-- [ ] Maestro: family invite flow added.
+- [x] Maestro: family invite flow written (`apps/mobile/.maestro`), 19 Dec. Not run yet: it needs a phone or an emulator.
 - [x] pgTAP: family roles and vault moves (`supabase/tests/family.test.sql`), and an end-to-end test on two phones (`e2e/tests/family.spec.ts`), 18 Dec.
 - [ ] Function tests: inbound email (done 18 Dec), WhatsApp (signature, link code, unknown number, media download, quota), AI extract (quota, consent off).
-- [ ] Restore the nightly backup into a scratch project once.
+- [x] Restoring a backup: `scripts/restore.sh`, tried on 19 Dec with local data (every row and counter matched). `backup.yml` repeats it every Sunday.
+- [ ] Restore the first real backup into a scratch project once, by hand.
 - [ ] Native-speaker review of all Hindi strings starts.
 
 **Deploy**
 - [ ] Production Supabase project, Worker and R2 bucket live; `production` update channel.
-- [ ] `mobile-release.yml`: tag `v0.x` builds production and submits to the Play closed test.
-- [ ] `web-deploy.yml` (staging on merge, production on tag), `backup.yml` (nightly 02:00 IST), `health.yml` (hourly).
+- [x] Workflows written and linted, 19 Dec, each off until its accounts exist (the settings are at the top of each file): `mobile-release.yml`, `web-deploy.yml`, `db-migrate.yml`, `backup.yml`, `health.yml`.
+- [ ] Turn the workflows on and run each once.
 - [ ] Recruit at least 12 testers and keep them opted in for 14 days in a row (needed for a new personal Play account).
 
 **Exit (from 01_PRD.md section 11):** 12+ testers for 14 days; crash-free sessions above 99%; testers add 5+ items on average; all P0 flows pass end-to-end on a 3 GB RAM phone in English and Hindi, Standard and Simple Mode; privacy policy, terms and deletion pages live; nightly backup running and restore tested.
@@ -417,7 +421,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** Phase 3 (closed beta) is under way. Done: WhatsApp forwarding (waits for the Meta account), email forwarding (waits for the domain on Cloudflare) and family vaults. Can start without accounts: AI extraction behind its flag, and softer duplicate detection (FR-CAP-9: same store, date and amount). The website is built (18 Dec) and waits for the domain and the legal review. The rest needs the accounts under "Pending items". The phase-end review agents run when Phase 3 is finished.
+1. **Resume here:** all Phase 3 code that needs no accounts is built and reviewed (18 to 19 Dec; pull request 1). What is left of Phase 3 needs the user: the domain, the accounts under "Pending items", the legal review, the app icon and illustrations, and a real phone. Then the open boxes in Phase 3 above (each says what to set), AI reading on real bills, real pushes, the Maestro flow and the workflows, and the 14-day test with 12 people. Phase 4 code that can start without accounts: the web dashboard (log in, items, add and edit).
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

@@ -1,0 +1,57 @@
+name: Website deploy
+
+# Merge to main: the staging site. A tag: the real one, after approval (the "production" environment).
+# Off until the Cloudflare account exists. In each environment (staging, production) set the variables
+# SITE_URL, CONTACT_EMAIL, SUPABASE_URL and SUPABASE_KEY, and the secret CLOUDFLARE_API_TOKEN; set the
+# repository variable CLOUDFLARE_ACCOUNT_ID last, which turns this on.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+    paths:
+      - apps/web/**
+      - packages/**
+      - pnpm-lock.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-deploy-${{ github.ref_type }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+      NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+      NEXT_PUBLIC_PLAY_URL: ${{ vars.PLAY_URL }}
+      NEXT_PUBLIC_APP_STORE_URL: ${{ vars.APP_STORE_URL }}
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Settings are real
+        run: node scripts/check-settings.mjs
+      - run: pnpm build
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WORKER: ${{ github.ref_type == 'tag' && 'sambhal-web' || 'sambhal-web-staging' }}
+        run: pnpm dlx wrangler@4.176.0 deploy --name "$WORKER"

@@ -57,6 +57,20 @@ export async function pickBillFile(): Promise<PickedFile | null> {
   });
 }
 
+export async function sendBill(
+  url: string,
+  headers: Record<string, string>,
+  file: Pick<PickedFile, 'uri' | 'mime'>,
+): Promise<{ status: number; body: unknown }> {
+  const blob = blobs.get(file.uri) ?? (await fetch(file.uri).then((r) => r.blob()));
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': file.mime },
+    body: blob,
+  });
+  return { status: res.status, body: await res.json().catch(() => null) };
+}
+
 export async function downloadBill(
   url: string,
   headers: Record<string, string>,

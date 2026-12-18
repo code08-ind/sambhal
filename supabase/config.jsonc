@@ -457,7 +457,9 @@
     // Called by Meta, which has no Supabase token; the function checks Meta's signature instead
     "webhook-whatsapp": { "verify_jwt": false },
     // Called by our Email Worker; signed with a shared secret
-    "webhook-inbound": { "verify_jwt": false }
+    "webhook-inbound": { "verify_jwt": false },
+    // Called by the database every 15 minutes, with a shared secret
+    "cron-reminders": { "verify_jwt": false }
   },
 
   "edge_runtime": {

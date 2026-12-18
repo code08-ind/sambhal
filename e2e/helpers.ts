@@ -228,14 +228,14 @@ async function enterCode(page: Page, email: string, used: string[] = []) {
   await codeBox.fill(await latestCode(email, used));
 }
 
-export async function skipOnboarding(page: Page) {
+export async function skipOnboarding(page: Page, waitForHome = true) {
   await expect(page).toHaveURL(/onboarding\/mode/);
   await button(page, 'Skip').click();
   await expect(page).toHaveURL(/onboarding\/own/);
   await button(page, 'Skip').click();
   await expect(page).toHaveURL(/onboarding\/notifications/);
   await button(page, 'Not now').click();
-  await waitForTabs(page);
+  if (waitForHome) await waitForTabs(page);
 }
 
 /** Signs up a new account and lands on Home, in Standard Mode. */
@@ -433,4 +433,90 @@ export async function expectHindiOnly(
     rawKeys: [],
     englishWords: [],
   });
+}
+
+// Family ----------------------------------------------------------------------------------------
+
+/** Gives accounts a name the family screens show (the sign-up leaves it empty). */
+export function setNames(names: Record<string, string>) {
+  for (const [email, name] of Object.entries(names))
+    sql(`update public.profiles set display_name = ${lit(name)} where id = ${lit(userId(email))}`);
+}
+
+/** The owner makes a family vault from the Family tab. */
+export async function createFamily(page: Page, name: string) {
+  await tab(page, 'Family').click();
+  await button(page, 'Create a family vault').click();
+  await field(page, 'Vault name').fill(name);
+  await button(page, 'Create', true).click();
+  await expect(heading(page, name).first()).toBeVisible();
+}
+
+/** On the owner's Family tab: opens the invite, picks the role, and returns the code. */
+export async function inviteCode(page: Page, role: 'Admin' | 'Member' | 'Viewer' = 'Member') {
+  await button(page, 'Invite', true).click();
+  const code = (await page.getByText(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/).textContent())!;
+  if (role !== 'Member') {
+    await radio(page, role, true).click();
+    const hint = { Admin: /Admins can also/, Viewer: /Viewers can only/ }[role];
+    await expect(text(page, hint)).toBeVisible();
+  }
+  await button(page, 'Close').last().click();
+  return code;
+}
+
+/** The invited person types the code on their Family tab and joins. */
+export async function joinWithCode(page: Page, code: string) {
+  await tab(page, 'Family').click();
+  await button(page, 'Join with an invite').click();
+  await field(page, 'Invite code').fill(code);
+  await button(page, 'Continue').click();
+  await button(page, 'Join family vault').click();
+  await expect(text(page, 'Members')).toBeVisible();
+}
+
+/** Retries a check, asking the phone to sync before each try, until it holds. */
+export const syncUntil = (page: Page, check: () => Promise<void>, timeout = 45_000) =>
+  expect(async () => {
+    await forceSync(page);
+    await check();
+  }).toPass({ timeout });
+
+/** Types in an item through the form, into the named vault when `vault` is given (else personal). */
+export async function addItemTo(
+  page: Page,
+  o: { name: string; vault?: string; years?: 1 | 2; store?: string; price?: string; date?: string },
+) {
+  await addMenu(page, /^Type it in/);
+  await field(page, /What is it/).fill(o.name);
+  if (o.store) await field(page, 'Store').fill(o.store);
+  if (o.date) await field(page, 'Purchase date').fill(o.date);
+  if (o.price) await field(page, /^Price/).fill(o.price);
+  if (o.years) await radio(page, `${o.years} year${o.years > 1 ? 's' : ''}`).click();
+  if (o.vault) await radio(page, o.vault, true).click();
+  await button(page, 'Save', true).click();
+  await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/);
+}
+
+/** A one-page PDF with some text on it, made here so the test needs no fixture file. */
+export function samplePdf(label: string): Buffer {
+  const stream = `BT /F1 18 Tf 40 700 Td (${label}) Tj ET`;
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  let out = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  objects.forEach((o, i) => {
+    offsets.push(out.length);
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const o of offsets) out += `${String(o).padStart(10, '0')} 00000 n \n`;
+  out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(out, 'latin1');
 }

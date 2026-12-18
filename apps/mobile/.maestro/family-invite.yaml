@@ -1,0 +1,47 @@
+# Family invite (FR-FAM-1): one person makes the vault and an invite, another joins with the code.
+appId: in.sambhal.app
+---
+- launchApp:
+    clearState: true
+- runFlow: sign-up.yaml
+- tapOn: 'Family'
+- scrollUntilVisible:
+    element: 'Create a family vault'
+- tapOn: 'Create a family vault'
+- tapOn: 'Vault name'
+- eraseText
+- inputText: 'Garg family'
+- tapOn: 'Create'
+- extendedWaitUntil:
+    visible: 'Invite'
+    timeout: 20000
+- tapOn: 'Invite'
+- extendedWaitUntil:
+    visible: '[A-Z2-9]{5}-[A-Z2-9]{5}'
+    timeout: 20000
+- copyTextFrom:
+    text: '[A-Z2-9]{5}-[A-Z2-9]{5}'
+- evalScript: ${output.invite = maestro.copiedText}
+- tapOn:
+    text: 'Close'
+    index: 1
+- assertVisible: 'Pending'
+
+# The other person, on the same phone
+- launchApp:
+    clearState: true
+- runFlow: sign-up.yaml
+- tapOn: 'Family'
+- scrollUntilVisible:
+    element: 'Join with an invite'
+- tapOn: 'Join with an invite'
+- tapOn: 'Invite code'
+- inputText: ${output.invite}
+- tapOn: 'Continue'
+- extendedWaitUntil:
+    visible: '.* invited you to Garg family'
+    timeout: 20000
+- tapOn: 'Join family vault'
+- extendedWaitUntil:
+    visible: '2 members.*'
+    timeout: 30000

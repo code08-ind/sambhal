@@ -1,4 +1,4 @@
-import { addItem, button, expect, field, newUser, test, text } from '../helpers';
+import { addItem, button, expect, field, live, newUser, test, text } from '../helpers';
 
 test('claim flow up to the sent screen', async ({ newApp, account, allowError }) => {
   // The claim kit opens whatsapp://send, which is right on a phone but has no handler in a browser
@@ -21,4 +21,17 @@ test('claim flow up to the sent screen', async ({ newApp, account, allowError })
   await button(page, 'Done').click();
   await expect(text(page, 'Claim kit sent')).toBeVisible();
   await expect(text(page, /Technician visited/)).toBeVisible();
+});
+
+// "Other" is offered for every category; things in the Other category once showed it twice
+test('claim screen for an item in the Other category lists "Other" once', async ({
+  newApp,
+  account,
+}) => {
+  const page = await newApp();
+  await newUser(page, account());
+  await addItem(page, { name: 'Study Lamp', years: 1 });
+  await button(page, 'Claim warranty').click();
+  await expect(text(page, /Step 1 of 3/)).toBeVisible();
+  await expect(page.getByText('Other', { exact: true }).and(live(page))).toHaveCount(1);
 });

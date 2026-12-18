@@ -13,6 +13,7 @@ export const ignores = {
     'apps/web/out/**',
     'out/**',
     '**/.wrangler/**',
+    '**/.maestro/**', // runs in Maestro, with its own globals
     '**/.turbo/**',
     '**/android/**',
     '**/ios/**',

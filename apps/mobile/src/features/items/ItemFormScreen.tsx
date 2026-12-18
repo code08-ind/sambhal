@@ -7,6 +7,7 @@
 import { goBack } from '@/lib/nav';
 import {
   type BillFields,
+  type Confidence,
   coverageEnd,
   formatDate,
   groupIndian,
@@ -15,16 +16,19 @@ import {
   parseRupees,
 } from '@sambhal/shared';
 import { router } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
+import { type BillReading, SURE } from '@/features/capture/ai';
+import { AiCard } from '@/features/capture/AiCard';
 import { BillPreview } from '@/features/capture/BillPreview';
 import { runCapture } from '@/features/capture/actions';
 import { type CaptureDraft, saveNewItem, useCapture } from '@/features/capture/draft';
 import { DuplicateSheet } from '@/features/capture/DuplicateSheet';
+import { SimilarSheet } from '@/features/capture/SimilarSheet';
 import { tellIfOverLimit } from '@/features/limits/FreeLimitSheet';
 import { findDocumentBySha } from '@/features/capture/documents';
 import { useFamily } from '@/features/family/useFamily';
@@ -32,6 +36,7 @@ import { markForwarded } from '@/features/forwarding/model';
 import {
   Button,
   Card,
+  Checkbox,
   Chip,
   ChipRow,
   DateField,
@@ -48,9 +53,12 @@ import {
   categories,
   type Category,
   createItem,
+  findSimilarItem,
   getItem,
   type ItemDetail,
+  type ItemFields,
   saveCoverage,
+  type SimilarItem,
   updateItem,
 } from './model';
 
@@ -65,14 +73,17 @@ function Section({ children }: { children: ReactNode }) {
   return <Card className="gap-5">{children}</Card>;
 }
 
+type HintKey = keyof BillFields | 'name' | 'model' | 'serial';
+type Hints = Partial<Record<HintKey, Confidence>>;
+
 /** Sparkle (read with confidence) or "Please check" (read, not sure) for a field filled from the bill */
-function useBillHint(fields: BillFields | undefined) {
+function useBillHint(hints: Hints) {
   const { t } = useUi();
   const { palette } = useTheme();
-  return (key: keyof BillFields) => {
-    const f = fields?.[key];
-    if (!f) return {};
-    if (f.confidence === 'low') return { warn: t('review.pleaseCheck') };
+  return (key: HintKey) => {
+    const confidence = hints[key];
+    if (!confidence) return {};
+    if (confidence === 'low') return { warn: t('review.pleaseCheck') };
     return {
       labelAccessory: (
         <View accessible accessibilityLabel={t('review.fromBill')}>
@@ -120,7 +131,10 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   );
   const start = existing?.item;
   const bill = draft?.fields;
-  const hint = useBillHint(bill);
+  const [hints, setHints] = useState<Hints>(() =>
+    Object.fromEntries(Object.entries(bill ?? {}).map(([k, f]) => [k, f.confidence])),
+  );
+  const hint = useBillHint(hints);
   const [showDuplicate, setShowDuplicate] = useState(!!draft?.duplicate);
 
   const [name, setName] = useState(start?.name ?? '');
@@ -141,12 +155,65 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   const [more, setMore] = useState(true);
   const [errors, setErrors] = useState<{ name?: string; price?: string; months?: string }>({});
 
+  const [similar, setSimilar] = useState<{ fields: ItemFields; match: SimilarItem } | null>(null);
+
+  // Warranties on one part, found by AI reading; saved with the item unless unticked
+  const [parts, setParts] = useState<{ part: string; months: number; on: boolean }[]>([]);
+
+  // What the form holds now, for when the AI answers: it must not undo what the user typed meanwhile
+  const [atStart] = useState({ name, brand, model, serial, store, purchaseDate, price });
+  const latest = useRef(atStart);
+  useEffect(() => {
+    latest.current = { name, brand, model, serial, store, purchaseDate, price };
+  });
+
+  function fillFrom(reading: BillReading) {
+    const thing = reading.items[0];
+    const found: Hints = {};
+    const put = <K extends keyof typeof atStart>(
+      field: K,
+      key: HintKey,
+      value: (typeof atStart)[K] | null | undefined,
+      confidence: number | undefined,
+      set: (v: (typeof atStart)[K]) => void,
+    ) => {
+      if (!value || latest.current[field] !== atStart[field]) return;
+      set(value);
+      found[key] = (confidence ?? 0) >= SURE ? 'high' : 'low';
+    };
+    const total = thing?.price_paise
+      ? { value: thing.price_paise, confidence: thing.confidence }
+      : reading.total_paise;
+    put('name', 'name', thing?.name, thing?.confidence, onName);
+    put('brand', 'brand', thing?.brand, thing?.confidence, setBrand);
+    put('model', 'model', thing?.model, thing?.confidence, setModel);
+    put('serial', 'serial', thing?.serial_no, thing?.confidence, setSerial);
+    const { store_name: shop, purchase_date: day } = reading;
+    put('store', 'store', shop?.value, shop?.confidence, setStore);
+    put('purchaseDate', 'date', day?.value, day?.confidence, setPurchaseDate);
+    put('price', 'total', total && rupeesText(total.value), total?.confidence, setPrice);
+    setHints((h) => ({ ...h, ...found }));
+
+    const whole = reading.warranty.find((w) => !w.part_name);
+    if (whole) {
+      setWarranty(
+        (now) => now ?? (whole.months === 12 || whole.months === 24 ? whole.months : 'custom'),
+      );
+      setCustomMonths((now) => now || String(whole.months));
+    }
+    setParts(
+      reading.warranty.flatMap((w) =>
+        w.part_name ? [{ part: w.part_name, months: w.months, on: true }] : [],
+      ),
+    );
+  }
+
   const onName = (v: string) => {
     setName(v);
     if (!categoryPicked) setCategory(guessCategory(v) ?? 'other');
   };
 
-  function save() {
+  function save(anyway = false) {
     const next: typeof errors = {};
     if (!name.trim()) next.name = t('itemForm.nameError');
     const paise = price.trim() ? parseRupees(price) : null;
@@ -159,7 +226,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    const bought = purchaseDate ?? (months ? today : null); // a warranty needs a start
+    const extra = parts.filter((p) => p.on);
+    const bought = purchaseDate ?? (months || extra.length ? today : null); // a warranty needs a start
     const fields = {
       name,
       category,
@@ -183,6 +251,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
       toast({ message: t('capture.alreadyKept') });
       return;
     }
+    const match = anyway ? null : findSimilarItem(db, fields);
+    if (match) return setSimilar({ fields, match });
     const warrantyEnd = months && bought ? coverageEnd(bought, months) : null;
     let id: string;
     if (draft) {
@@ -204,6 +274,18 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
           { kind: 'warranty', starts_on: bought, ends_on: warrantyEnd },
         );
       }
+    }
+    for (const p of extra) {
+      saveCoverage(
+        db,
+        { id, vault_id: vault },
+        {
+          kind: 'part_warranty',
+          part_name: p.part,
+          starts_on: bought!,
+          ends_on: coverageEnd(bought!, p.months),
+        },
+      );
     }
     if (!tellIfOverLimit(id, t('freeLimit.title'))) {
       savedToast(t, language, store, warrantyEnd, id);
@@ -262,6 +344,9 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
               }}
             />
           ) : null}
+          {draft?.fileUri && !draft.duplicate ? (
+            <AiCard file={{ uri: draft.fileUri, mime: draft.mime }} onRead={fillFrom} />
+          ) : null}
 
           <Section>
             <View>
@@ -287,6 +372,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                 onChangeText={onName}
                 placeholder={draft ? t('review.namePlaceholder') : t('itemForm.namePlaceholder')}
                 error={errors.name}
+                {...hint('name')}
                 autoFocus={!editing && !draft}
                 returnKeyType="done"
                 maxLength={120}
@@ -353,18 +439,18 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                         value={model}
                         onChangeText={setModel}
                         autoCapitalize="characters"
+                        {...hint('model')}
                       />
                     </View>
-                    {editing ? (
-                      <View className="flex-1">
-                        <TextField
-                          label={t('itemForm.serial')}
-                          value={serial}
-                          onChangeText={setSerial}
-                          autoCapitalize="characters"
-                        />
-                      </View>
-                    ) : null}
+                    <View className="flex-1">
+                      <TextField
+                        label={t('itemForm.serial')}
+                        value={serial}
+                        onChangeText={setSerial}
+                        autoCapitalize="characters"
+                        {...hint('serial')}
+                      />
+                    </View>
                   </View>
                 ) : null}
                 <View className="flex-row gap-3">
@@ -427,6 +513,27 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                         error={errors.months}
                         maxLength={3}
                       />
+                    ) : null}
+                    {parts.length ? (
+                      <View>
+                        <Text variant="label">{t('review.aiParts')}</Text>
+                        {parts.map((p, i) => (
+                          <Checkbox
+                            key={i}
+                            label={t('review.aiPart', {
+                              part: p.part,
+                              length:
+                                p.months % 12
+                                  ? t('review.months', { count: p.months })
+                                  : t('itemForm.years', { count: p.months / 12 }),
+                            })}
+                            checked={p.on}
+                            onChange={(on) =>
+                              setParts(parts.map((x, n) => (n === i ? { ...x, on } : x)))
+                            }
+                          />
+                        ))}
+                      </View>
                     ) : null}
                     {warranty && !purchaseDate ? (
                       <Text variant="caption" tone="ink-600">
@@ -509,10 +616,34 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
             />
           </View>
           <View className="flex-1">
-            <Button label={t('common.save')} block onPress={save} disabled={!vaultReady} />
+            <Button label={t('common.save')} block onPress={() => save()} disabled={!vaultReady} />
           </View>
         </View>
       </KeyboardAvoidingView>
+      {similar ? (
+        <SimilarSheet
+          fields={similar.fields}
+          similar={similar.match}
+          onClose={() => setSimilar(null)}
+          onSave={() => {
+            setSimilar(null);
+            save(true);
+          }}
+          onOpen={() => {
+            const { id } = similar.match.item;
+            setSimilar(null);
+            // The new bill is thrown away: it is the one already saved
+            if (draft?.forwardedId) markForwarded(draft.forwardedId, 'saved', id);
+            useCapture.getState().set(null);
+            router.replace({ pathname: '/items/[id]', params: { id } });
+          }}
+          onDiscard={() => {
+            setSimilar(null);
+            if (draft?.forwardedId) markForwarded(draft.forwardedId, 'discarded');
+            discard();
+          }}
+        />
+      ) : null}
       {draft?.duplicate && showDuplicate ? (
         <DuplicateSheet
           duplicate={draft.duplicate}

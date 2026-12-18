@@ -231,39 +231,30 @@ The server checks that the object exists with the declared size and checksum, se
 
 All AI endpoints require the `ai_processing` consent and check the monthly quota.
 
-### 6.1 `POST /ai-extract`
+### 6.1 `GET` and `POST /ai-extract` (built 19 December 2026)
 
-```json
-{ "document_id": "d41f...", "hints": { "language": "en", "device_text": "TAX INVOICE ... CROMA ..." } }
-```
+`GET` returns `{ "available": true, "used": 2, "limit": 5 }`; `available` is false until the server has `AI_API_KEY`, and the app then hides AI reading.
 
-Response `200` (synchronous; typical 3 to 8 seconds):
+`POST` with the bill's file as the body (`Content-Type` its type, up to 10 MB) reads it. The file comes from the phone because nothing is in R2 yet; it goes straight to the AI and is not kept (`store: false`).
 
 ```json
 {
-  "job_id": "a1b2...",
+  "outcome": "ok",
   "fields": {
-    "store_name":   { "value": "Croma", "confidence": 0.97 },
-    "store_gstin":  { "value": "27AAACI1234F1Z5", "confidence": 0.91 },
-    "purchase_date":{ "value": "2026-11-28", "confidence": 0.95 },
-    "total_paise":  { "value": 3299000, "confidence": 0.93 },
-    "items": [
-      { "name": "LG 8 kg Front Load Washing Machine", "brand": "LG", "model": "FHM1408BDL",
-        "serial_no": null, "price_paise": 3299000, "confidence": 0.88 }
-    ],
-    "warranty": [
-      { "kind": "warranty", "months": 24, "part_name": null, "confidence": 0.74 },
-      { "kind": "part_warranty", "months": 120, "part_name": "Motor", "confidence": 0.69 }
-    ]
+    "store_name":    { "value": "Croma", "confidence": 0.97 },
+    "store_gstin":   { "value": "27AAACI1234F1Z5", "confidence": 0.91 },
+    "purchase_date": { "value": "2026-11-28", "confidence": 0.95 },
+    "total_paise":   { "value": 3299000, "confidence": 0.93 },
+    "items": [ { "name": "LG Washing Machine", "brand": "LG", "model": "FHM1408BDL",
+                 "serial_no": null, "price_paise": 3299000, "confidence": 0.88 } ],
+    "warranty": [ { "months": 24, "part_name": null, "confidence": 0.74 },
+                  { "months": 120, "part_name": "Motor", "confidence": 0.69 } ]
   },
-  "low_confidence_fields": ["warranty[1]"],
-  "usage": { "used": 3, "limit": 5, "resets_on": "2027-01-01" }
+  "usage": { "used": 3, "limit": 5 }
 }
 ```
 
-- The function fetches the file from R2 itself; the image never passes through the app twice.
-- Fields below 0.8 confidence are listed in `low_confidence_fields` so the app highlights them.
-- Nothing is written to `items` or `coverages`. The app shows the result for review and saves it through sync.
+Other outcomes, also `200`: `consent_off`, `quota`, `too_fast`, `failed` (not counted; the app offers "Try AI again"). What the AI says is checked field by field before it is returned (`_shared/ai.ts`). The app shows fields below 0.8 as "Please check", never overwrites what the user typed meanwhile, and saves nothing by itself.
 
 ### 6.2 `POST /ai-ask` (v2)
 
@@ -347,7 +338,7 @@ Reasons: `already_in_family`, `bad_name`, `bad_role`, `duplicate_file`, `forbidd
 | `POST /consent` `{ "purpose", "granted", "notice_version" }` | Records a consent change (append-only) |
 | `POST /account-export` | Builds a ZIP of all the user's data as CSV and JSON plus every file; emails a download link valid for 7 days |
 | `POST /account-delete` `{ "confirm": "DELETE" }` | Schedules deletion: signs out all devices, removes the user from family vaults, erases personal data within 30 days |
-| `POST /device-register` `{ "platform", "push_token", "app_version", "locale" }` | Saves or refreshes a push token |
+| `register_device`, `forget_device` (database functions) | Saves this phone's push token and how far it has synced; removes it on sign-out |
 | `GET /me` | Profile, plan, entitlements, usage counters and consents in one call, for app start-up |
 
 `GET /me` response:
@@ -423,8 +414,7 @@ Streams the file of one of the caller's forwarded bills (RLS decides). It comes 
 
 | Job | Schedule (IST) | Work |
 | --- | --- | --- |
-| `cron-reminders` | Every 15 minutes | Send due `reminders` rows by push, respecting quiet hours; mark sent or failed (3 attempts) |
-| `cron-plan-reminders` | Daily 02:30 | Create server reminder rows for the next 14 days from coverages and renewals |
+| `cron-reminders` | Every 15 minutes | Built 19 Dec 2026: pushes reminders to phones that haven't synced them, and "new bill to review" (02_DB_DESIGN.md 12.10). There is no separate planning job |
 | `cron-purge` | Daily 03:30 | Built 18 Dec 2026 as the database function `purge()`, run by `pg_cron` (02_DB_DESIGN.md 12.8): erases deleted accounts, blanks rows deleted over 30 days ago, deletes old reminders, forwarded bills and messages |
 | `cron-usage-reset` | 1st of month 00:05 | Start new monthly usage counters |
 | `cron-health` | Hourly | Check database size, MAU and egress against upgrade triggers; alert by email |

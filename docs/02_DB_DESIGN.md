@@ -740,6 +740,7 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 - `items.created_by`: who added an item, set by a trigger and never by a device. Existing items got their vault's owner.
 - `moved_rows` (server only): an item or renewal that left a vault. `sync_pull` returns `removed_rows` from it, so members who can't see the new vault drop their copy.
 - `vault_invites`: owners and admins can read the waiting ones (not `token_hash`). An invite is for one person; its role can change until it is used.
+- Anyone who can edit the family's things can also move them out, as they could delete them. `audit_log` says who did.
 - Moving (`move_rows`) takes coverages, documents, linked renewals, service records, claims and claim events along. `remind_user_ids` is cleared, because the people change. A bill the other vault already has stops the move (`duplicate_file`). Documents with `upload_state = 'uploaded'` keep their `file_key`: once R2 exists, moving must copy the file too.
 - A member who leaves or is removed comes off every `remind_user_ids` list; an emptied list goes back to null (everyone), so no reminder goes silent.
 - The owner must hand over before leaving. An owner who is alone takes everything back to their own vault, and the family vault closes. Deleting an account hands the vault to the longest-standing admin, else member, else viewer (`family_on_account_delete`).
@@ -757,7 +758,7 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 
 ### 12.7 Website waitlist (FR-WEB-1, built 18 December 2026)
 
-`20261218140000_waitlist.sql`. `waitlist` (server only): `email` (primary key), `language`, `created_at`. The website calls `join_waitlist(email, language)` without signing in; it never says whether an address was already there, and stops at 500 new ones an hour. Delete the rows once everyone has been written to: the privacy policy promises it.
+`20261218140000_waitlist.sql`. `waitlist` (server only): `email` (primary key), `language`, `created_at`. The website calls `join_waitlist(email, language)` without signing in; it never says whether an address was already there, and stops at 500 new ones an hour, for everyone together: if that is ever abused, add a Cloudflare rate limit in front. Delete the rows once everyone has been written to: the privacy policy promises it.
 
 ### 12.8 Nightly purge (built 18 December 2026)
 
@@ -773,4 +774,19 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 
 - An account that can't be erased doesn't stop the others and is tried again the next night. `purge_runs` keeps the counts of each run (no personal data): no row for a day, or `failed` above 0, needs looking at (`health.yml`).
 - `files_to_delete` collects the keys of stored files whose document is gone. Nothing stores files yet; with R2, add the job that deletes them.
-- Not covered: the waitlist (delete it by hand once everyone has been written to), and backups, which must expire within 35 days (`backup.yml`).
+- Not covered: the waitlist (delete it by hand once everyone has been written to), and backups: `backup.yml` keeps them 5 days at most (an R2 rule), because an account erased on day 30 must be gone from them by day 35.
+
+### 12.9 AI bill reading (FR-CAP-7, built 19 December 2026)
+
+`20261219100000_ai_reading.sql`; pgTAP: `supabase/tests/ai_reading.test.sql`. `ai_start` checks the `ai_processing` consent, 10 a minute and the month's quota (`ai_monthly_limit`: 5 free, 300 paid), counts one reading and logs an `ai_jobs` row; `ai_finish` records how it went and gives a failed reading back. `ai_usage` tells the app what is left. The bill and what was read are never stored.
+
+### 12.10 Server reminders (FR-REM-4, built 19 December 2026)
+
+`20261219120000_push_reminders.sql`; pgTAP: `supabase/tests/push_reminders.test.sql`.
+
+- Every phone makes its own reminders after each sync. A push goes only to a phone that can't know: `devices.last_pull_seq` is older than the deadline's last change (or than the person joining that vault), or the phone wasn't opened for 30 days. In that last case both can show; a double is better than a miss.
+- There is no nightly plan (04_SYSTEM_DESIGN.md 3.3 had one): `claim_due_reminders` works out what is due every 15 minutes, so a changed date needs no repair. It writes a `reminders` row to claim each one; a run that dies is taken up again after 10 minutes, three times at most, for up to 2 hours.
+- Who, which days and what time follow the same rules as the phone (`packages/shared/src/reminders.ts`, `remindsUser`): change both together.
+- `claim_new_bills`: one push when forwarded bills arrive, outside quiet hours (`forwarded_bills.notified_at`).
+- `register_device` and `forget_device` are for the app; a token belongs to one phone. `push_tickets` holds what Expo accepted until its receipt is read; a phone Expo no longer knows loses its token.
+- `call_cron('cron-reminders')` runs every 15 minutes with `pg_cron` and `pg_net`, and does nothing until `functions_url` and `cron_secret` are in Supabase's vault.

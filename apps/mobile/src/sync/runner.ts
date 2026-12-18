@@ -2,7 +2,6 @@
 // when the connection comes back,
 // and every 60 seconds while it is open. Failures are kept quiet and retried on the next run; the
 // outbox keeps every change until the server has it.
-import Storage from 'expo-sqlite/kv-store';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
@@ -14,10 +13,11 @@ import { config, functionsUrl } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
 import { syncForwarded } from '@/features/forwarding/model';
 import { flushFeedback } from '@/features/feedback/model';
+import { registerPhone } from '@/notifications/push';
 import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
 import { AccountChangedError, createSyncEngine, type SyncEngine } from './engine';
-import { newId } from './ids';
+import { deviceId } from './device';
 import { useBackOnline } from './offline';
 
 const INTERVAL_MS = 60_000;
@@ -36,15 +36,6 @@ export const useSyncStatus = create<SyncStatus>(() => ({
   upgradeRequired: false,
   lastError: null,
 }));
-
-/** This install's id, sent with every push */
-function deviceId(): string {
-  const saved = Storage.getItemSync('sambhal-device-id');
-  if (saved) return saved;
-  const id = newId();
-  Storage.setItemSync('sambhal-device-id', id);
-  return id;
-}
 
 let engine: SyncEngine | null = null;
 
@@ -74,6 +65,8 @@ export async function syncNow(): Promise<void> {
     await getEngine().sync();
     // The profile may have just arrived: save or adopt display choices, and back them up at once
     if (applyProfileSync(db, session.user.id) === 'pushed') await getEngine().sync();
+    // Tells the server how far this phone is, so it only pushes reminders the phone can't know (FR-REM-4)
+    void registerPhone(db).catch(() => undefined);
     // Feedback written offline goes out with the next successful sync (FR-SET-6)
     void flushFeedback().catch(() => undefined);
     // Bills forwarded on WhatsApp, waiting for review (FR-CAP-10)

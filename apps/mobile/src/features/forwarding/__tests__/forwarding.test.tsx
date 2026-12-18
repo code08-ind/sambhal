@@ -113,8 +113,8 @@ jest.mock('@/lib/supabase', () => ({
 }));
 jest.mock('@/lib/functions', () => ({
   functionRequest: async (path: string) => ({ url: `https://x/${path}`, headers: {} }),
-  callFunction: async (_path: string, method = 'GET') =>
-    mockServer.online
+  callFunction: async (path: string, method = 'GET') =>
+    mockServer.online && path !== 'ai-extract'
       ? {
           ok: true,
           json: async () =>
