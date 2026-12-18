@@ -6,17 +6,19 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAddSheet } from '@/features/capture/actions';
 import { applyFilters, noFilters } from '@/features/items/model';
+import { useFamily } from '@/features/family/useFamily';
 import { useItems } from '@/features/items/useItems';
 import { IconButton, Text, useUi } from '@/ui';
 import { ArrowLeft, Camera } from '@/ui/icons';
 import { BigButton } from './BigButton';
 import { ThingRow } from './ThingRow';
 
-function Things({ onPick }: { onPick: (id: string) => void }) {
+function Things({ onPick, editable }: { onPick: (id: string) => void; editable?: boolean }) {
   const { t } = useUi();
   const { items } = useItems();
+  const { canEdit } = useFamily();
   const list = applyFilters(
-    items.filter((i) => !i.inactive),
+    items.filter((i) => !i.inactive && (!editable || canEdit(i.vault_id))),
     noFilters,
   );
   return (
@@ -66,7 +68,10 @@ export function WhatBrokeScreen() {
             {t('help.brokeTitle')}
           </Text>
         </View>
-        <Things onPick={(id) => router.push({ pathname: '/items/[id]/claim', params: { id } })} />
+        <Things
+          editable
+          onPick={(id) => router.push({ pathname: '/items/[id]/claim', params: { id } })}
+        />
       </ScrollView>
     </SafeAreaView>
   );

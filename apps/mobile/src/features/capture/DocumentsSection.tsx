@@ -11,13 +11,21 @@ import { useAddSheet } from './actions';
 import { type DocumentOwner, documentsFor } from './documents';
 import { fileExists, openFile } from './native';
 
-export function DocumentsSection({ owner }: { owner: DocumentOwner }) {
+export function DocumentsSection({
+  owner,
+  readOnly,
+}: {
+  owner: DocumentOwner;
+  /** A family viewer: no adding */
+  readOnly?: boolean;
+}) {
   const { t } = useUi();
   const { palette } = useTheme();
   const version = useDataVersion((s) => s.version);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
   const docs = useMemo(() => documentsFor(db, owner), [owner.kind, owner.id, version]);
 
+  if (readOnly && !docs.length) return null;
   return (
     <Card className="gap-3">
       <Text accessibilityRole="header" variant="headline">
@@ -46,12 +54,14 @@ export function DocumentsSection({ owner }: { owner: DocumentOwner }) {
           </Pressable>
         );
       })}
-      <Button
-        label={owner.kind === 'renewal' ? t('renewalForm.attach') : t('docs.add')}
-        variant="tonal"
-        icon={<Paperclip size={18} color={palette.brand700} />}
-        onPress={() => useAddSheet.getState().show(owner)}
-      />
+      {readOnly ? null : (
+        <Button
+          label={owner.kind === 'renewal' ? t('renewalForm.attach') : t('docs.add')}
+          variant="tonal"
+          icon={<Paperclip size={18} color={palette.brand700} />}
+          onPress={() => useAddSheet.getState().show(owner)}
+        />
+      )}
     </Card>
   );
 }

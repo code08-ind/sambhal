@@ -33,8 +33,15 @@ export function requestProfilePush(): void {
  */
 export function applyProfileSync(db: Db, userId: string): 'pushed' | 'done' | 'waiting' {
   const prefs = usePrefs.getState();
-  if (!prefs.profileSync) return 'done';
   const row = db.select().from(profiles).where(eq(profiles.id, userId)).get();
+  if (!prefs.profileSync) {
+    // The family member who helps this person changed their language or mode (FR-FAM-5)
+    if (row?.updated_by && row.updated_by !== userId) {
+      if (row.ui_mode !== prefs.uiMode) prefs.setUiMode(row.ui_mode);
+      if (row.language !== prefs.language) setLanguage(row.language);
+    }
+    return 'done';
+  }
   if (!row || row.server_seq === 0) return 'waiting';
 
   if (prefs.profileSync === 'pull') {

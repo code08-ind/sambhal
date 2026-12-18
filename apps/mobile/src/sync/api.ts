@@ -29,6 +29,8 @@ export interface PullResult {
   next_since: number;
   has_more: boolean;
   removed_vaults: string[];
+  /** Moved to a vault this user isn't in: drop the phone's copy */
+  removed_rows?: { table: string; id: string }[];
   joined_vaults: string[];
   server_time: string;
 }

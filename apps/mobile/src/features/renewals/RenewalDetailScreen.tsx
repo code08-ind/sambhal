@@ -10,6 +10,10 @@ import { useSession } from '@/auth/session';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
+import { MoveSheet } from '@/features/family/MoveSheet';
+import { setRenewalRecipients } from '@/features/family/model';
+import { RecipientsCard } from '@/features/family/Recipients';
+import { useFamily } from '@/features/family/useFamily';
 import { ActionRow } from '@/features/items/ItemActionsSheet';
 import { ReminderChips } from '@/reminders/ReminderChips';
 import { rescheduleReminders } from '@/reminders/ReminderHost';
@@ -28,7 +32,7 @@ import {
   toast,
   useUi,
 } from '@/ui';
-import { ArrowLeft, Ellipsis, Pencil, Trash2 } from '@/ui/icons';
+import { ArrowLeft, ArrowRightLeft, Ellipsis, Pencil, Trash2 } from '@/ui/icons';
 import { capitalise, repeatText } from './look';
 import {
   deleteRenewal,
@@ -158,7 +162,10 @@ export function RenewalDetailScreen({ id }: { id: string }) {
   const userId = useSession((s) => s.session?.user.id ?? null);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
   const r = useMemo(() => getRenewal(db, id, today), [id, today, version]);
-  const [sheet, setSheet] = useState<'actions' | 'delete' | 'timing' | 'renew' | null>(null);
+  const [sheet, setSheet] = useState<'actions' | 'delete' | 'timing' | 'renew' | 'move' | null>(
+    null,
+  );
+  const { family, writable, canEdit: canEditVault } = useFamily();
 
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!r) {
@@ -176,6 +183,7 @@ export function RenewalDetailScreen({ id }: { id: string }) {
   const offsets = r.reminder_offsets ?? settings.offsets[group];
   const insurance = r.kind === 'vehicle_insurance' || r.kind === 'health_insurance';
   const sub = r.itemName ? [r.itemName, r.itemDetail].filter(Boolean).join(' · ') : null;
+  const shared = family?.id === r.vault_id ? family : null;
   const rows = [
     r.provider ? { label: t('renewal.provider'), value: r.provider } : null,
     r.reference_no
@@ -191,8 +199,10 @@ export function RenewalDetailScreen({ id }: { id: string }) {
         }
       : null,
     { label: t('renewal.repeats'), value: capitalise(repeatText(r.repeat, t)) },
+    family ? { label: t('family.vault'), value: shared ? family.name : t('family.me') } : null,
   ].filter((x) => x !== null);
   const finished = r.state === 'done';
+  const canEdit = canEditVault(r.vault_id);
 
   return (
     <SafeAreaView className="flex-1">
@@ -214,11 +224,15 @@ export function RenewalDetailScreen({ id }: { id: string }) {
               </Text>
             ) : null}
           </View>
-          <IconButton
-            icon={Ellipsis}
-            label={t('common.more')}
-            onPress={() => setSheet('actions')}
-          />
+          {canEdit ? (
+            <IconButton
+              icon={Ellipsis}
+              label={t('common.more')}
+              onPress={() => setSheet('actions')}
+            />
+          ) : (
+            <View className="w-12" />
+          )}
         </View>
 
         {finished ? (
@@ -237,9 +251,23 @@ export function RenewalDetailScreen({ id }: { id: string }) {
           ))}
         </Card>
 
-        {!finished ? <ReminderChips offsets={offsets} onEdit={() => setSheet('timing')} /> : null}
+        {!finished && canEdit ? (
+          <ReminderChips offsets={offsets} onEdit={() => setSheet('timing')} />
+        ) : null}
+        {!finished && shared ? (
+          <RecipientsCard
+            family={shared}
+            name={r.title}
+            picked={r.remind_user_ids}
+            readOnly={!canEdit}
+            onSave={(ids) => setRenewalRecipients(db, r.id, ids)}
+          />
+        ) : null}
 
-        <DocumentsSection owner={{ kind: 'renewal', id: r.id, name: r.title }} />
+        <DocumentsSection
+          owner={{ kind: 'renewal', id: r.id, name: r.title }}
+          readOnly={!canEdit}
+        />
 
         <Card className="gap-2">
           <Text variant="headline" accessibilityRole="header">
@@ -278,9 +306,11 @@ export function RenewalDetailScreen({ id }: { id: string }) {
               }}
             />
           </View>
-          <View className="flex-1">
-            <Button label={t('renewal.markRenewed')} block onPress={() => setSheet('renew')} />
-          </View>
+          {canEdit ? (
+            <View className="flex-1">
+              <Button label={t('renewal.markRenewed')} block onPress={() => setSheet('renew')} />
+            </View>
+          ) : null}
         </View>
       ) : null}
 
@@ -295,6 +325,9 @@ export function RenewalDetailScreen({ id }: { id: string }) {
         })}
         onSave={(o, forAll) => setRenewalReminders(db, r.id, forAll ? null : o)}
       />
+      {sheet === 'move' ? (
+        <MoveSheet kind="renewal" row={r} name={r.title} onClose={() => setSheet(null)} />
+      ) : null}
       {sheet === 'renew' ? (
         <MarkRenewedSheet r={r} today={today} onClose={() => setSheet(null)} />
       ) : null}
@@ -309,6 +342,13 @@ export function RenewalDetailScreen({ id }: { id: string }) {
               router.push({ pathname: '/renewals/[id]/edit', params: { id: r.id } });
             }}
           />
+          {writable && !r.item_id ? (
+            <ActionRow
+              icon={ArrowRightLeft}
+              label={t(shared ? 'family.moveToMe' : 'family.moveToFamily')}
+              onPress={() => setSheet('move')}
+            />
+          ) : null}
           <ActionRow
             icon={Trash2}
             label={t('renewal.delete')}

@@ -1,11 +1,12 @@
 // Save to Sambhal (Designs/Share to Sambhal; FR-CAP-3): a bill shared from another app becomes a new
 // item (via Check details) or joins an item that exists. "Renewal document" comes with renewals
-// (step 4) and the Vault choice with family vaults (beta).
+// (step 4); the vault is chosen on Check details.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { db } from '@/db/client';
+import { useFamily } from '@/features/family/useFamily';
 import { useItems } from '@/features/items/useItems';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Chip, ChipRow, IconButton, Text, toast, useUi } from '@/ui';
@@ -23,7 +24,8 @@ export function ShareScreen() {
   const [itemId, setItemId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const active = items.filter((i) => !i.inactive);
+  const { canEdit } = useFamily();
+  const active = items.filter((i) => !i.inactive && canEdit(i.vault_id));
 
   const done = () => {
     clear?.();
@@ -37,13 +39,13 @@ export function ShareScreen() {
 
   async function save() {
     if (!file || file === 'unsupported') return;
-    const vault = currentVault();
+    const target = mode === 'existing' ? active.find((i) => i.id === itemId) : undefined;
+    const vault = target?.vault_id ?? currentVault();
     if (!vault) return setError(t('capture.notReady'));
     setBusy(true);
     try {
       const draft = await captureFile(db, vault, file, 'share');
-      const target = active.find((i) => i.id === itemId);
-      if (mode === 'existing' && target && !draft.duplicate) {
+      if (target && !draft.duplicate) {
         attachToItem(db, draft, vault, target.id);
         done();
         toast({ message: t('toast.added', { name: target.name }) });

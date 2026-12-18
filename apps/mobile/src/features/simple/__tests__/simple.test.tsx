@@ -196,10 +196,11 @@ describe('Standard Home and Family', () => {
     expect(screen.getAllByText('Not synced')).toHaveLength(1);
   });
 
-  it('Family says what is coming', async () => {
+  it('Family offers both ways into a vault', async () => {
     await render(<FamilyScreen />);
     expect(screen.getByText('Share bills with your family')).toBeOnTheScreen();
-    expect(screen.getByText('Coming soon')).toBeOnTheScreen();
+    expect(button('Create a family vault')).toBeOnTheScreen();
+    expect(button('Join with an invite')).toBeOnTheScreen();
   });
 });
 

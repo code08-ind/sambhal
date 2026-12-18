@@ -11,6 +11,8 @@ import { repeatText } from '@/features/renewals/look';
 
 export interface ExportOptions {
   includeArchived: boolean;
+  /** Leave out what is in this vault (the family's) */
+  withoutVault?: string | null;
 }
 
 /** A CSV cell: quoted when needed; a leading = + - @ tab or CR is prefixed so spreadsheets don't run it */
@@ -45,7 +47,7 @@ export function buildCsv(db: Db, today: string, o: ExportOptions): string {
     'repeats',
   ];
   const rows: (string | number | null)[][] = [];
-  for (const i of listItems(db, today)) {
+  for (const i of listItems(db, today).filter((i) => i.vault_id !== o.withoutVault)) {
     if (i.archived_at && !o.includeArchived) continue;
     const covs = getItem(db, i.id, today)?.coverages ?? [];
     const base = [
@@ -73,7 +75,7 @@ export function buildCsv(db: Db, today: string, o: ExportOptions): string {
         '',
       ]);
   }
-  for (const r of listRenewals(db, today)) {
+  for (const r of listRenewals(db, today).filter((r) => r.vault_id !== o.withoutVault)) {
     rows.push([
       'renewal',
       r.title,
@@ -108,7 +110,9 @@ export function buildPdfHtml(
   language: Language,
 ): string {
   const d = (x: string | null) => (x ? formatDate(x, language) : '');
-  const items = listItems(db, today).filter((i) => o.includeArchived || !i.archived_at);
+  const items = listItems(db, today)
+    .filter((i) => i.vault_id !== o.withoutVault)
+    .filter((i) => o.includeArchived || !i.archived_at);
   const itemRows = items
     .map((i) => {
       const lead = i.lead;
@@ -116,6 +120,7 @@ export function buildPdfHtml(
     })
     .join('');
   const renewalRows = listRenewals(db, today)
+    .filter((r) => r.vault_id !== o.withoutVault)
     .map(
       (r) =>
         `<tr><td>${esc(r.title)}</td><td>${esc(r.provider ?? '')}</td><td>${d(r.due_on)}</td><td>${r.amount_paise !== null ? formatMoney(r.amount_paise) : ''}</td><td>${esc(repeatText(r.repeat, t))}</td></tr>`,

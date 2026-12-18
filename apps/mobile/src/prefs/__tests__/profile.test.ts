@@ -41,6 +41,18 @@ describe('profile push and pull', () => {
     expect(queued(db)).toHaveLength(0);
   });
 
+  it('takes a change made by the family member who helps, but not its own old one', async () => {
+    const db = memoryDb();
+    addProfile(db, { ui_mode: 'simple', language: 'hi', updated_by: USER });
+    usePrefs.setState({ uiMode: 'standard', language: 'en' });
+    applyProfileSync(db, USER);
+    expect(usePrefs.getState().uiMode).toBe('standard');
+    db.update(profiles).set({ updated_by: 'helper' }).run();
+    await act(async () => void applyProfileSync(db, USER));
+    expect(usePrefs.getState()).toMatchObject({ uiMode: 'simple', language: 'hi' });
+    expect(queued(db)).toHaveLength(0);
+  });
+
   it('waits until the profile has synced to the phone', () => {
     const db = memoryDb();
     requestProfilePush();

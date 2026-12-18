@@ -57,3 +57,8 @@ jest.mock('expo-speech', () => ({
   stop: jest.fn(async () => undefined),
   maxSpeechInputLength: 4000,
 }));
+// The camera is native (scanning a family invite)
+jest.mock('expo-camera', () => ({
+  CameraView: () => null,
+  useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()],
+}));

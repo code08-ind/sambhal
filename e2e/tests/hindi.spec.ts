@@ -76,6 +76,8 @@ test('Hindi: the main screens have no raw keys and no English sentences', async 
   await button(page, 'खोजें', true).click();
   await check('Search');
   await button(page, 'रद्द करें', true).click();
+  // Cancel is a browser "back": left unfinished, it lands after the next page and undoes it
+  await page.waitForURL(/\/home/);
   await page.goto('/renewals/new');
   await expect(field(page, 'नाम')).toBeVisible({ timeout: 60_000 });
   await check('Renewal form');

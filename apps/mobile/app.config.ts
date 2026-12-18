@@ -48,6 +48,15 @@ const config: ExpoConfig = {
       'react-native-document-scanner-plugin',
       { cameraPermission: 'Sambhal uses the camera to scan your bills and warranty cards.' },
     ],
+    // Scanning a family invite's QR code (FR-FAM-1)
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'Sambhal uses the camera to scan your bills and warranty cards.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
     // Fault photo for a warranty claim (FR-CLM-2)
     [
       'expo-image-picker',

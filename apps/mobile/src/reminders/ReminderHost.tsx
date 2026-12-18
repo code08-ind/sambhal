@@ -14,6 +14,7 @@ import { AppState } from 'react-native';
 import { useSession } from '@/auth/session';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
+import { canEditVault } from '@/features/family/model';
 import { getRenewal, markRenewed } from '@/features/renewals/model';
 import i18n from '@/lib/i18n';
 import {
@@ -50,6 +51,7 @@ export async function rescheduleReminders(): Promise<void> {
         const t = i18n.t.bind(i18n);
         await setUpNotifications(t);
         const wanted = wantedReminders(db, {
+          userId,
           settings: getReminderSettings(db, userId),
           now: localStamp(new Date()),
           t,
@@ -86,7 +88,7 @@ export function handleReminderResponse(
   }
   if (actionId === ACTION_RENEW && table === 'renewals' && id) {
     const r = getRenewal(db, id, localToday());
-    if (r) {
+    if (r && canEditVault(db, userId, r.vault_id)) {
       const next = markRenewed(db, r, localToday(), r.amount_paise);
       const lang = i18n.language === 'hi' ? 'hi' : 'en';
       toast({

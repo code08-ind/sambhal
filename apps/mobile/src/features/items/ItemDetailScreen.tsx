@@ -11,6 +11,10 @@ import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, CoverageBars, IconButton, StatusChip, Text, useUi } from '@/ui';
 import { ArrowLeft, ChevronRight, Ellipsis } from '@/ui/icons';
+import { useFamily } from '@/features/family/useFamily';
+import { MoveSheet } from '@/features/family/MoveSheet';
+import { setItemRecipients } from '@/features/family/model';
+import { RecipientsCard } from '@/features/family/Recipients';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
 import { claimsForItem, isOpen } from '@/features/claims/model';
 import { RenewalCard } from '@/features/renewals/RenewalCard';
@@ -123,6 +127,8 @@ export function ItemDetailScreen({ id }: { id: string }) {
   const detail = useMemo(() => getItem(db, id, today), [id, today, version]);
   const [actions, setActions] = useState(false);
   const [timing, setTiming] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const { family, writable, canEdit: canEditVault } = useFamily();
   const settings = useReminderSettings();
   const claims = useMemo(
     () => claimsForItem(db, id),
@@ -148,7 +154,10 @@ export function ItemDetailScreen({ id }: { id: string }) {
   }
 
   const { item, coverages, lead } = detail;
+  const shared = family?.id === item.vault_id ? family : null;
+  const canEdit = canEditVault(item.vault_id);
   const editCoverage = (coverageId?: string) =>
+    canEdit &&
     router.push({
       pathname: '/items/[id]/coverage',
       params: coverageId ? { id, coverageId } : { id },
@@ -162,6 +171,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
       ? { label: t('itemDetail.price'), value: formatMoney(item.price_paise) }
       : null,
     item.store_name ? { label: t('itemDetail.store'), value: item.store_name } : null,
+    family ? { label: t('family.vault'), value: shared ? shared.name : t('family.me') } : null,
   ].filter((s) => s !== null);
 
   return (
@@ -184,7 +194,11 @@ export function ItemDetailScreen({ id }: { id: string }) {
               </Text>
             ) : null}
           </View>
-          <IconButton icon={Ellipsis} label={t('common.more')} onPress={() => setActions(true)} />
+          {canEdit ? (
+            <IconButton icon={Ellipsis} label={t('common.more')} onPress={() => setActions(true)} />
+          ) : (
+            <View className="w-12" />
+          )}
         </View>
 
         <View
@@ -216,6 +230,12 @@ export function ItemDetailScreen({ id }: { id: string }) {
           </Card>
         ) : null}
 
+        {canEdit ? null : (
+          <Card className="bg-surface-2">
+            <Text variant="body">{t('family.viewOnly')}</Text>
+          </Card>
+        )}
+
         {stats.length ? (
           <View className="flex-row flex-wrap gap-3">
             {stats.map((s) => (
@@ -232,11 +252,13 @@ export function ItemDetailScreen({ id }: { id: string }) {
             <Text variant="body" tone="ink-600">
               {t('itemDetail.noCoverageBody')}
             </Text>
-            <Button label={t('itemActions.addCoverage')} onPress={() => editCoverage()} />
+            {canEdit ? (
+              <Button label={t('itemActions.addCoverage')} onPress={() => editCoverage()} />
+            ) : null}
           </Card>
         )}
 
-        {item.status === 'active' && !item.archived_at ? (
+        {canEdit && item.status === 'active' && !item.archived_at ? (
           <Button
             label={t('itemDetail.claim')}
             block
@@ -268,11 +290,24 @@ export function ItemDetailScreen({ id }: { id: string }) {
         ))}
 
         {lead && lead.status !== 'expired' && !item.archived_at && item.status === 'active' ? (
-          <ReminderChips
-            title={t('itemDetail.reminders')}
-            offsets={lead.reminder_offsets ?? settings.offsets[coverageGroup(lead.kind)]}
-            onEdit={() => setTiming(true)}
-          />
+          <>
+            {canEdit ? (
+              <ReminderChips
+                title={t('itemDetail.reminders')}
+                offsets={lead.reminder_offsets ?? settings.offsets[coverageGroup(lead.kind)]}
+                onEdit={() => setTiming(true)}
+              />
+            ) : null}
+            {shared ? (
+              <RecipientsCard
+                family={shared}
+                name={item.name}
+                picked={lead.remind_user_ids}
+                readOnly={!canEdit}
+                onSave={(ids) => setItemRecipients(db, item.id, ids)}
+              />
+            ) : null}
+          </>
         ) : null}
 
         {coverages
@@ -290,7 +325,10 @@ export function ItemDetailScreen({ id }: { id: string }) {
           </Card>
         ) : null}
 
-        <DocumentsSection owner={{ kind: 'item', id: item.id, name: item.name }} />
+        <DocumentsSection
+          owner={{ kind: 'item', id: item.id, name: item.name }}
+          readOnly={!canEdit}
+        />
 
         {renewals.length ? (
           <View className="gap-3">
@@ -307,7 +345,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
             ))}
           </View>
         ) : null}
-        {item.category === 'vehicle' || renewals.length ? (
+        {canEdit && (item.category === 'vehicle' || renewals.length) ? (
           <Button
             label={t('itemDetail.addRenewal')}
             variant="tonal"
@@ -316,7 +354,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
           />
         ) : null}
 
-        {lead ? (
+        {canEdit && lead ? (
           <Button
             label={t('itemActions.addCoverage')}
             variant="tonal"
@@ -326,7 +364,22 @@ export function ItemDetailScreen({ id }: { id: string }) {
         ) : null}
       </ScrollView>
 
-      <ItemActionsSheet item={item} visible={actions} onClose={() => setActions(false)} />
+      <ItemActionsSheet
+        item={item}
+        visible={actions}
+        onClose={() => setActions(false)}
+        onMove={
+          writable
+            ? {
+                label: t(shared ? 'family.moveToMe' : 'family.moveToFamily'),
+                open: () => setMoving(true),
+              }
+            : undefined
+        }
+      />
+      {moving ? (
+        <MoveSheet kind="item" row={item} name={item.name} onClose={() => setMoving(false)} />
+      ) : null}
       {lead ? (
         <ReminderTimingSheet
           visible={timing}

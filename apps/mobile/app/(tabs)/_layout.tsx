@@ -1,5 +1,7 @@
-import { Redirect, Tabs } from 'expo-router';
+import { Redirect, router, Tabs } from 'expo-router';
+import { useEffect } from 'react';
 import { useAddSheet } from '@/features/capture/actions';
+import { takeInvite } from '@/features/family/pendingInvite';
 import { useSession } from '@/auth/session';
 import { useSyncRunner } from '@/sync/runner';
 import { TabBar } from '@/ui';
@@ -7,6 +9,12 @@ import { TabBar } from '@/ui';
 export default function TabsLayout() {
   const { session, ready } = useSession();
   useSyncRunner();
+  const signedIn = session !== null;
+  useEffect(() => {
+    // An invite opened before there was an account
+    const code = signedIn ? takeInvite() : null;
+    if (code) router.push({ pathname: '/j/[code]', params: { code } });
+  }, [signedIn]);
   if (ready && !session) return <Redirect href="/welcome" />;
 
   return (

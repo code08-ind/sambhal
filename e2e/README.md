@@ -9,6 +9,9 @@ script is called `e2e`, not `test`: it never runs in the unit-test CI.
 - The local Supabase stack, with its API at <http://127.0.0.1:56321> and the database container
   `supabase_db_sambhal` (the tests use `docker exec ... psql` to seed and to check what reached the
   server; `E2E_DB_CONTAINER` to change)
+- The Edge Functions (`pnpm functions:serve`), with made-up values for the five `WHATSAPP_*` settings in
+  `supabase/functions/.env` (see `.env.example`): without them the app hides bill forwarding, and the
+  Hindi and WhatsApp tests fail
 - Mailpit at <http://127.0.0.1:56324> for the sign-in codes (`E2E_MAILPIT` to change)
 - Google Chrome installed (Playwright uses it, no browser download)
 

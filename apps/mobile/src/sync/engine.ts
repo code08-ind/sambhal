@@ -268,7 +268,9 @@ export function createSyncEngine(options: {
         if (table !== 'vault_members' && id) {
           const t = syncedTables[table as PushableTableName];
           const have = tx.select({ s: t.server_seq }).from(t).where(eq(t.id, id)).get();
-          if (have && have.s >= Number(row.server_seq ?? 0)) continue;
+          // The same version is stored again: the server may have filled in or corrected columns
+          // the phone didn't know when it pushed (created_by, the vault after a move)
+          if (have && have.s > Number(row.server_seq ?? 0)) continue;
         }
         storeServerRow(tx, table, row);
         report.pulled++;
@@ -283,7 +285,46 @@ export function createSyncEngine(options: {
       tx.delete(t).where(inArray(t.vault_id, vaultIds)).run();
     }
     tx.delete(syncedTables.vaults).where(inArray(syncedTables.vaults.id, vaultIds)).run();
-    // Outbox entries whose rows went with the vault
+    dropOrphanedOutbox(tx);
+    report.removedVaults += vaultIds.length;
+  }
+
+  /** Items and renewals that moved to a vault this user isn't in, with all that belongs to them */
+  function removeRows(tx: Tx, rows: { table: string; id: string }[]) {
+    const { items, renewals, documents, coverages, service_events, claims, claim_events } =
+      syncedTables;
+    const ids = (table: string) => rows.filter((r) => r.table === table).map((r) => r.id);
+    const itemIds = ids('items');
+    const renewalIds = ids('renewals');
+    if (itemIds.length) {
+      renewalIds.push(
+        ...tx
+          .select({ id: renewals.id })
+          .from(renewals)
+          .where(inArray(renewals.item_id, itemIds))
+          .all()
+          .map((r) => r.id),
+      );
+      const claimIds = tx
+        .select({ id: claims.id })
+        .from(claims)
+        .where(inArray(claims.item_id, itemIds))
+        .all()
+        .map((c) => c.id);
+      tx.delete(claim_events).where(inArray(claim_events.claim_id, claimIds)).run();
+      for (const t of [claims, service_events, coverages, documents])
+        tx.delete(t).where(inArray(t.item_id, itemIds)).run();
+      tx.delete(items).where(inArray(items.id, itemIds)).run();
+    }
+    if (renewalIds.length) {
+      tx.delete(documents).where(inArray(documents.renewal_id, renewalIds)).run();
+      tx.delete(renewals).where(inArray(renewals.id, renewalIds)).run();
+    }
+    if (rows.length) dropOrphanedOutbox(tx);
+  }
+
+  /** Outbox entries whose rows are gone from the phone */
+  function dropOrphanedOutbox(tx: Tx) {
     for (const table of pushableTables) {
       const t = syncedTables[table];
       tx.delete(outbox)
@@ -295,7 +336,6 @@ export function createSyncEngine(options: {
         )
         .run();
     }
-    report.removedVaults += vaultIds.length;
   }
 
   async function pull(report: SyncReport) {
@@ -311,6 +351,7 @@ export function createSyncEngine(options: {
       db.transaction((tx) => {
         applyPage(tx, page, report);
         removeVaults(tx, page.removed_vaults, report);
+        removeRows(tx, page.removed_rows ?? []);
         const pendingVaults = [
           ...new Set([...state().pending_vaults, ...page.joined_vaults]),
         ].filter((v) => !page.removed_vaults.includes(v));

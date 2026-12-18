@@ -16,6 +16,7 @@ import { and, eq, gte, isNull } from 'drizzle-orm';
 import { coverages, items } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { listRenewals } from '@/features/renewals/model';
+import { remindsUser } from '@/features/family/model';
 import { type SourceTable, sourceKey } from './snoozes';
 
 /** iOS keeps at most 64 scheduled notifications per app; stay under it on every phone */
@@ -38,6 +39,9 @@ export interface WantedReminder {
 }
 
 export interface PlanInput {
+  /** Whose phone this is: family reminders go only to the people chosen (FR-FAM-4) */
+  userId?: string | null;
+
   settings: ReminderSettings;
   /** Local 'YYYY-MM-DDTHH:MM' */
   now: string;
@@ -55,6 +59,7 @@ function when(t: TFunction, days: number, kind: string) {
 
 export function wantedReminders(db: Db, input: PlanInput): WantedReminder[] {
   const { settings, now, t, language, snoozes = {} } = input;
+  const forMe = remindsUser(db, input.userId ?? null);
   const today = now.slice(0, 10);
   const out: WantedReminder[] = [];
   const texts = new Map<
@@ -81,6 +86,7 @@ export function wantedReminders(db: Db, input: PlanInput): WantedReminder[] {
     )
     .all();
   for (const { c, name } of covs) {
+    if (!forMe(c)) continue;
     const group = coverageGroup(c.kind);
     const offsets = c.reminder_offsets ?? settings.offsets[group];
     const date = formatDate(c.ends_on, language);
@@ -115,7 +121,7 @@ export function wantedReminders(db: Db, input: PlanInput): WantedReminder[] {
 
   // Renewals not finished (a one-time renewal that's done has none)
   for (const r of listRenewals(db, today)) {
-    if (r.state === 'done' || r.itemInactive) continue;
+    if (r.state === 'done' || r.itemInactive || !forMe(r)) continue;
     const offsets = r.reminder_offsets ?? settings.offsets[renewalGroup(r.kind)];
     const verb =
       r.kind === 'id_document'

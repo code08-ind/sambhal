@@ -7,7 +7,7 @@ import { useSession } from '@/auth/session';
 import { db } from '@/db/client';
 import { personalVaultId } from '@/features/items/model';
 import { toast } from '@/ui';
-import type { DocumentOwner } from './documents';
+import { type DocumentOwner, vaultOfOwner } from './documents';
 import {
   attachToItem,
   attachToRenewal,
@@ -43,7 +43,7 @@ export const currentVault = () => {
 
 /** Shows a captured file: duplicates and new items go to Check details; attachments save at once */
 export function openDraft(draft: CaptureDraft, attachTo: DocumentOwner | null, t: TFunction) {
-  const vault = currentVault();
+  const vault = attachTo ? vaultOfOwner(db, attachTo) : null;
   if (attachTo && vault && !draft.duplicate) {
     if (attachTo.kind === 'renewal') attachToRenewal(db, draft, vault, attachTo.id);
     else attachToItem(db, draft, vault, attachTo.id);
@@ -61,7 +61,7 @@ export function openDraft(draft: CaptureDraft, attachTo: DocumentOwner | null, t
 
 export async function runCapture(kind: 'scan' | 'upload', t: TFunction): Promise<void> {
   const sheet = useAddSheet.getState();
-  const vault = currentVault();
+  const vault = sheet.attachTo ? vaultOfOwner(db, sheet.attachTo) : currentVault();
   if (!vault) {
     useAddSheet.setState({ error: t('capture.notReady') });
     return;

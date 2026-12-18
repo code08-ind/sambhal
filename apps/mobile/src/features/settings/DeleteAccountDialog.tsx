@@ -7,6 +7,7 @@ import { signOut } from '@/auth/signOut';
 import { db } from '@/db/client';
 import { deleteKeptFiles } from '@/features/capture/native';
 import { items } from '@/db/schema';
+import { useFamily } from '@/features/family/useFamily';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Checkbox, Text, toast, useUi } from '@/ui';
 import { textStyle } from '@/ui/typography';
@@ -20,14 +21,17 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { family } = useFamily();
+  // Family things stay with the family
   const count = useMemo(
     () =>
       db
-        .select({ id: items.id })
+        .select({ id: items.id, vault: items.vault_id })
         .from(items)
         .where(and(isNull(items.deleted_at), eq(items.status, 'active')))
-        .all().length,
-    [],
+        .all()
+        .filter((i) => i.vault !== family?.id).length,
+    [family?.id],
   );
   const ready = ok && typed.trim() === 'DELETE' && !busy;
 
@@ -64,6 +68,11 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
           <Text variant="body" tone="ink-600">
             {t('deleteAccount.body', { count })}
           </Text>
+          {family ? (
+            <Text variant="body" tone="ink-600">
+              {t('deleteAccount.familyNote')}
+            </Text>
+          ) : null}
           <Checkbox label={t('deleteAccount.understand')} checked={ok} onChange={setOk} />
           <View className="gap-2">
             <Text variant="label" tone="ink-600">

@@ -1,5 +1,13 @@
 import { eq } from 'drizzle-orm';
-import { items, outbox, sync_issues, sync_state, vault_members, vaults } from '@/db/schema';
+import {
+  coverages,
+  items,
+  outbox,
+  sync_issues,
+  sync_state,
+  vault_members,
+  vaults,
+} from '@/db/schema';
 import type { PullResult, PushResult, SyncApi } from '@/sync/api';
 import { AccountChangedError, createSyncEngine } from '@/sync/engine';
 import { deleteRow, saveRow } from '@/sync/local';
@@ -56,6 +64,67 @@ const serverItem = (id: string, seq: number, extra: Record<string, unknown> = {}
 });
 
 describe('sync engine', () => {
+  it('drops an item that moved to a vault this user is not in, with what belongs to it', async () => {
+    const db = memoryDb();
+    const cov = {
+      item_id: 'a',
+      kind: 'warranty',
+      starts_on: '2026-01-01',
+      ends_on: '2027-01-01',
+    };
+    const { api } = fakeApi({
+      pull: [
+        {
+          ...emptyPull(),
+          rows: {
+            items: [serverItem('a', 1), serverItem('b', 2)],
+            coverages: [serverItem('c1', 3, cov), serverItem('c2', 4, { ...cov, item_id: 'b' })],
+          },
+          next_since: 4,
+        },
+        { ...emptyPull(4), removed_rows: [{ table: 'items', id: 'a' }] },
+      ],
+    });
+    const engine = createSyncEngine({ db, api, deviceId: 'dev' });
+    await engine.sync();
+    saveRow(db, 'items', { id: 'a', room: 'Kitchen' }); // an edit waiting for it goes too
+    await engine.sync();
+    expect(
+      db
+        .select()
+        .from(items)
+        .all()
+        .map((i) => i.id),
+    ).toEqual(['b']);
+    expect(
+      db
+        .select()
+        .from(coverages)
+        .all()
+        .map((c) => c.id),
+    ).toEqual(['c2']);
+    expect(db.select().from(outbox).all()).toHaveLength(0);
+  });
+
+  it('takes the vault the server has for a row it just pushed', async () => {
+    const db = memoryDb();
+    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Fridge' });
+    const { api } = fakeApi({
+      push: [
+        { applied: [{ table: 'items', id: 'a', server_seq: 9 }], conflicts: [], rejected: [] },
+      ],
+      pull: [
+        {
+          ...emptyPull(),
+          rows: { items: [serverItem('a', 9, { vault_id: V2, created_by: 'me' })] },
+          next_since: 9,
+        },
+      ],
+    });
+    await createSyncEngine({ db, api, deviceId: 'dev' }).sync();
+    expect(db.select().from(items).get()).toMatchObject({ vault_id: V2, created_by: 'me' });
+  });
+
   it('pushes the outbox and records the server_seq it gets back', async () => {
     const db = memoryDb();
     saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Fridge', price_paise: 2499000 });

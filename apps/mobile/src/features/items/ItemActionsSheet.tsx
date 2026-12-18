@@ -1,5 +1,5 @@
 // Item actions (Designs/Item actions): edit, add coverage, sold / given away / disposed (FR-ITEM-7),
-// archive, delete. Service record, resale PDF and family vault come in later phases.
+// move between vaults (FR-FAM-3), archive, delete. Service record and resale PDF come later.
 import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -9,6 +9,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Button, Text, useUi } from '@/ui';
 import {
   Archive,
+  ArrowRightLeft,
   Gift,
   IndianRupee,
   type LucideIcon,
@@ -68,10 +69,13 @@ export function ItemActionsSheet({
   item,
   visible,
   onClose,
+  onMove,
 }: {
   item: Item;
   visible: boolean;
   onClose: () => void;
+  /** Opens the move sheet; left out when there is no other vault to move to */
+  onMove?: { label: string; open: () => void };
 }) {
   const { t } = useUi();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -135,6 +139,9 @@ export function ItemActionsSheet({
           label={t('itemActions.addCoverage')}
           onPress={go('/items/[id]/coverage')}
         />
+        {onMove ? (
+          <ActionRow icon={ArrowRightLeft} label={onMove.label} onPress={run(onMove.open)} />
+        ) : null}
       </View>
       <View className="my-3 h-px bg-line" />
       <View className="gap-1">

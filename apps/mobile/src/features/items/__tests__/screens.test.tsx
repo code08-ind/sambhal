@@ -111,7 +111,7 @@ beforeEach(async () => {
     .run();
   useSession.setState({ session: { user: { id: USER } } as never, ready: true });
   useItemFilters.setState({
-    filters: { status: 'all', categories: [], rooms: [], sort: 'expiry' },
+    filters: { status: 'all', categories: [], rooms: [], vault: 'both', sort: 'expiry' },
   });
   await inLanguage('en');
 });

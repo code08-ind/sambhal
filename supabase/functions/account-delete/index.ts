@@ -29,6 +29,8 @@ export async function handler(req: Request): Promise<Response> {
   const now = new Date();
 
   const steps = [
+    // The family keeps its vault: ownership passes on before the user leaves it
+    admin.rpc('family_on_account_delete', { uid: userId }),
     admin.from('profiles').update({ deleted_at: now.toISOString() }).eq('id', userId),
     admin
       .from('vault_members')

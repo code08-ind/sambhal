@@ -446,7 +446,7 @@ Calendar month card (5.8), then "Due on <date>" list. A segmented control switch
 
 Vault card with member avatars, plan badge, "Invite" tonal button; members list with role and "Gets reminders" switch; shared items count; Simple Mode members marked "Helped by Amit".
 
-**No vault yet** ("Family - No vault"): what a family vault gives, then "Create a family vault" (Family plan; opens the Paywall) and "Join with an invite" (free on every plan). In MVP builds, before family features ship (beta), the two buttons are replaced by a "Coming soon" note; the tab stays so the bar does not change later.
+**No vault yet** ("Family - No vault"): what a family vault gives, then "Create a family vault" (Family plan; opens the Paywall) and "Join with an invite" (free on every plan). During the closed beta "Create a family vault" is free and says so; the plan badge, price and Paywall come with paid plans.
 
 ### 6.8 Settings
 

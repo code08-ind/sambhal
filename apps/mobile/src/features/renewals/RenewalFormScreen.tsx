@@ -20,6 +20,7 @@ import { useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
 import { currentVault } from '@/features/capture/actions';
+import { useFamily } from '@/features/family/useFamily';
 import { listItems } from '@/features/items/model';
 import { ReminderChips } from '@/reminders/ReminderChips';
 import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
@@ -64,7 +65,16 @@ export function RenewalFormScreen({
   const today = useToday();
   const settings = useReminderSettings();
   const [existing] = useState(() => (id ? getRenewal(db, id, today) : null));
-  const items = useMemo(() => listItems(db, today).filter((i) => !i.inactive), [today]);
+  const { writable, canEdit } = useFamily();
+  const [toFamily, setToFamily] = useState(false);
+  // A renewal is in the same vault as its item: one that is saved can only be linked within its vault
+  const items = useMemo(
+    () =>
+      listItems(db, today).filter(
+        (i) => !i.inactive && (existing ? i.vault_id === existing.vault_id : canEdit(i.vault_id)),
+      ),
+    [today, existing, canEdit],
+  );
 
   const firstKind = existing?.kind ?? asKind(startKind) ?? 'vehicle_insurance';
   const [kind, setKind] = useState<RenewalKind>(firstKind);
@@ -139,7 +149,7 @@ export function RenewalFormScreen({
       goBack();
       return;
     }
-    const vault = currentVault();
+    const vault = item?.vault_id ?? (toFamily && writable ? writable.id : currentVault());
     if (!vault) {
       toast({ message: t('capture.notReady') });
       return;
@@ -265,6 +275,21 @@ export function RenewalFormScreen({
               </Text>
             ) : null}
           </Card>
+
+          {!existing && !item && writable ? (
+            <Card className="gap-3">
+              <Text variant="label">{t('family.vault')}</Text>
+              <SegmentedControl<'me' | 'family'>
+                label={t('family.vault')}
+                value={toFamily ? 'family' : 'me'}
+                onChange={(v) => setToFamily(v === 'family')}
+                options={[
+                  { value: 'me', label: t('family.me') },
+                  { value: 'family', label: writable.name },
+                ]}
+              />
+            </Card>
+          ) : null}
 
           <Card className="gap-4">
             <Text variant="headline" accessibilityRole="header">

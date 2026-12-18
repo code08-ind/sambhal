@@ -3,7 +3,7 @@
 // upload exists (R2, with the Cloudflare account), then uploads and becomes 'uploaded'.
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import { dataChanged } from '@/data/changes';
-import { documents, items, local_files } from '@/db/schema';
+import { documents, items, local_files, renewals } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { newId } from '@/sync/ids';
 import { saveRow } from '@/sync/local';
@@ -19,6 +19,12 @@ const ext: Record<BillMime, string> = {
   'image/webp': 'webp',
 };
 export const extFor = (mime: string) => ext[mime as BillMime] ?? 'bin';
+
+/** The vault an item or renewal is in: its bills go there too */
+export function vaultOfOwner(db: Db, owner: Pick<DocumentOwner, 'kind' | 'id'>): string | null {
+  const t = owner.kind === 'item' ? items : renewals;
+  return db.select({ v: t.vault_id }).from(t).where(eq(t.id, owner.id)).get()?.v ?? null;
+}
 
 /** The same file already kept in this vault (FR-CAP-9: never stored twice), with its item */
 export function findDocumentBySha(db: Db, vaultId: string, sha: string) {

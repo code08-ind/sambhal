@@ -1,7 +1,8 @@
-// Filters (Designs/Filters): status, category, room and sort, applied with "Show N items".
-// The Vault row comes with family vaults (beta); until then every item is in "Me".
+// Filters (Designs/Filters): status, category, room, vault (for someone in a family) and sort,
+// applied with "Show N items".
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useFamily } from '@/features/family/useFamily';
 import { BottomSheet, Button, Chip, ChipRow, Text, useUi } from '@/ui';
 import {
   applyFilters,
@@ -12,8 +13,14 @@ import {
   roomsInUse,
   type SortBy,
   type StatusFilter,
+  type VaultFilter,
 } from './model';
 
+const vaultFilters: { value: VaultFilter; key: 'me' | 'familyShort' | 'both' }[] = [
+  { value: 'me', key: 'me' },
+  { value: 'family', key: 'familyShort' },
+  { value: 'both', key: 'both' },
+];
 const statuses: StatusFilter[] = ['all', 'covered', 'expiring', 'expired'];
 const sorts: { value: SortBy; key: 'items.sortExpiry' | 'items.sortRecent' | 'items.sortPrice' }[] =
   [
@@ -40,6 +47,7 @@ export function FiltersSheet({
   onApply: (f: ItemFilters) => void;
 }) {
   const { t } = useUi();
+  const { family } = useFamily();
   const [draft, setDraft] = useState(filters);
   // Start fresh each time the sheet opens (React's "adjust state when a prop changes" pattern)
   const [wasVisible, setWasVisible] = useState(visible);
@@ -125,6 +133,25 @@ export function FiltersSheet({
                   label={r}
                   selected={draft.rooms.includes(r)}
                   onPress={() => setDraft({ ...draft, rooms: toggle(draft.rooms, r) })}
+                />
+              ))}
+            </ChipRow>
+          </View>
+        ) : null}
+
+        {family ? (
+          <View className="gap-3">
+            <Text variant="label" tone="ink-600">
+              {t('family.vault')}
+            </Text>
+            <ChipRow>
+              {vaultFilters.map(({ value, key }) => (
+                <Chip
+                  key={value}
+                  role="radio"
+                  label={t(`family.${key}`)}
+                  selected={draft.vault === value}
+                  onPress={() => setDraft({ ...draft, vault: value })}
                 />
               ))}
             </ChipRow>

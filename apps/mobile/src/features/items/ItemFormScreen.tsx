@@ -18,7 +18,6 @@ import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSession } from '@/auth/session';
 import { useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -27,6 +26,8 @@ import { runCapture } from '@/features/capture/actions';
 import { type CaptureDraft, saveNewItem, useCapture } from '@/features/capture/draft';
 import { DuplicateSheet } from '@/features/capture/DuplicateSheet';
 import { tellIfOverLimit } from '@/features/limits/FreeLimitSheet';
+import { findDocumentBySha } from '@/features/capture/documents';
+import { useFamily } from '@/features/family/useFamily';
 import { markForwarded } from '@/features/forwarding/model';
 import {
   Button,
@@ -35,6 +36,7 @@ import {
   ChipRow,
   DateField,
   IconButton,
+  SegmentedControl,
   Text,
   TextField,
   toast,
@@ -48,7 +50,6 @@ import {
   createItem,
   getItem,
   type ItemDetail,
-  personalVaultId,
   saveCoverage,
   updateItem,
 } from './model';
@@ -111,7 +112,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   const { t, language } = useUi();
   const { palette } = useTheme();
   const today = useToday();
-  const userId = useSession((s) => s.session?.user.id);
+  const { personal, writable } = useFamily();
+  const [toFamily, setToFamily] = useState(false);
   const editing = itemId !== undefined;
   const [existing] = useState<ItemDetail | null>(() =>
     itemId ? getItem(db, itemId, localToday()) : null,
@@ -175,8 +177,12 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
       goBack();
       return;
     }
-    const vault = userId ? personalVaultId(db, userId) : null;
+    const vault = toFamily && writable ? writable.id : personal;
     if (!vault) return; // the profile and vault haven't synced yet; Save is disabled until they have
+    if (draft?.sha && findDocumentBySha(db, vault, draft.sha)) {
+      toast({ message: t('capture.alreadyKept') });
+      return;
+    }
     const warrantyEnd = months && bought ? coverageEnd(bought, months) : null;
     let id: string;
     if (draft) {
@@ -205,7 +211,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     router.replace({ pathname: '/items/[id]', params: { id } });
   }
 
-  const vaultReady = editing || (userId ? personalVaultId(db, userId) !== null : false);
+  const vaultReady = editing || personal !== null;
   const title = editing
     ? t('itemForm.editTitle')
     : draft
@@ -471,6 +477,25 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                 }
               />
             </Section>
+          ) : null}
+          {!editing && writable ? (
+            <Card className="gap-3">
+              <Text variant="label">{t('family.vault')}</Text>
+              <SegmentedControl<'me' | 'family'>
+                label={t('family.vault')}
+                value={toFamily ? 'family' : 'me'}
+                onChange={(v) => setToFamily(v === 'family')}
+                options={[
+                  { value: 'me', label: t('family.me') },
+                  { value: 'family', label: writable.name },
+                ]}
+              />
+              <Text variant="body" tone="ink-600">
+                {toFamily
+                  ? t('family.allSee', { count: writable.members.length })
+                  : t('family.personalHint')}
+              </Text>
+            </Card>
           ) : null}
         </ScrollView>
 

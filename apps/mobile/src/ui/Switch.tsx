@@ -15,7 +15,6 @@ export interface SwitchRowProps {
 /** A row with a label and an on/off switch (Designs/Reminder timing): brand track when on. */
 export function SwitchRow({ label, hint, value, onChange, divider }: SwitchRowProps) {
   const { simple } = useUi();
-  const { name } = useTheme();
   return (
     <Pressable
       accessibilityRole="switch"
@@ -34,11 +33,19 @@ export function SwitchRow({ label, hint, value, onChange, divider }: SwitchRowPr
           </Text>
         ) : null}
       </View>
-      <View
-        className={`h-8 w-[52px] justify-center rounded-pill px-1 ${value ? 'items-end bg-brand-600' : `items-start bg-surface-2 ${name === 'highContrast' ? 'border border-ink-900' : 'border border-line'}`}`}
-      >
-        <View className="h-6 w-6 rounded-pill bg-white" style={{ elevation: 1 }} />
-      </View>
+      <SwitchTrack value={value} />
     </Pressable>
+  );
+}
+
+/** The switch itself, for rows that bring their own label and press handling */
+export function SwitchTrack({ value }: { value: boolean }) {
+  const { name } = useTheme();
+  return (
+    <View
+      className={`h-8 w-[52px] justify-center rounded-pill px-1 ${value ? 'items-end bg-brand-600' : `items-start bg-surface-2 ${name === 'highContrast' ? 'border border-ink-900' : 'border border-line'}`}`}
+    >
+      <View className="h-6 w-6 rounded-pill bg-white" style={{ elevation: 1 }} />
+    </View>
   );
 }

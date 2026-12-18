@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Last updated | 15 December 2026 |
+| Last updated | 18 December 2026 |
 | Design source | Google Stitch project: https://stitch.google.com/projects/15366964742358407206 |
 | Related docs | 01_PRD.md, 05_TECH_STACK.md, 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md (v1.2), Project Notes.md |
 
@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account. Phase 3 started 18 Dec: family vaults built |
 
 ## Pending items to watch
 
@@ -40,6 +40,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
 | [ ] Native-speaker review of all Hindi strings | Before v1 | 4. v1 launch | "Handled in development" below |
 | [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
+| [ ] At launch: limit creating a family vault to the Family plan (`can_own_family` in the database) | Before charging users | 4. v1 launch | 02_DB_DESIGN.md 12.5 |
 | [ ] Confirm the domain, and with it the app ID `in.sambhal.app`. Designs use `sambhal.in` (`bills.sambhal.in` forwarding, `privacy@sambhal.in`); the API doc still has `sambhal.yourdomain.com` | Beta | 3. Closed beta | 01_PRD.md section 13, 03_API_DESIGN.md section 9 |
 | [ ] Legal review of the privacy policy, terms and account deletion text (the web pages hold placeholder text) | Beta | 3. Closed beta | `Designs/Web - Privacy policy`, `Designs/Web - Delete account` |
 
@@ -347,7 +348,11 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] WhatsApp forwarding (FR-CAP-10), code and tests, 15 Dec 2026: `webhook-whatsapp`, `whatsapp-link`, `forwarded-file`, the tables in 02_DB_DESIGN.md 12.4, WhatsApp on the Add sheet, Connect WhatsApp, Forwarded bills, Settings - Bill forwarding, the "to review" card on Home. Hidden in the app until the number exists.
 - [ ] WhatsApp forwarding, once the Meta account and number exist: set the five secrets (`supabase/functions/.env.example`), point Meta's webhook at `webhook-whatsapp` (field `messages`), then try it from a real phone (photo, PDF, order message, a sender with a WhatsApp username).
 - [ ] WhatsApp forwarding, once R2 exists: store the file on arrival, so bills not reviewed within 7 days keep their file. Once server push exists: "New bill from WhatsApp. Review?".
-- [ ] Family vault: create, invite by link/QR (7-day expiry), accept, roles, move item between vaults, reminder recipients, leave vault (FR-FAM-1 to 6).
+- [x] Family vault (FR-FAM-1 to 6), 18 Dec 2026: create, rename, invite by code or QR (7 days, one person), join, roles, handing over, moving items and renewals, who gets reminders, helping a Simple Mode member, leaving; Family, Member, Invite, Join and Move screens, the vault filter and the vault choice on Add item. See 02_DB_DESIGN.md 12.5 and Project Notes.
+- [ ] Family vault, once the domain is confirmed: web invite links (`EXPO_PUBLIC_SITE_URL` and the app links in `app.config.ts`).
+- [ ] Family vault, once R2 exists: bill files reach the other members, and moving an item copies its uploaded files.
+- [ ] Family vault, on a real phone: scan an invite's QR code.
+- [ ] Let people set their own name: it starts as the first part of their email, and family members now see it. No design has a place for it yet.
 - [ ] Server push reminders as backup and for family members (FR-REM-4), using `pg_cron`.
 - [ ] AI extraction behind a feature flag, with its own consent (FR-CAP-7); duplicate detection (FR-CAP-9).
 - [ ] Next.js home page on Cloudflare Workers: download buttons, waitlist, privacy policy, terms, support, account deletion page (FR-WEB-1).
@@ -355,7 +360,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 **Test**
 - [ ] Maestro: family invite flow added.
-- [ ] pgTAP: family roles and vault moves.
+- [x] pgTAP: family roles and vault moves (`supabase/tests/family.test.sql`), and an end-to-end test on two phones (`e2e/tests/family.spec.ts`), 18 Dec.
 - [ ] Function tests: inbound email (signature check, attachments), WhatsApp (signature, link code, unknown number, media download, quota), AI extract (quota, consent off).
 - [ ] Restore the nightly backup into a scratch project once.
 - [ ] Native-speaker review of all Hindi strings starts.
@@ -408,7 +413,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** Phase 2 is built, reviewed and fixed (15 Dec), except the parts that need accounts (Google sign-in, file storage, push, store builds: Phase 0, "Left for later"; pending items above) and the checks on a real phone. Next is Phase 3 (closed beta): family vaults and email forwarding can start without accounts; most of the rest needs them.
+1. **Resume here:** Phase 3 (closed beta) is under way. Done: WhatsApp forwarding (waits for the Meta account) and family vaults (18 Dec). Can start without accounts: email forwarding (the webhook and Email drafts screen, reusing `forwarded_bills`), AI extraction behind its flag, softer duplicate detection (FR-CAP-9: same store, date and amount), and the Next.js home page. The rest needs the accounts under "Pending items". The phase-end review agents run when Phase 3 is finished.
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

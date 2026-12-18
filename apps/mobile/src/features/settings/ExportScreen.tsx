@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { db } from '@/db/client';
+import { useFamily } from '@/features/family/useFamily';
 import { Button, Card, IconButton, SwitchRow, Text, toast, useUi } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
 import { buildCsv, buildPdfHtml } from './exportData';
@@ -16,20 +17,21 @@ export function ExportScreen() {
   const { t, language } = useUi();
   const [format, setFormat] = useState<Format>('pdf');
   const [archived, setArchived] = useState(false);
+  const { family } = useFamily();
+  const [withFamily, setWithFamily] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const run = async () => {
     setBusy(true);
     try {
       const today = localToday();
+      const options = {
+        includeArchived: archived,
+        withoutVault: withFamily ? null : (family?.id ?? null),
+      };
       const name = `${t('exportData.fileName')} ${today}`;
-      if (format === 'csv')
-        await shareCsv(buildCsv(db, today, { includeArchived: archived }), name);
-      else
-        await sharePdfHtml(
-          buildPdfHtml(db, today, { includeArchived: archived }, t, language),
-          name,
-        );
+      if (format === 'csv') await shareCsv(buildCsv(db, today, options), name);
+      else await sharePdfHtml(buildPdfHtml(db, today, options, t, language), name);
     } catch {
       toast({ message: t('exportData.failed') });
     } finally {
@@ -83,7 +85,15 @@ export function ExportScreen() {
           {option('zip', t('exportData.zip'), t('exportData.zipHint'), true)}
         </View>
         <Card>
-          <SwitchRow label={t('exportData.archived')} value={archived} onChange={setArchived} />
+          <SwitchRow
+            label={t('exportData.archived')}
+            value={archived}
+            onChange={setArchived}
+            divider={family !== null}
+          />
+          {family ? (
+            <SwitchRow label={t('exportData.family')} value={withFamily} onChange={setWithFamily} />
+          ) : null}
         </Card>
       </ScrollView>
       <View className="px-5 pb-2 pt-3">

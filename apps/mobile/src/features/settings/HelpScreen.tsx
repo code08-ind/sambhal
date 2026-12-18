@@ -1,4 +1,4 @@
-// Help (Designs/Simple Mode - Help (no helper)): family help (coming with Family), Something broke,
+// Help (Designs/Simple Mode - Help (no helper)): family help (FR-FAM-5), Something broke,
 // read reminders aloud, bigger text, common questions, write to support. The Help tab in Simple
 // Mode, where it also leads to everything without its own button (Design Doc 6.10, "More"); opened
 // from Settings in Standard Mode.
@@ -6,13 +6,15 @@ import { goBack } from '@/lib/nav';
 import * as Speech from 'expo-speech';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { agenda, needsAttention } from '@/features/home/agenda';
 import { attentionSub, attentionTitle } from '@/features/home/entryText';
 import { BigButton } from '@/features/simple/BigButton';
+import { firstName } from '@/features/family/model';
+import { useFamily } from '@/features/family/useFamily';
 import { usePrefs } from '@/prefs/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card, IconButton, Text, toast, useUi } from '@/ui';
@@ -97,6 +99,9 @@ export function HelpScreen({ tab = false }: { tab?: boolean }) {
   const { palette } = useTheme();
   const { textBoost, setTextBoost } = usePrefs();
   const [open, setOpen] = useState<string | null>(null);
+  // The family member who looks after this person's settings
+  const { family } = useFamily();
+  const helper = family?.me.helper ? firstName(family.me.helper.name) : null;
   const qa = [
     ['qAdd', 'aAdd'],
     ['qWarranty', 'aWarranty'],
@@ -123,9 +128,15 @@ export function HelpScreen({ tab = false }: { tab?: boolean }) {
           brand
           chevron
           icon={UserPlus}
-          label={t('help.askFamily')}
-          hint={t('help.askFamilyHint')}
-          onPress={() => toast({ message: t('help.familySoon') })}
+          label={helper ? t('family.askHelper', { name: helper }) : t('help.askFamily')}
+          hint={helper ? t('family.askHelperHint') : t('help.askFamilyHint')}
+          onPress={() =>
+            helper
+              ? void Share.share({ message: t('family.askHelperText', { name: helper }) }).catch(
+                  () => toast({ message: t('claim.cantOpen') }),
+                )
+              : router.navigate('/family')
+          }
         />
         <BigButton
           chevron

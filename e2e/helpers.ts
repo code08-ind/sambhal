@@ -46,7 +46,7 @@ export const newEmail = () => `e2e-${crypto.randomUUID()}@example.com`;
 export const userId = (email: string) =>
   sql(`select id from auth.users where email = ${lit(email)}`);
 export const vaultId = (email: string) =>
-  sql(`select id from public.vaults where owner_id = ${lit(userId(email))}`);
+  sql(`select id from public.vaults where kind = 'personal' and owner_id = ${lit(userId(email))}`);
 
 /**
  * Removes an account the way supabase/functions/tests/account_test.ts does (entitlements,
@@ -64,7 +64,9 @@ export function deleteAccountRows(email: string) {
         execute format('delete from public.%I where vault_id in (select id from public.vaults where owner_id = %L)', t, ${u});
       end loop; end $$;
     delete from public.entitlements where user_id = ${u};
-    delete from public.vault_members where user_id = ${u};
+    delete from public.vault_members where user_id = ${u}
+      or vault_id in (select id from public.vaults where owner_id = ${u});
+    delete from public.moved_rows where from_vault in (select id from public.vaults where owner_id = ${u});
     delete from public.vaults where owner_id = ${u};
     delete from auth.users where id = ${u};`);
 }

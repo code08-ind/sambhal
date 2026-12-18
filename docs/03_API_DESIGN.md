@@ -318,6 +318,28 @@ Creates a time-limited, read-only link to one item for resale handover. The publ
 
 Every membership change writes to `audit_log` and bumps `server_seq` so other members' devices pick it up.
 
+### 8.1 As built (18 December 2026)
+
+These are Postgres functions the app calls directly (`POST /rest/v1/rpc/<name>`), not Edge Functions: each is one transaction with its own checks, and nothing needs the service role. A refusal is error code `P0001` with a short reason as the message; the app has words for each (`family.error.*`).
+
+| Function | Arguments | Who |
+| --- | --- | --- |
+| `vault_create` | `name` | Anyone in no family vault (beta; the Family plan at launch). Returns the vault id |
+| `vault_rename` | `v`, `name` | Owner, admin |
+| `vault_invite` | `v`, `as_role` | Owner, admin; 20 a day. Returns `{ id, code, role, expires_at }`; the code (`ABCDE-FGHJK`) is kept only as a hash |
+| `vault_invite_role`, `vault_invite_cancel` | `invite` (and `as_role`) | Owner, admin, until it is used |
+| `vault_invite_preview` | `code` | Anyone signed in. Who invited them, the vault, its members and item count |
+| `vault_join` | `code` | Anyone signed in who is in no other family vault |
+| `vault_member_update` | `v`, `member`, `new_role`, `reminders`, `helped` (each optional) | Owner, admin; everyone for their own `reminders` and to end being helped. `new_role = 'owner'` hands the vault over (owner only) |
+| `helped_settings` | `v`, `member`, `new_language`, `new_mode` | The admin who helps that member |
+| `vault_member_remove` | `v`, `member` | Owner, admin; never the owner |
+| `vault_leave` | `v` | Everyone; an owner hands over first, unless alone |
+| `item_move`, `renewal_move` | `item` or `renewal`, `to_vault` | Who can write to both vaults. A renewal linked to an item moves with it |
+
+Reasons: `already_in_family`, `bad_name`, `bad_role`, `duplicate_file`, `forbidden`, `has_item`, `invite_expired`, `invite_not_found`, `invite_used`, `not_found`, `not_simple`, `owner_must_transfer`, `plan_required`, `too_many_invites`, `vault_full`.
+
+`GET /sync-pull` also returns `removed_rows` (`[{ "table": "items", "id": "..." }]`): moved to a vault the caller isn't in; the device deletes its copy.
+
 ## 9. Account and privacy
 
 | Endpoint | Purpose |

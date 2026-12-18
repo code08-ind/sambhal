@@ -103,6 +103,8 @@ export const items = sqliteTable(
       .notNull()
       .default('manual'),
     notes: text('notes'),
+    /** Who added it (set by the server) */
+    created_by: text('created_by'),
     ...syncColumns,
   },
   (t) => [index('items_vault').on(t.vault_id)],

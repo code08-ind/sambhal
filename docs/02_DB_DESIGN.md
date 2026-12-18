@@ -730,3 +730,17 @@ Seed: `warranty_defaults` starts with a 12-month default for appliances, electro
 - `whatsapp_messages` (server only): `wamid` (primary key, so a repeat is ignored), `user_id` (null when the sender isn't linked; nothing about them is kept), `outcome`, `received_at`.
 - Functions: `new_whatsapp_link_code()` and `forwarding_status()` for the app; `whatsapp_receive(msg)` for the webhook (service role) does the repeat check, linking, consent, quota and insert in one transaction, so a failure leaves nothing behind and Meta's retry starts clean. `usage_counters` metric `inbound` counts email and WhatsApp together, by month on India time.
 - For `cron-purge` (with the hosted accounts): delete `whatsapp_messages` and reviewed `forwarded_bills` after 30 days.
+
+### 12.5 Family vaults (FR-FAM-1 to 6, built 18 December 2026)
+
+In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/family.test.sql`.
+
+- A person is in one family vault at a time, owned or joined (`vaults_one_family`, `family_of`), with at most 6 members.
+- `can_own_family(uid)` says who may create one. During the closed beta: everyone. **At launch, change it to the Family plan** (the replacement line is in its comment).
+- `items.created_by`: who added an item, set by a trigger and never by a device. Existing items got their vault's owner.
+- `moved_rows` (server only): an item or renewal that left a vault. `sync_pull` returns `removed_rows` from it, so members who can't see the new vault drop their copy.
+- `vault_invites`: owners and admins can read the waiting ones (not `token_hash`). An invite is for one person; its role can change until it is used.
+- Moving (`move_rows`) takes coverages, documents, linked renewals, service records, claims and claim events along. `remind_user_ids` is cleared, because the people change. A bill the other vault already has stops the move (`duplicate_file`). Documents with `upload_state = 'uploaded'` keep their `file_key`: once R2 exists, moving must copy the file too.
+- A member who leaves or is removed comes off every `remind_user_ids` list; an emptied list goes back to null (everyone), so no reminder goes silent.
+- The owner must hand over before leaving. An owner who is alone takes everything back to their own vault, and the family vault closes. Deleting an account hands the vault to the longest-standing admin, else member, else viewer (`family_on_account_delete`).
+- `sync_push`: the item limit follows the plan of the vault's owner, whoever adds the item. A `vault_id` that is out of date (the item moved since the device last synced) no longer loses the edit, and new rows go to the vault their item is in.

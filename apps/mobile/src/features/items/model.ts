@@ -76,6 +76,8 @@ export interface ItemSummary extends Item {
   inactive: boolean;
   /** Over the free plan's limit: on this phone only */
   unbacked: boolean;
+  /** In the family vault */
+  shared: boolean;
 }
 
 /** All items on the phone (not deleted), with their lead coverage for `today` */
@@ -102,12 +104,21 @@ export function listItems(db: Db, today: string): ItemSummary[] {
     byItem.set(c.item_id, list);
   }
   const unbacked = unbackedItems(db);
+  const family = new Set(
+    db
+      .select({ id: vaults.id })
+      .from(vaults)
+      .where(eq(vaults.kind, 'family'))
+      .all()
+      .map((v) => v.id),
+  );
   return rows.map((r) => ({
     ...r,
     category: asCategory(r.category),
     lead: leadCoverage(byItem.get(r.id) ?? []),
     inactive: r.status !== 'active' || r.archived_at !== null,
     unbacked: unbacked.has(r.id),
+    shared: family.has(r.vault_id),
   }));
 }
 
@@ -141,23 +152,32 @@ export function getItem(db: Db, id: string, today: string): ItemDetail | null {
 // Filters, sorting and grouping for the Items list ------------------------------------------------
 
 export type StatusFilter = 'all' | CoverageStatus;
+export type VaultFilter = 'both' | 'me' | 'family';
 export type SortBy = 'expiry' | 'recent' | 'price';
 
 export interface ItemFilters {
   status: StatusFilter;
   categories: Category[];
   rooms: string[];
+  vault: VaultFilter;
   sort: SortBy;
 }
 
-export const noFilters: ItemFilters = { status: 'all', categories: [], rooms: [], sort: 'expiry' };
+export const noFilters: ItemFilters = {
+  status: 'all',
+  categories: [],
+  rooms: [],
+  vault: 'both',
+  sort: 'expiry',
+};
 
 export function applyFilters(list: readonly ItemSummary[], f: ItemFilters): ItemSummary[] {
   const out = list.filter(
     (i) =>
       (f.status === 'all' || i.lead?.status === f.status) &&
       (!f.categories.length || f.categories.includes(i.category)) &&
-      (!f.rooms.length || (i.room !== null && f.rooms.includes(i.room))),
+      (!f.rooms.length || (i.room !== null && f.rooms.includes(i.room))) &&
+      (f.vault === 'both' || i.shared === (f.vault === 'family')),
   );
   const byExpiry = (a: ItemSummary, b: ItemSummary) => {
     // Soonest last day first; expired ones (already past) after the live ones; no coverage last
@@ -182,7 +202,12 @@ export function applyFilters(list: readonly ItemSummary[], f: ItemFilters): Item
 
 /** How many filters are on (for the filter button's badge) */
 export function activeFilterCount(f: ItemFilters): number {
-  return (f.status === 'all' ? 0 : 1) + f.categories.length + f.rooms.length;
+  return (
+    (f.status === 'all' ? 0 : 1) +
+    f.categories.length +
+    f.rooms.length +
+    (f.vault === 'both' ? 0 : 1)
+  );
 }
 
 export interface ItemGroup {
@@ -358,8 +383,20 @@ export function saveCoverage(
     throw new Error('A part warranty needs the part name');
   }
   const rowId = id ?? makeId();
+  // A new coverage reminds the same people as the item's others (FR-FAM-4)
+  const people = id
+    ? {}
+    : {
+        remind_user_ids:
+          db
+            .select({ ids: coverages.remind_user_ids })
+            .from(coverages)
+            .where(and(eq(coverages.item_id, item.id), isNull(coverages.deleted_at)))
+            .get()?.ids ?? null,
+      };
   saveRow(db, 'coverages', {
     id: rowId,
+    ...people,
     vault_id: item.vault_id,
     item_id: item.id,
     kind: fields.kind,

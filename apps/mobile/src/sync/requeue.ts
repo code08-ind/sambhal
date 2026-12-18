@@ -5,7 +5,7 @@
 // When paid plans exist, call this with the plan's limit after an upgrade.
 import { FREE_ITEM_LIMIT } from '@sambhal/shared';
 import { and, asc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
-import { items, outbox, sync_issues } from '@/db/schema';
+import { items, outbox, sync_issues, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { type PushableTableName, syncedTables } from './tables';
 
@@ -23,13 +23,28 @@ export function unbackedItems(db: Db): Set<string> {
   );
 }
 
-/** Items not deleted, backed up or not */
+/**
+ * Items that count towards this user's limit: those in vaults they own. A family vault counts for
+ * its owner. (The only personal vault on a phone is its user's own.)
+ */
+const countsForMe = sql`${items.vault_id} not in (
+  select ${vaults.id} from ${vaults} where ${vaults.kind} = 'family' and ${vaults.owner_id} not in (
+    select p.owner_id from ${vaults} p where p.kind = 'personal'))`;
+
+export const countsTowardsLimit = (db: Db, itemId: string): boolean =>
+  db
+    .select({ id: items.id })
+    .from(items)
+    .where(and(eq(items.id, itemId), countsForMe))
+    .get() !== undefined;
+
+/** This user's items, not deleted, backed up or not */
 export function liveItemCount(db: Db): number {
   return (
     db
       .select({ n: sql<number>`count(*)` })
       .from(items)
-      .where(isNull(items.deleted_at))
+      .where(and(isNull(items.deleted_at), countsForMe))
       .get()?.n ?? 0
   );
 }
@@ -41,7 +56,7 @@ export function requeueUnbacked(db: Db, now: () => Date, limit = FREE_ITEM_LIMIT
     db
       .select({ n: sql<number>`count(*)` })
       .from(items)
-      .where(and(isNull(items.deleted_at), gt(items.server_seq, 0)))
+      .where(and(isNull(items.deleted_at), gt(items.server_seq, 0), countsForMe))
       .get()?.n ?? 0;
   const room = limit - backedUp;
   if (room <= 0) return 0;

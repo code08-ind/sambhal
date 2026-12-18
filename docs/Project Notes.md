@@ -181,3 +181,19 @@ Left as they are:
 - Not checkable without a phone: the claim kit's fault photo may print blank on Android (it uses a file address in the PDF), and on-device reading covers Latin letters only, so Hindi-only bills won't be read.
 
 Hindi written in development: `notBackedUp.*`, `auth.filesStay`, `capture.tooLarge`, `coverageForm.endError/endBeforeStart`, `renewalForm.dueError`, `itemActions.deleteBody`, and the दोपहर / शाम times.
+
+## 18 Dec 2026: Family vaults (FR-FAM-1 to 6)
+
+- Free to create during the beta, because there is no Family plan to buy yet. The plan badge and price in the designs come with paid plans.
+- Invite links: the domain isn't confirmed, and a link to a domain we don't own would hand invite codes to whoever does. So until `EXPO_PUBLIC_SITE_URL` is set, sharing sends a code to type, and the QR code holds the app's own link (`sambhal://j/CODE`). When the domain is confirmed: set it, and add the app links (Android `intentFilters`, iOS `associatedDomains`) for `/j/*` in `apps/mobile/app.config.ts`.
+- The invite code has 10 characters, not the 4 in the design (`GARG-7Q4K`), which could be guessed.
+- A waiting invite shows as "Invited", not with a name as in the design ("Priya Garg"): a link doesn't say who it is for.
+- **Bill files don't reach other members yet.** Items, warranties, renewals and reminders are shared; the photo or PDF stays on the phone that added it until file storage (R2) exists, and the app says the file is on another phone.
+- "Manage her items and settings" (Design) is language and Simple Mode, for someone who uses Simple Mode. Items in the family vault are already shared; their own vault stays private. The helped person can end it.
+- Simple Mode Help says "Ask Amit for help" and opens a message. "Call Amit" needs a phone number, which profiles don't have.
+- Wording in English avoids "her" and "she": the app doesn't know.
+- A renewal on its own (a PUC, a policy) can be shared too, though FR-FAM-3 names only items.
+- Viewers see no edit buttons. A family member's change appears on other phones within a minute (no server push yet).
+- Reminders for other members are made by their own phones after a sync; FR-REM-4 (server push) is the backup.
+- Not checkable without a phone: scanning the QR code with the camera (`expo-camera`, new), and opening `sambhal://j/CODE`.
+- Hindi written in development: most of `family.*` beyond the design's words, `deleteAccount.familyNote`, `exportData.family`.

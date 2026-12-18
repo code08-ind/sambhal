@@ -1,0 +1,87 @@
+// A question before something that is hard to undo (Designs/Family - Leave vault)
+import { Modal, Pressable, View } from 'react-native';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Button, Text, useUi } from '@/ui';
+import type { LucideIcon } from '@/ui/icons';
+
+export function ConfirmDialog({
+  icon: Icon,
+  title,
+  body,
+  action,
+  onConfirm,
+  onClose,
+  busy,
+  error,
+  calm,
+}: {
+  icon: LucideIcon;
+  title: string;
+  body: string;
+  /** Left out: there is nothing to confirm, only Close */
+  action?: string;
+  onConfirm?: () => void;
+  onClose: () => void;
+  busy?: boolean;
+  error?: string | null;
+  /** Not a removal: green instead of red */
+  calm?: boolean;
+}) {
+  const { t } = useUi();
+  const { palette, vars } = useTheme();
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      <View style={vars} className="flex-1 items-center justify-center px-5">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+          onPress={onClose}
+          className="absolute inset-0 bg-black/40"
+        />
+        <View accessibilityViewIsModal className="w-full gap-4 rounded-xl bg-surface p-6">
+          <View
+            className={`h-12 w-12 items-center justify-center rounded-pill ${calm ? 'bg-brand-50' : 'bg-expired-50'}`}
+          >
+            <Icon
+              size={24}
+              color={calm ? palette.brand700 : palette.expired700}
+              strokeWidth={1.75}
+            />
+          </View>
+          <Text accessibilityRole="header" variant="title">
+            {title}
+          </Text>
+          <Text variant="body" tone="ink-600">
+            {body}
+          </Text>
+          {error ? (
+            <Text variant="body" tone="expired-700" accessibilityRole="alert">
+              {error}
+            </Text>
+          ) : null}
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <Button
+                label={action ? t('common.cancel') : t('common.close')}
+                variant="secondary"
+                block
+                onPress={onClose}
+              />
+            </View>
+            {action ? (
+              <View className="flex-1">
+                <Button
+                  label={action}
+                  variant={calm ? 'primary' : 'destructive'}
+                  block
+                  loading={busy}
+                  onPress={onConfirm}
+                />
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
