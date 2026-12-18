@@ -1,5 +1,5 @@
 // Add Sheet (Designs/Add Sheet; Design Doc 6.4): Scan bill, Upload, Type it in. Voice (Plus, v1)
-// and Forward bills by email (beta, FR-CAP-6) come later. Connect WhatsApp (FR-CAP-10) shows in the
+// comes later. Forwarding by email (FR-CAP-6) is set up in Settings. Connect WhatsApp (FR-CAP-10) shows in the
 // same sheet, because iOS can't open one sheet while another closes.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -102,7 +102,15 @@ export function AddSheet() {
           />
         ) : null}
       </View>
-      {!attachTo ? <ForwardCard onConnect={() => setConnecting(true)} /> : null}
+      {!attachTo ? (
+        <ForwardCard
+          onConnect={() => setConnecting(true)}
+          onSetUpEmail={() => {
+            close();
+            router.push('/settings/forwarding');
+          }}
+        />
+      ) : null}
       {busy ? (
         <View className="mt-5 flex-row items-center gap-3" accessibilityLiveRegion="polite">
           <ActivityIndicator />

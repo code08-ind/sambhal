@@ -1,4 +1,4 @@
-// Forwarded bills (Designs/Email drafts, renamed; FR-CAP-10): what the user sent to Sambhal, each
+// Forwarded bills (Designs/Email drafts, renamed; FR-CAP-6, FR-CAP-10): what the user sent to Sambhal, each
 // with Discard and Review. Review fetches the file and opens Check details; nothing is an item
 // until it is saved there.
 import { goBack } from '@/lib/nav';
@@ -127,7 +127,8 @@ export function ForwardedScreen() {
     setError(null);
     const draft = await openForwarded(db, vault, bill).catch(() => 'offline' as const);
     setOpening(null);
-    if (draft === 'gone') return setError(t('forwarding.gone'));
+    if (draft === 'gone')
+      return setError(t(bill.channel === 'email' ? 'forwarding.goneEmail' : 'forwarding.gone'));
     if (draft === 'offline') return setError(t('forwarding.openFailed'));
     useCapture.getState().set(draft);
     router.push('/capture/review');

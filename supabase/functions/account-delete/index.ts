@@ -37,8 +37,9 @@ export async function handler(req: Request): Promise<Response> {
       .update({ deleted_at: now.toISOString() })
       .eq('user_id', userId)
       .is('deleted_at', null),
-    // Bills sent on WhatsApp stop at once, and the number can be used with another account
+    // Bills sent by email or on WhatsApp stop at once, and the number can be used with another account
     admin.from('whatsapp_links').delete().eq('user_id', userId),
+    admin.from('inbound_addresses').delete().eq('user_id', userId),
   ];
   for (const step of steps) {
     const { error } = await step;

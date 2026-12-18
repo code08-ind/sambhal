@@ -64,6 +64,7 @@ export function deleteAccountRows(email: string) {
         execute format('delete from public.%I where vault_id in (select id from public.vaults where owner_id = %L)', t, ${u});
       end loop; end $$;
     delete from public.entitlements where user_id = ${u};
+    delete from public.inbound_addresses where user_id = ${u};
     delete from public.vault_members where user_id = ${u}
       or vault_id in (select id from public.vaults where owner_id = ${u});
     delete from public.moved_rows where from_vault in (select id from public.vaults where owner_id = ${u});

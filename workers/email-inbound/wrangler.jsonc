@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "sambhal-email-inbound",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Only errors, and never addresses, subjects or text (see src/index.ts)
+  "observability": { "enabled": true },
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "sambhal-inbound" }],
+  "vars": {
+    // Fill in with the hosted Supabase project: https://<project>.supabase.co/functions/v1/webhook-inbound
+    "WEBHOOK_URL": "",
+  },
+  // Secret: INBOUND_SECRET (`wrangler secret put INBOUND_SECRET`), the same value as the functions' one
+}

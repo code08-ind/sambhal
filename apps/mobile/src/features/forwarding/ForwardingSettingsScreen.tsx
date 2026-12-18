@@ -1,5 +1,5 @@
-// Settings - Bill forwarding (prompt 5 in Designs/README.md): the linked WhatsApp, Unlink, and this
-// month's use. The email address joins it with email forwarding (FR-CAP-6).
+// Settings - Bill forwarding (prompt 5 in Designs/README.md): the email address, the linked
+// WhatsApp, Unlink, and this month's use.
 import { goBack } from '@/lib/nav';
 import { formatDate, localDay } from '@sambhal/shared';
 import { router } from 'expo-router';
@@ -10,6 +10,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Button, Card, IconButton, Text, toast, useUi } from '@/ui';
 import { ArrowLeft, MessageCircle } from '@/ui/icons';
 import { ConnectWhatsApp } from './ConnectWhatsApp';
+import { EmailCard } from './EmailCard';
 import { loadForwardingStatus, maskPhone, unlinkWhatsApp, useForwarding } from './model';
 
 export function ForwardingSettingsScreen() {
@@ -38,6 +39,7 @@ export function ForwardingSettingsScreen() {
             {t('forwarding.settingsTitle')}
           </Text>
         </View>
+        {status?.email?.available ? <EmailCard address={status.email.address} /> : null}
         {status?.available ? (
           <Card className="gap-4">
             <View className="flex-row items-center gap-4">

@@ -1187,7 +1187,17 @@
     "gone": "This file is no longer available. WhatsApp keeps it for 7 days. Please send the bill again.",
     "openFailed": "Couldn't get this bill. Check your internet and try again.",
     "toReview_one": "{{count}} forwarded bill to review",
-    "toReview_other": "{{count}} forwarded bills to review"
+    "toReview_other": "{{count}} forwarded bills to review",
+    "copy": "Copy",
+    "copied": "Address copied.",
+    "turnOn": "Turn on",
+    "emailOff": "Get your own address for bills",
+    "emailFrom": "Forward bills to this address from {{email}}. Email from anyone else is refused.",
+    "emailPrivacy": "This turns on bill forwarding. We only read what you send to this address. We never see your inbox.",
+    "newAddress": "Get a new address",
+    "newAddressBody": "The old address stops working at once. Do this if you get email you didn't send.",
+    "replace": "Replace",
+    "goneEmail": "This file is no longer available. Please forward the email again."
   },
   "notBackedUp": {
     "body_one": "{{count}} change couldn't be backed up. It is saved on this phone only.",

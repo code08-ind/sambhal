@@ -11,7 +11,12 @@ import { useSession } from '@/auth/session';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
-import { loadForwardingStatus, useForwarding } from '@/features/forwarding/model';
+import {
+  canForward,
+  forwardingOn,
+  loadForwardingStatus,
+  useForwarding,
+} from '@/features/forwarding/model';
 import { UpdateCard } from '@/features/update/UpdateCard';
 import { config } from '@/lib/config';
 import { setLanguage } from '@/lib/i18n';
@@ -218,11 +223,11 @@ export function SettingsScreen() {
                 value={appLock.enabled ? t('settings.on') : t('settings.off')}
                 onPress={() => router.push('/settings/app-lock')}
               />
-              {forwarding?.available ? (
+              {canForward(forwarding) ? (
                 <SettingsRow
                   icon={MessageCircle}
                   label={t('forwarding.settingsTitle')}
-                  value={forwarding.linked ? t('settings.on') : t('settings.off')}
+                  value={forwardingOn(forwarding) ? t('settings.on') : t('settings.off')}
                   onPress={() => router.push('/settings/forwarding')}
                 />
               ) : null}

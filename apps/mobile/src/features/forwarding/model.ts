@@ -1,4 +1,4 @@
-// Bills the user forwarded to Sambhal on WhatsApp (FR-CAP-10; email later, FR-CAP-6). The server
+// Bills the user forwarded to Sambhal by email (FR-CAP-6) or on WhatsApp (FR-CAP-10). The server
 // keeps them in forwarded_bills until they are reviewed; this is the phone's copy, so the list shows
 // offline. A choice made offline (saved, discarded) waits here and goes out with the next sync.
 import { type BillFields, readBill } from '@sambhal/shared';
@@ -35,7 +35,14 @@ export interface ForwardingStatus {
   used: number;
   /** Null: no limit */
   limit: number | null;
+  /** The user's forwarding address, once they turned it on. Missing in a status saved by an older app. */
+  email?: { available: boolean; address: string | null };
 }
+
+/** Can bills be forwarded at all yet? */
+export const canForward = (s: ForwardingStatus | null) =>
+  !!s && (s.available || !!s.email?.available);
+export const forwardingOn = (s: ForwardingStatus | null) => !!s && (s.linked || !!s.email?.address);
 
 interface Mark {
   state: 'saved' | 'discarded';
@@ -127,6 +134,13 @@ export async function connectWhatsApp(): Promise<boolean> {
   }
   useForwarding.setState({ linking: true });
   return true;
+}
+
+/** Makes the user's forwarding address (or, with `fresh`, a new one instead). False when offline. */
+export async function getEmailAddress(fresh = false): Promise<boolean> {
+  if (!currentUser()) return false;
+  const { error } = await supabase.rpc('forwarding_address', { fresh });
+  return !error && (await loadForwardingStatus());
 }
 
 export async function unlinkWhatsApp(): Promise<boolean> {

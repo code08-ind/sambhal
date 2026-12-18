@@ -60,6 +60,12 @@ const mockServer = {
 };
 jest.mock('@/lib/supabase', () => ({
   supabase: {
+    rpc: async (_fn: string, { fresh }: { fresh: boolean }) => {
+      if (!mockServer.online) return { data: null, error: { code: '' } };
+      const address = `amit.${fresh ? 'newone' : 'k7x2q9'}@bills.example.com`;
+      mockServer.status = { ...mockServer.status, email: { available: true, address } };
+      return { data: null, error: null };
+    },
     from: (table: string) => {
       const down = { data: null, error: { code: 'offline' } };
       const answer = (value: () => object) => Promise.resolve(mockServer.online ? value() : down);
@@ -226,6 +232,48 @@ describe('Add sheet', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Connect WhatsApp' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Couldn't open WhatsApp/);
     expect(Linking.openURL).not.toHaveBeenCalled();
+  });
+});
+
+describe('Email', () => {
+  const off = { available: false, number: null, linked: false, phone: null, linked_at: null };
+  it('is turned on in Settings, with the consent, and the address can be replaced', async () => {
+    mockServer.status = status({ ...off, email: { available: true, address: null } });
+    useSession.setState({
+      session: { user: { id: USER, email: 'amit@example.com' } } as never,
+      ready: true,
+    });
+    await render(<ForwardingSettingsScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Turn on' }));
+    expect(await screen.findByText('amit.k7x2q9@bills.example.com')).toBeOnTheScreen();
+    expect(screen.getByText(/from amit@example.com/)).toBeOnTheScreen();
+    expect(mockServer.consents).toEqual([
+      expect.objectContaining({ purpose: 'email_ingest', granted: true }),
+    ]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Get a new address' }));
+    mockServer.online = false;
+    await fireEvent.press(screen.getByRole('button', { name: 'Replace' }));
+    expect(await screen.findByRole('alert')).toBeOnTheScreen();
+    mockServer.online = true;
+    await fireEvent.press(screen.getByRole('button', { name: 'Replace' }));
+    expect(await screen.findByText('amit.newone@bills.example.com')).toBeOnTheScreen();
+  });
+
+  it('shows on the Add sheet without WhatsApp', async () => {
+    mockServer.status = status({ ...off, email: { available: true, address: null } });
+    useAddSheet.setState({ open: true });
+    await render(<AddSheet />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Turn on' }));
+    expect(router.push).toHaveBeenCalledWith('/settings/forwarding');
+    expect(screen.queryByText('WhatsApp')).toBeNull();
+  });
+
+  it('asks to forward again when the file is gone', async () => {
+    jest.mocked(native.downloadBill).mockResolvedValue('gone');
+    mockServer.bills = [bill({ channel: 'email' as never })];
+    await render(<ForwardedScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Review' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/forward the email again/);
   });
 });
 

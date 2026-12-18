@@ -1,52 +1,86 @@
 // "Forward bills to Sambhal" on the Add sheet (prompts 1 and 2 in Designs/README.md), and the
-// "bills to review" card on Home. The email row joins with email forwarding (FR-CAP-6).
+// "bills to review" card on Home.
+import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { Linking, Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Text, toast, useUi } from '@/ui';
-import { ChevronRight, MessageCircle } from '@/ui/icons';
-import { showPhone, useForwarding } from './model';
+import { ChevronRight, Mail, MessageCircle } from '@/ui/icons';
+import { canForward, showPhone, useForwarding } from './model';
 
-export function ForwardCard({ onConnect }: { onConnect: () => void }) {
+export function ForwardCard({
+  onConnect,
+  onSetUpEmail,
+}: {
+  onConnect: () => void;
+  onSetUpEmail: () => void;
+}) {
   const { t } = useUi();
   const { palette } = useTheme();
   const status = useForwarding((s) => s.status);
-  if (!status?.available || !status.number) return null;
+  if (!canForward(status) || !status) return null;
+  const address = status.email?.address ?? null;
   return (
     <View className="mt-3 gap-3">
       <View className="gap-3 rounded-lg bg-surface-2 p-5">
         <Text variant="headline">{t('forwarding.cardTitle')}</Text>
-        <View className="flex-row items-center gap-3">
-          <MessageCircle size={22} color={palette.ink600} />
-          <View className="flex-1">
-            <Text variant="body" weight="600">
-              {t('forwarding.whatsapp')}
-            </Text>
-            <Text variant="body" tone="ink-600" tabular>
-              {status.linked ? showPhone(status.number) : t('forwarding.linkOnce')}
-            </Text>
-          </View>
-          {status.linked ? (
+        {status.email?.available ? (
+          <View className="flex-row items-center gap-3">
+            <Mail size={22} color={palette.ink600} />
+            <View className="flex-1">
+              <Text variant="body" weight="600">
+                {t('forwarding.email')}
+              </Text>
+              <Text variant="body" tone="ink-600" selectable={address !== null}>
+                {address ?? t('forwarding.emailOff')}
+              </Text>
+            </View>
             <Button
-              label={t('forwarding.open')}
-              accessibilityHint={t('forwarding.whatsapp')}
-              variant="tonal"
+              label={address ? t('forwarding.copy') : t('forwarding.turnOn')}
+              accessibilityHint={t('forwarding.email')}
+              variant={address ? 'tonal' : 'primary'}
               size="M"
               onPress={() => {
-                Linking.openURL(`https://wa.me/${status.number}`).catch(() =>
-                  toast({ message: t('forwarding.connectFailed') }),
-                );
+                if (!address) return onSetUpEmail();
+                void Clipboard.setStringAsync(address);
+                toast({ message: t('forwarding.copied') });
               }}
             />
-          ) : (
-            <Button
-              label={t('forwarding.connect')}
-              accessibilityHint={t('forwarding.whatsapp')}
-              size="M"
-              onPress={onConnect}
-            />
-          )}
-        </View>
+          </View>
+        ) : null}
+        {status.available && status.number ? (
+          <View className="flex-row items-center gap-3">
+            <MessageCircle size={22} color={palette.ink600} />
+            <View className="flex-1">
+              <Text variant="body" weight="600">
+                {t('forwarding.whatsapp')}
+              </Text>
+              <Text variant="body" tone="ink-600" tabular>
+                {status.linked ? showPhone(status.number) : t('forwarding.linkOnce')}
+              </Text>
+            </View>
+            {status.linked ? (
+              <Button
+                label={t('forwarding.open')}
+                accessibilityHint={t('forwarding.whatsapp')}
+                variant="tonal"
+                size="M"
+                onPress={() => {
+                  Linking.openURL(`https://wa.me/${status.number}`).catch(() =>
+                    toast({ message: t('forwarding.connectFailed') }),
+                  );
+                }}
+              />
+            ) : (
+              <Button
+                label={t('forwarding.connect')}
+                accessibilityHint={t('forwarding.whatsapp')}
+                size="M"
+                onPress={onConnect}
+              />
+            )}
+          </View>
+        ) : null}
       </View>
       <Text variant="caption" tone="ink-600">
         {t('forwarding.cardHint')}

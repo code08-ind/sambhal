@@ -744,3 +744,13 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 - A member who leaves or is removed comes off every `remind_user_ids` list; an emptied list goes back to null (everyone), so no reminder goes silent.
 - The owner must hand over before leaving. An owner who is alone takes everything back to their own vault, and the family vault closes. Deleting an account hands the vault to the longest-standing admin, else member, else viewer (`family_on_account_delete`).
 - `sync_push`: the item limit follows the plan of the vault's owner, whoever adds the item. A `vault_id` that is out of date (the item moved since the device last synced) no longer loses the edit, and new rows go to the vault their item is in.
+
+### 12.6 Email forwarding (FR-CAP-6, built 18 December 2026)
+
+`20261218120000_email_forwarding.sql`; pgTAP: `supabase/tests/email_forwarding.test.sql`.
+
+- Emailed bills go to `forwarded_bills` with `channel = 'email'` and `file_key` (R2). Each PDF or photo is one bill; an email without one is kept as text. Each counts towards `inbound.monthly`; an email with more files than the month has left is refused whole.
+- `inbound_addresses`: one per user, made by `forwarding_address()` when they turn it on (`amitk.7x2q9b`). `forwarding_address(true)` replaces it, and the old one stops at once. Only the account's own email may send to it (`allowed_from` is there for more, but nothing fills it yet). `target_vault` isn't used: the vault is chosen on Check details.
+- `inbound_emails` only remembers which messages were handled and how it went (`reject_reason`). `subject`, `raw_key` and `draft_item_id` stay empty: the raw email is never kept.
+- `email_receive(msg)` (service role) does it all in one transaction and returns `saved`, `repeat`, `refused`, `consent_off`, `quota` or `empty`. An unknown address and a wrong sender get the same answer, so addresses can't be probed.
+- For `cron-purge`: delete `inbound_emails` and reviewed `forwarded_bills` after 30 days. R2 deletes the files after 90 days by itself (a bucket rule); a saved bill is on the phone by then.

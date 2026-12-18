@@ -198,3 +198,11 @@ Hindi written in development: `notBackedUp.*`, `auth.filesStay`, `capture.tooLar
 - Not checkable without a phone: scanning the QR code with the camera (`expo-camera`, new), and opening `sambhal://j/CODE`.
 - Hindi written in development: most of `family.*` beyond the design's words, `deleteAccount.familyNote`, `exportData.family`.
 - Your name is changed by tapping the account card in Settings (no design for it). Hindi written in development: `settings.yourName`, `changeName`, `nameHint`, `nameError`, `nameSaved`.
+
+## 18 Dec 2026: Email forwarding (FR-CAP-6)
+
+- Emails and WhatsApp share the "Forwarded bills" list, so the design's "From your email" title isn't used.
+- Only email from the account's own address is taken, and only if it is really from there (DMARC). So forward by hand: automatic forwarding rules in Gmail keep the shop as the sender and are refused.
+- Photos smaller than 15 KB, and design pictures inside an email, are left out. A photo placed inside the text counts when there is no PDF and it is over 50 KB, because phone mail apps attach photos that way.
+- Not checkable yet: real mail through Cloudflare. The Worker is tested with made-up emails, and bundles with Wrangler.
+- Hindi written in development: `forwarding.copy`, `copied`, `turnOn`, `email*`, `newAddress*`, `replace`, `goneEmail`. The "not delivered" reasons are in English only, because mail servers may garble Hindi.

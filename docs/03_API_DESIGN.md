@@ -374,24 +374,29 @@ Reasons: `already_in_family`, `bad_name`, `bad_role`, `duplicate_file`, `forbidd
 - Updates `entitlements` and stores the event ID to ignore duplicates.
 - A Family purchase creates the family vault if the user has none.
 
-### 10.2 `POST /webhook-inbound` (from the Cloudflare Email Worker)
+### 10.2 `POST /webhook-inbound` (from the Cloudflare Email Worker; FR-CAP-6)
 
-Signed with HMAC-SHA256 over the body using a shared secret (`X-Sambhal-Signature`, `X-Sambhal-Timestamp`; requests older than 5 minutes are rejected).
+Built 18 December 2026: `workers/email-inbound` and `supabase/functions/webhook-inbound`. Off (404) until `INBOUND_DOMAIN`, `INBOUND_SECRET` and `INBOUND_FILES_URL` are set; the app hides email forwarding until then.
+
+The Worker first checks that the sender is real: the first `Authentication-Results` header must be Cloudflare's, with DMARC passed (or, for a domain without DMARC, SPF passed for the From domain). It keeps PDFs and photos (at most 5, logos left out) in R2, then calls the webhook, signed with HMAC-SHA256 over `<timestamp>.<body>` (`X-Sambhal-Signature` in hex, `X-Sambhal-Timestamp` in seconds; older than 5 minutes is refused).
 
 ```json
 {
-  "to": "amit.k7x2@sambhal.yourdomain.com",
+  "to": "amitk.7x2q9b@bills.example.com",
   "from": "amit@gmail.com",
   "message_id": "<CA+...@mail.gmail.com>",
-  "subject": "Fwd: Your Croma order is delivered",
+  "title": "Your Croma order is delivered",
+  "body": "...",
   "received_at": "2026-12-05T09:10:00Z",
-  "raw_key": "inbound/1f2e.../9a8b....eml",
-  "text": "...",
-  "attachments": [ { "file_key": "inbound/1f2e.../9a8b.../invoice.pdf", "mime_type": "application/pdf", "bytes": 140233 } ]
+  "files": [ { "file_key": "inbound/<uuid>/0.pdf", "file_name": "invoice.pdf", "mime_type": "application/pdf" } ]
 }
 ```
 
-Server steps: look up the address; reject if disabled, the sender isn't one of the user's verified addresses, consent is missing, or the monthly quota is used; add it to `forwarded_bills` (as WhatsApp does, 10.3) with its files; send a push "New bill from Croma. Review?".
+Answer: `{ "outcome": "saved" }`, or `repeat`, `refused`, `consent_off`, `quota`, `empty` (02_DB_DESIGN.md 12.6). Unless it is `saved`, the Worker deletes the files; except for `repeat`, it also refuses the email with the reason, so the user gets a "not delivered" mail. If the webhook fails, the Worker fails too and the sender's mail server tries again. A push "New bill from Croma. Review?" waits for server push.
+
+`GET <worker>/files/<file_key>`, signed the same way over `GET <path>`, gives a kept file to `forwarded-file`.
+
+The app makes or replaces the address with the database function `forwarding_address(fresh)`; `GET /whatsapp-link` also returns `"email": { "available": true, "address": "..." }`.
 
 ### 10.3 `GET` and `POST /webhook-whatsapp` (from Meta's WhatsApp Cloud API; FR-CAP-10)
 

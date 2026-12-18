@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account. Phase 3 started 18 Dec: family vaults built |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account. Phase 3 started 18 Dec: family vaults and email forwarding built |
 
 ## Pending items to watch
 
@@ -344,7 +344,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 ### Phase 3: Closed beta
 
 **Build and develop (P1 beta scope)**
-- [ ] Email forwarding: Cloudflare Email Worker (`postal-mime`), `webhook-inbound`, Email drafts screen (FR-CAP-6). Needs the domain's DNS on Cloudflare.
+- [x] Email forwarding (FR-CAP-6), code and tests, 18 Dec 2026: the Email Worker (`workers/email-inbound`), `webhook-inbound`, the address in Settings - Bill forwarding and on the Add sheet, emailed bills in Forwarded bills. Hidden in the app until it is set up.
+- [ ] Email forwarding, once the domain's DNS is on Cloudflare: the six steps in `workers/email-inbound/README.md`, then forward real bills from Gmail and Outlook.
 - [x] WhatsApp forwarding (FR-CAP-10), code and tests, 15 Dec 2026: `webhook-whatsapp`, `whatsapp-link`, `forwarded-file`, the tables in 02_DB_DESIGN.md 12.4, WhatsApp on the Add sheet, Connect WhatsApp, Forwarded bills, Settings - Bill forwarding, the "to review" card on Home. Hidden in the app until the number exists.
 - [ ] WhatsApp forwarding, once the Meta account and number exist: set the five secrets (`supabase/functions/.env.example`), point Meta's webhook at `webhook-whatsapp` (field `messages`), then try it from a real phone (photo, PDF, order message, a sender with a WhatsApp username).
 - [ ] WhatsApp forwarding, once R2 exists: store the file on arrival, so bills not reviewed within 7 days keep their file. Once server push exists: "New bill from WhatsApp. Review?".
@@ -361,7 +362,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 **Test**
 - [ ] Maestro: family invite flow added.
 - [x] pgTAP: family roles and vault moves (`supabase/tests/family.test.sql`), and an end-to-end test on two phones (`e2e/tests/family.spec.ts`), 18 Dec.
-- [ ] Function tests: inbound email (signature check, attachments), WhatsApp (signature, link code, unknown number, media download, quota), AI extract (quota, consent off).
+- [ ] Function tests: inbound email (done 18 Dec), WhatsApp (signature, link code, unknown number, media download, quota), AI extract (quota, consent off).
 - [ ] Restore the nightly backup into a scratch project once.
 - [ ] Native-speaker review of all Hindi strings starts.
 
@@ -413,7 +414,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** Phase 3 (closed beta) is under way. Done: WhatsApp forwarding (waits for the Meta account) and family vaults (18 Dec). Can start without accounts: email forwarding (the webhook and Email drafts screen, reusing `forwarded_bills`), AI extraction behind its flag, softer duplicate detection (FR-CAP-9: same store, date and amount), and the Next.js home page. The rest needs the accounts under "Pending items". The phase-end review agents run when Phase 3 is finished.
+1. **Resume here:** Phase 3 (closed beta) is under way. Done: WhatsApp forwarding (waits for the Meta account), email forwarding (waits for the domain on Cloudflare) and family vaults. Can start without accounts: AI extraction behind its flag, softer duplicate detection (FR-CAP-9: same store, date and amount), and the Next.js home page. The rest needs the accounts under "Pending items". The phase-end review agents run when Phase 3 is finished.
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).
