@@ -1,0 +1,37 @@
+# A new account, up to Home (used by the other flows)
+appId: in.sambhal.app
+---
+- runScript: scripts/new-email.js
+- runFlow:
+    when:
+      visible: 'Get started.*'
+    commands:
+      - tapOn: 'Get started.*'
+- extendedWaitUntil:
+    visible: '.*(Get started|Create your account).*'
+    timeout: 30000
+- runFlow:
+    when:
+      notVisible: 'Create your account'
+    commands:
+      - tapOn: 'Get started'
+- tapOn: 'Email'
+- inputText: ${output.email}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: 'code-input'
+    timeout: 20000
+- runScript: scripts/latest-code.js
+- tapOn:
+    id: 'code-input'
+- inputText: ${output.code}
+- extendedWaitUntil:
+    visible: 'Skip'
+    timeout: 20000
+- tapOn: 'Skip'
+- tapOn: 'Skip'
+- tapOn: 'Not now'
+- extendedWaitUntil:
+    visible: 'Home'
+    timeout: 20000

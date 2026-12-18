@@ -164,9 +164,9 @@ sambhal/
 | `mobile-preview.yml` | Merge to `main` | EAS Build (internal), EAS Update to `staging` channel |
 | `mobile-release.yml` | Tag `v*` | EAS Build (production), EAS Submit to Play closed test / TestFlight |
 | `web-deploy.yml` | Merge to `main` (staging), tag (production) | Build, deploy to Cloudflare Workers with Wrangler |
-| `db-migrate.yml` | Tag | `supabase db push` to staging, then production after manual approval |
-| `backup.yml` | Nightly 02:00 IST | `pg_dump`, encrypt with `age`, upload to backup bucket |
-| `health.yml` | Hourly | Uptime check of `/me` health and the website |
+| `db-migrate.yml` | Tag | `supabase db push` and the functions to staging, then production after manual approval |
+| `backup.yml` | Nightly 02:00 IST | `pg_dump`, encrypt with `age`, upload to the backup bucket (kept 5 days); on Sundays also a trial restore |
+| `health.yml` | Hourly | The website and backend answer, the purge ran, reminders went out, database size |
 
 Hotfixes to JavaScript ship through EAS Update; native changes need a store release.
 

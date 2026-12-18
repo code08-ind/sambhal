@@ -773,7 +773,7 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 
 - An account that can't be erased doesn't stop the others and is tried again the next night. `purge_runs` keeps the counts of each run (no personal data): no row for a day, or `failed` above 0, needs looking at (`health.yml`).
 - `files_to_delete` collects the keys of stored files whose document is gone. Nothing stores files yet; with R2, add the job that deletes them.
-- Not covered: the waitlist (delete it by hand once everyone has been written to), and backups, which must expire within 35 days (`backup.yml`).
+- Not covered: the waitlist (delete it by hand once everyone has been written to), and backups: `backup.yml` keeps them 5 days at most (an R2 rule), because an account erased on day 30 must be gone from them by day 35.
 
 ### 12.9 AI bill reading (FR-CAP-7, built 19 December 2026)
 

@@ -355,7 +355,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Family vault, on a real phone: scan an invite's QR code.
 - [x] Your name (18 Dec): tap the account card in Settings. It starts as the first part of the email, and family members see it. Not in a design yet.
 - [x] Nightly purge (18 Dec): erases accounts 29 days after deletion, blanks things deleted over 30 days ago, clears old forwarded bills and messages (02_DB_DESIGN.md 12.8).
-- [ ] Purge, with the hosted accounts: check `pg_cron` runs it, watch `purge_runs` in `health.yml`, keep backups for 35 days at most. Once R2 exists: delete the files in `files_to_delete`.
+- [ ] Purge, with the hosted accounts: check `pg_cron` runs it, watch `purge_runs` in `health.yml`, and check the backup bucket deletes after 5 days. Once R2 exists: delete the files in `files_to_delete`.
 - [x] Server reminders (FR-REM-4), code and tests, 19 Dec: pushes to phones that haven't heard of a deadline, "new bill to review", delivery receipts. Off until the accounts exist.
 - [ ] Server reminders, once the Expo and Supabase accounts exist: `EAS_PROJECT_ID`, the FCM key in EAS, `CRON_SECRET`, and the two vault secrets (end of `20261219120000_push_reminders.sql`); then check on a real phone.
 - [x] AI bill reading (FR-CAP-7), code and tests, 19 Dec: offered on Check details, with its own consent and monthly quota. Off until the server has a key.
@@ -366,16 +366,17 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Fix what testers report.
 
 **Test**
-- [ ] Maestro: family invite flow added.
+- [x] Maestro: family invite flow written (`apps/mobile/.maestro`), 19 Dec. Not run yet: it needs a phone or an emulator.
 - [x] pgTAP: family roles and vault moves (`supabase/tests/family.test.sql`), and an end-to-end test on two phones (`e2e/tests/family.spec.ts`), 18 Dec.
 - [ ] Function tests: inbound email (done 18 Dec), WhatsApp (signature, link code, unknown number, media download, quota), AI extract (quota, consent off).
-- [ ] Restore the nightly backup into a scratch project once.
+- [x] Restoring a backup: `scripts/restore.sh`, tried on 19 Dec with local data (every row and counter matched). `backup.yml` repeats it every Sunday.
+- [ ] Restore the first real backup into a scratch project once, by hand.
 - [ ] Native-speaker review of all Hindi strings starts.
 
 **Deploy**
 - [ ] Production Supabase project, Worker and R2 bucket live; `production` update channel.
-- [ ] `mobile-release.yml`: tag `v0.x` builds production and submits to the Play closed test.
-- [ ] `web-deploy.yml` (staging on merge, production on tag), `backup.yml` (nightly 02:00 IST), `health.yml` (hourly).
+- [x] Workflows written and linted, 19 Dec, each off until its accounts exist (the settings are at the top of each file): `mobile-release.yml`, `web-deploy.yml`, `db-migrate.yml`, `backup.yml`, `health.yml`.
+- [ ] Turn the workflows on and run each once.
 - [ ] Recruit at least 12 testers and keep them opted in for 14 days in a row (needed for a new personal Play account).
 
 **Exit (from 01_PRD.md section 11):** 12+ testers for 14 days; crash-free sessions above 99%; testers add 5+ items on average; all P0 flows pass end-to-end on a 3 GB RAM phone in English and Hindi, Standard and Simple Mode; privacy policy, terms and deletion pages live; nightly backup running and restore tested.

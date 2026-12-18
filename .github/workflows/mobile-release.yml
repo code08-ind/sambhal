@@ -1,0 +1,49 @@
+name: Mobile release
+
+# A tag like v0.2.0 on main: a production Android build on EAS, sent to the Play closed test.
+# Off until the Expo and Play accounts exist: repository variable EAS_PROJECT_ID, secret EXPO_TOKEN,
+# and the Play service account key in EAS (`eas credentials`). iOS comes in phase 4.
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+
+jobs:
+  android:
+    if: ${{ vars.EAS_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The tag is the app's version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "The tag is $GITHUB_REF_NAME but apps/mobile/package.json says $version"
+            exit 1
+          fi
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build, then submit to the Play closed test
+        run: eas build --profile production --platform android --non-interactive --no-wait --auto-submit

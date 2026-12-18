@@ -1,0 +1,76 @@
+name: Nightly backup
+
+# 02:00 in India: every account and everything saved, encrypted before it leaves this machine, to the
+# R2 bucket for backups. Only the age private key can open it: keep that key offline, not here.
+# On Sundays (and by hand) it is also restored into an empty stack, to know that it works.
+#
+# The bucket must delete objects after 5 days (an R2 lifecycle rule). An account is erased 29 to 30
+# days after it was deleted, and the privacy policy says it is gone from backups within 35.
+#
+# Off until the accounts exist. In the "production" environment: secrets BACKUP_DB_URL (the session
+# pooler's address), R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (a token for the backup bucket only);
+# variables BACKUP_AGE_KEY (age1..., public) and BACKUP_BUCKET; and the repository variable
+# CLOUDFLARE_ACCOUNT_ID. The repository variable BACKUPS=on turns this on.
+
+on:
+  schedule:
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: ${{ vars.BACKUPS == 'on' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dump
+        env:
+          DB_URL: ${{ secrets.BACKUP_DB_URL }}
+        run: |
+          umask 077
+          docker run --rm -e DB_URL postgres:17-alpine sh -c 'pg_dump "$DB_URL" --format=custom --data-only --schema=public --schema=auth' > backup.dump
+          test "$(stat -c %s backup.dump)" -gt 10000
+      - name: Encrypt and store
+        env:
+          AGE_KEY: ${{ vars.BACKUP_AGE_KEY }}
+          BUCKET: ${{ vars.BACKUP_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          ENDPOINT: https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+        run: |
+          sudo apt-get install -y -q age
+          age --recipient "$AGE_KEY" --output backup.dump.age backup.dump
+          aws s3 cp backup.dump.age "s3://$BUCKET/sambhal-$(date -u +%Y-%m-%d).dump.age" --endpoint-url "$ENDPOINT"
+
+      - name: Is it time to try a restore?
+        id: drill
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$(date -u +%u)" = 7 ]; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.drill.outputs.go == 'yes'
+        uses: pnpm/action-setup@v6
+      - if: steps.drill.outputs.go == 'yes'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Restore into an empty stack
+        if: steps.drill.outputs.go == 'yes'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm db:start
+          bash scripts/restore.sh backup.dump "postgresql://postgres:postgres@127.0.0.1:56322/postgres"
+      - name: Leave nothing behind
+        if: always()
+        run: rm -f backup.dump backup.dump.age
