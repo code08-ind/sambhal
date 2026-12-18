@@ -413,7 +413,12 @@
     "chooseMode": "Mode",
     "chooseTheme": "Theme",
     "modeStandardHint": "All features, smaller text",
-    "modeSimpleHint": "Big text, four big buttons, fewer choices"
+    "modeSimpleHint": "Big text, four big buttons, fewer choices",
+    "yourName": "Your name",
+    "changeName": "Change your name",
+    "nameHint": "Your family sees this name.",
+    "nameError": "Write your name.",
+    "nameSaved": "Name saved."
   },
   "coverage": {
     "a11y": "{{kind}}: {{days}} days left, until {{date}}, {{percent}} percent remaining.",

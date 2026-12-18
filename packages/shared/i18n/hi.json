@@ -413,7 +413,12 @@
     "chooseMode": "मोड",
     "chooseTheme": "थीम",
     "modeStandardHint": "सभी सुविधाएँ, छोटे अक्षर",
-    "modeSimpleHint": "बड़े अक्षर, चार बड़े बटन, कम विकल्प"
+    "modeSimpleHint": "बड़े अक्षर, चार बड़े बटन, कम विकल्प",
+    "yourName": "आपका नाम",
+    "changeName": "अपना नाम बदलें",
+    "nameHint": "आपके परिवार को यही नाम दिखेगा।",
+    "nameError": "अपना नाम लिखें।",
+    "nameSaved": "नाम सेव हो गया।"
   },
   "coverage": {
     "a11y": "{{kind}}: {{days}} दिन बाकी, {{date}} तक, {{percent}} प्रतिशत बाकी।",

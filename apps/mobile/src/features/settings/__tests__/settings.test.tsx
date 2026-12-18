@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { localToday } from '@sambhal/shared';
 import { useSession } from '@/auth/session';
-import { vaults } from '@/db/schema';
+import { outbox, profiles, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { compareVersions, notifyAt, updateState } from '@/features/update/update';
 import i18n from '@/lib/i18n';
@@ -21,6 +21,7 @@ jest.mock('@/db/client', () => ({
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, push: jest.fn(), replace: jest.fn() },
 }));
+jest.mock('@/sync/runner', () => ({ syncNow: jest.fn(async () => undefined) }));
 jest.mock('../SignOutSection', () => ({ SignOutSection: () => null }));
 
 const USER = '11111111-1111-4111-8111-111111111111';
@@ -83,6 +84,38 @@ describe('Settings', () => {
     expect(screen.getByRole('button', { name: 'App lock, Off' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Send feedback' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Delete account' })).toBeOnTheScreen();
+  });
+});
+
+describe('Your name', () => {
+  it('is changed from the account card, and syncs', async () => {
+    mockDb
+      .insert(profiles)
+      .values({
+        id: USER,
+        display_name: 'amit.k',
+        created_at: 'x',
+        updated_at: 'x',
+        server_seq: 1,
+      })
+      .run();
+    useSession.setState({
+      session: { user: { id: USER, email: 'amit.k@gmail.com' } } as never,
+      ready: true,
+    });
+    await render(<SettingsScreen />);
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Your account: amit.k, amit.k@gmail.com' }),
+    );
+    await fireEvent.changeText(screen.getByLabelText('Your name'), '  ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Write your name.')).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText('Your name'), ' Amit  Garg ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(
+      screen.getByRole('button', { name: 'Your account: Amit Garg, amit.k@gmail.com' }),
+    ).toBeOnTheScreen();
+    expect(mockDb.select().from(outbox).all()).toMatchObject([{ table_name: 'profiles' }]);
   });
 });
 

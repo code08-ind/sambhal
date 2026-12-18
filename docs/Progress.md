@@ -352,7 +352,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Family vault, once the domain is confirmed: web invite links (`EXPO_PUBLIC_SITE_URL` and the app links in `app.config.ts`).
 - [ ] Family vault, once R2 exists: bill files reach the other members, and moving an item copies its uploaded files.
 - [ ] Family vault, on a real phone: scan an invite's QR code.
-- [ ] Let people set their own name: it starts as the first part of their email, and family members now see it. No design has a place for it yet.
+- [x] Your name (18 Dec): tap the account card in Settings. It starts as the first part of the email, and family members see it. Not in a design yet.
 - [ ] Server push reminders as backup and for family members (FR-REM-4), using `pg_cron`.
 - [ ] AI extraction behind a feature flag, with its own consent (FR-CAP-7); duplicate detection (FR-CAP-9).
 - [ ] Next.js home page on Cloudflare Workers: download buttons, waitlist, privacy policy, terms, support, account deletion page (FR-WEB-1).

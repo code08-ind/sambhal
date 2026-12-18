@@ -197,3 +197,4 @@ Hindi written in development: `notBackedUp.*`, `auth.filesStay`, `capture.tooLar
 - Reminders for other members are made by their own phones after a sync; FR-REM-4 (server push) is the backup.
 - Not checkable without a phone: scanning the QR code with the camera (`expo-camera`, new), and opening `sambhal://j/CODE`.
 - Hindi written in development: most of `family.*` beyond the design's words, `deleteAccount.familyNote`, `exportData.family`.
+- Your name is changed by tapping the account card in Settings (no design for it). Hindi written in development: `settings.yourName`, `changeName`, `nameHint`, `nameError`, `nameSaved`.

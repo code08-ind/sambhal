@@ -29,6 +29,7 @@ import {
   Lock,
   MessageCircle,
   MessageSquare,
+  Pencil,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -39,6 +40,7 @@ import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { NotBackedUpCard } from './NotBackedUpCard';
 import { RowGroup, SettingsRow } from './SettingsRow';
 import { SignOutSection } from './SignOutSection';
+import { YourNameSheet } from './YourNameSheet';
 
 type Sheet = 'language' | 'mode' | 'theme' | null;
 
@@ -99,6 +101,7 @@ export function SettingsScreen() {
   }, [signedIn]);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [deleting, setDeleting] = useState(false);
+  const [naming, setNaming] = useState(false);
   const name = useMemo(
     () =>
       userId
@@ -148,24 +151,31 @@ export function SettingsScreen() {
         {signedIn ? <NotBackedUpCard /> : null}
 
         {signedIn ? (
-          <Card
-            className="flex-row items-center gap-4"
+          <Pressable
+            accessibilityRole="button"
             accessibilityLabel={`${t('settings.profile')}: ${shown}, ${email}`}
+            accessibilityHint={t('settings.changeName')}
+            // The profile arrives with the first sync
+            disabled={!name}
+            onPress={() => setNaming(true)}
           >
-            <View className="h-16 w-16 items-center justify-center rounded-pill bg-brand-50">
-              <Text variant="headline" tone="brand-700">
-                {initials || '•'}
-              </Text>
-            </View>
-            <View className="flex-1">
-              <Text variant="headline" numberOfLines={1}>
-                {shown}
-              </Text>
-              <Text variant="body" tone="ink-600" numberOfLines={1}>
-                {email}
-              </Text>
-            </View>
-          </Card>
+            <Card className="flex-row items-center gap-4">
+              <View className="h-16 w-16 items-center justify-center rounded-pill bg-brand-50">
+                <Text variant="headline" tone="brand-700">
+                  {initials || '•'}
+                </Text>
+              </View>
+              <View className="flex-1">
+                <Text variant="headline" numberOfLines={1}>
+                  {shown}
+                </Text>
+                <Text variant="body" tone="ink-600" numberOfLines={1}>
+                  {email}
+                </Text>
+              </View>
+              {name ? <Pencil size={20} color={palette.ink600} /> : null}
+            </Card>
+          </Pressable>
         ) : null}
 
         <RowGroup>
@@ -330,6 +340,9 @@ export function SettingsScreen() {
           </Text>
         </View>
       </BottomSheet>
+      {naming && userId && name ? (
+        <YourNameSheet userId={userId} start={name} onClose={() => setNaming(false)} />
+      ) : null}
       {deleting ? <DeleteAccountDialog onClose={() => setDeleting(false)} /> : null}
     </SafeAreaView>
   );
