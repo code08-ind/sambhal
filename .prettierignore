@@ -18,3 +18,5 @@ packages/tokens/src/tokens.ts
 packages/tokens/web.css
 supabase/config.jsonc
 apps/mobile/drizzle/
+apps/web/out
+.wrangler

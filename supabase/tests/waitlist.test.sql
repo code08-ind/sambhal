@@ -1,0 +1,15 @@
+begin;
+select plan(7);
+set local role anon;
+select lives_ok($$select public.join_waitlist(' New.Person@Example.com ', 'hi')$$, 'anyone can join');
+select lives_ok($$select public.join_waitlist('new.person@example.com')$$, 'joining twice looks the same');
+select throws_ok($$select public.join_waitlist('nonsense')$$, 'P0001', 'bad_email', 'an email is needed');
+select throws_ok($$select * from public.waitlist$$, '42501', null, 'nobody can read the list');
+reset role;
+select is((select language from public.waitlist where email = 'new.person@example.com'), 'hi', 'the first answer is kept');
+insert into public.waitlist (email) select 'w' || i || '@example.com' from generate_series(1, 500) i;
+set local role anon;
+select throws_ok($$select public.join_waitlist('late@example.com')$$, 'P0001', 'busy', 'a flood is stopped');
+select throws_ok($$insert into public.waitlist (email) values ('x@example.com')$$, '42501', null, 'the table itself is closed');
+select * from finish();
+rollback;

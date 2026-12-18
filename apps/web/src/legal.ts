@@ -1,0 +1,405 @@
+// Privacy policy, terms and support. DRAFT: needs a lawyer's review before the site is published
+// (docs/Progress.md, pending items). It describes what the app does today; change both together.
+import type { Lang } from './site';
+
+export interface Doc {
+  title: string;
+  description: string;
+  version?: string;
+  updated?: string;
+  short?: string[];
+  sections: { title: string; text?: string[]; list?: string[] }[];
+}
+type LegalPage = 'privacy' | 'terms' | 'support';
+
+const UPDATED = '2026-12-18';
+
+const en: Record<LegalPage, Doc> = {
+  privacy: {
+    title: 'Privacy policy',
+    description: 'What Sambhal keeps, why, for how long, and how to see, correct or erase it.',
+    version: '1.0',
+    updated: UPDATED,
+    short: [
+      'No ads. We never sell your data.',
+      'AI reads your bills only if you turn it on.',
+      'Delete your account any time. It’s erased within 30 days.',
+    ],
+    sections: [
+      {
+        title: 'What we keep',
+        list: [
+          'Your account: email address, the name you choose, language and display settings.',
+          'What you add: bills and warranty cards, item details, prices, dates, renewals, claims and notes.',
+          'Your family vault, if you join one: who is in it and what is shared there.',
+          'Bills you forward by email or WhatsApp. For WhatsApp, also the number you link.',
+          'Feedback you send, with your app version and phone model.',
+          'On this website: your email, if you join the waitlist.',
+        ],
+      },
+      {
+        title: 'Why we keep it',
+        text: [
+          'To show your things on your phones, remind you, help you claim, and answer you. We don’t use it for advertising or to build a profile of you.',
+        ],
+      },
+      {
+        title: 'Your choices',
+        text: [
+          'These are off until you turn them on in the app, and you can turn them off again: Settings, Privacy and consents.',
+        ],
+        list: [
+          'AI reading: an AI service reads a bill to find the shop, date and warranty.',
+          'Bill forwarding: we take in bills you forward by email or WhatsApp. We never see your inbox or your other chats.',
+          'Analytics: how the app is used and what goes wrong, without what’s in your bills.',
+        ],
+      },
+      {
+        title: 'Who can see it',
+        text: [
+          'You, and the people in your family vault for what is shared there. They also see your name and email. Your own things stay private.',
+          'Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email and this website), and Meta, if you forward bills on WhatsApp.',
+          'Authorities, when the law requires it.',
+        ],
+      },
+      {
+        title: 'How long we keep it',
+        list: [
+          'Your account and things: until you delete them.',
+          'After you delete your account: erased within 30 days, and from backups within 35 days.',
+          'Files you forward by email: up to 90 days.',
+          'The waitlist: until we have written to you, or you ask us to remove you.',
+        ],
+      },
+      {
+        title: 'Your rights',
+        text: [
+          'You can see, correct and download your data in the app, withdraw a consent, and delete your account. You can also name someone to use these rights if you die or can’t act. For any of this, or a complaint, write to us. If our answer doesn’t help, you can go to the Data Protection Board of India.',
+        ],
+      },
+      {
+        title: 'Safety and age',
+        text: [
+          'Data travels encrypted and is encrypted on our servers. If something goes wrong with your data, we will tell you and the Data Protection Board.',
+          'Accounts are for people aged 18 or over.',
+        ],
+      },
+      {
+        title: 'Changes',
+        text: [
+          'If this policy changes in a way that matters, we will tell you in the app before it applies.',
+        ],
+      },
+    ],
+  },
+  terms: {
+    title: 'Terms of use',
+    description: 'The rules for using Sambhal, in plain words.',
+    version: '1.0',
+    updated: UPDATED,
+    short: [
+      'Your bills stay yours.',
+      'Keep the originals: some shops and brands ask for them.',
+      'Reminders help, but check important dates yourself.',
+    ],
+    sections: [
+      {
+        title: 'What Sambhal is',
+        text: [
+          'An app to keep bills, warranties and renewals, and be reminded of them. We are not a shop, a brand, an insurer or a lawyer. We don’t decide claims, and the app’s messages are not legal advice.',
+        ],
+      },
+      {
+        title: 'Your account',
+        text: [
+          'You must be 18 or over. Keep your email safe: whoever can read it can log in. Tell us if you think someone else has used your account.',
+        ],
+      },
+      {
+        title: 'What you add',
+        text: [
+          'It stays yours. You let us store and show it only to run Sambhal for you and the family you share it with. Add only what you have the right to keep, and nothing unlawful.',
+        ],
+      },
+      {
+        title: 'Family vaults',
+        text: [
+          'What you put in a family vault can be seen by everyone in it, and changed by most of them. It stays there if you leave. The owner and admins decide who is in it.',
+        ],
+      },
+      {
+        title: 'What to check yourself',
+        text: [
+          'Reading a bill can get things wrong, and a phone can miss a reminder. Check dates and amounts, and don’t rely on Sambhal alone for something like insurance. Keep your original bills.',
+        ],
+      },
+      {
+        title: 'Plans and price',
+        text: [
+          'Everything is free during the beta. When paid plans start, you choose whether to buy one; the price, renewal and how to cancel are shown first, and Google Play or the App Store takes the payment.',
+        ],
+      },
+      {
+        title: 'The beta',
+        text: [
+          'Sambhal is still being tested. Things may change or break. Export your data now and then.',
+        ],
+      },
+      {
+        title: 'Ending it',
+        text: [
+          'You can delete your account any time. We may close an account that breaks these terms or the law, and will tell you first when we can, so you can take your data.',
+        ],
+      },
+      {
+        title: 'Our responsibility',
+        text: [
+          'We work to keep Sambhal safe and running, but can’t promise it never fails. As far as the law allows, we don’t pay for indirect losses, such as a claim refused because a date was missed. Nothing here limits rights the law gives you as a consumer.',
+        ],
+      },
+      {
+        title: 'Law and changes',
+        text: [
+          'Indian law applies. If these terms change in a way that matters, we will tell you in the app first.',
+        ],
+      },
+    ],
+  },
+  support: {
+    title: 'Support',
+    description: 'Answers to common questions about Sambhal, and how to reach us.',
+    sections: [
+      {
+        title: 'How do I add a bill?',
+        text: [
+          'Tap + in the app, then scan the bill, pick a photo or PDF, or type it in. Check what was read, then Save.',
+        ],
+      },
+      {
+        title: 'I have a new phone. Are my things safe?',
+        text: [
+          'Log in with the same email and your items, warranties and renewals come back. During the beta, photos and PDFs of bills stay on the phone that added them, so keep the old phone or share the files first.',
+        ],
+      },
+      {
+        title: 'I didn’t get a reminder',
+        text: [
+          'Check that notifications for Sambhal are allowed in your phone’s settings, and that the reminder isn’t in your quiet hours (Settings, Reminders and quiet hours). On some phones, also let Sambhal run in the background.',
+        ],
+      },
+      {
+        title: 'The login code doesn’t arrive',
+        text: [
+          'Wait a minute, then look in spam. Check the email for typing mistakes before asking for another code.',
+        ],
+      },
+      {
+        title: 'How do I share with my family?',
+        text: [
+          'Open Family in the app, create a vault and send an invite. Each invite is for one person and lasts 7 days.',
+        ],
+      },
+      {
+        title: 'How do I get my data out?',
+        text: ['Settings, Export my data. You get a PDF to read or a CSV for a spreadsheet.'],
+      },
+      {
+        title: 'Something else?',
+        text: ['Write to us at the address below, or in the app: Settings, Send feedback.'],
+      },
+    ],
+  },
+};
+
+const hi: Record<LegalPage, Doc> = {
+  privacy: {
+    title: 'प्राइवेसी पॉलिसी',
+    description: 'संभाल क्या रखता है, क्यों, कितने समय तक, और इसे कैसे देखें, सुधारें या मिटाएँ।',
+    version: '1.0',
+    updated: UPDATED,
+    short: [
+      'कोई विज्ञापन नहीं। हम आपका डेटा कभी नहीं बेचते।',
+      'AI आपके बिल तभी पढ़ता है जब आप इसे चालू करते हैं।',
+      'कभी भी अपना अकाउंट हटाएँ। यह 30 दिनों में मिटा दिया जाता है।',
+    ],
+    sections: [
+      {
+        title: 'हम क्या रखते हैं',
+        list: [
+          'आपका अकाउंट: ईमेल पता, आपका चुना हुआ नाम, भाषा और डिस्प्ले सेटिंग्स।',
+          'जो आप जोड़ते हैं: बिल और वारंटी कार्ड, चीज़ों की जानकारी, कीमतें, तारीखें, रिन्यूअल, क्लेम और नोट।',
+          'आपका परिवार वॉल्ट, अगर आप किसी में हैं: उसमें कौन है और क्या साझा है।',
+          'ईमेल या WhatsApp से फ़ॉरवर्ड किए गए बिल। WhatsApp के लिए, आपका जोड़ा हुआ नंबर भी।',
+          'आपकी भेजी हुई प्रतिक्रिया, ऐप के वर्ज़न और फ़ोन के मॉडल के साथ।',
+          'इस वेबसाइट पर: आपका ईमेल, अगर आप वेटलिस्ट में जुड़ते हैं।',
+        ],
+      },
+      {
+        title: 'हम इसे क्यों रखते हैं',
+        text: [
+          'आपके फ़ोन पर आपकी चीज़ें दिखाने, याद दिलाने, क्लेम में मदद करने और आपको जवाब देने के लिए। हम इसे विज्ञापन के लिए या आपकी प्रोफ़ाइल बनाने के लिए इस्तेमाल नहीं करते।',
+        ],
+      },
+      {
+        title: 'आपके विकल्प',
+        text: [
+          'ये तब तक बंद रहते हैं जब तक आप इन्हें ऐप में चालू न करें, और आप इन्हें फिर बंद कर सकते हैं: सेटिंग्स, गोपनीयता और सहमति।',
+        ],
+        list: [
+          'AI रीडिंग: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है।',
+          'बिल फ़ॉरवर्डिंग: हम वे बिल लेते हैं जो आप ईमेल या WhatsApp से भेजते हैं। हम आपका इनबॉक्स या दूसरी चैट कभी नहीं देखते।',
+          'एनालिटिक्स: ऐप कैसे इस्तेमाल होता है और क्या खराब होता है, आपके बिलों की जानकारी के बिना।',
+        ],
+      },
+      {
+        title: 'इसे कौन देख सकता है',
+        text: [
+          'आप, और परिवार वॉल्ट में साझा की गई चीज़ों के लिए उसके सदस्य। वे आपका नाम और ईमेल भी देखते हैं। आपकी अपनी चीज़ें प्राइवेट रहती हैं।',
+          'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), और Meta, अगर आप WhatsApp पर बिल भेजते हैं।',
+          'सरकारी अधिकारी, जब कानून के अनुसार ज़रूरी हो।',
+        ],
+      },
+      {
+        title: 'हम इसे कितने समय तक रखते हैं',
+        list: [
+          'आपका अकाउंट और चीज़ें: जब तक आप उन्हें न हटाएँ।',
+          'अकाउंट हटाने के बाद: 30 दिनों में मिटा दिया जाता है, और बैकअप से 35 दिनों में।',
+          'ईमेल से भेजी गई फ़ाइलें: 90 दिनों तक।',
+          'वेटलिस्ट: जब तक हम आपको लिख न दें, या आप हटाने को न कहें।',
+        ],
+      },
+      {
+        title: 'आपके अधिकार',
+        text: [
+          'आप ऐप में अपना डेटा देख, सुधार और डाउनलोड कर सकते हैं, सहमति वापस ले सकते हैं और अकाउंट हटा सकते हैं। आप किसी को नामित भी कर सकते हैं जो आपकी मृत्यु या असमर्थता में ये अधिकार इस्तेमाल करे। इसके लिए, या शिकायत के लिए, हमें लिखें। हमारे जवाब से संतुष्ट न हों, तो आप भारत के डेटा संरक्षण बोर्ड के पास जा सकते हैं।',
+        ],
+      },
+      {
+        title: 'सुरक्षा और उम्र',
+        text: [
+          'डेटा एन्क्रिप्ट होकर जाता है और हमारे सर्वर पर भी एन्क्रिप्टेड रहता है। आपके डेटा के साथ कुछ गड़बड़ हुई, तो हम आपको और डेटा संरक्षण बोर्ड को बताएँगे।',
+          'अकाउंट 18 साल या उससे ज़्यादा उम्र के लोगों के लिए हैं।',
+        ],
+      },
+      {
+        title: 'बदलाव',
+        text: ['अगर इस पॉलिसी में कोई ज़रूरी बदलाव होता है, तो लागू होने से पहले हम आपको ऐप में बताएँगे।'],
+      },
+    ],
+  },
+  terms: {
+    title: 'उपयोग की शर्तें',
+    description: 'संभाल इस्तेमाल करने के नियम, आसान शब्दों में।',
+    version: '1.0',
+    updated: UPDATED,
+    short: [
+      'आपके बिल आपके ही रहते हैं।',
+      'असली बिल संभालकर रखें: कुछ दुकानें और कंपनियाँ उन्हें माँगती हैं।',
+      'रिमाइंडर मदद करते हैं, पर ज़रूरी तारीखें खुद भी जाँचें।',
+    ],
+    sections: [
+      {
+        title: 'संभाल क्या है',
+        text: [
+          'बिल, वारंटी और रिन्यूअल रखने और उन्हें याद दिलाने का ऐप। हम दुकान, ब्रांड, बीमा कंपनी या वकील नहीं हैं। क्लेम का फ़ैसला हम नहीं करते, और ऐप के संदेश कानूनी सलाह नहीं हैं।',
+        ],
+      },
+      {
+        title: 'आपका अकाउंट',
+        text: [
+          'आपकी उम्र 18 साल या उससे ज़्यादा होनी चाहिए। अपना ईमेल सुरक्षित रखें: जो उसे पढ़ सकता है, वह लॉग इन कर सकता है। अगर लगे कि किसी और ने आपका अकाउंट इस्तेमाल किया है, तो हमें बताएँ।',
+        ],
+      },
+      {
+        title: 'जो आप जोड़ते हैं',
+        text: [
+          'वह आपका ही रहता है। आप हमें इसे सिर्फ़ इसलिए रखने और दिखाने देते हैं ताकि संभाल आपके और आपके परिवार के लिए चल सके। वही जोड़ें जिसे रखने का आपको अधिकार है, और कुछ भी गैरकानूनी नहीं।',
+        ],
+      },
+      {
+        title: 'परिवार वॉल्ट',
+        text: [
+          'परिवार वॉल्ट में रखी चीज़ें उसके सभी सदस्य देख सकते हैं और ज़्यादातर बदल भी सकते हैं। आपके जाने पर भी वे वहीं रहती हैं। कौन सदस्य होगा, यह ओनर और एडमिन तय करते हैं।',
+        ],
+      },
+      {
+        title: 'जो आपको खुद जाँचना है',
+        text: [
+          'बिल पढ़ने में गलती हो सकती है, और फ़ोन से रिमाइंडर छूट सकता है। तारीखें और रकम जाँचें, और बीमा जैसी चीज़ों के लिए सिर्फ़ संभाल पर निर्भर न रहें। असली बिल संभालकर रखें।',
+        ],
+      },
+      {
+        title: 'प्लान और कीमत',
+        text: [
+          'बीटा के दौरान सब कुछ मुफ़्त है। पेड प्लान शुरू होने पर खरीदना या न खरीदना आपकी मर्ज़ी है; कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है, और भुगतान Google Play या App Store लेता है।',
+        ],
+      },
+      {
+        title: 'बीटा',
+        text: ['संभाल की अभी जाँच चल रही है। चीज़ें बदल या बिगड़ सकती हैं। समय-समय पर अपना डेटा निर्यात करें।'],
+      },
+      {
+        title: 'इसे खत्म करना',
+        text: [
+          'आप कभी भी अपना अकाउंट हटा सकते हैं। जो अकाउंट इन शर्तों या कानून को तोड़े, उसे हम बंद कर सकते हैं, और जहाँ संभव हो पहले बताएँगे ताकि आप अपना डेटा ले सकें।',
+        ],
+      },
+      {
+        title: 'हमारी ज़िम्मेदारी',
+        text: [
+          'हम संभाल को सुरक्षित और चालू रखने की कोशिश करते हैं, पर यह वादा नहीं कर सकते कि यह कभी बंद नहीं होगा। कानून जहाँ तक अनुमति देता है, हम अप्रत्यक्ष नुकसान की भरपाई नहीं करते, जैसे तारीख छूटने से क्लेम का खारिज होना। उपभोक्ता के रूप में कानून से मिले आपके अधिकार इससे कम नहीं होते।',
+        ],
+      },
+      {
+        title: 'कानून और बदलाव',
+        text: [
+          'भारतीय कानून लागू होता है। अगर इन शर्तों में कोई ज़रूरी बदलाव होता है, तो हम पहले आपको ऐप में बताएँगे।',
+        ],
+      },
+    ],
+  },
+  support: {
+    title: 'सहायता',
+    description: 'संभाल के बारे में आम सवालों के जवाब, और हमसे संपर्क कैसे करें।',
+    sections: [
+      {
+        title: 'मैं बिल कैसे जोड़ूँ?',
+        text: [
+          'ऐप में + पर टैप करें, फिर बिल स्कैन करें, फ़ोटो या PDF चुनें, या खुद लिखें। जो पढ़ा गया उसे जाँचें, फिर सेव करें।',
+        ],
+      },
+      {
+        title: 'मेरा फ़ोन नया है। क्या मेरी चीज़ें सुरक्षित हैं?',
+        text: [
+          'उसी ईमेल से लॉग इन करें और आपकी चीज़ें, वारंटी और रिन्यूअल वापस आ जाएँगे। बीटा के दौरान बिल की फ़ोटो और PDF उसी फ़ोन पर रहती हैं जिससे जोड़ी गईं, इसलिए पुराना फ़ोन रखें या पहले फ़ाइलें शेयर कर लें।',
+        ],
+      },
+      {
+        title: 'मुझे रिमाइंडर नहीं मिला',
+        text: [
+          'देखें कि फ़ोन की सेटिंग्स में संभाल के नोटिफ़िकेशन चालू हैं, और रिमाइंडर शांत समय में नहीं है (सेटिंग्स, रिमाइंडर और शांत समय)। कुछ फ़ोन पर संभाल को बैकग्राउंड में चलने देना भी ज़रूरी है।',
+        ],
+      },
+      {
+        title: 'लॉग इन कोड नहीं आता',
+        text: ['एक मिनट रुकें, फिर स्पैम में देखें। दूसरा कोड माँगने से पहले जाँचें कि ईमेल सही लिखा है।'],
+      },
+      {
+        title: 'मैं परिवार के साथ कैसे शेयर करूँ?',
+        text: [
+          'ऐप में परिवार खोलें, वॉल्ट बनाएँ और निमंत्रण भेजें। हर निमंत्रण एक व्यक्ति के लिए है और 7 दिन चलता है।',
+        ],
+      },
+      {
+        title: 'मैं अपना डेटा कैसे निकालूँ?',
+        text: ['सेटिंग्स, मेरा डेटा निर्यात करें। आपको पढ़ने के लिए PDF या स्प्रेडशीट के लिए CSV मिलती है।'],
+      },
+      {
+        title: 'कुछ और?',
+        text: ['नीचे दिए पते पर हमें लिखें, या ऐप में: सेटिंग्स, प्रतिक्रिया भेजें।'],
+      },
+    ],
+  },
+};
+
+export const legal: Record<Lang, Record<LegalPage, Doc>> = { en, hi };

@@ -1,0 +1,34 @@
+import type { Metadata } from 'next';
+import { legal } from './legal';
+import { href, type Lang, type PageName, site } from './site';
+import { text } from './text';
+
+/** Title, description, and where the same page is in the other language */
+export function pageMeta(lang: Lang, page: PageName): Metadata {
+  const t = text[lang];
+  const doc =
+    page === 'privacy' || page === 'terms' || page === 'support' ? legal[lang][page] : null;
+  const title =
+    page === ''
+      ? t.homeTitle
+      : `${doc?.title ?? (page === 'join' ? t.join.title : t.remove.title)} · ${t.name}`;
+  const description =
+    doc?.description ??
+    (page === 'join'
+      ? t.join.body
+      : page === 'delete-account'
+        ? t.remove.intro
+        : t.homeDescription);
+  return {
+    metadataBase: new URL(site.url),
+    title,
+    description,
+    alternates: {
+      canonical: href(lang, page),
+      languages: { en: href('en', page), hi: href('hi', page) },
+    },
+    openGraph: { title, description, siteName: t.name, locale: lang === 'hi' ? 'hi_IN' : 'en_IN' },
+    // An invite is for one person: not for search engines
+    ...(page === 'join' ? { robots: { index: false } } : {}),
+  };
+}

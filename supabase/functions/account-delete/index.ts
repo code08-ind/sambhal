@@ -3,7 +3,7 @@
 // leaves family vaults, every session is signed out and sign-in is blocked. cron-purge erases the
 // data after 30 days (with the hosted accounts).
 import { z } from 'zod';
-import { fail, json, newRequestId } from '../_shared/http.ts';
+import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
 import { adminClient, callerId } from '../_shared/supabase.ts';
 
 const body = z.object({ confirm: z.literal('DELETE') });
@@ -65,4 +65,4 @@ export async function handler(req: Request): Promise<Response> {
   return json({ scheduled: true, erase_by: eraseBy }, requestId);
 }
 
-if (import.meta.main) Deno.serve(handler);
+if (import.meta.main) Deno.serve(withCors(handler));

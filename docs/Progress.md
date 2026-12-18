@@ -42,7 +42,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
 | [ ] At launch: limit creating a family vault to the Family plan (`can_own_family` in the database) | Before charging users | 4. v1 launch | 02_DB_DESIGN.md 12.5 |
 | [ ] Confirm the domain, and with it the app ID `in.sambhal.app`. Designs use `sambhal.in` (`bills.sambhal.in` forwarding, `privacy@sambhal.in`); the API doc still has `sambhal.yourdomain.com` | Beta | 3. Closed beta | 01_PRD.md section 13, 03_API_DESIGN.md section 9 |
-| [ ] Legal review of the privacy policy, terms and account deletion text (the web pages hold placeholder text) | Beta | 3. Closed beta | `Designs/Web - Privacy policy`, `Designs/Web - Delete account` |
+| [ ] Legal review of the privacy policy, terms and account deletion text (a full draft in both languages is in `apps/web/src/legal.ts`; also name the grievance officer) | Beta | 3. Closed beta | `apps/web/src/legal.ts` |
 
 ## Screens designed (249 in Stitch)
 
@@ -356,7 +356,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Your name (18 Dec): tap the account card in Settings. It starts as the first part of the email, and family members see it. Not in a design yet.
 - [ ] Server push reminders as backup and for family members (FR-REM-4), using `pg_cron`.
 - [ ] AI extraction behind a feature flag, with its own consent (FR-CAP-7); duplicate detection (FR-CAP-9).
-- [ ] Next.js home page on Cloudflare Workers: download buttons, waitlist, privacy policy, terms, support, account deletion page (FR-WEB-1).
+- [x] Website (FR-WEB-1), 18 Dec 2026: home page with the waitlist, privacy policy, terms, support, delete account (works without the app, hands over a family vault first) and the page behind invite links, in English and Hindi, light and dark (`apps/web`).
+- [ ] Website, before it is published: the domain, a contact mailbox someone reads, the legal review, and `cron-purge` running (the policy promises erasing within 30 days). Then `pnpm run deploy` in `apps/web`.
 - [ ] Fix what testers report.
 
 **Test**
@@ -414,7 +415,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** Phase 3 (closed beta) is under way. Done: WhatsApp forwarding (waits for the Meta account), email forwarding (waits for the domain on Cloudflare) and family vaults. Can start without accounts: AI extraction behind its flag, softer duplicate detection (FR-CAP-9: same store, date and amount), and the Next.js home page. The rest needs the accounts under "Pending items". The phase-end review agents run when Phase 3 is finished.
+1. **Resume here:** Phase 3 (closed beta) is under way. Done: WhatsApp forwarding (waits for the Meta account), email forwarding (waits for the domain on Cloudflare) and family vaults. Can start without accounts: AI extraction behind its flag, and softer duplicate detection (FR-CAP-9: same store, date and amount). The website is built (18 Dec) and waits for the domain and the legal review. The rest needs the accounts under "Pending items". The phase-end review agents run when Phase 3 is finished.
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

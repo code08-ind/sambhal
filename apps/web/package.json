@@ -4,14 +4,17 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/headers.mjs",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "deploy": "node scripts/check-settings.mjs && pnpm build && pnpm dlx wrangler deploy"
   },
   "dependencies": {
     "@sambhal/shared": "workspace:*",
     "@sambhal/tokens": "workspace:*",
+    "@supabase/supabase-js": "2.120.0",
+    "lucide-react": "1.94.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

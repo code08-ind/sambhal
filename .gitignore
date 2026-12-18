@@ -20,6 +20,7 @@ node_modules/
 .pnpm-store/
 
 # Build and tool output
+apps/web/out/
 dist/
 build/
 .next/

@@ -28,6 +28,8 @@ jobs:
         run: pnpm format:check
       - name: Lint, type-check, unit tests
         run: pnpm turbo run lint typecheck test
+      - name: Website builds
+        run: pnpm --filter @sambhal/web build
 
   database:
     name: Database and functions (migrations, RLS and sync tests, lint)

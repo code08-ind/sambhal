@@ -74,3 +74,20 @@ export function fail(
     STATUS[code],
   );
 }
+
+/**
+ * Lets the website's pages call a function from the browser. Any origin is fine: the caller's token
+ * is the check, and no cookies are involved.
+ */
+export const withCors =
+  (handler: (req: Request) => Promise<Response>) =>
+  async (req: Request): Promise<Response> => {
+    const res = req.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await handler(req);
+    res.headers.set('Access-Control-Allow-Origin', '*');
+    res.headers.set(
+      'Access-Control-Allow-Headers',
+      'authorization, apikey, content-type, x-client-info',
+    );
+    res.headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    return res;
+  };

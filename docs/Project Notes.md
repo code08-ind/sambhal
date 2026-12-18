@@ -206,3 +206,12 @@ Hindi written in development: `notBackedUp.*`, `auth.filesStay`, `capture.tooLar
 - Photos smaller than 15 KB, and design pictures inside an email, are left out. A photo placed inside the text counts when there is no PDF and it is over 50 KB, because phone mail apps attach photos that way.
 - Not checkable yet: real mail through Cloudflare. The Worker is tested with made-up emails, and bundles with Wrangler.
 - Hindi written in development: `forwarding.copy`, `copied`, `turnOn`, `email*`, `newAddress*`, `replace`, `goneEmail`. The "not delivered" reasons are in English only, because mail servers may garble Hindi.
+
+## 18 Dec 2026: Website (FR-WEB-1)
+
+- Left out until they exist: "Log in" (the dashboard, v1) and "Compare plans". The store buttons say "Coming soon" until their links are set.
+- The design's privacy policy shows on/off switches. A policy can't switch anything, so the page lists the choices and where they are in the app.
+- Delete account has no "Export my data" button yet: it points to the app's export.
+- The policy and terms were written from what the app does today (files stay on the phone during the beta, who processes data, 30 and 35 days). They are a draft, not legal advice. Change them when the app changes.
+- All Hindi beyond the designs' words was written in development: `apps/web/src/text.ts` and `apps/web/src/legal.ts`.
+- `account-delete` now sends CORS headers, because Supabase's hosted gateway doesn't add them.

@@ -65,7 +65,7 @@ Versions: use the **latest stable release at project start** for every package a
 | Need | Choice |
 | --- | --- |
 | Framework | Next.js 16, App Router, React Server Components |
-| Hosting | Cloudflare Workers (vinext recommended by Cloudflare for new Next.js apps; OpenNext adapter as fallback) |
+| Hosting | Cloudflare Workers static assets: the public pages are a static export (18 Dec 2026), so no adapter is needed. Decide again when the dashboard is built (vinext or OpenNext, or stay static with sign-in in the browser) |
 | Styling | Tailwind CSS with the shared token preset; Radix UI primitives for menus and dialogs |
 | Auth | `@supabase/ssr` cookie sessions, host-only on the Sambhal subdomain |
 | Forms | `react-hook-form` + `zod` |

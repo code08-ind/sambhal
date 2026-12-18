@@ -754,3 +754,7 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 - `inbound_emails` only remembers which messages were handled and how it went (`reject_reason`). `subject`, `raw_key` and `draft_item_id` stay empty: the raw email is never kept.
 - `email_receive(msg)` (service role) does it all in one transaction and returns `saved`, `repeat`, `refused`, `consent_off`, `quota` or `empty`. An unknown address and a wrong sender get the same answer, so addresses can't be probed.
 - For `cron-purge`: delete `inbound_emails` and reviewed `forwarded_bills` after 30 days. R2 deletes the files after 90 days by itself (a bucket rule); a saved bill is on the phone by then.
+
+### 12.7 Website waitlist (FR-WEB-1, built 18 December 2026)
+
+`20261218140000_waitlist.sql`. `waitlist` (server only): `email` (primary key), `language`, `created_at`. The website calls `join_waitlist(email, language)` without signing in; it never says whether an address was already there, and stops at 500 new ones an hour. Delete the rows once everyone has been written to: the privacy policy promises it.

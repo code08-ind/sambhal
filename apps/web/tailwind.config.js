@@ -4,4 +4,10 @@
 module.exports = {
   content: ['./app/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
   presets: [require('@sambhal/tokens/tailwind-preset').default],
+  theme: {
+    extend: {
+      // Both scripts in one stack: Hindi pages have Latin words (PDF, WhatsApp) and the other way round
+      fontFamily: { sans: ['var(--font-inter)', 'var(--font-noto)', 'system-ui', 'sans-serif'] },
+    },
+  },
 };
