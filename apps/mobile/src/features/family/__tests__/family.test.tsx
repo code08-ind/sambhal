@@ -26,11 +26,13 @@ import { AMIT, FAMILY, ROHAN, seedFamily, SUNITA } from '@/test/familySeed';
 import { memoryDb } from '@/test/memoryDb';
 import { VAULT } from '@/test/renewalSeed';
 import { useToast } from '@/ui';
+import { EditGate } from '../EditGate';
 import { FamilyScreen } from '../FamilyScreen';
 import { JoinScreen } from '../JoinScreen';
 import { MemberScreen } from '../MemberScreen';
 import { getFamily, initials, recipientsToSave, setItemRecipients } from '../model';
 import { readInviteCode } from '../server';
+import { clearUnshared, getUnshared, setUnshared } from '../unsharedInvite';
 
 let mockDb: Db;
 jest.mock('@/db/client', () => ({
@@ -262,6 +264,24 @@ describe('Family screen', () => {
     await fireEvent.press(button('Share on WhatsApp'));
     expect(decodeURIComponent(open.mock.calls[0]![0])).toContain('code: ABCDE-FGHJK');
     expect(await screen.findByText('Invite someone else')).toBeOnTheScreen();
+    expect(getUnshared(FAMILY)).toBeNull();
+  });
+
+  it('shows an invite again that was not shared, even after a restart', async () => {
+    seedFamily(mockDb);
+    const invite = {
+      id: 'i1',
+      code: 'ABCDE-FGHJK',
+      role: 'member' as const,
+      expires_at: '2026-12-12T10:00:00Z',
+    };
+    setUnshared(FAMILY, invite);
+    mockServer.waiting = [invite];
+    await render(<FamilyScreen />);
+    await fireEvent.press(button('Invite'));
+    expect(await screen.findByText('ABCDE-FGHJK')).toBeOnTheScreen();
+    expect(mockServer.calls).toEqual([]);
+    clearUnshared();
   });
 });
 
@@ -391,6 +411,26 @@ describe('Items in the family vault', () => {
     expect(screen.getByText('You can view this, but not change it.')).toBeOnTheScreen();
     for (const name of ['More', 'Claim warranty', 'Add coverage', 'Add a bill or photo'])
       expect(screen.queryByRole('button', { name })).toBeNull();
+  });
+
+  it('a viewer who opens a form by a link is told why not', async () => {
+    seedFamily(mockDb, ROHAN);
+    signInAs(ROHAN);
+    const [theirs, own] = [fridge(), fridge(VAULT)];
+    const view = await render(
+      <EditGate kind="item" id={theirs}>
+        <ItemFormScreen itemId={theirs} />
+      </EditGate>,
+    );
+    expect(screen.getByText('You can view this, but not change it.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    await view.unmount();
+    await render(
+      <EditGate kind="item" id={own}>
+        <ItemFormScreen itemId={own} />
+      </EditGate>,
+    );
+    expect(button('Save')).toBeOnTheScreen();
   });
 
   it('a new item goes to the vault picked', async () => {

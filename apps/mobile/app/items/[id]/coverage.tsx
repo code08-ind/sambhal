@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { EditGate } from '@/features/family/EditGate';
 import { CoverageFormScreen } from '@/features/items/CoverageFormScreen';
 
 export default function Coverage() {
@@ -7,5 +8,9 @@ export default function Coverage() {
     coverageId?: string;
     kind?: string;
   }>();
-  return <CoverageFormScreen itemId={id} coverageId={coverageId} kind={kind} />;
+  return (
+    <EditGate kind="item" id={id}>
+      <CoverageFormScreen itemId={id} coverageId={coverageId} kind={kind} />
+    </EditGate>
+  );
 }

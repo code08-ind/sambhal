@@ -292,7 +292,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
   const brand = brandOf(item);
   const faultKeys = Object.keys(
     t(`claim.fault.${item.category}`, { returnObjects: true }) as Record<string, string>,
-  );
+  ).filter((k) => k !== 'otherFault'); // always offered last, for every category
   const faultLabel = (k: string) =>
     k === 'otherFault' ? t('claim.fault.other.otherFault') : t(`claim.fault.${item.category}.${k}`);
   const faultLine = (lang: Language) => {

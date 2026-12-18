@@ -68,6 +68,9 @@ test('an invite link shows its code', async ({ newApp }) => {
     'href',
     'sambhal://j/ABCDE-FGHJK',
   );
+  await page.getByRole('link', { name: 'हिंदी' }).click();
+  await expect(page).toHaveURL(`${SITE}/hi/j/ABCDE-FGHJK`);
+  await expect(page.getByText('ABCDE-FGHJK')).toBeVisible();
   await page.goto(`${SITE}/join`);
   await expect(page.getByText(/no invite code/)).toBeVisible();
 });

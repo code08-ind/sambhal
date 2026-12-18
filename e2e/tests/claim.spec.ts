@@ -23,11 +23,8 @@ test('claim flow up to the sent screen', async ({ newApp, account, allowError })
   await expect(text(page, /Technician visited/)).toBeVisible();
 });
 
-// App defect found by the Phase 3 end-of-phase run: items in the "Other" category (the default when the
-// name isn't recognised, e.g. "Study Lamp") show "Other" twice on the claim screen, and React logs
-// "two children with the same key: otherFault". claim.fault.other in packages/shared/i18n/en.json
-// already has otherFault, and apps/mobile/src/features/claims/ClaimScreen.tsx:413 adds it again.
-test.fixme('claim screen for an item in the Other category lists "Other" once', async ({
+// "Other" is offered for every category; things in the Other category once showed it twice
+test('claim screen for an item in the Other category lists "Other" once', async ({
   newApp,
   account,
 }) => {

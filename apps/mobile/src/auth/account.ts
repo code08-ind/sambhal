@@ -4,6 +4,7 @@
 import { clearLocalData } from '@/db/reset';
 import type { Db } from '@/db/types';
 import { useAi } from '@/features/capture/ai';
+import { clearUnshared } from '@/features/family/unsharedInvite';
 import { useFeedback } from '@/features/feedback/model';
 import { useForwarding } from '@/features/forwarding/model';
 import { nativeNotifications, notificationsSupported } from '@/notifications/native';
@@ -23,6 +24,7 @@ export async function wipePhone(db: Db): Promise<void> {
   useForwarding.getState().clear();
   useFeedback.getState().clear();
   useAi.setState({ status: null });
+  clearUnshared();
   clearLocalData(db);
   usePrefs.getState().resetAccount();
 }
