@@ -3,6 +3,7 @@
 // on sign-out or when someone else signs in.
 import { clearLocalData } from '@/db/reset';
 import type { Db } from '@/db/types';
+import { useAi } from '@/features/capture/ai';
 import { useFeedback } from '@/features/feedback/model';
 import { useForwarding } from '@/features/forwarding/model';
 import { nativeNotifications, notificationsSupported } from '@/notifications/native';
@@ -21,6 +22,7 @@ export async function wipePhone(db: Db): Promise<void> {
   useSnoozes.getState().clear();
   useForwarding.getState().clear();
   useFeedback.getState().clear();
+  useAi.setState({ status: null });
   clearLocalData(db);
   usePrefs.getState().resetAccount();
 }

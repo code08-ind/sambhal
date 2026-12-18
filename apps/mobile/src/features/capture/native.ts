@@ -3,6 +3,7 @@
 import { recognizeText } from '@infinitered/react-native-mlkit-text-recognition';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Directory, File, Paths } from 'expo-file-system';
+import { fetch as expoFetch } from 'expo/fetch';
 import { printToFileAsync } from 'expo-print';
 import DocumentScanner, {
   ResponseType,
@@ -90,6 +91,21 @@ export async function readImageText(uri: string): Promise<string> {
   } catch {
     return '';
   }
+}
+
+/** Sends a bill's file as the request's body (AI reading). Throws when offline. */
+export async function sendBill(
+  url: string,
+  headers: Record<string, string>,
+  file: Pick<PickedFile, 'uri' | 'mime'>,
+): Promise<{ status: number; body: unknown }> {
+  // React Native's own fetch turns bytes into text on the way; Expo's sends them as they are
+  const res = await expoFetch(url, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': file.mime },
+    body: await new File(file.uri).bytes(),
+  });
+  return { status: res.status, body: await res.json().catch(() => null) };
 }
 
 /** Fetches a forwarded bill's file. 'gone': no longer kept (404); 'offline': anything else. */
