@@ -356,8 +356,11 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Your name (18 Dec): tap the account card in Settings. It starts as the first part of the email, and family members see it. Not in a design yet.
 - [x] Nightly purge (18 Dec): erases accounts 29 days after deletion, blanks things deleted over 30 days ago, clears old forwarded bills and messages (02_DB_DESIGN.md 12.8).
 - [ ] Purge, with the hosted accounts: check `pg_cron` runs it, watch `purge_runs` in `health.yml`, keep backups for 35 days at most. Once R2 exists: delete the files in `files_to_delete`.
-- [ ] Server push reminders as backup and for family members (FR-REM-4), using `pg_cron`.
-- [ ] AI extraction behind a feature flag, with its own consent (FR-CAP-7); duplicate detection (FR-CAP-9).
+- [x] Server reminders (FR-REM-4), code and tests, 19 Dec: pushes to phones that haven't heard of a deadline, "new bill to review", delivery receipts. Off until the accounts exist.
+- [ ] Server reminders, once the Expo and Supabase accounts exist: `EAS_PROJECT_ID`, the FCM key in EAS, `CRON_SECRET`, and the two vault secrets (end of `20261219120000_push_reminders.sql`); then check on a real phone.
+- [x] AI bill reading (FR-CAP-7), code and tests, 19 Dec: offered on Check details, with its own consent and monthly quota. Off until the server has a key.
+- [ ] AI bill reading, once there is a Google AI key on a project with billing on (free projects may be used to improve Google's products): set `AI_API_KEY`, then try 20 or more real bills, Hindi ones too, and compare with what is printed.
+- [x] Duplicate detection (FR-CAP-9): the exact same file (Phase 2), and the same shop, date and amount, which can be saved anyway (19 Dec).
 - [x] Website (FR-WEB-1), 18 Dec 2026: home page with the waitlist, privacy policy, terms, support, delete account (works without the app, hands over a family vault first) and the page behind invite links, in English and Hindi, light and dark (`apps/web`).
 - [ ] Website, before it is published: the domain, a contact mailbox someone reads, and the legal review. Then `pnpm run deploy` in `apps/web`.
 - [ ] Fix what testers report.

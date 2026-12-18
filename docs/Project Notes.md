@@ -215,3 +215,11 @@ Hindi written in development: `notBackedUp.*`, `auth.filesStay`, `capture.tooLar
 - The policy and terms were written from what the app does today (files stay on the phone during the beta, who processes data, 30 and 35 days). They are a draft, not legal advice. Change them when the app changes.
 - All Hindi beyond the designs' words was written in development: `apps/web/src/text.ts` and `apps/web/src/legal.ts`.
 - `account-delete` now sends CORS headers, because Supabase's hosted gateway doesn't add them.
+
+## 19 Dec 2026: Finishing Phase 3
+
+- Duplicate warning: checked on Save, with the details as the user corrected them, and for typed items too. The comparison shows a dash beside a name that differs.
+- AI reading starts by itself only once the user has said yes; before that a card explains and asks. Serial number now shows on Check details, as in the design.
+- AI model: `gemini-3.5-flash-lite` unless `AI_MODEL` says otherwise. The provider is in one file, `supabase/functions/_shared/ai.ts`.
+- The words of a pushed reminder are a copy of the app's (functions are deployed alone); `tests/reminders_test.ts` fails if they drift apart.
+- Hindi written in development: `duplicate.similar*` follows the design; `review.ai*`, `review.months*` and `remind.newBill*` are new.

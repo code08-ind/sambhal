@@ -869,7 +869,11 @@
     "dueInDays_one": "{{count}} दिन में देय है",
     "dueInDays_other": "{{count}} दिन में देय है",
     "expiresInDays_one": "{{count}} दिन में ख़त्म होगा",
-    "expiresInDays_other": "{{count}} दिन में ख़त्म होगा"
+    "expiresInDays_other": "{{count}} दिन में ख़त्म होगा",
+    "newBill": "नया बिल देखना है",
+    "newBills": "{{count}} नए बिल देखने हैं",
+    "newBillBody": "{{title}}। जाँचने और सेव करने के लिए टैप करें।",
+    "newBillNoTitle": "जाँचने और सेव करने के लिए टैप करें।"
   },
   "claim": {
     "title": "वारंटी क्लेम",

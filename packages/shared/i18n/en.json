@@ -869,7 +869,11 @@
     "dueInDays_one": "is due in {{count}} day",
     "dueInDays_other": "is due in {{count}} days",
     "expiresInDays_one": "expires in {{count}} day",
-    "expiresInDays_other": "expires in {{count}} days"
+    "expiresInDays_other": "expires in {{count}} days",
+    "newBill": "New bill to review",
+    "newBills": "{{count}} new bills to review",
+    "newBillBody": "{{title}}. Tap to check and save it.",
+    "newBillNoTitle": "Tap to check and save it."
   },
   "claim": {
     "title": "Claim warranty",
