@@ -1,0 +1,242 @@
+# Stitch prompts: file backup and version 2
+
+Written 19 December 2026. Nothing here is designed or built yet. The screens for paid plans (Paywall, Manage plan, Free limit reached) already exist.
+
+## How to use these
+
+1. Open the Sambhal project in the Stitch website. Keep the design system **Calm Paper** selected.
+2. Paste one prompt at a time. Name the screen exactly as its heading here: Claude finds it by that name.
+3. Make the other two versions of each screen with the follow-up prompts below, and name them with ` - Hindi` and ` - Dark` at the end.
+4. Go batch by batch. Tell Claude when a batch is ready: it checks the screens, fixes them, exports them to this folder and builds from them.
+
+**Follow-up for Hindi**
+
+```text
+Make a copy of this screen in Hindi (Devanagari), light theme. Same layout, icons and numbers. Use simple everyday Hindi, as families speak it. Keep brand names, "Sambhal" web addresses, PDF, SMS and WhatsApp in Latin letters, keep Latin digits (0-9) and the ₹ sign, and use short Hindi months, like "25 दिसं 2026". The app's name is "संभाल". Let buttons grow if the words are longer; never cut text off.
+```
+
+**Follow-up for dark**
+
+```text
+Make a copy of this screen in the dark theme of the design system, in English. Same layout and words. Page #0F1011, cards #1A1B1D, text #F2F2F0, grey text #A3A6AB. The main button is light (#F2F2F0) with dark text. No shadows.
+```
+
+**Example data** (the same as every other screen): today is 5 Dec 2026, the user is Amit Garg, amit.k@gmail.com, +91 98765 43210.
+
+## Batch 1: Bill file backup
+
+Built first, right after the review and the security check. Bills are on one phone only until this exists.
+
+### 1. Settings - Backup
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Backup". Brand-gradient card (green #23854A to #0F6B3A, solid white text) with a cloud-check icon: "Everything is backed up", "38 things · 46 bills · last checked 2 minutes ago". White card "Storage": a thin single-colour green bar about one fifth full, "212 MB of 1 GB used", grey line "Photos are made smaller before they are backed up". White card with two switch rows: "Back up on Wi-Fi only" (on), hint "Saves mobile data"; "Keep all bills on this phone" (off), hint "Off: older bills download when you open them". White card "Waiting to back up" with two rows, each with a file icon: "Invoice · Havells Room Heater" and "Job sheet · LG Washing Machine", both with grey "Waiting for Wi-Fi". Tonal green pill button "Back up now". No tab bar.
+```
+
+### 2. Item Detail - Document states
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. The Documents card from Item Detail, shown large on an otherwise plain page titled "LG Washing Machine" with a round white back button. Card title "Documents", five rows, each with a file or photo icon on the left and a status on the right: "Invoice · PDF · 1 page" with a small green cloud-check icon; "Warranty card · JPG" with a thin circular progress ring and "60%"; "Job sheet · PDF" with a grey clock icon and "Waiting for Wi-Fi"; "Photo · JPG" with a grey download icon and "On backup, tap to open"; "Manual · PDF · 12 pages" in pale red with an alert icon, "Couldn't back up" and a green text button "Try again". Below the rows a tonal button "Add a bill or photo" with a paperclip icon.
+```
+
+### 3. New phone - Bringing back your bills
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Full screen, no header. Centre illustration: a phone with two bills flying into it, soft green. Title "Bringing back your things". Text "38 things are ready. Your bills are downloading: 12 of 46." Single-colour green progress bar about a quarter full. White card with three lines and icons: green tick "Things and warranties", green tick "Reminders", spinner "Bills and photos". Grey small text "You can start using Sambhal now. The rest downloads by itself." Black full-width pill "Go to Home".
+```
+
+### 4. Storage full
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Bottom sheet over a dimmed Home screen, grab handle and round close button. Amber cloud-alert icon in a pale amber circle. Title "Backup storage is full". Text "New bills are saved on this phone only. If you lose it, they are lost too." Single-colour amber bar, full, with "1 GB of 1 GB used". Two rows with icons: "See the largest files" (chevron), "See plans" (chevron, small yellow Plus badge). Black pill "Make space", text button "Not now".
+```
+
+## Batch 2: Share a thing by link
+
+A buyer or family member opens it in a browser, without the app. It stops working after 7 days.
+
+### 5. Share link - Create
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Share by link", grey subtitle "Sony Bravia 55\" TV". White preview card: TV icon, "Sony Bravia 55\" TV", "Bought 9 Aug 2025 · Reliance Digital", green chip "8 months of warranty left". White card "What they can see" with switch rows: "Price paid" (off), "Service history" (on), "Serial number" (off) with hint "Only share this with someone you trust". White card "Link works for" with three choice pills: "1 day", "7 days" (selected, black), "30 days". Grey info tile with an eye-off icon: "Your name, address and phone number are never shown. Your bill isn't attached." Black full-width pill "Make link".
+```
+
+### 6. Share link - Ready
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Bottom sheet over the previous screen. Green tick in a pale green circle. Title "Your link is ready". Text "Anyone with this link can see it until 12 Dec 2026." Mono text tile "sambhal.in/s/7Kq2xV9m" with a copy icon. Three round icon buttons in a row with labels: "WhatsApp" (generic chat icon, not the logo), "Copy", "More". Black pill "Share", red text button "Stop sharing".
+```
+
+### 7. Shared links
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Shared links". Grey intro "You can stop a link at any time." White cards, one per link: 1) TV icon, "Sony Bravia 55\" TV", "Works until 12 Dec 2026 · opened 3 times", green chip "On", red text button "Stop"; 2) scooter icon, "Honda Activa 6G", "Ended 20 Nov 2026", grey chip "Ended", green text button "Share again". Empty space below. No tab bar.
+```
+
+### 8. Web - Shared item
+
+```text
+Desktop web page, 1440 px wide, light theme, design system Calm Paper, English. No login and no sidebar. Simple header: Sambhal logo left, English/हिंदी switch right. One centred column 720 px wide. White card: large TV icon tile, title "Sony Bravia 55\" TV", grey "Model KD-55X74K", green chip "8 months of warranty left". Two tiles side by side: "Bought 9 Aug 2025, Reliance Digital" and "Warranty until 8 Aug 2027". Section "Service history": one row "12 Mar 2026 · Panel checked · Sony Service Centre · Under warranty". Grey line with a shield icon: "Details entered by the owner. Ask to see the bill before you pay, and check with the brand that the warranty passes on." Grey small "This link stops working on 12 Dec 2026" and a text link "Report this page". Below the card a slim green-tinted strip: "Keep your own bills and warranties safe" with a black pill "Get Sambhal".
+```
+
+### 9. Web - Shared item (phone)
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. The same public web page as "Web - Shared item" laid out for a phone browser: one column, the two tiles stacked side by side at half width, the "Get Sambhal" strip at the bottom.
+```
+
+### 10. Web - Link ended
+
+```text
+Desktop web page, 1440 px wide, light theme, design system Calm Paper, English. Same simple header. Centred: grey link-off icon in a circle, title "This link has ended", text "The owner stopped sharing it, or its time ran out. Ask them for a new one." Outline pill "What is Sambhal?".
+```
+
+## Batch 3: "Is this covered?" (AI answers)
+
+Answers come only from the thing's own warranty terms, with the exact words quoted.
+
+### 11. Ask - Start
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Is this covered?", grey subtitle "LG Washing Machine". White card "We'll read" with two ticked rows: "Warranty card · JPG" and "Invoice · PDF", and a green text button "Add warranty terms". Label "Try asking" and four outline question chips, stacked: "Is the motor covered if it stops working?", "Who pays for the technician's visit?", "Does a power cut damage count?", "What do I need to make a claim?". Grey info tile with a shield icon: "An AI service reads these papers once to answer. They aren't kept or used to train AI." At the bottom a pill text field "Ask in English or Hindi" with a microphone icon and a round black send button. Small grey "18 questions left this month" and a yellow Plus badge at the top right.
+```
+
+### 12. Ask - Covered
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Same screen with an answer. Right-aligned grey bubble: "Is the motor covered if it stops working?" White answer card: green chip with a tick "Looks covered", text "Yes. The motor has its own 10-year warranty, until 27 Nov 2036. The first 2 years also cover the visit and labour." A quote block with a green left line: "The motor is warranted for a period of ten years from the date of purchase against manufacturing defects." and grey "Warranty card, page 1" with a chevron. Grey small text "This is guidance from your papers, not legal advice. The brand decides." Two buttons: black pill "Start a claim", outline pill "Ask another". Thumbs-up and thumbs-down icons, small. Text field at the bottom as before.
+```
+
+### 13. Ask - Not covered
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Same layout. Question bubble: "The cat chewed the pipe. Is it covered?" White answer card: red chip with a cross "Looks not covered", text "Damage by animals is left out of this warranty. You can still ask LG for a paid repair." Quote block: "This warranty does not cover damage caused by pests, animals, accident or misuse." with "Warranty card, page 2". Same disclaimer. Buttons: black pill "Find a service centre", outline pill "Ask another".
+```
+
+### 14. Ask - Can't tell
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Same layout. Question bubble: "Is the door seal covered?" White answer card: amber chip with a question mark "Your papers don't say", text "The warranty card doesn't mention the door seal. Ask LG before you pay for anything." No quote. Grey tile: "A clearer photo of the full terms helps. Add both sides of the card." Buttons: black pill "Add warranty terms", outline pill "Find a service centre".
+```
+
+### 15. Add warranty terms
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Warranty terms", grey subtitle "LG Washing Machine". Grey intro "The small print on the card or in the manual. It lets Sambhal answer what is covered." Two large tiles: "Scan the card" (camera icon, "Both sides") and "Choose a PDF" (file icon). White card with a tall filled text box labelled "Or paste the text", containing four lines of warranty text, counter "612 / 8000". Footer: outline pill "Cancel", black pill "Save".
+```
+
+## Batch 4: Complaint when a claim is refused
+
+The user edits and sends it themselves. Sambhal never sends it.
+
+### 16. Claim - Refused
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Claim refused", grey subtitle "Samsung 253L Fridge". Pale red card with an icon: "Samsung refused this claim on 3 Dec 2026", "Complaint SR-4471023 · Reason: physical damage". White card titled "What you can do" with three numbered steps and icons: "1. Ask Samsung again in writing. We'll draft the letter.", "2. Call the National Consumer Helpline, 1915" with a phone icon, "3. File a case with the consumer commission" with an external-link icon. Black full-width pill "Draft a complaint" with a small sparkle icon; text button "Not now".
+```
+
+### 17. Complaint - Details
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Draft a complaint", grey "Step 1 of 2" and a two-part progress line, first part green. White card "What went wrong" with a tall filled text box: "The fridge stopped cooling on 28 Nov. The technician said the gas pipe was damaged, but nobody had moved the fridge." White card "What do you want?" with choice pills: "Free repair" (selected, black), "Replacement", "Refund". White card "Letter language": pills "English" (selected), "हिंदी". White card "Tone": pills "Polite", "Firm" (selected). Switch row "Include my name and phone number" (on). Grey AI note as on Ask. Black pill "Write the letter" with a sparkle icon.
+```
+
+### 18. Complaint - Letter
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Your letter", grey "Step 2 of 2", progress line fully green. Amber note tile: "Read it carefully and change anything that isn't right. It's a draft, not legal advice." White paper-like card with an editable letter: "To: Customer Care, Samsung India", "Subject: Refused warranty claim SR-4471023", three short paragraphs mentioning the 253L fridge bought on 26 Dec 2024 from Croma, the warranty until 25 Dec 2026 and the refusal on 3 Dec 2026, ending "Amit Garg". Pencil icon at the card's top right. Row of attached chips: "Invoice.pdf", "Claim timeline". Buttons: outline pill "Write again", black pill "Send". Grey small "Opens your email or WhatsApp. Sambhal doesn't send it for you."
+```
+
+## Batch 5: Service centres
+
+Only numbers somebody has checked are shown.
+
+### 19. Service centres
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Service centres". Pill search field "Search a brand". Brand chips in a scrolling row: "LG" (selected, black), "Samsung", "Sony", "Voltas", "Havells". White card with a headset icon: "LG customer care", "All India · toll free", mono "1800 000 0000", green chip "Checked 2 Dec 2026", and two pill buttons "Call" (black) and "WhatsApp" (outline, generic chat icon). Section title "Near you" with a tonal pill "Delhi" and a chevron. Two white cards: "LG Service Centre, Lajpat Nagar", "2.4 km · Open until 7 pm" and "LG Service Centre, Karol Bagh", "6.1 km · Open until 6 pm", each with round call and directions buttons. Grey text button "This number is wrong". Use these obviously made-up numbers.
+```
+
+### 20. Service centres - Not listed
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Same header and search with "Orient" typed in. Empty state: grey headset icon, title "We don't have Orient yet", text "We only list numbers we have checked." Black pill "Search the web", outline pill "Ask us to add it".
+```
+
+## Batch 6: Monthly summary email and WhatsApp reminders
+
+Both are off until the user turns them on.
+
+### 21. Settings - Monthly summary
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Monthly summary". White card with a switch row "Email me once a month" (on), hint "On the 1st, at 9 am". White card "Send to": "amit.k@gmail.com" with a chevron. White card "What's in it" with three ticked rows: "What ends in the next 60 days", "Renewals due", "What you added". White card "Language": pills "English" (selected), "हिंदी". Green text button "See a sample". Grey small "Every email has a link to stop them." Yellow Plus badge beside the title.
+```
+
+### 22. Email - Monthly summary
+
+```text
+Email design, 600 px wide, light theme, design system Calm Paper, English, simple blocks that work in email apps. Sambhal logo. Title "December at a glance". Text "Namaste Amit, here's what needs you this month." Three number tiles in a row: "29 covered", "3 ending soon", "2 renewals due". Section "Ending soon": "Samsung 253L Fridge · warranty ends 25 Dec 2026 · 20 days left". Section "Renewals due": "Car insurance · 16 Dec 2026" and "PUC certificate · 16 Dec 2026". Section "Added in November": "LG Washing Machine · covered until 27 Nov 2028". Black button "Open Sambhal". Footer in small grey: "You get this because you turned on the monthly summary." and links "Stop these emails" and "Privacy policy".
+```
+
+### 23. Settings - WhatsApp reminders
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "WhatsApp reminders", yellow Plus badge. White card: chat icon (generic, not the logo), "+91 98••• ••210", green chip "Linked". Switch row "Send reminders on WhatsApp" (on), hint "As well as on this phone". White card "Remind me about" with ticked rows: "Warranties ending", "Return windows", "Renewals". White card "Quiet hours": "9:00 pm to 8:00 am" with a chevron. A small mock chat bubble, left-aligned, white with a thin line: "Samsung 253L Fridge: warranty ends on 25 Dec 2026, in 20 days. Check it now while repairs are free." and under it two outline buttons "Open item" and "Stop reminders". Grey note with a lock: "Meta, which runs WhatsApp, can see that we sent you a message."
+```
+
+## Batch 7: Sign in with a phone number
+
+Beside email, never instead of it.
+
+### 24. Sign up - Phone
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Create account". Two-part pill switch: "Email", "Phone" (selected, black). Filled input "Mobile number" with a fixed "+91" on the left and "98765 43210". Grey small "We'll send a 6-digit code by SMS. Your network's charges may apply." Black pill "Send me a code". Line "or", then an outline pill "Continue with Google". Grey small text with links "Terms" and "Privacy policy".
+```
+
+### 25. Verify phone
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Enter the code", text "Sent to +91 98765 43210" with a green text button "Change". Six square code boxes, the first three filled "4 7 1", the fourth focused with a green border. Grey "Send again in 0:24". Outline pill "Use email instead". Black pill "Continue", faded.
+```
+
+### 26. Settings - Sign-in methods
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Ways to sign in". Grey intro "Keep at least two, so you can still get in if you lose one." White card rows with icons: "Email", "amit.k@gmail.com", green tick; "Phone", "Not added", green text button "Add"; "Google", "Not linked", green text button "Link". Amber note tile: "If you lose your phone number, whoever gets it next could receive your codes. Keep your email up to date."
+```
+
+## Batch 8: Extra-private things
+
+Encrypted on the phone, so that even Sambhal can't read them. Built last.
+
+### 27. Extra private - What it means
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Extra private", subtitle "Passport - Amit". Centre: lock icon in a pale green circle. Title "Only you can open this". Text "It's locked on your phone before it's backed up. Not even Sambhal can read it." White card "What you give up" with four rows and grey minus icons: "Search inside its papers", "AI answers", "The web dashboard and share links", "Sharing with your family vault". Pale red tile with an alert icon: "If you lose your phones and your recovery code, it's gone for good. We can't get it back." Black pill "Set up", text button "Not now".
+```
+
+### 28. Extra private - Recovery code
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Your recovery code", grey "Step 1 of 2" with a two-part progress line. Text "Write this down and keep it somewhere safe, away from your phone." White card with the code in large mono text, in six groups on three lines: "K7QM 2XVP / 9RTD H4WN / C8FJ L3YS". Two outline pills side by side: "Save as PDF", "Print". Amber note tile: "Don't send it on WhatsApp or keep a screenshot. Anyone with this code and your account can open your private things." Checkbox row "I have written it down". Black pill "Next", faded until ticked.
+```
+
+### 29. Extra private - Check the code
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Check your code", grey "Step 2 of 2", progress line fully green. Text "Type the 3rd and 5th groups, so we both know you have it." Two filled inputs labelled "3rd group" ("9RTD") and "5th group" (empty, focused). Green text button "Show the code again". Black pill "Finish".
+```
+
+### 30. Item Detail - Extra private
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Item Detail for "Passport - Amit": round back and more buttons, hero tile with a passport icon and a small lock badge. Green chip with a lock "Extra private". White card "Expires", "14 Mar 2031", single-colour green bar mostly full, "1,560 days left". Documents card with one row "Passport · PDF · 2 pages" and a lock icon. Grey info tile: "Locked on your phones. Not in search, the web or family vaults." Outline pill "Turn off extra private".
+```
+
+### 31. New phone - Open private things
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Full screen, round back button. Lock icon in a pale green circle. Title "Open your private things". Text "You have 3 extra private things. Enter your recovery code to open them on this phone." Six small filled inputs in three rows of two for the code groups, the first one focused. Green text button "Use my other phone instead" with grey hint "Open Sambhal there and approve this phone". Black pill "Open", text button "Later".
+```
