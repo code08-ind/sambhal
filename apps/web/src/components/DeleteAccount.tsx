@@ -2,24 +2,17 @@
 // Delete account without the app (Designs/Web - Delete account; FR-WEB-1, FR-SET-2; the Play Store
 // asks for this page): log in with a code, hand over a family vault, type DELETE, confirm.
 import { Trash2, TriangleAlert } from 'lucide-react';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { href, type Lang, site } from '@/site';
 import { supabase } from '@/supabase';
 import { fill, text } from '@/text';
+import { CodeLogIn } from './CodeLogIn';
+import { Field, input } from './form';
 
 interface Vault {
   id: string;
   name: string;
   others: { id: string; name: string }[];
-}
-type ErrorKey = keyof (typeof text)['en']['remove']['errors'];
-
-function authError(e: { code?: string; status?: number }): ErrorKey {
-  if (e.code === 'otp_disabled' || e.code === 'user_not_found') return 'noAccount';
-  if (e.code === 'otp_expired' || e.code === 'invalid_credentials') return 'code';
-  if (e.code?.startsWith('over_') || e.status === 429) return 'tooMany';
-  if (e.code === 'email_address_invalid' || e.code === 'validation_failed') return 'email';
-  return 'failed';
 }
 
 /** The family vault this person owns with others in it, who are offered as the next owner */
@@ -49,27 +42,10 @@ async function ownedVault(userId: string): Promise<Vault | null> {
   return { ...vault, others: ids.map((id) => ({ id, name: names.get(id) ?? '…' })) };
 }
 
-const input =
-  'min-h-14 w-full rounded-md border border-line-strong bg-surface-2 px-4 text-body text-ink-900';
-const primary =
-  'min-h-12 rounded-pill bg-primary px-6 text-label font-semibold text-on-primary disabled:opacity-40';
-
-function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-label font-semibold">
-        {label}
-      </label>
-      {children}
-    </div>
-  );
-}
-
 export function DeleteAccount({ lang }: { lang: Lang }) {
   const t = text[lang].remove;
-  const [step, setStep] = useState<'email' | 'code' | 'confirm' | 'done'>('email');
+  const [step, setStep] = useState<'logIn' | 'confirm' | 'done'>('logIn');
   const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
   const [token, setToken] = useState('');
   const [vault, setVault] = useState<Vault | null>(null);
   const [heir, setHeir] = useState('');
@@ -77,52 +53,25 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
   const [sure, setSure] = useState(false);
   const [eraseBy, setEraseBy] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<ErrorKey | null>(null);
+  const [failed, setFailed] = useState(false);
   const ready = typed.trim() === 'DELETE' && sure;
 
-  /** Runs one step; what it returns is the error to show */
-  const run = (work: () => Promise<ErrorKey | null>) => async (e: FormEvent) => {
+  async function remove(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !ready) return;
     setBusy(true);
-    setError(null);
-    setError(await work().catch((): ErrorKey => 'failed'));
+    setFailed(!(await tryRemove().catch(() => false)));
     setBusy(false);
-  };
+  }
 
-  const sendCode = run(async () => {
-    const { error: e } = await supabase()!.auth.signInWithOtp({
-      email: email.trim().toLowerCase(),
-      options: { shouldCreateUser: false },
-    });
-    if (e) return authError(e);
-    setStep('code');
-    return null;
-  });
-  const checkCode = run(async () => {
-    const { data, error: e } = await supabase()!.auth.verifyOtp({
-      email: email.trim().toLowerCase(),
-      token: code.trim(),
-      type: 'email',
-    });
-    if (e) return authError(e);
-    if (!data.session) return 'failed';
-    const owned = await ownedVault(data.session.user.id);
-    setToken(data.session.access_token);
-    setVault(owned);
-    setHeir(owned?.others[0]?.id ?? '');
-    setStep('confirm');
-    return null;
-  });
-  const remove = run(async () => {
-    if (!ready) return null;
+  async function tryRemove(): Promise<boolean> {
     if (vault && heir) {
       const { error: e } = await supabase()!.rpc('vault_member_update', {
         v: vault.id,
         member: heir,
         new_role: 'owner',
       });
-      if (e) return 'failed';
+      if (e) return false;
       setVault(null); // handed over: a second try must not do it again
     }
     const res = await fetch(`${site.supabaseUrl}/functions/v1/account-delete`, {
@@ -134,7 +83,7 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
       },
       body: JSON.stringify({ confirm: 'DELETE' }),
     });
-    if (!res.ok) return 'failed';
+    if (!res.ok) return false;
     const { erase_by } = (await res.json()) as { erase_by: string };
     setEraseBy(
       new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-IN', {
@@ -145,15 +94,10 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
     );
     setToken('');
     setStep('done');
-    return null;
-  });
+    return true;
+  }
 
-  const problem = error ? (
-    <p role="alert" className="text-body text-expired-700">
-      {t.errors[error]}
-    </p>
-  ) : null;
-  const canUse = site.supabaseUrl && site.supabaseKey;
+  const client = supabase();
 
   return (
     <div className="grid items-start gap-6 md:grid-cols-2">
@@ -183,63 +127,25 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
         </ol>
       </div>
 
-      {canUse ? (
+      {client ? (
         <div className="rounded-lg bg-surface p-6">
-          {step === 'email' ? (
-            <form onSubmit={(e) => void sendCode(e)} noValidate className="flex flex-col gap-5">
-              <h2 className="text-title font-semibold">{t.logIn}</h2>
-              <Field id="email" label={t.email}>
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={input}
-                />
-              </Field>
-              {problem}
-              <button type="submit" disabled={busy || !email.trim()} className={primary}>
-                {t.sendCode}
-              </button>
-            </form>
-          ) : step === 'code' ? (
-            <form onSubmit={(e) => void checkCode(e)} className="flex flex-col gap-5">
-              <p role="status" className="text-body">
-                {fill(t.codeSent, { email: email.trim() })}
-              </p>
-              <Field id="code" label={t.code}>
-                <input
-                  id="code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                  className={`${input} tracking-[0.4em]`}
-                />
-              </Field>
-              {problem}
-              <button type="submit" disabled={busy || code.length !== 6} className={primary}>
-                {t.check}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setStep('email');
-                  setCode('');
-                  setError(null);
-                }}
-                className="min-h-12 text-label font-semibold text-brand-700"
-              >
-                {t.otherEmail}
-              </button>
-            </form>
+          {step === 'logIn' ? (
+            <CodeLogIn
+              lang={lang}
+              title={t.logIn}
+              client={client}
+              onSession={async (session) => {
+                const owned = await ownedVault(session.user.id);
+                setEmail(session.user.email ?? '');
+                setToken(session.access_token);
+                setVault(owned);
+                setHeir(owned?.others[0]?.id ?? '');
+                setStep('confirm');
+              }}
+            />
           ) : step === 'confirm' ? (
             <form onSubmit={(e) => void remove(e)} className="flex flex-col gap-5">
-              <p className="text-body text-ink-600">
-                {fill(t.signedInAs, { email: email.trim() })}
-              </p>
+              <p className="text-body text-ink-600">{fill(t.signedInAs, { email })}</p>
               {vault ? (
                 <div className="flex flex-col gap-3 rounded-md bg-expiring-50 p-4">
                   <p className="flex gap-3 text-body text-expiring-700">
@@ -282,7 +188,11 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
                 />
                 {t.understand}
               </label>
-              {problem}
+              {failed ? (
+                <p role="alert" className="text-body text-expired-700">
+                  {t.failed}
+                </p>
+              ) : null}
               <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-5">
                 <a
                   href={href(lang, '')}

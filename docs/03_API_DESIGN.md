@@ -94,7 +94,7 @@ Limits are counted in Postgres (`usage_counters`, plus a short-window counter ta
 
 - Email code, as built: **Create account** calls `signInWithOtp` with `shouldCreateUser: true`; **Log in** uses `false`, so a mistyped email shows "no account with this email" instead of quietly making a new account. Codes are 6 digits and last 10 minutes; one email template (`supabase/templates/code.html`, English and Hindi) serves new and returning users. The app's language goes into the new user's metadata (`language`).
 - Access tokens last 1 hour; refresh tokens rotate and are stored in Keychain or Keystore through `expo-secure-store`.
-- The web dashboard uses cookie sessions (`@supabase/ssr`) limited to the Sambhal subdomain, `HttpOnly`, `Secure`, `SameSite=Lax`.
+- The web dashboard, as built (19 Dec 2026), signs in and reads in the browser, with no server of its own. The session is in `sessionStorage`: a reload keeps it, closing the tab ends it. Logging out there doesn't sign out the phone (`scope: 'local'`). The site's Content-Security-Policy allows connections only to itself and the Supabase project.
 - Every Edge Function creates a Supabase client **with the caller's JWT**, so RLS applies. The service role is used only for server-only tables, after the function has checked access itself.
 
 ## 4. Sync API
@@ -425,9 +425,9 @@ Streams the file of one of the caller's forwarded bills (RLS decides). It comes 
 | --- | --- |
 | `/` | Static home page |
 | `/privacy`, `/terms`, `/support`, `/delete-account` | Static pages, English and Hindi |
-| `/app` | Server components reading via supabase-js under RLS |
-| `/app/items/[id]` | Item detail; downloads via `/files-download-url` |
-| `/app/new` | Add item form; upload via `/files-upload-url`, then a PostgREST insert |
+| `/app` (`/hi/app`) | One static page reading via supabase-js under RLS. What is open is in the address: `?item=<id>`, `?view=new`, `edit`, `claim` or `app` |
+| Saving an item | `rpc('sync_push')`, the function the phones' sync uses, so roles, the free limit and edits from two devices follow the same rules. An edit sends only the fields that changed, without `updated_at` (the server's clock decides) |
+| Bill files | Later, with R2: `/files-download-url` and `/files-upload-url` |
 | `/s/[token]` | Public handover page (v2) |
 
 ## 13. Security checklist for every function

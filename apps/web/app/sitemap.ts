@@ -5,6 +5,6 @@ export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return pages
-    .filter((p) => p !== 'join')
+    .filter((p) => p !== 'join' && p !== 'app')
     .flatMap((p) => (['en', 'hi'] as const).map((l) => ({ url: site.url + href(l, p) })));
 }

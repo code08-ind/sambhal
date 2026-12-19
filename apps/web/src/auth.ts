@@ -1,0 +1,11 @@
+import type { text } from './text';
+
+export type AuthProblem = keyof (typeof text)['en']['logIn']['errors'];
+
+export function authProblem(e: { code?: string; status?: number }): AuthProblem {
+  if (e.code === 'otp_disabled' || e.code === 'user_not_found') return 'noAccount';
+  if (e.code === 'otp_expired' || e.code === 'invalid_credentials') return 'code';
+  if (e.code?.startsWith('over_') || e.status === 429) return 'tooMany';
+  if (e.code === 'email_address_invalid' || e.code === 'validation_failed') return 'email';
+  return 'failed';
+}

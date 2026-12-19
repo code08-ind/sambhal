@@ -43,7 +43,7 @@ Versions: use the **latest stable release at project start** for every package a
 | Images | `expo-image` | Caching, WebP thumbnails |
 | Local database | `expo-sqlite` + `drizzle-orm` | Typed queries, migrations bundled in the app; FTS5 search |
 | State | `zustand` (UI state), `@tanstack/react-query` (server calls such as `/me`, AI) | Local data is read straight from SQLite with live queries |
-| Forms | `react-hook-form` + `zod` | Same Zod schemas as the server |
+| Forms | Plain React state; the parsing rules are the app's, in `packages/shared` | Same Zod schemas as the server |
 | Document scanner | `react-native-document-scanner-plugin` | ML Kit Document Scanner on Android, VisionKit on iOS |
 | On-device OCR | `@infinitered/react-native-mlkit-text-recognition` | Expo module (new architecture). Swapped on 14 Dec from `@react-native-ml-kit/text-recognition`, which expo-doctor flags as untested on the new architecture |
 | Image processing | `expo-image-manipulator` | Resize and compress before PDF |
@@ -65,11 +65,11 @@ Versions: use the **latest stable release at project start** for every package a
 | Need | Choice |
 | --- | --- |
 | Framework | Next.js 16, App Router, React Server Components |
-| Hosting | Cloudflare Workers static assets: the public pages are a static export (18 Dec 2026), so no adapter is needed. Decide again when the dashboard is built (vinext or OpenNext, or stay static with sign-in in the browser) |
+| Hosting | Cloudflare Workers static assets: the public pages are a static export (18 Dec 2026), so no adapter is needed. The dashboard is static too, with sign-in in the browser (19 Dec 2026) |
 | Styling | Tailwind CSS with the shared token preset; Radix UI primitives for menus and dialogs |
-| Auth | `@supabase/ssr` cookie sessions, host-only on the Sambhal subdomain |
+| Auth | `@supabase/supabase-js` in the browser, session in `sessionStorage` (03_API_DESIGN.md section 3) |
 | Forms | `react-hook-form` + `zod` |
-| i18n | `next-intl` reading the same `en`/`hi` files |
+| i18n | `apps/web/src/text.ts` for the site's own words; the dashboard also takes the app's words from the same `en`/`hi` files (`src/dash/words.ts`) |
 | Fonts | Inter and Noto Sans Devanagari, self-hosted with `next/font` |
 | Tests | Playwright for the dashboard flows |
 
@@ -224,7 +224,7 @@ Set up in Phase 0 on 13 December 2026. The lockfile (`pnpm-lock.yaml`) pins the 
 | lefthook | 2.3 | Pre-commit: ESLint, Prettier, i18n check |
 | Expo SDK | 58 (React Native 0.88, React 19.3) | Add Expo libraries with `pnpm exec expo install`, so versions match the SDK |
 | NativeWind | 4.2 with Tailwind CSS 3.4 | The web uses Tailwind 3.4 too, so one preset behaves the same in both |
-| Next.js | 16.5 | Phase 0 shell only; the dashboard is Phase 4 |
+| Next.js | 16.5 | Website and dashboard, as a static export |
 | Jest | 30 with `jest-expo` 58 and React Native Testing Library 14 | App tests |
 | Vitest | 5.1 | Package tests |
 | Supabase CLI | 3.6 | Not installed in the repo yet; run with `npx supabase` |

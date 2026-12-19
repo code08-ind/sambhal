@@ -34,7 +34,7 @@ const en: Record<LegalPage, Doc> = {
           'Your family vault, if you join one: who is in it and what is shared there.',
           'Bills you forward by email or WhatsApp. For WhatsApp, also the number you link.',
           'Feedback you send, with your app version and phone model.',
-          'On this website: your email, if you join the waitlist.',
+          'On this website: your email, if you join the waitlist. If you log in here, your browser keeps the log-in until you close the tab.',
         ],
       },
       {
@@ -231,7 +231,7 @@ const hi: Record<LegalPage, Doc> = {
           'आपका परिवार वॉल्ट, अगर आप किसी में हैं: उसमें कौन है और क्या साझा है।',
           'ईमेल या WhatsApp से फ़ॉरवर्ड किए गए बिल। WhatsApp के लिए, आपका जोड़ा हुआ नंबर भी।',
           'आपकी भेजी हुई प्रतिक्रिया, ऐप के वर्ज़न और फ़ोन के मॉडल के साथ।',
-          'इस वेबसाइट पर: आपका ईमेल, अगर आप वेटलिस्ट में जुड़ते हैं।',
+          'इस वेबसाइट पर: आपका ईमेल, अगर आप वेटलिस्ट में जुड़ते हैं। अगर आप यहाँ लॉग इन करते हैं, तो टैब बंद करने तक आपका ब्राउज़र लॉग इन याद रखता है।',
         ],
       },
       {

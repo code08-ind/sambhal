@@ -10,7 +10,7 @@ export const site = {
 };
 
 export type Lang = 'en' | 'hi';
-export const pages = ['', 'privacy', 'terms', 'support', 'delete-account', 'join'] as const;
+export const pages = ['', 'privacy', 'terms', 'support', 'delete-account', 'join', 'app'] as const;
 export type PageName = (typeof pages)[number];
 
 /** '/privacy' in English, '/hi/privacy' in Hindi */

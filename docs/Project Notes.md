@@ -238,3 +238,13 @@ Three agents checked Phase 3: code, by hand, and end-to-end (38 tests, from 25).
 - Website: switching language on an invite link lost the code.
 
 Left as they are: anyone who can edit family things can also move them out (they could delete them; `audit_log` has it); the waitlist's hourly cap is shared by everyone; the delete-account page says when an email has no account, as Log in does.
+
+## 19 Dec 2026: Web dashboard (FR-WEB-2 to 5)
+
+- The sidebar has Items and Get the app. The design's Calendar, Family and Settings would only have said "use the app".
+- Left out until they exist: Google and Apple buttons, bill upload and download (R2), the QR code on Get the app (store links), the item's photo. "38 things protected" on Log in is left out: nobody is logged in yet.
+- Closing the tab logs out, because people may use a shared computer. Change `storage` in `apps/web/src/dash/data.ts` to keep people logged in.
+- The claim kit is the browser's "Save as PDF", which draws Hindi correctly without a PDF library. Making one on the web doesn't record a claim; the app does.
+- Warranties can be added to an item that has none; changing existing ones is in the app.
+- What the app and the dashboard both work out (which warranty counts, filters, icons from names, the message to the brand) moved to `packages/shared` (`items.ts`, `claimKit.ts`).
+- Hindi written in development: `dash` and `logIn` in `apps/web/src/text.ts`.

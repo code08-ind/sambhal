@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Last updated | 18 December 2026 |
+| Last updated | 19 December 2026 |
 | Design source | Google Stitch project: https://stitch.google.com/projects/15366964742358407206 |
 | Related docs | 01_PRD.md, 05_TECH_STACK.md, 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md (v1.2), Project Notes.md |
 
@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account. Phase 3: all code that needs no accounts built and reviewed (Dec 2026); the rest waits for the accounts, the domain and a phone |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account. Phase 3: all code that needs no accounts built and reviewed (Dec 2026); the rest waits for the accounts, the domain and a phone. Phase 4 started 19 Dec: the web dashboard is built except bill files |
 
 ## Pending items to watch
 
@@ -386,12 +386,13 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 **Build and develop**
 - [ ] Paid plans through RevenueCat: Paywall, Manage plan, entitlements from the server, `webhook-revenuecat` (FR-SET-5). Launch offer: Plus free for 6 months for the first 1,000 users.
 - [ ] Voice add in English and Hindi (FR-CAP-8); service history (FR-ITEM-6); default warranty suggestions (FR-ITEM-4); insights (FR-ORG-4); resale handover PDF (FR-SHR-2).
-- [ ] Web dashboard: log in, items table and detail, add/edit, download bills and claim kits (FR-WEB-2 to 5).
+- [x] Web dashboard, 19 Dec 2026 (`apps/web/src/dash`, at `/app` and `/hi/app`): log in with an email code, items table with search, filters and sorting, item panel, add and edit by typing (with a warranty, and the same-bill warning), claim kit in English or Hindi saved as a PDF from the browser's print window (FR-WEB-2 to 5).
+- [ ] Web dashboard, once R2 exists: upload a bill with a new item, download bills, and put them in the claim kit. Once the Google and Apple accounts exist: their log-in buttons.
 - [ ] iOS: Apple sign-in, share extension, VisionKit scanner, TestFlight build.
 
 **Test**
 - [ ] Purchases in Play and App Store sandbox: buy, renew, cancel, restore, family sharing.
-- [ ] Playwright tests for the dashboard (log in, view, add, download).
+- [x] Playwright tests for the dashboard, 19 Dec 2026: `e2e/tests/dashboard.spec.ts` (log in, view, edit, add, roles, free limit, claim kit, Hindi at 320 px). Downloading bills is added with R2.
 - [ ] Device matrix adds an older iPhone.
 - [ ] Security review of RLS, functions (03_API_DESIGN.md section 13) and secrets; DPDP checklist (04_SYSTEM_DESIGN.md section 9) before 13 May 2027.
 - [ ] Hindi review finished and applied.
@@ -421,7 +422,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** all Phase 3 code that needs no accounts is built and reviewed (18 to 19 Dec; pull request 1). What is left of Phase 3 needs the user: the domain, the accounts under "Pending items", the legal review, the app icon and illustrations, and a real phone. Then the open boxes in Phase 3 above (each says what to set), AI reading on real bills, real pushes, the Maestro flow and the workflows, and the 14-day test with 12 people. Phase 4 code that can start without accounts: the web dashboard (log in, items, add and edit).
+1. **Resume here:** all Phase 3 code that needs no accounts is built and reviewed (18 to 19 Dec; pull request 1). What is left of Phase 3 needs the user: the domain, the accounts under "Pending items", the legal review, the app icon and illustrations, and a real phone. Then the open boxes in Phase 3 above (each says what to set), AI reading on real bills, real pushes, the Maestro flow and the workflows, and the 14-day test with 12 people. The web dashboard (Phase 4) is built too (19 Dec). Phase 4 code that can still start without accounts: voice add, service history, default warranty suggestions, insights, resale handover PDF.
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

@@ -7,3 +7,5 @@ export * from './billText';
 export * from './reminders';
 export * from './renewals';
 export * from './plans';
+export * from './items';
+export * from './claimKit';

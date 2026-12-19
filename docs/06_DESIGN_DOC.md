@@ -487,7 +487,7 @@ Every Standard feature stays reachable under "My things" → item → actions, a
 
 ### 6.11 Web dashboard
 
-- Left sidebar on desktop (Items, Calendar, Family, Settings); same tokens as the app.
+- Left sidebar on desktop (Items, Calendar, Family, Settings); same tokens as the app. As built (19 Dec 2026): Items and Get the app, because calendar, family and settings are only in the app.
 - Items table with status chips and a detail panel on the right.
 - "Get the app" card with Play Store and App Store buttons where a phone-only feature is needed (scanning, reminders, plans).
 - Light theme first; dark theme follows the system.

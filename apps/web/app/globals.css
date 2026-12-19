@@ -3,3 +3,21 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Date pickers, lists and scroll bars follow the theme too */
+:root {
+  color-scheme: light dark;
+}
+
+/* Paper is white, whatever the screen's theme (the claim kit) */
+@media print {
+  :root:root {
+    color-scheme: light;
+    --color-canvas: 255 255 255;
+    --color-surface: 255 255 255;
+    --color-surface-2: 247 247 245;
+    --color-line: 230 230 227;
+    --color-ink-900: 17 18 20;
+    --color-ink-600: 91 95 102;
+  }
+}

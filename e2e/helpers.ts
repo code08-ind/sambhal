@@ -9,10 +9,12 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
 
 export { expect };
 
 const MAILPIT = process.env.E2E_MAILPIT ?? 'http://127.0.0.1:56324';
+export const SITE = process.env.E2E_SITE_URL ?? 'http://localhost:3100';
 export const SUPABASE = process.env.E2E_SUPABASE ?? 'http://127.0.0.1:56321';
 const DB_CONTAINER = process.env.E2E_DB_CONTAINER ?? 'supabase_db_sambhal';
 export const ACCOUNTS_FILE = fileURLToPath(new URL('./.accounts', import.meta.url));
@@ -106,6 +108,29 @@ export async function latestCode(email: string, used: string[] = []): Promise<st
     })
     .toBeTruthy();
   return code as string;
+}
+
+/** The public key, as the website has it */
+const anonKey = () =>
+  /^ANON_KEY="?([^"\n]+)/m.exec(
+    execFileSync('pnpm', ['exec', 'supabase', 'status', '-o', 'env'], {
+      cwd: fileURLToPath(new URL('..', import.meta.url)),
+      encoding: 'utf8',
+    }),
+  )![1]!;
+
+/** Signs up without the app (for the website's tests). The client it returns stays signed in. */
+export async function makeAccount(email: string) {
+  const client = createClient(SUPABASE, anonKey(), { auth: { persistSession: false } });
+  const { error } = await client.auth.signInWithOtp({ email });
+  expect(error).toBeNull();
+  const { error: bad } = await client.auth.verifyOtp({
+    email,
+    token: await latestCode(email),
+    type: 'email',
+  });
+  expect(bad).toBeNull();
+  return client;
 }
 
 // Browser, errors and accounts ------------------------------------------------------------------

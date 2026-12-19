@@ -6,7 +6,7 @@ script is called `e2e`, not `test`: it never runs in the unit-test CI.
 ## What must be running
 
 - The web preview at <http://localhost:8082> (`E2E_BASE_URL` to change)
-- The website at <http://localhost:3100> (`E2E_SITE_URL` to change), for `site.spec.ts`: in `apps/web`, copy
+- The website at <http://localhost:3100> (`E2E_SITE_URL` to change), for `site.spec.ts` and `dashboard.spec.ts`: in `apps/web`, copy
   `.env.example` to `.env.local` with the local key, `pnpm build`, then
   `pnpm dlx wrangler dev --port 3100`
 - The local Supabase stack, with its API at <http://127.0.0.1:56321> and the database container

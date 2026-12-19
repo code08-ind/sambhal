@@ -1,19 +1,17 @@
 // The website (apps/web), built and served by Cloudflare's local server (README.md)
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { createClient } from '@supabase/supabase-js';
-import { expect, expectSql, latestCode, lit, sql, SUPABASE, test, userId } from '../helpers';
+import {
+  expect,
+  expectSql,
+  latestCode,
+  lit,
+  makeAccount,
+  SITE,
+  sql,
+  test,
+  userId,
+} from '../helpers';
 
-const SITE = process.env.E2E_SITE_URL ?? 'http://localhost:3100';
-const PAGES = ['', 'privacy', 'terms', 'support', 'delete-account', 'join'];
-/** The public key, as the website has it */
-const anonKey = () =>
-  /^ANON_KEY="?([^"\n]+)/m.exec(
-    execFileSync('pnpm', ['exec', 'supabase', 'status', '-o', 'env'], {
-      cwd: fileURLToPath(new URL('../..', import.meta.url)),
-      encoding: 'utf8',
-    }),
-  )![1]!;
+const PAGES = ['', 'privacy', 'terms', 'support', 'delete-account', 'join', 'app'];
 
 test('every page in both languages, on a small phone', async ({ newApp }) => {
   const page = await newApp({ viewport: { width: 320, height: 700 } });
@@ -82,17 +80,7 @@ test('deletes an account without the app, after handing over the family vault', 
 }) => {
   allowError(/status of 4(03|22)/); // the unknown email and the wrong code below
   const [owner, first, second] = [account(), account(), account()];
-  for (const email of [owner, first, second]) {
-    const client = createClient(SUPABASE, anonKey(), { auth: { persistSession: false } });
-    const { error } = await client.auth.signInWithOtp({ email });
-    expect(error).toBeNull();
-    const { error: bad } = await client.auth.verifyOtp({
-      email,
-      token: await latestCode(email),
-      type: 'email',
-    });
-    expect(bad).toBeNull();
-  }
+  for (const email of [owner, first, second]) await makeAccount(email);
   const id = (email: string) => lit(userId(email));
   sql(`with v as (insert into public.vaults (kind, name, owner_id) values ('family', 'Garg family', ${id(owner)}) returning id)
     insert into public.vault_members (vault_id, user_id, role)

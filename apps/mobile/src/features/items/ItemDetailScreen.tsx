@@ -1,7 +1,14 @@
 // Item Detail (Designs/Item Detail; 06_DESIGN_DOC.md section 6.3). Photo, documents, service history
 // and Claim warranty arrive with their steps (3, P1 and 5); until then the hero shows the item's icon.
 import { goBack } from '@/lib/nav';
-import { coverageGroup, formatDate, formatMoney, localDay } from '@sambhal/shared';
+import {
+  coverageGroup,
+  coverageTitle,
+  formatDate,
+  formatMoney,
+  localDay,
+  timeLeft,
+} from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -22,7 +29,6 @@ import { renewalsForItem } from '@/features/renewals/model';
 import { ReminderChips } from '@/reminders/ReminderChips';
 import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
 import { useReminderSettings } from '@/reminders/settings';
-import { coverageTitle, timeLeft } from './coverageText';
 import { ItemActionsSheet } from './ItemActionsSheet';
 import { ItemIcon } from './ItemIcon';
 import { type CoverageNow, getItem, setCoverageReminders } from './model';

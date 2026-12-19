@@ -1,0 +1,350 @@
+'use client';
+// The web dashboard (FR-WEB-2 to 5; Designs/Web - Items, Add item, Log in, Get the app). One static
+// page that signs in and reads in the browser; ?view= and ?item= say what is open.
+import { localToday } from '@sambhal/shared';
+import type { Session, SupabaseClient } from '@supabase/supabase-js';
+import { ArrowLeft, LogOut, Package, Plus, Search, Smartphone } from 'lucide-react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CodeLogIn } from '@/components/CodeLogIn';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { Logo, SkipLink } from '@/components/Shell';
+import { Stores } from '@/components/Stores';
+import { href, type Lang } from '@/site';
+import { text } from '@/text';
+import { ClaimKit } from './ClaimKit';
+import { client, type Data, load, push, toItems } from './data';
+import { ItemForm } from './ItemForm';
+import { ItemPanel } from './ItemPanel';
+import { ItemsView } from './ItemsView';
+import { type PageWords, translator } from './words';
+
+type View = 'items' | 'new' | 'edit' | 'claim' | 'app';
+
+/** Changes what is open without loading a page; Next keeps useSearchParams in step */
+function go(view: View, item?: string) {
+  const q = new URLSearchParams();
+  if (view !== 'items') q.set('view', view);
+  if (item) q.set('item', item);
+  window.history.pushState(null, '', `${window.location.pathname}${q.size ? `?${q}` : ''}`);
+  window.scrollTo(0, 0);
+}
+
+export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
+  const t = text[lang];
+  const db = client();
+  // undefined until the browser has been asked
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  useEffect(() => {
+    if (!db) return;
+    const { data } = db.auth.onAuthStateChange((_event, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, [db]);
+
+  if (db && session === undefined) {
+    return (
+      <p role="status" className="p-8 text-body text-ink-600">
+        {t.dash.loading}
+      </p>
+    );
+  }
+  if (db && session) {
+    return <SignedIn key={session.user.id} db={db} user={session.user} lang={lang} words={words} />;
+  }
+  return (
+    <>
+      <SkipLink lang={lang} />
+      <div className="grid flex-1 lg:grid-cols-2">
+        <div className="hidden flex-col justify-between bg-gradient-to-br from-brand-start to-brand-end p-12 text-white lg:flex">
+          <Link href={href(lang, '')} className="self-start">
+            <Logo lang={lang} />
+          </Link>
+          <div className="flex max-w-[480px] flex-col gap-4">
+            <p className="text-metric-l font-semibold">{t.dash.welcome}</p>
+            <p className="text-body-l">{t.dash.welcomeBody}</p>
+          </div>
+          <p className="text-label">{t.footer.made}</p>
+        </div>
+        <main id="main" className="flex flex-col gap-8 p-5">
+          <div className="flex items-center justify-between">
+            <Link href={href(lang, '')} className="lg:invisible">
+              <Logo lang={lang} />
+            </Link>
+            <LanguageSwitch lang={lang} label={t.language} />
+          </div>
+          <div className="m-auto flex w-full max-w-[440px] flex-col gap-5 rounded-lg bg-surface p-6 sm:p-8">
+            <h1 className="sr-only">{t.dash.logInTitle}</h1>
+            {db ? (
+              <CodeLogIn
+                lang={lang}
+                title={t.dash.logInTitle}
+                note={t.dash.logInNote}
+                client={db}
+                onSession={setSession}
+              />
+            ) : (
+              <p className="text-body">{t.dash.unavailable}</p>
+            )}
+            <p className="text-label text-ink-600">{t.dash.staysHere}</p>
+            <p className="border-t border-line pt-5 text-body text-ink-600">
+              {t.dash.newHere}{' '}
+              <Link
+                href={`${href(lang, '')}#get-app`}
+                className="font-semibold text-brand-700 underline"
+              >
+                {t.dash.getAppFirst}
+              </Link>
+            </p>
+          </div>
+        </main>
+      </div>
+    </>
+  );
+}
+
+function SignedIn({
+  db,
+  user,
+  lang,
+  words,
+}: {
+  db: SupabaseClient;
+  user: Session['user'];
+  lang: Lang;
+  words: PageWords;
+}) {
+  const d = text[lang].dash;
+  const t = useMemo(() => translator(words.page, lang), [words, lang]);
+  const today = localToday();
+  const ui = { lang, t, today };
+
+  const [data, setData] = useState<Data | null>(null);
+  const [failed, setFailed] = useState(false);
+  const latest = useRef(0);
+  const refresh = useCallback(async () => {
+    const mine = ++latest.current;
+    try {
+      const next = await load(db, user.id);
+      if (mine !== latest.current) return; // a newer one is on its way
+      setData(next);
+      setFailed(false);
+    } catch {
+      if (mine === latest.current) setFailed(true);
+    }
+  }, [db, user.id]);
+  useEffect(() => {
+    // Phones change things too: read again whenever the tab is looked at
+    const seen = () => document.visibilityState === 'visible' && void refresh();
+    seen();
+    document.addEventListener('visibilitychange', seen);
+    return () => document.removeEventListener('visibilitychange', seen);
+  }, [refresh]);
+
+  const items = useMemo(() => (data ? toItems(data, today) : []), [data, today]);
+  const params = useSearchParams();
+  const view = (params.get('view') ?? 'items') as View;
+  const openId = params.get('item');
+  const item = items.find((i) => i.id === openId) ?? null;
+  const [query, setQuery] = useState('');
+  const vaults = data?.vaults.filter((v) => v.canEdit) ?? [];
+  const family = data?.vaults.find((v) => v.kind === 'family');
+  const name = data?.name || user.email || '';
+
+  // The panel is after the table in the page: take keyboards and screen readers to it
+  const panelId = view === 'items' && item ? item.id : null;
+  useEffect(() => {
+    if (panelId) document.getElementById('item-title')?.focus({ preventScroll: true });
+  }, [panelId]);
+
+  const listing = view === 'items' || (view !== 'new' && view !== 'app' && !item);
+  const title =
+    view === 'new'
+      ? t('itemForm.addTitle')
+      : view === 'app'
+        ? d.appTitle
+        : view === 'edit' && item
+          ? t('itemForm.editTitle')
+          : view === 'claim' && item
+            ? d.claimTitle
+            : t('items.title');
+
+  const nav = [
+    { to: 'items' as const, label: t('items.title'), icon: Package, on: view !== 'app' },
+    { to: 'app' as const, label: text[lang].nav.getApp, icon: Smartphone, on: view === 'app' },
+  ];
+
+  return (
+    <>
+      <SkipLink lang={lang} />
+      <div className="flex flex-1 flex-col lg:flex-row">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface p-4 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:items-stretch lg:border-b-0 lg:border-r print:hidden">
+          <Link href={href(lang, '')} className="flex min-h-12 items-center lg:px-2">
+            <Logo lang={lang} />
+          </Link>
+          <nav
+            aria-label={d.nav}
+            className="order-last flex w-full gap-1 lg:order-none lg:flex-col"
+          >
+            {nav.map(({ to, label, icon: Icon, on }) => (
+              <button
+                key={to}
+                type="button"
+                onClick={() => go(to)}
+                aria-current={on ? 'page' : undefined}
+                className={`flex min-h-12 items-center gap-3 rounded-pill px-4 text-label font-semibold ${on ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-surface-2'}`}
+              >
+                <Icon size={18} aria-hidden />
+                {label}
+              </button>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-3">
+            <div className="lg:self-start">
+              <LanguageSwitch lang={lang} label={text[lang].language} />
+            </div>
+            <div className="hidden min-w-0 border-t border-line px-2 pt-4 lg:block">
+              <p className="truncate text-label font-semibold">{name}</p>
+              {family ? <p className="truncate text-caption text-ink-600">{family.name}</p> : null}
+            </div>
+            <button
+              type="button"
+              // Only this browser: the phone stays signed in
+              onClick={() => void db.auth.signOut({ scope: 'local' })}
+              className="flex min-h-11 items-center gap-2 rounded-pill px-2 text-label font-semibold text-ink-600"
+            >
+              <LogOut size={18} aria-hidden />
+              {d.logOut}
+            </button>
+          </div>
+        </header>
+
+        <main id="main" className="flex min-w-0 flex-1 flex-col print:block">
+          <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 print:hidden">
+            {listing ? (
+              <h1 className="sr-only">{title}</h1>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => go('items', item?.id)}
+                  aria-label={t('common.back')}
+                  className="flex h-11 w-11 items-center justify-center rounded-pill bg-surface"
+                >
+                  <ArrowLeft size={20} aria-hidden />
+                </button>
+                <h1 className="text-headline font-semibold">{title}</h1>
+              </>
+            )}
+            {listing && data ? (
+              <>
+                <label className="flex min-h-12 min-w-0 flex-1 basis-60 items-center gap-3 rounded-pill border border-line bg-surface px-4 sm:max-w-[440px]">
+                  <Search size={18} aria-hidden className="shrink-0 text-ink-600" />
+                  <span className="sr-only">{d.search}</span>
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={d.search}
+                    className="min-h-12 w-full min-w-0 bg-transparent text-body outline-none"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => go('new')}
+                  className="ml-auto flex min-h-12 items-center gap-2 rounded-pill bg-primary px-5 text-label font-semibold text-on-primary"
+                >
+                  <Plus size={18} aria-hidden />
+                  {t('items.add')}
+                </button>
+              </>
+            ) : null}
+          </div>
+
+          {failed ? (
+            <div role="alert" className="flex flex-wrap items-center gap-3 px-5 pt-5 text-body">
+              {d.loadFailed}
+              <button
+                type="button"
+                onClick={() => void refresh()}
+                className="min-h-11 font-semibold text-brand-700 underline"
+              >
+                {d.retry}
+              </button>
+            </div>
+          ) : null}
+
+          {view === 'app' ? (
+            <div className="m-auto flex max-w-[520px] flex-col items-center gap-5 p-8 text-center">
+              <span className="rounded-md bg-brand-50 p-5 text-brand-700">
+                <Smartphone size={32} aria-hidden />
+              </span>
+              <p className="text-body-l">{d.appBody}</p>
+              <Stores lang={lang} />
+            </div>
+          ) : !data ? (
+            failed ? null : (
+              <p role="status" className="p-5 text-body text-ink-600">
+                {d.loading}
+              </p>
+            )
+          ) : view === 'new' || (view === 'edit' && item?.canEdit) ? (
+            <div className="p-5">
+              <ItemForm
+                key={view === 'new' ? 'new' : item!.id}
+                item={view === 'new' ? null : item}
+                items={items}
+                vaults={vaults}
+                onSave={async (changes) => {
+                  const problem = await push(db, changes);
+                  // Even after a problem: part of it may have been saved, or the list was out of date
+                  await refresh();
+                  return problem;
+                }}
+                onDone={(id) => go('items', id)}
+                onCancel={() => go('items', item?.id)}
+                onOpen={(id) => go('items', id)}
+                ui={ui}
+              />
+            </div>
+          ) : view === 'claim' && item ? (
+            <div className="p-5 print:p-0">
+              <ClaimKit key={item.id} item={item} words={words.claim} ui={ui} />
+            </div>
+          ) : (
+            <div className="flex flex-1 flex-col lg:flex-row">
+              <div
+                className={`min-w-0 flex-1 flex-col gap-5 p-5 ${item ? 'hidden lg:flex' : 'flex'}`}
+              >
+                {openId && !item && !failed ? (
+                  <p role="status" className="rounded-md bg-surface p-4 text-body">
+                    {t('itemDetail.notFound')}
+                  </p>
+                ) : null}
+                <ItemsView
+                  items={items}
+                  query={query}
+                  openId={item?.id ?? null}
+                  onOpen={(id) => go('items', id)}
+                  hasFamily={!!family}
+                  ui={ui}
+                />
+              </div>
+              {item ? (
+                <div className="border-line bg-surface lg:w-[400px] lg:shrink-0 lg:border-l">
+                  <ItemPanel
+                    item={item}
+                    ui={ui}
+                    onClose={() => go('items')}
+                    onEdit={() => go('edit', item.id)}
+                    onClaim={() => go('claim', item.id)}
+                  />
+                </div>
+              ) : null}
+            </div>
+          )}
+        </main>
+      </div>
+    </>
+  );
+}

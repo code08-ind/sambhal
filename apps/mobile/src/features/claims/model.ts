@@ -1,7 +1,7 @@
 // Claims (MVP step 5; FR-CLM-1 to 5): open a claim on an item's warranty, record how the kit was
 // sent, and track it (open, technician visited, resolved, rejected). Each change is also a
 // claim event, so the timeline on Claim status can show when and how.
-import { daysBetween, localDay } from '@sambhal/shared';
+import { claimCoverageOf, daysBetween, localDay } from '@sambhal/shared';
 import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { dataChanged } from '@/data/changes';
 import { claim_events, claims, items } from '@/db/schema';
@@ -17,24 +17,10 @@ export type ClaimEvent = typeof claim_events.$inferSelect;
 export type ClaimStatus = Claim['status'];
 export type ClaimChannel = NonNullable<ClaimEvent['channel']>;
 
-/**
- * The coverage a claim is made on: the whole-item warranty (or extended warranty, AMC, insurance)
- * that runs longest and is still live; else the latest one that ended (Claim - Warranty expired).
- * Return windows and part warranties don't count.
- */
-export function claimCoverage(detail: ItemDetail): { coverage: CoverageNow | null; live: boolean } {
-  const usable = detail.coverages.filter(
-    (c) => c.kind !== 'return_window' && c.kind !== 'part_warranty',
-  );
-  const live = usable.filter((c) => c.status !== 'expired');
-  const pick = (list: CoverageNow[]) =>
-    list.reduce<CoverageNow | null>(
-      (best, c) => (!best || c.ends_on > best.ends_on ? c : best),
-      null,
-    );
-  if (live.length) return { coverage: pick(live), live: true };
-  return { coverage: pick(usable), live: false };
-}
+/** The coverage a claim is made on, and whether it is still live */
+export const claimCoverage = (
+  detail: ItemDetail,
+): { coverage: CoverageNow | null; live: boolean } => claimCoverageOf(detail.coverages);
 
 /** "1 year 8 months" style gap, in whole months, between two dates */
 export function monthsBetween(from: string, to: string): number {
