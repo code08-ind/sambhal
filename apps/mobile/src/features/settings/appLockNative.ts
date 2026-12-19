@@ -13,6 +13,18 @@ export async function canLock(): Promise<boolean> {
   }
 }
 
+/**
+ * True only when the phone says it has no screen lock (it was removed after App lock was turned on).
+ * Not knowing is not enough: that must never open Sambhal.
+ */
+export async function nothingToUnlockWith(): Promise<boolean> {
+  try {
+    return (await getEnrolledLevelAsync()) === SecurityLevel.NONE;
+  } catch {
+    return false;
+  }
+}
+
 /** Shows the phone's unlock prompt; the phone PIN works when biometrics fail */
 export async function unlock(prompt: string): Promise<boolean> {
   try {

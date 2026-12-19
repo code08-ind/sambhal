@@ -8,7 +8,7 @@ import { type LockAfter, usePrefs } from '@/prefs/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card, IconButton, SwitchRow, Text, toast, useUi } from '@/ui';
 import { ArrowLeft, Info, ScanFace } from '@/ui/icons';
-import { canLock, hideScreen, unlock } from './appLockNative';
+import { canLock, hideScreen, nothingToUnlockWith, unlock } from './appLockNative';
 
 export function AppLockScreen() {
   const { t } = useUi();
@@ -23,6 +23,8 @@ export function AppLockScreen() {
         return;
       }
       if (!(await unlock(t('appLock.prompt')))) return;
+    } else if (!(await nothingToUnlockWith()) && !(await unlock(t('appLock.prompt')))) {
+      return; // someone holding the open phone can't just switch it off
     }
     setAppLock({ enabled: on });
     await hideScreen(on && appLock.hideInRecents);

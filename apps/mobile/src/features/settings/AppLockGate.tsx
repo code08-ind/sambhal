@@ -7,7 +7,7 @@ import { usePrefs } from '@/prefs/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Text, useUi } from '@/ui';
 import { Lock } from '@/ui/icons';
-import { hideScreen, unlock } from './appLockNative';
+import { hideScreen, nothingToUnlockWith, unlock } from './appLockNative';
 
 export function AppLockGate() {
   const { t } = useUi();
@@ -24,7 +24,8 @@ export function AppLockGate() {
     if (prompting.current) return;
     prompting.current = true;
     try {
-      if (await unlock(t('appLock.prompt'))) setLocked(false);
+      // Without a screen lock on the phone any more there is nothing to unlock with: never shut them out
+      if ((await nothingToUnlockWith()) || (await unlock(t('appLock.prompt')))) setLocked(false);
     } finally {
       // The phone's own prompt sends the app away and back; that isn't leaving it
       leftAt.current = null;

@@ -330,7 +330,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 **Test**
 - [ ] Unit tests: coverage status and days-left maths, reminder scheduling and quiet hours, renewal repeat rules, OCR field rules, entitlements.
-- [ ] Component tests for every P0 screen in English and Hindi, Standard and Simple Mode.
+- [x] Component tests for every P0 screen in English and Hindi, Standard and Simple Mode (19 Dec 2026: `src/test/__tests__/everyScreen.test.tsx` opens 36 screens in all four; App lock, Privacy, Export, Sign out, Delete account, Feedback and Update have their own tests).
 - [ ] Maestro end-to-end flows: onboarding; scan to save; reminder opens item; claim kit share; offline add then sync.
 - [ ] Manual check of each P0 screen in the four combinations: light English, light Hindi, dark English, dark Hindi.
 - [ ] Device matrix: a 3 GB RAM Android phone and a mid-range Android. Cold start under 2.5 s; 500-item list at 60 fps; Android download under 40 MB (NFR-1, NFR-9).

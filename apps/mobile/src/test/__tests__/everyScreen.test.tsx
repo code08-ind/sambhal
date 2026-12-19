@@ -1,0 +1,196 @@
+// Every main screen opens with the designs' household in English and Hindi, Standard and Simple Mode:
+// no crash, no raw translation key, no English left in Hindi, and every button has a name.
+import { act, render, screen } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+import { useSession } from '@/auth/session';
+import { profiles, vaults } from '@/db/schema';
+import type { Db } from '@/db/types';
+import { CalendarScreen } from '@/features/calendar/CalendarScreen';
+import { AddSheet } from '@/features/capture/AddSheet';
+import { useAddSheet } from '@/features/capture/actions';
+import { ClaimScreen } from '@/features/claims/ClaimScreen';
+import { FamilyScreen } from '@/features/family/FamilyScreen';
+import { JoinSheet } from '@/features/family/JoinSheet';
+import { FeedbackScreen } from '@/features/feedback/FeedbackScreen';
+import { HandoverScreen } from '@/features/handover/HandoverScreen';
+import { HomeScreen } from '@/features/home/HomeScreen';
+import { InsightsScreen } from '@/features/insights/InsightsScreen';
+import { CoverageFormScreen } from '@/features/items/CoverageFormScreen';
+import { ItemDetailScreen } from '@/features/items/ItemDetailScreen';
+import { ItemFormScreen } from '@/features/items/ItemFormScreen';
+import { ItemsScreen } from '@/features/items/ItemsScreen';
+import { AllowNotificationsScreen } from '@/features/onboarding/AllowNotificationsScreen';
+import { ChooseModeScreen } from '@/features/onboarding/ChooseModeScreen';
+import { OwnedTypesScreen } from '@/features/onboarding/OwnedTypesScreen';
+import { RenewalDetailScreen } from '@/features/renewals/RenewalDetailScreen';
+import { RenewalFormScreen } from '@/features/renewals/RenewalFormScreen';
+import { RenewalsScreen } from '@/features/renewals/RenewalsScreen';
+import { SearchScreen } from '@/features/search/SearchScreen';
+import { ServiceFormScreen } from '@/features/service/ServiceFormScreen';
+import { ServiceHistoryScreen } from '@/features/service/ServiceHistoryScreen';
+import { AppLockScreen } from '@/features/settings/AppLockScreen';
+import { DeleteAccountDialog } from '@/features/settings/DeleteAccountDialog';
+import { ExportScreen } from '@/features/settings/ExportScreen';
+import { HelpScreen } from '@/features/settings/HelpScreen';
+import { PrivacyScreen } from '@/features/settings/PrivacyScreen';
+import { ReminderSettingsScreen } from '@/features/settings/ReminderSettingsScreen';
+import { SettingsScreen } from '@/features/settings/SettingsScreen';
+import { SimpleThingsScreen, WhatBrokeScreen } from '@/features/simple/SimpleThingsScreen';
+import { PleaseUpdateScreen } from '@/features/update/PleaseUpdateScreen';
+import { VoiceScreen } from '@/features/voice/VoiceScreen';
+import { WelcomeScreen } from '@/features/welcome/WelcomeScreen';
+import i18n from '@/lib/i18n';
+import { usePrefs } from '@/prefs/store';
+import { seedHome } from '../designSeed';
+import { memoryDb } from '../memoryDb';
+import { VAULT } from '../renewalSeed';
+
+let mockDb: Db;
+jest.mock('@/db/client', () => ({
+  get db() {
+    return mockDb;
+  },
+}));
+jest.mock('@/data/changes', () => ({
+  ...jest.requireActual('@/data/changes'),
+  useToday: () => '2026-12-05',
+}));
+jest.mock('expo-router', () => ({
+  router: {
+    push: jest.fn(),
+    replace: jest.fn(),
+    back: jest.fn(),
+    navigate: jest.fn(),
+    canGoBack: () => true,
+  },
+  useLocalSearchParams: () => ({}),
+}));
+jest.mock('@/lib/supabase', () => ({
+  supabase: {
+    from: () => ({
+      select: () => ({ eq: () => ({ order: async () => ({ data: [], error: null }) }) }),
+    }),
+    rpc: async () => ({ data: null, error: { message: 'offline' } }),
+    auth: { getSession: async () => ({ data: { session: null } }) },
+  },
+}));
+
+const USER = '11111111-1111-4111-8111-111111111111';
+type Ids = ReturnType<typeof seedHome>;
+const screens: Record<string, (ids: Ids) => ReactElement> = {
+  Welcome: () => <WelcomeScreen />,
+  'Choose mode': () => <ChooseModeScreen />,
+  'What do you own': () => <OwnedTypesScreen />,
+  'Allow notifications': () => <AllowNotificationsScreen />,
+  Home: () => <HomeScreen />,
+  Items: () => <ItemsScreen />,
+  Calendar: () => <CalendarScreen />,
+  Family: () => <FamilyScreen />,
+  'Join sheet': () => <JoinSheet onClose={jest.fn()} />,
+  'Add sheet': () => <AddSheet />,
+  Voice: () => <VoiceScreen />,
+  'Add item': () => <ItemFormScreen />,
+  'Edit item': (i) => <ItemFormScreen itemId={i.washer} />,
+  'Item detail': (i) => <ItemDetailScreen id={i.washer} />,
+  'Add coverage': (i) => <CoverageFormScreen itemId={i.washer} />,
+  'Service history': (i) => <ServiceHistoryScreen itemId={i.washer} />,
+  'Service form': (i) => <ServiceFormScreen itemId={i.washer} />,
+  Handover: (i) => <HandoverScreen itemId={i.washer} />,
+  Claim: (i) => <ClaimScreen itemId={i.washer} />,
+  'Claim, expired': (i) => <ClaimScreen itemId={i.ac} />,
+  Renewals: () => <RenewalsScreen />,
+  'Renewal detail': (i) => <RenewalDetailScreen id={i.insurance} />,
+  'Renewal form': () => <RenewalFormScreen />,
+  Search: () => <SearchScreen />,
+  Settings: () => <SettingsScreen />,
+  'App lock': () => <AppLockScreen />,
+  Privacy: () => <PrivacyScreen />,
+  Export: () => <ExportScreen />,
+  'Reminder settings': () => <ReminderSettingsScreen />,
+  Insights: () => <InsightsScreen />,
+  Help: () => <HelpScreen />,
+  Feedback: () => <FeedbackScreen />,
+  'Delete account': () => <DeleteAccountDialog onClose={jest.fn()} />,
+  'Please update': () => <PleaseUpdateScreen />,
+  'My things': () => <SimpleThingsScreen />,
+  'What broke': () => <WhatBrokeScreen />,
+};
+
+/** The household's own words, and words that stay in Latin letters in Hindi on purpose */
+const OWN = new Set(
+  `lg washing machine croma samsung fridge boat airdopes amazon voltas ac vijay sales honda city mh ab acko ack
+  car insurance puc certificate ro purifier service health policy star amit garg gmail com kent netflix passport
+  fhm bdl kwxy sambhal whatsapp pdf csv zip plus qr english excel google sheets delete amc id tv am pm ios web
+  android abcde fghjk ai apple inr gst upi havells pin family floater en mock`.split(/\s+/),
+);
+
+/** Everything a person can see or a screen reader can say */
+function words(node: unknown): string[] {
+  if (typeof node === 'string') return [node];
+  if (Array.isArray(node)) return node.flatMap(words);
+  if (!node || typeof node !== 'object') return [];
+  const { props, children } = node as { props: Record<string, unknown>; children: unknown };
+  return [
+    ...['accessibilityLabel', 'aria-label', 'placeholder', 'accessibilityHint'].flatMap((k) =>
+      typeof props[k] === 'string' ? [props[k]] : [],
+    ),
+    ...words(children),
+  ];
+}
+
+beforeEach(() => {
+  mockDb = memoryDb();
+  const stamp = { created_at: 'x', updated_at: 'x', server_seq: 1 };
+  mockDb
+    .insert(vaults)
+    .values({ id: VAULT, kind: 'personal', name: 'Me', owner_id: USER, ...stamp })
+    .run();
+  mockDb
+    .insert(profiles)
+    .values({ id: USER, display_name: 'Amit', ...stamp } as never)
+    .run();
+  useSession.setState({
+    session: { user: { id: USER, email: 'amit@gmail.com' } } as never,
+    ready: true,
+  });
+  useAddSheet.setState({ open: true, attachTo: null });
+});
+afterAll(async () => {
+  usePrefs.setState({ uiMode: 'standard' });
+  await i18n.changeLanguage('en');
+});
+
+describe.each(['en', 'hi'] as const)('in %s', (language) => {
+  describe.each(['standard', 'simple'] as const)('%s mode', (uiMode) => {
+    it.each(Object.keys(screens))('%s', async (name) => {
+      await act(async () => {
+        await i18n.changeLanguage(language);
+        usePrefs.setState({ uiMode });
+      });
+      let n = 0;
+      const ids = seedHome(
+        mockDb,
+        () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`,
+      );
+      await render(screens[name]!(ids));
+      const shown = words(screen.toJSON());
+      expect(shown.length).toBeGreaterThan(0);
+
+      const keys = shown.filter((s) => /^[a-z]+[A-Za-z]*(\.[A-Za-z_]+)+$/.test(s.trim()));
+      expect(keys).toEqual([]);
+      expect(shown.filter((s) => /\{\{|undefined|NaN|\[object/.test(s))).toEqual([]);
+      for (const role of ['button', 'switch', 'radio', 'checkbox'] as const) {
+        for (const el of screen.queryAllByRole(role)) {
+          const name = [el.props.accessibilityLabel, ...words([...el.children])].filter(Boolean);
+          expect(name).not.toEqual([]);
+        }
+      }
+      if (language === 'hi') {
+        const english = shown
+          .flatMap((s) => s.match(/[A-Za-z]{2,}/g) ?? [])
+          .filter((w) => !OWN.has(w.toLowerCase()));
+        expect([...new Set(english)]).toEqual([]);
+      }
+    });
+  });
+});

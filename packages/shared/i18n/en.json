@@ -1161,7 +1161,7 @@
     "ai_processing": "AI reading of bills",
     "ai_processingHint": "Bills are read by an AI service to fill details. Not used to train AI.",
     "email_ingest": "Bill forwarding",
-    "email_ingestHint": "Lets you send bills to Sambhal on WhatsApp.",
+    "email_ingestHint": "Lets you send bills to Sambhal by email and WhatsApp.",
     "analytics": "Usage analytics",
     "analyticsHint": "Anonymous usage counts to improve the app.",
     "offline": "Couldn't save. Connect to the internet and try again.",
@@ -1171,7 +1171,8 @@
   },
   "deleteAccount": {
     "title": "Delete your account?",
-    "body": "This permanently deletes your {{count}} items, bills and reminders. Data is erased within 30 days and from backups within 35 days.",
+    "body_one": "This permanently deletes your {{count}} item, bills and reminders. Data is erased within 30 days and from backups within 35 days.",
+    "body_other": "This permanently deletes your {{count}} items, bills and reminders. Data is erased within 30 days and from backups within 35 days.",
     "understand": "I understand this cannot be undone",
     "type": "Type DELETE to confirm",
     "confirm": "Delete account",

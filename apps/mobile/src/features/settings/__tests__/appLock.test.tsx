@@ -3,9 +3,13 @@ import { AppState } from 'react-native';
 import { useSession } from '@/auth/session';
 import { usePrefs } from '@/prefs/store';
 import { AppLockGate } from '../AppLockGate';
-import { unlock } from '../appLockNative';
+import { nothingToUnlockWith, unlock } from '../appLockNative';
 
-jest.mock('../appLockNative', () => ({ hideScreen: jest.fn(), unlock: jest.fn() }));
+jest.mock('../appLockNative', () => ({
+  hideScreen: jest.fn(),
+  nothingToUnlockWith: jest.fn(),
+  unlock: jest.fn(),
+}));
 const mockUnlock = jest.mocked(unlock);
 
 let send: (s: string) => void;
@@ -14,6 +18,7 @@ const go = (s: string) => act(async () => send(s));
 beforeEach(() => {
   jest.clearAllMocks();
   mockUnlock.mockResolvedValue(false);
+  jest.mocked(nothingToUnlockWith).mockResolvedValue(false);
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_e, fn) => {
     send = fn as never;
     return { remove: jest.fn() } as never;
@@ -55,4 +60,11 @@ it("the phone's own prompt does not count as leaving, or it would ask for ever",
   await go('active');
   expect(mockUnlock).toHaveBeenCalledTimes(2);
   jest.mocked(Date.now).mockRestore();
+});
+
+it('does not shut people out when the phone has no screen lock any more', async () => {
+  jest.mocked(nothingToUnlockWith).mockResolvedValue(true);
+  useSession.setState({ session: { user: {} } as never, ready: true });
+  await render(<AppLockGate />);
+  await waitFor(() => expect(screen.queryByRole('header')).toBeNull());
 });

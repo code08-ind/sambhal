@@ -301,3 +301,8 @@ Three agents checked Phase 4: code, by hand, and end-to-end (65 tests, from 49).
 Left as they are: "Under warranty" can be on for a day without a warranty (the hint says so); a sold item still shows its warranty, which the buyer may ask about; log-in says when an email has no account.
 
 Known limit: the later edit wins as a whole row (02_DB_DESIGN.md section 7). If two people change different fields of one item while one of them is offline, only the later person's change is kept.
+
+## 19 Dec 2026: Screen tests
+
+- `everyScreen.test.tsx` opens every main screen in both languages and both modes and fails on a crash, a raw translation key, English left in Hindi, or a button without a name. Add new screens to its list.
+- App lock: turning it off now asks to unlock. If the phone's own screen lock was removed, Sambhal opens instead of shutting people out; if the phone doesn't answer, it stays locked.
