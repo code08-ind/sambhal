@@ -195,7 +195,7 @@ flowchart TD
 | --- | --- |
 | Transport | TLS everywhere; certificate pinning not used in v1 (Expo update compatibility); revisit for v2 |
 | At rest, server | Supabase Postgres encryption at rest; R2 encryption at rest |
-| At rest, phone | Database and files in app-private storage; tokens in Keychain/Keystore; app lock with biometrics |
+| At rest, phone | Database and files in app-private storage; tokens in Keychain/Keystore; app lock with biometrics; no Android cloud or cable backup |
 | Access | RLS on every table; vault-scoped file keys; 10-minute signed URLs |
 | Secrets | Supabase function secrets and Cloudflare secrets; never in the app bundle or the repo |
 | AI | Only with consent; provider plan that does not train on API data; no images kept after processing |
@@ -275,8 +275,9 @@ The Supabase free plan allows 2 active projects, which covers staging and produc
 
 - Notice before sign-up in English and Hindi; consent records with notice version.
 - Purpose-limited processing: AI and email ingestion only with their own consents.
-- Data principal rights: export and delete in app and on the web.
-- Breach plan: who decides, how to tell users and the Data Protection Board, within the legal time limit.
+- Data principal rights: export in the app; delete in the app and on the web.
+- Proof of the notice at sign-up: a `consents` row with purpose `account` and the notice version (19 Dec 2026).
+- Breach plan (`docs/Breach plan.md`): who decides, how to tell users and the Data Protection Board, within the legal time limit.
 - Grievance contact published on the website.
 - Most DPDP Rules duties apply from 13 May 2027; Sambhal is built to them from the first release.
 

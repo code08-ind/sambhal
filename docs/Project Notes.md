@@ -306,3 +306,25 @@ Known limit: the later edit wins as a whole row (02_DB_DESIGN.md section 7). If 
 
 - `everyScreen.test.tsx` opens every main screen in both languages and both modes and fails on a crash, a raw translation key, English left in Hindi, or a button without a name. Add new screens to its list.
 - App lock: turning it off now asks to unlock. If the phone's own screen lock was removed, Sambhal opens instead of shutting people out; if the phone doesn't answer, it stays locked.
+
+## 19 Dec 2026: Security and DPDP check
+
+Every table, rule, database function, server function, setting, the app's Android and iOS permissions, the website's headers, the packages and the git history were gone through, and attacks were tried against the local server. Found and fixed (`20261219200000_security.sql`; tests in `security.test.sql` and `auth_test.ts`):
+
+- **Account takeover.** Sign-up didn't need the address to be proven, so somebody could make an account with your address and a password, and still get in after you started using it. Addresses are now proven first ("Confirm email", which must also be on in the hosted projects) and passwords never work, even one set with a stolen session.
+- **File records.** A client could write any `file_key`, so a record could point at another person's file. The server now makes the key and the upload state itself. Nothing was exposed: no files are on the server yet.
+- **Sizes.** A "brand" could be 3 MB. Every text now has an end (200 letters for a one-line detail), and a vault 10,000 rows of each kind.
+- **Android backup** would have copied the app's database and bills to Google Drive: off. The unused "draw over other apps" permission is taken out.
+- **Website.** Only the scripts a page was built with may run (before: any inline script). It matters because the dashboard's log-in is in the browser.
+- **account-delete** asks the auth server about the token itself.
+- **DPDP:** sign-up says 18 or over, links to the terms and the policy (once the website has an address), and keeps proof of the notice. There is a breach plan.
+
+Looked at and sound: row-level security on every table with nothing open to signed-out visitors; invites (31^10 codes, 20 a day), WhatsApp linking, forwarded email (forged senders refused), webhooks and cron (signed); no secrets in the repository or its history; nothing personal in the logs; 10-minute codes.
+
+Left, knowingly:
+
+- Family members see each other's email (the policy says so).
+- A 6-digit code can be guessed 30 times in 5 minutes from one address. Good enough with a 10-minute life; look again if there are attacks.
+- 8 "moderate" notes on packages used only to build or test, or for drawing icons: none can be reached with anybody's data.
+- Bill files stay on the phone after signing out, as they are the only copy. Ends with file backup.
+- Export is in the app only.

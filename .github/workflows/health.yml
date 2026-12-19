@@ -3,7 +3,7 @@ name: Health check
 # Every hour: the website and the backend answer, the nightly jobs ran, and the free plan has room.
 # A failed run emails the owner (GitHub does that by itself).
 # Off until there is something to check: the repository variable SITE_URL turns it on. Also the
-# variable SUPABASE_URL, and the secret HEALTH_DB_URL (a login that can only read:
+# variables SUPABASE_URL and SUPABASE_PUBLIC_KEY (the publishable key), and the secret HEALTH_DB_URL (a login that can only read:
 # create role health login password '...'; grant usage on schema public to health;
 # grant select on public.purge_runs, public.reminders, public.forwarded_bills to health;
 # alter role health bypassrls).
@@ -35,6 +35,14 @@ jobs:
           code=$(curl --silent --max-time 20 --retry 3 --output /dev/null --write-out '%{http_code}' "$SUPABASE_URL/functions/v1/sync-pull")
           echo "sync-pull: $code"
           test "$code" = 401
+      - name: An email must be proven before it can log in
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_PUBLIC_KEY }}
+        run: |
+          # With "Confirm email" off, anybody can make an account with somebody else's address
+          curl --fail --silent --max-time 20 --retry 3 -H "apikey: $SUPABASE_KEY" "$SUPABASE_URL/auth/v1/settings" \
+            | jq --exit-status '.mailer_autoconfirm == false'
       - name: The nightly jobs ran and there is room
         env:
           DB_URL: ${{ secrets.HEALTH_DB_URL }}

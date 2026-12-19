@@ -4,7 +4,7 @@
 // data after 30 days (with the hosted accounts).
 import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
-import { adminClient, callerId } from '../_shared/supabase.ts';
+import { adminClient, userClient } from '../_shared/supabase.ts';
 
 const body = z.object({ confirm: z.literal('DELETE') });
 const ERASE_AFTER_DAYS = 30;
@@ -12,7 +12,9 @@ const ERASE_AFTER_DAYS = 30;
 export async function handler(req: Request): Promise<Response> {
   const requestId = newRequestId();
   if (req.method !== 'POST') return fail('method_not_allowed', requestId);
-  const userId = callerId(req);
+  // The auth server checks the token itself: what follows runs with full access
+  const caller = userClient(req);
+  const userId = caller && (await caller.auth.getUser()).data.user?.id;
   if (!userId) return fail('unauthenticated', requestId);
 
   let raw: unknown;

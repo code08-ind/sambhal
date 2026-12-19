@@ -43,6 +43,22 @@ export async function saveConsent(purpose: ConsentPurpose, granted: boolean): Pr
   return true;
 }
 
+/** Keeps proof of the notice a new user agreed to (DPDP Act). A failure must not stop a sign-up. */
+export async function recordSignUpNotice(): Promise<void> {
+  try {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return;
+    await supabase.from('consents').insert({
+      user_id: data.user.id,
+      purpose: 'account',
+      granted: true,
+      notice_version: NOTICE_VERSION,
+    });
+  } catch {
+    // offline just after the code was checked: rare, and the log-in itself is on record
+  }
+}
+
 /** Asks the server to delete the account. True when scheduled. */
 export async function requestAccountDeletion(): Promise<boolean> {
   return (await callFunction('account-delete', 'POST', { confirm: 'DELETE' }))?.ok ?? false;

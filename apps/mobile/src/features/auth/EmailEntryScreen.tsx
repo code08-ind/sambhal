@@ -9,6 +9,7 @@ import { type AuthErrorKey, requestCode } from '@/auth/emailCode';
 import { supabase } from '@/lib/supabase';
 import { Button, IconButton, Text, TextField, useUi } from '@/ui';
 import { ChevronLeft } from '@/ui/icons';
+import { LegalLinks } from './LegalLinks';
 
 export type EmailMode = 'signUp' | 'logIn';
 
@@ -96,6 +97,7 @@ export function EmailEntryScreen({
               {t('auth.agree')}
             </Text>
           ) : null}
+          {signUp ? <LegalLinks /> : null}
           <View className="mt-4 flex-row flex-wrap items-center justify-center gap-1">
             <Text variant="body" tone="ink-600">
               {t(signUp ? 'auth.haveAccount' : 'auth.newHere')}

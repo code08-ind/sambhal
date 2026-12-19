@@ -28,6 +28,10 @@ const config: ExpoConfig = {
   },
   android: {
     package: APP_ID,
+    // Bills and the database stay on the phone: no copy in Google Drive or over a cable
+    allowBackup: false,
+    // Drawing over other apps: asked for by the template, never used
+    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
     adaptiveIcon: {
       backgroundColor: '#F3F3F1',
       foregroundImage: './assets/android-icon-foreground.png',

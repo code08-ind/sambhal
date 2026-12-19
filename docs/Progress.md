@@ -403,7 +403,9 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Purchases in Play and App Store sandbox: buy, renew, cancel, restore, family sharing.
 - [x] Playwright tests for the dashboard, 19 Dec 2026: `e2e/tests/dashboard.spec.ts` (log in, view, edit, add, roles, free limit, claim kit, Hindi at 320 px). Downloading bills is added with R2.
 - [ ] Device matrix adds an older iPhone.
-- [ ] Security review of RLS, functions (03_API_DESIGN.md section 13) and secrets; DPDP checklist (04_SYSTEM_DESIGN.md section 9) before 13 May 2027.
+- [x] Security review of RLS, functions and secrets, and the DPDP checklist, 19 Dec 2026 (Project Notes, "Security and DPDP check").
+- [ ] Security, with the hosted accounts: "Confirm email" ON in both Supabase projects (`health.yml` checks it), GraphQL not exposed, limits on calls per minute, two-step log-in on every service, Dependabot alerts on in GitHub.
+- [ ] Security check again for file backup and share links, which open new ways in.
 - [ ] Hindi review finished and applied.
 
 - [x] Phase 4 code so far reviewed by the three agents and fixed, 19 Dec 2026 (Project Notes, "Phase 4 review").

@@ -119,7 +119,7 @@ insert into public.renewals (id, vault_id, item_id, kind, title, due_on) values
   ('fb000000-0000-4000-8000-000000000004', pg_temp.home(1), null, 'puc', 'PUC', '2027-01-01');
 insert into public.documents (id, vault_id, item_id, file_key, mime_type, bytes, sha256, source) values
   ('fb000000-0000-4000-8000-000000000005', pg_temp.home(1), 'fb000000-0000-4000-8000-000000000001',
-   'v/' || pg_temp.home(1) || '/d/x.pdf', 'application/pdf', 10, repeat('a', 64), 'upload');
+   'v/' || pg_temp.home(1) || '/d/fb000000-0000-4000-8000-000000000005.pdf', 'application/pdf', 10, repeat('a', 64), 'upload');
 insert into public.claims (id, vault_id, item_id, coverage_id, opened_on) values
   ('fb000000-0000-4000-8000-000000000006', pg_temp.home(1), 'fb000000-0000-4000-8000-000000000001', 'fb000000-0000-4000-8000-000000000002', '2026-12-01');
 insert into public.claim_events (id, vault_id, claim_id, status) values
@@ -135,7 +135,7 @@ select is((select count(*)::int from (
   union all select vault_id from public.claim_events where id = 'fb000000-0000-4000-8000-000000000007') x
   where vault_id = pg_temp.val('v')::uuid), 6, 'with everything that belongs to it');
 select is((select file_key from public.documents where id = 'fb000000-0000-4000-8000-000000000005'),
-  'v/' || pg_temp.val('v') || '/d/x.pdf', 'and its file key');
+  'v/' || pg_temp.val('v') || '/d/fb000000-0000-4000-8000-000000000005.pdf', 'and its file key');
 select throws_ok($$select public.renewal_move('fb000000-0000-4000-8000-000000000003', pg_temp.home(1))$$, 'P0001', 'has_item', 'a linked renewal only moves with its item');
 select lives_ok($$select public.renewal_move('fb000000-0000-4000-8000-000000000004', pg_temp.val('v')::uuid)$$, 'one on its own moves alone');
 

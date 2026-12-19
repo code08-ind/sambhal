@@ -17,12 +17,15 @@ jest.mock('expo-router', () => ({
 
 const mockSignInWithOtp = jest.fn();
 const mockVerifyOtp = jest.fn();
+const mockInsert = jest.fn(async (_row: unknown) => ({ error: null }));
 jest.mock('@/lib/supabase', () => ({
   supabase: {
     auth: {
       signInWithOtp: (a: unknown) => mockSignInWithOtp(a),
       verifyOtp: (a: unknown) => mockVerifyOtp(a),
+      getUser: async () => ({ data: { user: { id: 'u1' } } }),
     },
+    from: () => ({ insert: mockInsert }),
   },
 }));
 
@@ -83,6 +86,10 @@ describe('Enter the code', () => {
     });
     expect(router.replace).toHaveBeenCalledWith('/onboarding/mode');
     expect(usePrefs.getState().setupDone).toBe(false);
+    // Proof of the notice they agreed to
+    expect(mockInsert).toHaveBeenCalledWith(
+      expect.objectContaining({ user_id: 'u1', purpose: 'account', granted: true }),
+    );
   });
 
   it('after Log in, opens Home and takes display choices from the account', async () => {
@@ -90,6 +97,7 @@ describe('Enter the code', () => {
     await fireEvent.changeText(screen.getByLabelText('6-digit verification code'), '482136');
     expect(router.replace).toHaveBeenCalledWith('/home');
     expect(usePrefs.getState()).toMatchObject({ setupDone: true, profileSync: 'pull' });
+    expect(mockInsert).not.toHaveBeenCalled();
   });
 
   it('says when a code is wrong and clears it', async () => {

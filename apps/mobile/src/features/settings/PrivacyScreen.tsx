@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LegalLinks } from '@/features/auth/LegalLinks';
 import { usePrefs } from '@/prefs/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card, IconButton, SwitchRow, Text, toast, useUi } from '@/ui';
@@ -45,6 +46,7 @@ export function PrivacyScreen() {
             />
           </Card>
         ))}
+        <LegalLinks />
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/settings/export')}

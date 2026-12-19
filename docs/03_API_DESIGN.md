@@ -432,10 +432,12 @@ Streams the file of one of the caller's forwarded bills (RLS decides). It comes 
 
 ## 13. Security checklist for every function
 
-- [ ] Verify the JWT; reject anonymous calls except webhooks and `/s/[token]`
-- [ ] Validate input with the shared Zod schema
-- [ ] Check vault access with `can_read` / `can_write` before using the service role
-- [ ] Check consent and plan entitlements
-- [ ] Apply rate limits and idempotency keys
-- [ ] Never log document content, OCR text, names, phone numbers or emails
-- [ ] Return the standard error shape with a `request_id`
+Checked for all ten on 19 December 2026 (Project Notes, "Security and DPDP check"). Go through it again for every new one.
+
+- [x] Verify the JWT; reject anonymous calls except webhooks and `/s/[token]`. A function that then works with full access asks the auth server about the token (`auth.getUser()`), not only the gateway
+- [x] Validate input with the shared Zod schema
+- [x] Check vault access with `can_read` / `can_write` before using the service role
+- [x] Check consent and plan entitlements
+- [ ] Apply rate limits and idempotency keys. *(Monthly limits for AI and forwarding, daily for invites, repeats ignored for webhooks; rows per vault and text sizes have an end. Calls per minute: set when the project is hosted, at Cloudflare or Supabase.)*
+- [x] Never log document content, OCR text, names, phone numbers or emails
+- [x] Return the standard error shape with a `request_id`

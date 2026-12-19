@@ -4,6 +4,7 @@ import { assertEquals } from '@std/assert';
 import { createClient } from '@supabase/supabase-js';
 import { moneyText, reminderText, words } from '../_shared/reminderText.ts';
 import { handle } from '../cron-reminders/index.ts';
+import { signIn } from './signIn.ts';
 
 const url = Deno.env.get('SUPABASE_URL') ?? 'http://127.0.0.1:56321';
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -72,12 +73,11 @@ Deno.test('what a reminder says', () => {
 
 Deno.test('cron-reminders', async (t) => {
   const email = `rem-${crypto.randomUUID()}@example.com`;
-  const password = crypto.randomUUID();
-  const made = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const made = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (made.error) throw made.error;
   const userId = made.data.user.id;
   const client = createClient(url, anonKey, { auth: { persistSession: false } });
-  const session = await client.auth.signInWithPassword({ email, password });
+  const session = await signIn(admin, client, email);
   if (session.error) throw session.error;
   const token = `ExponentPushToken[${crypto.randomUUID().replaceAll('-', '')}]`;
   const device = crypto.randomUUID();

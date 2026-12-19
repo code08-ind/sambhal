@@ -4,6 +4,7 @@ import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type AuthErrorKey, requestCode, verifyCode } from '@/auth/emailCode';
+import { recordSignUpNotice } from '@/features/settings/account';
 import { goBack, resetTo } from '@/lib/nav';
 import { supabase } from '@/lib/supabase';
 import { usePrefs } from '@/prefs/store';
@@ -44,6 +45,8 @@ export function VerifyScreen({ email, mode }: { email: string; mode: EmailMode }
     }
     const prefs = usePrefs.getState();
     if (mode === 'signUp') {
+      // Proof of the notice they agreed to; never in the way of getting in
+      void recordSignUpNotice();
       // New account: set it up (Choose mode, What do you own, Allow notifications)
       prefs.setSetupDone(false);
       resetTo('/onboarding/mode');

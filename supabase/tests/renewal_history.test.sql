@@ -10,7 +10,7 @@ create temp table t_check as
   select pg_get_constraintdef(c.oid) as def
   from pg_constraint c
   where c.conrelid = 'public.renewals'::regclass and c.contype = 'c'
-    and pg_get_constraintdef(c.oid) like '%history%';
+    and pg_get_constraintdef(c.oid) like '%jsonb_typeof(history)%';
 select ok((select count(*) from t_check) = 1, 'history must be an array of at most 200 entries');
 
 select * from finish();

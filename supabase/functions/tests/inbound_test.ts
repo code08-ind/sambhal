@@ -5,6 +5,7 @@ import { sign, signed } from '../_shared/inbound.ts';
 import { handle as file } from '../forwarded-file/index.ts';
 import { handle as webhook } from '../webhook-inbound/index.ts';
 import { handle as status } from '../whatsapp-link/index.ts';
+import { signIn } from './signIn.ts';
 
 const url = Deno.env.get('SUPABASE_URL') ?? 'http://127.0.0.1:56321';
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -32,14 +33,13 @@ Deno.test('signature: the same value the Worker makes, and nothing old or change
 
 Deno.test('a forwarded email becomes bills to review', async (t) => {
   const email = `inb-${crypto.randomUUID()}@example.com`;
-  const password = crypto.randomUUID();
-  const made = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const made = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (made.error) throw made.error;
   const userId = made.data.user.id;
   const client = createClient(url, anonKey, { auth: { persistSession: false } });
-  const session = await client.auth.signInWithPassword({ email, password });
+  const session = await signIn(admin, client, email);
   if (session.error) throw session.error;
-  const auth = { Authorization: `Bearer ${session.data.session.access_token}` };
+  const auth = { Authorization: `Bearer ${session.data.session!.access_token}` };
   const local = (await client.rpc('forwarding_address')).data as string;
   const key = `inbound/${crypto.randomUUID()}/0.pdf`;
   const mail = {

@@ -2,6 +2,7 @@
 // `pnpm functions:serve`). Run with `pnpm functions:test`. Each run makes its own users and removes them.
 import { assert, assertEquals, assertExists } from '@std/assert';
 import { createClient } from '@supabase/supabase-js';
+import { signIn } from './signIn.ts';
 
 const url = Deno.env.get('SUPABASE_URL') ?? 'http://127.0.0.1:56321';
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
@@ -19,11 +20,10 @@ interface TestUser {
 
 async function makeUser(label: string): Promise<TestUser> {
   const email = `${label}-${crypto.randomUUID()}@example.com`;
-  const password = crypto.randomUUID();
-  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const created = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (created.error) throw created.error;
   const client = createClient(url, anonKey!, { auth: { persistSession: false } });
-  const session = await client.auth.signInWithPassword({ email, password });
+  const session = await signIn(admin, client, email);
   if (session.error) throw session.error;
   const vault = await admin
     .from('vaults')
@@ -33,7 +33,7 @@ async function makeUser(label: string): Promise<TestUser> {
   if (vault.error) throw vault.error;
   return {
     id: created.data.user.id,
-    token: session.data.session.access_token,
+    token: session.data.session!.access_token,
     vaultId: vault.data.id,
   };
 }

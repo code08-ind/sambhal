@@ -31,6 +31,15 @@ test('every page in both languages, on a small phone', async ({ newApp }) => {
   const headers = (await page.request.get(SITE)).headers();
   expect(headers['x-frame-options']).toBe('DENY');
   expect((await page.request.get(`${SITE}/nothing-here`)).status()).toBe(404);
+  // Each page allows only its own scripts, once: two policies would block each other
+  for (const path of ['/', '/app', '/hi', '/join', '/j/ABCDE-FGHJK', '/nothing-here']) {
+    const policies = (await page.request.get(SITE + path))
+      .headersArray()
+      .filter((h) => h.name.toLowerCase() === 'content-security-policy');
+    expect(policies, path).toHaveLength(1);
+    expect(policies[0]!.value.split(';')[1], path).toMatch(/script-src 'self' 'sha256-/);
+    expect(policies[0]!.value.split(';')[1], path).not.toContain('unsafe');
+  }
 });
 
 test('the language switch keeps the page, and the waitlist takes an email', async ({

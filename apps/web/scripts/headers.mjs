@@ -1,13 +1,14 @@
 // Writes out/_headers (Cloudflare reads it): security headers, with the Supabase project as the only
 // other address the pages may talk to
-import { writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { settings } from './env.mjs';
 
 const api = settings().NEXT_PUBLIC_SUPABASE_URL;
-const policy = [
+const policy = (scripts) => [
   "default-src 'self'",
-  // Next puts its start-up data in inline scripts, and static files can't carry a nonce
-  "script-src 'self' 'unsafe-inline'",
+  // Next puts its start-up data in inline scripts: only the ones this page was built with may run
+  `script-src 'self' ${scripts.join(' ')}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   `connect-src 'self'${api ? ` ${new URL(api).origin}` : ''}`,
@@ -22,7 +23,44 @@ const headers = {
   'Referrer-Policy': 'no-referrer',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Strict-Transport-Security': 'max-age=31536000',
-  'Content-Security-Policy': policy.join('; '),
 };
-const lines = Object.entries(headers).map(([k, v]) => `  ${k}: ${v}`);
-writeFileSync('out/_headers', `/*\n${lines.join('\n')}\n`);
+
+/** The inline scripts of built pages, as the policy names them */
+const hashes = (files) => [
+  ...new Set(
+    files.flatMap((file) =>
+      [
+        ...readFileSync(`out/${file}`, 'utf8').matchAll(
+          /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g,
+        ),
+      ].map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`),
+    ),
+  ),
+];
+const csp = (...files) => `  Content-Security-Policy: ${policy(hashes(files)).join('; ')}`;
+const rule = (path, lines) => [path, ...lines].join('\n');
+
+const pages = readdirSync('out', { recursive: true })
+  .map(String)
+  .filter((f) => f.endsWith('.html') && !/^(index|404|_not-found)\.html$/.test(f));
+const rules = [
+  // The home page, and any address that isn't a page (the 404 page). One rule for both: "!" below
+  // doesn't work for "/".
+  rule('/*', [
+    ...Object.entries(headers).map(([k, v]) => `  ${k}: ${v}`),
+    csp('index.html', '404.html'),
+  ]),
+  ...pages.flatMap((file) => {
+    const path = `/${file.replace(/\.html$/, '')}`;
+    // An invite link /j/CODE is the join page (public/_redirects)
+    const also = /^(\/hi)?\/join$/.test(path) ? [path.replace('/join', '/j/*')] : [];
+    // "!" takes away the one from /*, or a browser would want both
+    return [path, ...also].map((p) => rule(p, ['  ! Content-Security-Policy', csp(file)]));
+  }),
+];
+const long = rules
+  .join('\n')
+  .split('\n')
+  .filter((l) => l.length > 2000);
+if (long.length) throw new Error('A header is longer than Cloudflare takes (2,000 letters)');
+writeFileSync('out/_headers', `${rules.join('\n\n')}\n`);

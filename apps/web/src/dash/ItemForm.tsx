@@ -226,6 +226,7 @@ export function ItemForm({
     <Field id={`f-${key}`} label={label} error={errors[key]}>
       <input
         id={`f-${key}`}
+        maxLength={200}
         value={v[key]}
         onChange={(e) => put({ [key]: e.target.value })}
         aria-invalid={errors[key] ? true : undefined}

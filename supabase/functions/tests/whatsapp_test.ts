@@ -6,6 +6,7 @@ import { handle as fileHandler } from '../forwarded-file/index.ts';
 import { handle as webhook } from '../webhook-whatsapp/index.ts';
 import { handle as linkHandler } from '../whatsapp-link/index.ts';
 import { readMessage, replyFor } from '../_shared/whatsapp.ts';
+import { signIn } from './signIn.ts';
 
 const url = Deno.env.get('SUPABASE_URL') ?? 'http://127.0.0.1:56321';
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
@@ -73,14 +74,13 @@ Deno.test('forwarding a bill', async (t) => {
   const run = crypto.randomUUID();
   const sender = `IN.${run}`;
   const email = `wa-${run}@example.com`;
-  const password = crypto.randomUUID();
-  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const created = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (created.error) throw created.error;
   const userId = created.data.user.id;
   const client = createClient(url, anonKey!, { auth: { persistSession: false } });
-  const session = await client.auth.signInWithPassword({ email, password });
+  const session = await signIn(admin, client, email);
   if (session.error) throw session.error;
-  const auth = { Authorization: `Bearer ${session.data.session.access_token}` };
+  const auth = { Authorization: `Bearer ${session.data.session!.access_token}` };
 
   const sent: Record<string, unknown>[] = [];
   let media: 'ok' | 'gone' = 'ok';

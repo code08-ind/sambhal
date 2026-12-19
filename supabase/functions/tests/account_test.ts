@@ -1,6 +1,7 @@
 // HTTP tests for account-delete against the local stack (see sync_test.ts for how to run).
 import { assertEquals, assertExists } from '@std/assert';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { signIn } from './signIn.ts';
 
 const url = Deno.env.get('SUPABASE_URL') ?? 'http://127.0.0.1:56321';
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
@@ -23,14 +24,13 @@ async function call(token: string, body: unknown) {
 
 Deno.test('account-delete', async (t) => {
   const email = `del-${crypto.randomUUID()}@example.com`;
-  const password = crypto.randomUUID();
-  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const created = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (created.error) throw created.error;
   const userId = created.data.user.id;
   const client = createClient(url, anonKey!, { auth: { persistSession: false } });
-  const session = await client.auth.signInWithPassword({ email, password });
+  const session = await signIn(admin, client, email);
   if (session.error) throw session.error;
-  const token = session.data.session.access_token;
+  const token = session.data.session!.access_token;
 
   try {
     await t.step('needs a signed-in user', async () => {
@@ -47,7 +47,7 @@ Deno.test('account-delete', async (t) => {
       assertEquals(res.body.scheduled, true);
       const profile = await admin.from('profiles').select('deleted_at').eq('id', userId).single();
       assertExists(profile.data?.deleted_at);
-      const again = await client.auth.signInWithPassword({ email, password });
+      const again = await signIn(admin, client, email);
       assertExists(again.error);
     });
   } finally {
@@ -62,13 +62,12 @@ Deno.test('account-delete passes the family vault on', async () => {
   const people: { id: string; client: SupabaseClient; token: string }[] = [];
   for (const who of ['owner', 'member']) {
     const email = `fam-${who}-${crypto.randomUUID()}@example.com`;
-    const password = crypto.randomUUID();
-    const made = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    const made = await admin.auth.admin.createUser({ email, email_confirm: true });
     if (made.error) throw made.error;
     const client = createClient(url, anonKey!, { auth: { persistSession: false } });
-    const session = await client.auth.signInWithPassword({ email, password });
+    const session = await signIn(admin, client, email);
     if (session.error) throw session.error;
-    people.push({ id: made.data.user.id, client, token: session.data.session.access_token });
+    people.push({ id: made.data.user.id, client, token: session.data.session!.access_token });
   }
   const [owner, member] = people;
   try {

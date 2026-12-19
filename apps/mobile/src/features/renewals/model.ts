@@ -209,7 +209,7 @@ export interface RenewalFields {
   notes?: string | null;
 }
 
-const tidy = (s: string | null | undefined) => (s?.trim() ? s.trim() : null);
+const tidy = (s: string | null | undefined) => (s?.trim() ? s.trim().slice(0, 200) : null);
 
 function clean(f: RenewalFields) {
   const title = f.title.trim();
@@ -231,7 +231,7 @@ function clean(f: RenewalFields) {
     repeat_unit: f.repeat?.unit ?? null,
     repeat_every: f.repeat?.every ?? null,
     reminder_offsets: f.reminder_offsets ?? null,
-    notes: tidy(f.notes),
+    notes: f.notes?.trim().slice(0, 2000) || null,
   };
 }
 

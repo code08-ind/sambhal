@@ -52,6 +52,8 @@ export function TextField({
       </View>
       <TextInput
         ref={ref}
+        // The server takes no more than this for a one-line detail
+        maxLength={200}
         {...rest}
         accessibilityLabel={label}
         accessibilityHint={error ?? warn ?? undefined}

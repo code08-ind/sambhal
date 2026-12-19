@@ -185,7 +185,7 @@ export interface ItemFields {
   price_paise?: number | null;
 }
 
-const tidy = (s: string | null | undefined) => (s?.trim() ? s.trim() : null);
+const tidy = (s: string | null | undefined) => (s?.trim() ? s.trim().slice(0, 200) : null);
 
 function cleanFields(f: ItemFields) {
   const name = f.name.trim();

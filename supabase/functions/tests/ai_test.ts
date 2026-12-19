@@ -3,6 +3,7 @@ import { assertEquals, assertRejects } from '@std/assert';
 import { createClient } from '@supabase/supabase-js';
 import { AiError, extract, toReading } from '../_shared/ai.ts';
 import { handle } from '../ai-extract/index.ts';
+import { signIn } from './signIn.ts';
 
 const url = Deno.env.get('SUPABASE_URL') ?? 'http://127.0.0.1:56321';
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -85,14 +86,13 @@ Deno.test('the request asks Google to keep nothing', async () => {
 
 Deno.test('ai-extract', async (t) => {
   const email = `ai-${crypto.randomUUID()}@example.com`;
-  const password = crypto.randomUUID();
-  const made = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const made = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (made.error) throw made.error;
   const userId = made.data.user.id;
   const client = createClient(url, anonKey, { auth: { persistSession: false } });
-  const session = await client.auth.signInWithPassword({ email, password });
+  const session = await signIn(admin, client, email);
   if (session.error) throw session.error;
-  const token = session.data.session.access_token;
+  const token = session.data.session!.access_token;
   let works = true;
   let asked = 0;
   const ai = () => {
