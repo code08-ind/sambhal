@@ -62,3 +62,17 @@ jest.mock('expo-camera', () => ({
   CameraView: () => null,
   useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()],
 }));
+// The speech recogniser is native (Add by voice)
+jest.mock('expo-speech-recognition', () => ({
+  ExpoSpeechRecognitionModule: {
+    isRecognitionAvailable: jest.fn(() => true),
+    getPermissionsAsync: jest.fn(async () => ({ granted: false })),
+    requestPermissionsAsync: jest.fn(async () => ({ granted: true })),
+    supportsOnDeviceRecognition: jest.fn(() => false),
+    getSupportedLocales: jest.fn(async () => ({ locales: [], installedLocales: [] })),
+    start: jest.fn(),
+    stop: jest.fn(),
+    abort: jest.fn(),
+  },
+  useSpeechRecognitionEvent: jest.fn(),
+}));

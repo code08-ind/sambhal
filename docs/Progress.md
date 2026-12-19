@@ -22,7 +22,7 @@
 | Hindi + dark combination | Handled in development (see below) |
 | Native-speaker review of Hindi | To do before release |
 | Delivery plan (build, develop, test, deploy) | Drafted 6 Dec 2026; dates dropped on 13 Dec 2026 (phases run in order), see Delivery plan |
-| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account. Phase 3: all code that needs no accounts built and reviewed (Dec 2026); the rest waits for the accounts, the domain and a phone. Phase 4 started 19 Dec: the web dashboard (except bill files), service history, warranty suggestions, the resale PDF and insights are built |
+| App development | Phases 0 and 1 done on 13 Dec 2026, except the parts that need accounts. Phase 2 started 14 Dec: MVP step 1 (Launch and onboarding) done; Google sign-in waits for the accounts. Steps 2 to 5 done (capture, reminders and claim sharing need a phone check); step 6 is built and Phase 2 has been reviewed. WhatsApp bill forwarding (closed beta) built early on 15 Dec, waiting for the Meta account. Phase 3: all code that needs no accounts built and reviewed (Dec 2026); the rest waits for the accounts, the domain and a phone. Phase 4 started 19 Dec: the web dashboard (except bill files), service history, warranty suggestions, the resale PDF, insights and voice add are built |
 
 ## Pending items to watch
 
@@ -392,7 +392,9 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Check on a real phone: the handover PDF with attached files (merging is native), and sharing it.
 - [x] Insights (FR-ORG-4), 19 Dec 2026: in Settings. Spending this year or all time by category, year and store, and a coverage summary.
 - [ ] Insights, with paid plans: the Free plan shows this year only (`insights.full`).
-- [ ] Voice add in English and Hindi (FR-CAP-8).
+- [x] Voice add in English and Hindi (FR-CAP-8), 19 Dec 2026: the phone's own speech recognition; the thing, shop, day, price and warranty are picked out on the phone and checked in the usual form.
+- [ ] Check voice add on real phones (needs a dev build): speech in en-IN and hi-IN, with and without internet, the permission question, and how well shop and brand names are heard.
+- [ ] Voice add, with paid plans: Plus only (`voice.add`).
 - [x] Web dashboard, 19 Dec 2026 (`apps/web/src/dash`, at `/app` and `/hi/app`): log in with an email code, items table with search, filters and sorting, item panel, add and edit by typing (with a warranty, and the same-bill warning), claim kit in English or Hindi saved as a PDF from the browser's print window (FR-WEB-2 to 5).
 - [ ] Web dashboard, once R2 exists: upload a bill with a new item, download bills, and put them in the claim kit. Once the Google and Apple accounts exist: their log-in buttons.
 - [ ] iOS: Apple sign-in, share extension, VisionKit scanner, TestFlight build.
@@ -429,7 +431,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** all Phase 3 code that needs no accounts is built and reviewed (18 to 19 Dec; pull request 1). What is left of Phase 3 needs the user: the domain, the accounts under "Pending items", the legal review, the app icon and illustrations, and a real phone. Then the open boxes in Phase 3 above (each says what to set), AI reading on real bills, real pushes, the Maestro flow and the workflows, and the 14-day test with 12 people. The web dashboard, service history, warranty suggestions, the resale handover PDF and insights (Phase 4) are built too (19 Dec). Phase 4 code that can still start without accounts: voice add.
+1. **Resume here:** all Phase 3 code that needs no accounts is built and reviewed (18 to 19 Dec; pull request 1). What is left of Phase 3 needs the user: the domain, the accounts under "Pending items", the legal review, the app icon and illustrations, and a real phone. Then the open boxes in Phase 3 above (each says what to set), AI reading on real bills, real pushes, the Maestro flow and the workflows, and the 14-day test with 12 people. The web dashboard, service history, warranty suggestions, the resale handover PDF, insights and voice add (Phase 4) are built too (19 Dec). No Phase 4 code is left that can start without accounts.
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

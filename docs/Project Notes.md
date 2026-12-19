@@ -275,3 +275,14 @@ Left as they are: anyone who can edit family things can also move them out (they
 - Coverage has a named bar per status instead of one joined bar: side by side, amber and red look the same to many colour-blind people. "Covered today" includes items that are expiring soon, as on Home.
 - Only item prices are counted, not service costs or renewals.
 - Hindi: the design's headings; the sentences under each chart and the notes were written in development.
+
+## 19 Dec 2026: Add by voice (FR-CAP-8)
+
+- Speech to text is the phone's own (`expo-speech-recognition`, as the tech stack says). When the phone has the language installed, the sound never leaves it; otherwise its service (Google or Apple) does the work. The screen and the privacy policy say so.
+- Understanding the sentence is rules, not AI: `packages/shared/src/spokenText.ts` and `spokenNumbers.ts` (prices in words too, "डेढ़ लाख", "साढ़े पाँच हज़ार"). To teach it something new, add the sentence to `spokenText.test.ts` first.
+- "Looks right" opens Check details, not a save: speech gets names and numbers wrong. The sentence itself isn't kept.
+- "Last week", "3 months ago" and shops it doesn't know are marked "Please check". A month or year without a day sets no date.
+- The microphone is asked for on the first tap, after an explanation. Once allowed, listening starts when the screen opens.
+- `app.config.ts`: every plugin that mentions the microphone must allow it. `expo-image-picker` with `microphonePermission: false` blocks it for the whole Android app.
+- The Plus badge waits for paid plans. The tile is hidden on phones without a speech service.
+- Hindi: the design's words, except `voice.tapToSpeak`, `privacy`, `nothingFound`, `check`, `error.*` and the button labels, written in development.

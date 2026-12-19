@@ -667,6 +667,34 @@
     "alreadyKept": "This file is already saved in Sambhal.",
     "tooLarge": "This file is over 20 MB. Pick a smaller one, or scan the bill instead."
   },
+  "voice": {
+    "tile": "Voice",
+    "tileHint": "Just say it",
+    "title": "Add by voice",
+    "language": "Speaking in",
+    "tapToSpeak": "Tap the microphone and say what you bought",
+    "example": "“Bought a Sony TV from Reliance Digital yesterday for 54,990 with 1 year warranty”",
+    "start": "Start speaking",
+    "stop": "Stop listening",
+    "listening": "Listening…",
+    "heard": "You said",
+    "detected": "Detected details",
+    "warranty": "{{length}} warranty",
+    "nothingFound": "We couldn't pick out any details. Try again, or go on and fill them in.",
+    "tryAgain": "Try again",
+    "looksRight": "Looks right",
+    "check": "From what you said. Please check it.",
+    "fromVoice": "From what you said",
+    "privacy": "Your phone turns speech into text. On some phones the sound goes to Google or Apple for that. Sambhal keeps only the details you save.",
+    "openSettings": "Open phone settings",
+    "error": {
+      "denied": "Sambhal can't use the microphone. Allow it in your phone's settings.",
+      "noSpeech": "We didn't hear anything. Try again a little closer to the phone.",
+      "offline": "This phone needs the internet to understand speech.",
+      "language": "This phone can't understand this language yet. Try the other one, or type it in.",
+      "failed": "That didn't work. Try again."
+    }
+  },
   "review": {
     "title": "Check details",
     "readOk": "We read this from your bill. Please check it.",

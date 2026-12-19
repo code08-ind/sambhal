@@ -42,7 +42,7 @@ const STORES: readonly [RegExp, string][] = [
   [/apple\s*(store|india)/i, 'Apple'],
 ];
 
-const BRANDS = [
+export const BRANDS = [
   'LG',
   'Samsung',
   'Sony',

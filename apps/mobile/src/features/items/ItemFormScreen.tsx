@@ -80,7 +80,7 @@ type HintKey = keyof BillFields | 'name' | 'model' | 'serial';
 type Hints = Partial<Record<HintKey, Confidence>>;
 
 /** Sparkle (read with confidence) or "Please check" (read, not sure) for a field filled from the bill */
-function useBillHint(hints: Hints) {
+function useBillHint(hints: Hints, byVoice: boolean) {
   const { t } = useUi();
   const { palette } = useTheme();
   return (key: HintKey) => {
@@ -89,7 +89,7 @@ function useBillHint(hints: Hints) {
     if (confidence === 'low') return { warn: t('review.pleaseCheck') };
     return {
       labelAccessory: (
-        <View accessible accessibilityLabel={t('review.fromBill')}>
+        <View accessible accessibilityLabel={t(byVoice ? 'voice.fromVoice' : 'review.fromBill')}>
           <Sparkles size={18} color={palette.brand600} />
         </View>
       ),
@@ -135,14 +135,23 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   );
   const start = existing?.item;
   const bill = draft?.fields;
+  const said = draft?.said;
+  const byVoice = draft?.source === 'voice';
   const [hints, setHints] = useState<Hints>(() =>
-    Object.fromEntries(Object.entries(bill ?? {}).map(([k, f]) => [k, f.confidence])),
+    Object.fromEntries(
+      Object.entries({ ...bill, ...(said?.name ? { name: said.name } : {}) }).map(([k, f]) => [
+        k,
+        f.confidence,
+      ]),
+    ),
   );
-  const hint = useBillHint(hints);
+  const hint = useBillHint(hints, byVoice);
   const [showDuplicate, setShowDuplicate] = useState(!!draft?.duplicate);
 
-  const [name, setName] = useState(start?.name ?? '');
-  const [category, setCategory] = useState<Category>(start?.category ?? 'other');
+  const [name, setName] = useState(start?.name ?? said?.name?.value ?? '');
+  const [category, setCategory] = useState<Category>(
+    start?.category ?? guessCategory(name) ?? 'other',
+  );
   const [categoryPicked, setCategoryPicked] = useState(editing);
   const [brand, setBrand] = useState(start?.brand ?? bill?.brand?.value ?? '');
   const [model, setModel] = useState(start?.model ?? '');
@@ -154,8 +163,10 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   );
   const [deliveryDate, setDeliveryDate] = useState<string | null>(start?.delivery_date ?? null);
   const [price, setPrice] = useState(rupeesText(start?.price_paise ?? bill?.total?.value ?? null));
-  const [warranty, setWarranty] = useState<Warranty>(null);
-  const [customMonths, setCustomMonths] = useState('');
+  const [warranty, setWarranty] = useState<Warranty>(
+    said?.months === 12 || said?.months === 24 ? said.months : said?.months ? 'custom' : null,
+  );
+  const [customMonths, setCustomMonths] = useState(String(said?.months ?? ''));
   const [more, setMore] = useState(true);
   const [errors, setErrors] = useState<{ name?: string; price?: string; months?: string }>({});
 
@@ -312,15 +323,17 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     : draft
       ? t('review.title')
       : t('itemForm.addTitle');
-  const subtitle = draft
-    ? draft.read === 'read'
-      ? t('review.readOk')
-      : draft.read === 'nothing'
-        ? t('review.readNothing')
-        : t('review.readSkipped')
-    : editing
-      ? null
-      : t('itemForm.addSubtitle');
+  const subtitle = byVoice
+    ? t('voice.check')
+    : draft
+      ? draft.read === 'read'
+        ? t('review.readOk')
+        : draft.read === 'nothing'
+          ? t('review.readNothing')
+          : t('review.readSkipped')
+      : editing
+        ? null
+        : t('itemForm.addSubtitle');
   const discard = () => {
     useCapture.getState().set(null);
     goBack();
@@ -347,7 +360,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
             </View>
           </View>
 
-          {draft ? (
+          {draft && !byVoice ? (
             <BillPreview
               draft={draft}
               onRetake={() => {

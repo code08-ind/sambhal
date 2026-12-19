@@ -11,3 +11,5 @@ export * from './items';
 export * from './claimKit';
 export * from './warranty';
 export * from './insights';
+export * from './spokenNumbers';
+export * from './spokenText';

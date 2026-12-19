@@ -7,6 +7,12 @@ const APP_ID = 'in.sambhal.app';
 // Set once the EAS project exists (`eas init`); kept out of the repo until then.
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
 
+/**
+ * The same words in every plugin that can ask: `false` in any of them takes the microphone away from
+ * all of them (expo-image-picker blocks RECORD_AUDIO on Android).
+ */
+const MICROPHONE = 'Sambhal uses the microphone only while you add something by voice.';
+
 const config: ExpoConfig = {
   name: 'Sambhal',
   slug: 'sambhal',
@@ -53,7 +59,7 @@ const config: ExpoConfig = {
       'expo-camera',
       {
         cameraPermission: 'Sambhal uses the camera to scan your bills and warranty cards.',
-        microphonePermission: false,
+        microphonePermission: MICROPHONE,
         recordAudioAndroid: false,
       },
     ],
@@ -63,7 +69,15 @@ const config: ExpoConfig = {
       {
         cameraPermission: 'Sambhal uses the camera to scan your bills and warranty cards.',
         photosPermission: 'Sambhal lets you pick a photo of a fault for your warranty claim.',
-        microphonePermission: false,
+        microphonePermission: MICROPHONE,
+      },
+    ],
+    // Add by voice (FR-CAP-8)
+    [
+      'expo-speech-recognition',
+      {
+        microphonePermission: MICROPHONE,
+        speechRecognitionPermission: 'Sambhal turns what you say into the details of your bill.',
       },
     ],
     // Share a bill into Sambhal from other apps (FR-CAP-3). The iOS share extension comes with iOS (phase 4).

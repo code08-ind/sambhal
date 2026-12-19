@@ -1,5 +1,5 @@
 import { brandGradient } from '@sambhal/tokens';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import { View, type ViewProps } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -14,6 +14,8 @@ export function GradientCard({
   className?: string;
   /** No padding, for content that brings its own */ flush?: boolean;
 }) {
+  // Its own name: on the web, two cards with the same one share the first, which may be hidden
+  const id = `brand${useId().replace(/\W/g, '')}`;
   return (
     <View
       {...rest}
@@ -26,12 +28,12 @@ export function GradientCard({
         preserveAspectRatio="none"
       >
         <Defs>
-          <LinearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={brandGradient.start} />
             <Stop offset="1" stopColor={brandGradient.end} />
           </LinearGradient>
         </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#brand)" />
+        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
       </Svg>
       {children}
     </View>

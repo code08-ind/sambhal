@@ -1,5 +1,5 @@
-// Add Sheet (Designs/Add Sheet; Design Doc 6.4): Scan bill, Upload, Type it in. Voice (Plus, v1)
-// comes later. Forwarding by email (FR-CAP-6) is set up in Settings. Connect WhatsApp (FR-CAP-10) shows in the
+// Add Sheet (Designs/Add Sheet; Design Doc 6.4): Scan bill, Upload, Type it in, Voice (on phones that
+// understand speech; Plus once there are paid plans). Forwarding by email (FR-CAP-6) is set up in Settings. Connect WhatsApp (FR-CAP-10) shows in the
 // same sheet, because iOS can't open one sheet while another closes.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -7,9 +7,10 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { ConnectWhatsApp } from '@/features/forwarding/ConnectWhatsApp';
 import { ForwardCard } from '@/features/forwarding/ForwardCard';
 import { loadForwardingStatus } from '@/features/forwarding/model';
+import { voiceAvailable } from '@/features/voice/native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Text, useUi } from '@/ui';
-import { Camera, FileUp, type LucideIcon, Pencil } from '@/ui/icons';
+import { Camera, FileUp, type LucideIcon, Mic, Pencil } from '@/ui/icons';
 import { runCapture, useAddSheet } from './actions';
 
 function Tile({
@@ -98,6 +99,18 @@ export function AddSheet() {
             onPress={() => {
               close();
               router.push('/items/new');
+            }}
+          />
+        ) : null}
+        {!attachTo && open && voiceAvailable() ? (
+          <Tile
+            icon={Mic}
+            title={t('voice.tile')}
+            hint={t('voice.tileHint')}
+            disabled={busy}
+            onPress={() => {
+              close();
+              router.push('/capture/voice');
             }}
           />
         ) : null}

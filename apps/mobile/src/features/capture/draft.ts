@@ -1,6 +1,6 @@
 // The add-a-bill flow (06_DESIGN_DOC.md section 6.4): scan or pick (or receive) a file, read it on
 // the phone, check it isn't saved already, then save it with a new item or attach it to one.
-import { type BillFields, readBill } from '@sambhal/shared';
+import { type BillFields, type Found, readBill } from '@sambhal/shared';
 import { create } from 'zustand';
 import { dataChanged } from '@/data/changes';
 import type { Db } from '@/db/types';
@@ -44,6 +44,8 @@ export interface CaptureDraft {
   /** 'nothing': an image with no readable text (Upload error); 'skipped': a PDF, not read on the phone */
   read: 'read' | 'nothing' | 'skipped';
   duplicate: Duplicate | null;
+  /** Added by voice: what `fields` has no place for */
+  said?: { name?: Found<string>; months?: number };
   /** Set when it came from Forwarded bills: marked there once saved or discarded */
   forwardedId?: string;
 }
