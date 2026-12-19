@@ -1,5 +1,5 @@
 // Settings (Designs/Settings): account, display (language, mode, theme), reminders, app lock,
-// privacy, export, plan, help, feedback, sign out and delete account. Update available on top.
+// privacy, export, insights, plan, help, feedback, sign out and delete account. Update available on top.
 import { goBack } from '@/lib/nav';
 import { formatTime } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
@@ -28,6 +28,7 @@ import { BottomSheet, Card, IconButton, SegmentedControl, Text, toast, useUi } f
 import {
   ArrowLeft,
   Bell,
+  ChartColumn,
   CircleHelp,
   Download,
   Languages,
@@ -244,6 +245,11 @@ export function SettingsScreen() {
               />
             </RowGroup>
             <RowGroup>
+              <SettingsRow
+                icon={ChartColumn}
+                label={t('insights.title')}
+                onPress={() => router.push('/settings/insights')}
+              />
               <SettingsRow
                 icon={Sparkles}
                 label={t('settings.plan')}

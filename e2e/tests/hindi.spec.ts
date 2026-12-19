@@ -74,6 +74,7 @@ test('Hindi: the main screens have no raw keys and no English sentences', async 
     ['बिल फ़ॉरवर्डिंग', 'Forwarding settings'],
     ['गोपनीयता और सहमति', 'Privacy'],
     ['मेरा डेटा निर्यात करें', 'Export'],
+    ['इनसाइट्स', 'Insights'],
     ['मदद और सहायता', 'Help and support'],
     ['प्रतिक्रिया भेजें', 'Feedback'],
   ] as const) {

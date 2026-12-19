@@ -10,3 +10,4 @@ export * from './plans';
 export * from './items';
 export * from './claimKit';
 export * from './warranty';
+export * from './insights';

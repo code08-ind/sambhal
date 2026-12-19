@@ -265,3 +265,13 @@ Left as they are: anyone who can edit family things can also move them out (they
 - The design's Download button is left out: the share sheet saves the file too, as with the export and the claim kit.
 - Added to the design: service history (with a switch), other running cover, the serial number, a line to check with the brand that the warranty passes on, and "Mark as sold" after sharing. Item notes, service notes, insurance and return windows never go in.
 - Hindi: the design's words, except `handover.filesOut`, `files*`, `check`, `service`, `price`, `alsoCovered`, `sold` and `failed`, written in development.
+
+## 19 Dec 2026: Insights (FR-ORG-4)
+
+- Opened from Settings, where the designs group it. Everyone gets "All time" for now: the design's Plus badge and Free-plan line wait for paid plans.
+- "Total spent" (the design says "Total tracked value") includes things since sold or archived, because the money was spent. So it can be more than the total on Home, which counts only what is still owned; the card says so.
+- Things without a price, a date or a store are named on the page instead of being left out silently.
+- One colour for amounts: the design coloured categories by rank, which would change when the order does. Year bars are drawn to scale from zero (the design's weren't), for the last 4 years; earlier ones are added up below.
+- Coverage has a named bar per status instead of one joined bar: side by side, amber and red look the same to many colour-blind people. "Covered today" includes items that are expiring soon, as on Home.
+- Only item prices are counted, not service costs or renewals.
+- Hindi: the design's headings; the sentences under each chart and the notes were written in development.

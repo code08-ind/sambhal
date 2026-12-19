@@ -17,6 +17,7 @@ export { default as CalendarIcon } from 'lucide-react-native/icons/calendar';
 export { default as CalendarPlus } from 'lucide-react-native/icons/calendar-plus';
 export { default as Camera } from 'lucide-react-native/icons/camera';
 export { default as Car } from 'lucide-react-native/icons/car';
+export { default as ChartColumn } from 'lucide-react-native/icons/chart-column';
 export { default as Check } from 'lucide-react-native/icons/check';
 export { default as ChevronDown } from 'lucide-react-native/icons/chevron-down';
 export { default as ChevronLeft } from 'lucide-react-native/icons/chevron-left';
