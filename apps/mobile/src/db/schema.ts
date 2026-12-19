@@ -213,6 +213,9 @@ export const service_events = sqliteTable('service_events', {
   happened_on: text('happened_on').notNull(),
   summary: text('summary').notNull(),
   cost_paise: integer('cost_paise'),
+  provider: text('provider'),
+  note: text('note'),
+  under_warranty: integer('under_warranty', { mode: 'boolean' }).notNull().default(false),
   document_id: text('document_id'),
   ...syncColumns,
 });

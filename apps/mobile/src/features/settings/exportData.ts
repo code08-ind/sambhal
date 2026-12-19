@@ -6,6 +6,7 @@ import type { Language } from '@sambhal/shared/i18n';
 import type { TFunction } from 'i18next';
 import type { Db } from '@/db/types';
 import { getItem, listItems } from '@/features/items/model';
+import { serviceFor } from '@/features/service/model';
 import { listRenewals } from '@/features/renewals/model';
 import { repeatText } from '@/features/renewals/look';
 
@@ -25,7 +26,7 @@ export function csvCell(v: string | number | null | undefined): string {
 
 const rupees = (paise: number | null) => (paise === null ? '' : (paise / 100).toFixed(2));
 
-/** One CSV: a row per coverage (an item without one gets one row), then a row per renewal */
+/** One CSV: a row per coverage (an item without one gets one row) and per service record, then a row per renewal */
 export function buildCsv(db: Db, today: string, o: ExportOptions): string {
   const head = [
     'type',
@@ -72,6 +73,26 @@ export function buildCsv(db: Db, today: string, o: ExportOptions): string {
         c.ends_on,
         c.provider,
         c.policy_no,
+        '',
+      ]);
+    for (const s of serviceFor(db, i.id))
+      rows.push([
+        'service',
+        `${i.name}: ${s.summary}`,
+        i.category,
+        i.brand,
+        i.model,
+        i.serial_no,
+        '',
+        s.happened_on,
+        rupees(s.cost_paise),
+        '',
+        s.under_warranty ? 'under_warranty' : '',
+        '',
+        '',
+        '',
+        s.provider,
+        '',
         '',
       ]);
   }

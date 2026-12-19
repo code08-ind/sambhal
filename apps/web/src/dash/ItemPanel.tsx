@@ -102,6 +102,32 @@ export function ItemPanel({
         ))}
       </dl>
 
+      {item.services.length ? (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-label font-semibold text-ink-600">{t('service.title')}</h3>
+          <ul className="flex flex-col gap-2">
+            {item.services.map((s) => (
+              <li key={s.id} className="flex flex-col gap-1 rounded-sm bg-surface-2 px-4 py-3">
+                <div className="flex justify-between gap-3 text-body font-semibold">
+                  <span className="[overflow-wrap:anywhere]">{s.summary}</span>
+                  {s.cost_paise === null ? null : <span>{formatMoney(s.cost_paise)}</span>}
+                </div>
+                <p className="text-label text-ink-600 [overflow-wrap:anywhere]">
+                  {[
+                    formatDate(s.happened_on, lang),
+                    s.provider,
+                    s.under_warranty ? t('service.underWarranty') : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                {s.note ? <p className="text-label [overflow-wrap:anywhere]">{s.note}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       {item.documents.length ? (
         <div className="flex flex-col gap-2">
           <h3 className="text-label font-semibold text-ink-600">{t('docs.title')}</h3>

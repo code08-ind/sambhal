@@ -11,6 +11,8 @@ import {
   type ItemCategory,
   parseRupees,
   similarItem,
+  suggestWarranty,
+  type WarrantyDefault,
 } from '@sambhal/shared';
 import { Bell } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
@@ -40,6 +42,7 @@ export function ItemForm({
   item,
   items,
   vaults,
+  defaults,
   onSave,
   onDone,
   onCancel,
@@ -51,6 +54,7 @@ export function ItemForm({
   items: Item[];
   /** The ones this person can add to */
   vaults: Vault[];
+  defaults: WarrantyDefault[];
   onSave: (changes: Change[]) => Promise<SaveProblem | null>;
   onDone: (id: string) => void;
   onCancel: () => void;
@@ -95,6 +99,17 @@ export function ItemForm({
   const bought = v.purchase_date || (warranty ? today : ''); // a warranty needs a start
   const ends = warranty && monthsOk && okDate(bought) ? coverageEnd(bought, months) : null;
   const paise = v.price.trim() ? parseRupees(v.price) : null;
+
+  // Offered, never filled in by itself (FR-ITEM-4)
+  const usual =
+    canSetWarranty && warranty === null
+      ? suggestWarranty(defaults, { category, brand: v.brand, name: v.name })
+      : null;
+  const usualLength = usual
+    ? usual.months % 12
+      ? t('review.months', { count: usual.months })
+      : t('itemForm.years', { count: usual.months / 12 })
+    : '';
 
   const put = (change: Partial<typeof v>) => {
     setV({ ...v, ...change });
@@ -276,6 +291,24 @@ export function ItemForm({
               {choose(24, t('itemForm.years', { count: 2 }))}
               {choose('custom', t('itemForm.custom'))}
             </div>
+            {usual ? (
+              <div className="flex flex-col items-start gap-1 rounded-md bg-surface-2 px-4 py-3 text-label text-ink-600">
+                {usual.brand
+                  ? t('itemForm.suggestBrand', { brand: usual.brand, length: usualLength })
+                  : t('itemForm.suggest', { length: usualLength })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const { months: m } = usual;
+                    setWarranty(m === 12 || m === 24 ? m : 'custom');
+                    put({ months: String(m) });
+                  }}
+                  className="min-h-11 font-semibold text-brand-700 underline"
+                >
+                  {t('itemForm.useSuggested', { length: usualLength })}
+                </button>
+              </div>
+            ) : null}
             {warranty === 'custom'
               ? box('months', t('itemForm.customMonths'), { inputMode: 'numeric', maxLength: 3 })
               : null}

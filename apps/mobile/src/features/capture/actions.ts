@@ -23,16 +23,26 @@ import { pickBillFile } from './native';
 export const useAddSheet = create<{
   open: boolean;
   attachTo: DocumentOwner | null;
+  /** Gets the captured file instead of it being saved at once (a form that isn't saved yet) */
+  onDraft: ((draft: CaptureDraft) => void) | null;
   busy: boolean;
   error: string | null;
-  show: (attachTo?: DocumentOwner) => void;
+  show: (attachTo?: DocumentOwner, onDraft?: (draft: CaptureDraft) => void) => void;
   close: () => void;
 }>((set) => ({
   open: false,
   attachTo: null,
+  onDraft: null,
   busy: false,
   error: null,
-  show: (attachTo) => set({ open: true, attachTo: attachTo ?? null, error: null, busy: false }),
+  show: (attachTo, onDraft) =>
+    set({
+      open: true,
+      attachTo: attachTo ?? null,
+      onDraft: onDraft ?? null,
+      error: null,
+      busy: false,
+    }),
   close: () => set({ open: false, busy: false, error: null }),
 }));
 
@@ -80,9 +90,9 @@ export async function runCapture(kind: 'scan' | 'upload', t: TFunction): Promise
       useAddSheet.setState({ busy: false }); // cancelled
       return;
     }
-    const attachTo = sheet.attachTo;
     useAddSheet.getState().close();
-    openDraft(draft, attachTo, t);
+    if (sheet.onDraft) sheet.onDraft(draft);
+    else openDraft(draft, sheet.attachTo, t);
   } catch (e) {
     useAddSheet.setState({
       busy: false,

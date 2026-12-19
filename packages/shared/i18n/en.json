@@ -488,7 +488,10 @@
     "roomPlaceholder": "e.g. Kitchen",
     "pickDate": "Pick a date",
     "coverages": "Coverages",
-    "addCoverage": "Add coverage"
+    "addCoverage": "Add coverage",
+    "suggest": "Things like this often come with {{length}}. Check the bill or warranty card.",
+    "suggestBrand": "{{brand}} often gives {{length}}. Check the bill or warranty card.",
+    "useSuggested": "Use {{length}}"
   },
   "itemDetail": {
     "bought": "Bought",
@@ -566,6 +569,32 @@
     "coveredUntilToday": "Covered until today, {{date}}",
     "endError": "Pick the last day",
     "endBeforeStart": "The last day must be after the start"
+  },
+  "service": {
+    "title": "Service history",
+    "add": "Add service record",
+    "edit": "Edit service record",
+    "empty": "No service recorded yet",
+    "emptyBody": "Keep repairs and servicing here: what was done, by whom and what it cost.",
+    "count_one": "{{count}} record",
+    "count_other": "{{count}} records",
+    "total": "Total spent on service",
+    "date": "Date",
+    "dateError": "Pick the date of the service",
+    "what": "What was done",
+    "whatPlaceholder": "e.g. Motor replaced",
+    "whatError": "Please enter what was done",
+    "cost": "Cost (₹)",
+    "by": "Technician / centre",
+    "note": "Note",
+    "attach": "Attach photo or receipt",
+    "attached": "{{name}} attached",
+    "underWarranty": "Under warranty",
+    "coveredBy": "{{kind}} until {{date}}",
+    "notCovered": "No warranty was running on this date",
+    "delete": "Delete record",
+    "deleteConfirm": "Delete this service record? Its receipt stays in the item's documents.",
+    "notFound": "This service record was deleted."
   },
   "capture": {
     "addTitle": "Add a bill or policy",

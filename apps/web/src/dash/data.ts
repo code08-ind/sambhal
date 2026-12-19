@@ -7,6 +7,7 @@ import {
   type ItemCategory,
   leadCoverage,
   sortCoverages,
+  type WarrantyDefault,
   type WithStatus,
 } from '@sambhal/shared';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -63,6 +64,16 @@ export interface DocumentRow {
   kind: string;
   mime_type: string;
 }
+export interface ServiceRow {
+  id: string;
+  item_id: string;
+  happened_on: string;
+  summary: string;
+  cost_paise: number | null;
+  provider: string | null;
+  note: string | null;
+  under_warranty: boolean;
+}
 export interface Vault {
   id: string;
   kind: 'personal' | 'family';
@@ -75,6 +86,9 @@ export interface Data {
   items: ItemRow[];
   coverages: CoverageRow[];
   documents: DocumentRow[];
+  services: ServiceRow[];
+  /** Usual warranty periods, to suggest one (FR-ITEM-4) */
+  defaults: WarrantyDefault[];
 }
 
 const PAGE = 1000; // the server's max_rows
@@ -95,18 +109,29 @@ async function all<T>(db: SupabaseClient, table: string, columns: string): Promi
 }
 
 export async function load(db: SupabaseClient, userId: string): Promise<Data> {
-  const [profile, vaults, members, items, coverages, documents] = await Promise.all([
-    db.from('profiles').select('display_name').eq('id', userId).maybeSingle(),
-    all<Omit<Vault, 'canEdit'>>(db, 'vaults', 'id, kind, name'),
-    db.from('vault_members').select('vault_id, role').eq('user_id', userId).is('deleted_at', null),
-    all<ItemRow>(
-      db,
-      'items',
-      'id, vault_id, name, category, room, brand, model, serial_no, purchase_date, delivery_date, price_paise, store_name, status, archived_at, created_at',
-    ),
-    all<CoverageRow>(db, 'coverages', 'id, item_id, kind, part_name, starts_on, ends_on'),
-    all<DocumentRow>(db, 'documents', 'id, item_id, kind, mime_type'),
-  ]);
+  const [profile, vaults, members, items, coverages, documents, services, defaults] =
+    await Promise.all([
+      db.from('profiles').select('display_name').eq('id', userId).maybeSingle(),
+      all<Omit<Vault, 'canEdit'>>(db, 'vaults', 'id, kind, name'),
+      db
+        .from('vault_members')
+        .select('vault_id, role')
+        .eq('user_id', userId)
+        .is('deleted_at', null),
+      all<ItemRow>(
+        db,
+        'items',
+        'id, vault_id, name, category, room, brand, model, serial_no, purchase_date, delivery_date, price_paise, store_name, status, archived_at, created_at',
+      ),
+      all<CoverageRow>(db, 'coverages', 'id, item_id, kind, part_name, starts_on, ends_on'),
+      all<DocumentRow>(db, 'documents', 'id, item_id, kind, mime_type'),
+      all<ServiceRow>(
+        db,
+        'service_events',
+        'id, item_id, happened_on, summary, cost_paise, provider, note, under_warranty',
+      ),
+      db.from('warranty_defaults').select('category, brand, part_name, months'),
+    ]);
   if (profile.error || members.error) throw new Error('Could not read the profile');
   const role = new Map(members.data.map((m) => [m.vault_id as string, m.role as string]));
   return {
@@ -117,6 +142,8 @@ export async function load(db: SupabaseClient, userId: string): Promise<Data> {
     items,
     coverages,
     documents,
+    services,
+    defaults: (defaults.data ?? []) as WarrantyDefault[], // only a suggestion: fine without
   };
 }
 
@@ -128,6 +155,8 @@ export interface Item extends Omit<ItemRow, 'category'> {
   coverages: Coverage[];
   lead: Coverage | null;
   documents: DocumentRow[];
+  /** Newest first */
+  services: ServiceRow[];
   shared: boolean;
   canEdit: boolean;
   /** Sold, given away, disposed or archived */
@@ -148,6 +177,7 @@ function group<T extends { item_id: string | null }>(rows: readonly T[]): Map<st
 export function toItems(data: Data, today: string): Item[] {
   const coverages = group(data.coverages);
   const documents = group(data.documents);
+  const services = group(data.services);
   const vaults = new Map(data.vaults.map((v) => [v.id, v]));
   return data.items.map((i) => {
     const list = sortCoverages((coverages.get(i.id) ?? []).map((c) => coverageNow(c, today)));
@@ -158,6 +188,9 @@ export function toItems(data: Data, today: string): Item[] {
       coverages: list,
       lead: leadCoverage(list),
       documents: documents.get(i.id) ?? [],
+      services: (services.get(i.id) ?? []).sort((a, b) =>
+        b.happened_on.localeCompare(a.happened_on),
+      ),
       shared: vault?.kind === 'family',
       canEdit: vault?.canEdit ?? false,
       inactive: i.status !== 'active' || i.archived_at !== null,

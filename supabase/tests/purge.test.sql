@@ -32,7 +32,7 @@ begin
             jsonb_build_object('text', word)) returning id into d;
   insert into public.documents (vault_id, renewal_id, file_key, mime_type, bytes, sha256, source)
     values (vault, r, 'local/' || word, 'application/pdf', 10, encode(sha256(('r' || word)::bytea), 'hex'), 'upload');
-  insert into public.service_events (vault_id, item_id, document_id, happened_on, summary) values (vault, i, d, '2026-02-01', word);
+  insert into public.service_events (vault_id, item_id, document_id, happened_on, summary, provider, note) values (vault, i, d, '2026-02-01', word, word, word);
   insert into public.claims (vault_id, item_id, coverage_id, opened_on, fault_text) values (vault, i, c, '2026-03-01', word) returning id into k;
   insert into public.claim_events (vault_id, claim_id, status, note) values (vault, k, 'open', word);
 end $$;

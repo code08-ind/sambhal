@@ -11,9 +11,11 @@ const sections = [
   'coverage',
   'coverageKind',
   'docs',
+  'service',
   'claim',
   'family',
   'common',
+  'review',
 ] as const;
 type Section = (typeof resources)['en']['translation'];
 export type Words = Pick<Section, (typeof sections)[number]>;

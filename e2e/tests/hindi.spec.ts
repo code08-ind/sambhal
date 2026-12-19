@@ -47,6 +47,12 @@ test('Hindi: the main screens have no raw keys and no English sentences', async 
   await radio(page, '2 साल').click();
   await button(page, 'सेव करें', true).click();
   await check('Item detail');
+  await button(page, /^सर्विस हिस्ट्री/).click();
+  await check('Service history');
+  await button(page, 'सर्विस रिकॉर्ड जोड़ें').click();
+  await check('Service form');
+  await button(page, 'रद्द करें', true).click();
+  await button(page, 'वापस', true).click();
   await button(page, 'वापस', true).click();
   await check('Home with an item');
   await tab(page, 'चीज़ें').click();

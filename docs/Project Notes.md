@@ -248,3 +248,12 @@ Left as they are: anyone who can edit family things can also move them out (they
 - Warranties can be added to an item that has none; changing existing ones is in the app.
 - What the app and the dashboard both work out (which warranty counts, filters, icons from names, the message to the brand) moved to `packages/shared` (`items.ts`, `claimKit.ts`).
 - Hindi written in development: `dash` and `logIn` in `apps/web/src/text.ts`.
+
+## 19 Dec 2026: Service history and warranty suggestions (FR-ITEM-6, FR-ITEM-4)
+
+- `service_events` got the design's technician, note and "under warranty" columns. The nightly purge blanks them too.
+- A receipt is saved with the record, as one of the item's documents (kind "Document"). Deleting the record keeps it there.
+- "Under warranty" starts off, and says which warranty was running on that date. The design shows it on.
+- The suggested warranty is never filled in by itself: the app would be promising cover that may not exist. The periods come from the server's `warranty_defaults` (read once a day), so they can be corrected without an app release.
+- Rows for a part (a 10-year compressor) aren't suggested: the table has only category and brand, so an LG washing machine would be offered a compressor warranty. It needs the kind of appliance first.
+- Hindi: `service.*` follows the design; `service.empty*`, `service.coveredBy`, `service.notCovered`, `service.delete*` and `itemForm.suggest*` were written in development.

@@ -56,6 +56,8 @@ test('log in, look, search, filter, edit, log out', async ({ newApp, account }) 
   const phone = await makeAccount(email);
   const vault = vaultId(email);
   const fridge = seed(vault, 'Samsung Fridge', 20, { store_name: 'Croma', room: 'Kitchen' });
+  sql(`insert into public.service_events (vault_id, item_id, happened_on, summary, cost_paise, provider, under_warranty)
+    values (${lit(vault)}, ${lit(fridge)}, current_date, 'Gas refilled', 180000, 'Samsung Care', true)`);
   seed(vault, 'LG Washing Machine', 700, { serial_no: '405KWXY01234' });
   seed(vault, 'Old Mixer', -5);
   seed(vault, 'Sold Sofa', 300, { status: 'sold', category: 'furniture' });
@@ -78,6 +80,9 @@ test('log in, look, search, filter, edit, log out', async ({ newApp, account }) 
   const panel = page.getByRole('region', { name: 'Samsung Fridge' });
   await expect(panel).toContainText(`Covered until ${longDate(addDays(today(), 20))}`);
   await expect(panel.getByRole('heading', { name: 'Samsung Fridge' })).toBeFocused();
+
+  await expect(panel.getByRole('listitem')).toContainText(/Gas refilled\s*₹1,800/);
+  await expect(panel.getByRole('listitem')).toContainText('Samsung Care · Under warranty');
 
   // A reload keeps the log-in and what is open
   await page.reload();
@@ -125,6 +130,12 @@ test('adds an item with a warranty, and asks about the same bill twice', async (
 
   await fillIn('Havells Kettle');
   await expect(page.getByLabel('Category')).toHaveValue('appliance'); // from the name
+  // Nothing is chosen until they choose (FR-ITEM-4)
+  await page.getByRole('button', { name: 'Use 1 year' }).click();
+  await expect(page.getByRole('button', { name: '1 year' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await page.getByRole('button', { name: '2 years' }).click();
   await page.getByRole('button', { name: 'Save item' }).click();
   const ends = addDays(new Date(bought.getFullYear() + 2, bought.getMonth(), bought.getDate()), -1);

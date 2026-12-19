@@ -7,7 +7,13 @@ import type { Db } from '@/db/types';
 import { createItem, type ItemFields, saveCoverage } from '@/features/items/model';
 import { newId } from '@/sync/ids';
 import { saveRow } from '@/sync/local';
-import { addDocument, type DocumentSource, extFor, findDocumentBySha } from './documents';
+import {
+  addDocument,
+  type DocumentRow,
+  type DocumentSource,
+  extFor,
+  findDocumentBySha,
+} from './documents';
 import * as native from './native';
 import { countPdfPages } from './pdfPages';
 
@@ -153,7 +159,7 @@ function keep(
   db: Db,
   draft: CaptureDraft & { fileUri: string },
   vaultId: string,
-  owner: { itemId?: string; renewalId?: string },
+  owner: { itemId?: string; renewalId?: string; kind?: DocumentRow['kind'] },
   makeId: () => string,
 ) {
   const id = makeId();
@@ -219,9 +225,10 @@ export function attachToItem(
   vaultId: string,
   itemId: string,
   makeId: () => string = newId,
+  kind?: DocumentRow['kind'],
 ): string {
   if (!hasFile(draft)) throw new Error('Nothing to attach');
-  return keep(db, draft, vaultId, { itemId }, makeId);
+  return keep(db, draft, vaultId, { itemId, kind }, makeId);
 }
 
 /** Adds the file to a renewal (a policy PDF or certificate; FR-REN-4) */

@@ -298,6 +298,9 @@ create table public.service_events (
   happened_on   date not null,
   summary       text not null check (char_length(summary) between 1 and 200),
   cost_paise    bigint check (cost_paise >= 0),
+  provider      text check (char_length(provider) <= 120),   -- technician or centre (19 Dec 2026)
+  note          text check (char_length(note) <= 2000),
+  under_warranty boolean not null default false,
   document_id   uuid references public.documents(id),
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now(),

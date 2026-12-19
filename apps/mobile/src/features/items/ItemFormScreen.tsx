@@ -14,6 +14,7 @@ import {
   isOnlineStore,
   localToday,
   parseRupees,
+  suggestWarranty,
 } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -61,6 +62,8 @@ import {
   type SimilarItem,
   updateItem,
 } from './model';
+
+import { useWarrantyDefaults } from './warrantyDefaults';
 
 type Warranty = 12 | 24 | 'custom' | null;
 
@@ -124,6 +127,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   const { palette } = useTheme();
   const today = useToday();
   const { personal, writable } = useFamily();
+  const defaults = useWarrantyDefaults((s) => s.rows);
   const [toFamily, setToFamily] = useState(false);
   const editing = itemId !== undefined;
   const [existing] = useState<ItemDetail | null>(() =>
@@ -292,6 +296,15 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     }
     router.replace({ pathname: '/items/[id]', params: { id } });
   }
+
+  // The usual warranty, when neither the user nor the bill has said one (FR-ITEM-4). Only offered:
+  // filling it in by itself could promise cover that isn't there.
+  const usual =
+    editing || warranty !== null ? null : suggestWarranty(defaults, { category, brand, name });
+  const lengthOf = (months: number) =>
+    months % 12
+      ? t('review.months', { count: months })
+      : t('itemForm.years', { count: months / 12 });
 
   const vaultReady = editing || personal !== null;
   const title = editing
@@ -504,6 +517,27 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                         onPress={() => setWarranty(warranty === 'custom' ? null : 'custom')}
                       />
                     </ChipRow>
+                    {usual ? (
+                      <View className="items-start gap-2 rounded-md bg-surface-2 p-4">
+                        <Text variant="body" tone="ink-600">
+                          {usual.brand
+                            ? t('itemForm.suggestBrand', {
+                                brand: usual.brand,
+                                length: lengthOf(usual.months),
+                              })
+                            : t('itemForm.suggest', { length: lengthOf(usual.months) })}
+                        </Text>
+                        <Button
+                          label={t('itemForm.useSuggested', { length: lengthOf(usual.months) })}
+                          variant="tonal"
+                          onPress={() => {
+                            const { months } = usual;
+                            setWarranty(months === 12 || months === 24 ? months : 'custom');
+                            setCustomMonths(String(months));
+                          }}
+                        />
+                      </View>
+                    ) : null}
                     {warranty === 'custom' ? (
                       <TextField
                         label={t('itemForm.customMonths')}
@@ -522,10 +556,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                             key={i}
                             label={t('review.aiPart', {
                               part: p.part,
-                              length:
-                                p.months % 12
-                                  ? t('review.months', { count: p.months })
-                                  : t('itemForm.years', { count: p.months / 12 }),
+                              length: lengthOf(p.months),
                             })}
                             checked={p.on}
                             onChange={(on) =>

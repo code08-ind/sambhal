@@ -1,5 +1,5 @@
-// Item Detail (Designs/Item Detail; 06_DESIGN_DOC.md section 6.3). Photo, documents, service history
-// and Claim warranty arrive with their steps (3, P1 and 5); until then the hero shows the item's icon.
+// Item Detail (Designs/Item Detail; 06_DESIGN_DOC.md section 6.3). The hero shows the item's icon until
+// items have photos.
 import { goBack } from '@/lib/nav';
 import {
   coverageGroup,
@@ -26,6 +26,7 @@ import { DocumentsSection } from '@/features/capture/DocumentsSection';
 import { claimsForItem, isOpen } from '@/features/claims/model';
 import { RenewalCard } from '@/features/renewals/RenewalCard';
 import { renewalsForItem } from '@/features/renewals/model';
+import { serviceFor } from '@/features/service/model';
 import { ReminderChips } from '@/reminders/ReminderChips';
 import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
 import { useReminderSettings } from '@/reminders/settings';
@@ -138,6 +139,11 @@ export function ItemDetailScreen({ id }: { id: string }) {
   const settings = useReminderSettings();
   const claims = useMemo(
     () => claimsForItem(db, id),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
+    [id, version],
+  );
+  const services = useMemo(
+    () => serviceFor(db, id).length,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
     [id, version],
   );
@@ -335,6 +341,27 @@ export function ItemDetailScreen({ id }: { id: string }) {
           owner={{ kind: 'item', id: item.id, name: item.name }}
           readOnly={!canEdit}
         />
+
+        {canEdit || services ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() =>
+              router.push({ pathname: '/items/[id]/service', params: { id: item.id } })
+            }
+          >
+            <Card className="flex-row items-center gap-3">
+              <View className="flex-1">
+                <Text variant="headline">{t('service.title')}</Text>
+                {services ? (
+                  <Text variant="body" tone="ink-600">
+                    {t('service.count', { count: services })}
+                  </Text>
+                ) : null}
+              </View>
+              <ChevronRight size={20} color={palette.ink600} />
+            </Card>
+          </Pressable>
+        ) : null}
 
         {renewals.length ? (
           <View className="gap-3">

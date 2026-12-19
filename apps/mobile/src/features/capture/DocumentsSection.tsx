@@ -5,11 +5,11 @@ import { Pressable } from 'react-native';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, Text, toast, useUi } from '@/ui';
+import { Button, Card, Text, useUi } from '@/ui';
 import { FileText, Image as ImageIcon, Paperclip } from '@/ui/icons';
 import { useAddSheet } from './actions';
 import { type DocumentOwner, documentsFor } from './documents';
-import { fileExists, openFile } from './native';
+import { documentLabel, openDocument } from './documentText';
 
 export function DocumentsSection({
   owner,
@@ -32,19 +32,15 @@ export function DocumentsSection({
         {t('docs.title')}
       </Text>
       {docs.map((d) => {
-        const pdf = d.mime_type === 'application/pdf';
-        const label = `${t(`docs.kind.${d.kind}`)} · ${pdf ? 'PDF' : d.mime_type.split('/')[1]?.toUpperCase()}${pdf ? ` · ${t('review.pages', { count: d.pages })}` : ''}`;
-        const Icon = pdf ? FileText : ImageIcon;
+        const label = documentLabel(d, t);
+        const Icon = d.mime_type === 'application/pdf' ? FileText : ImageIcon;
         return (
           <Pressable
             key={d.id}
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityHint={t('review.open')}
-            onPress={() => {
-              if (d.localUri && fileExists(d.localUri)) void openFile(d.localUri);
-              else toast({ message: t('docs.elsewhere') });
-            }}
+            onPress={() => openDocument(d, t)}
             className="min-h-14 flex-row items-center gap-3 rounded-md bg-surface-2 px-3"
           >
             <Icon size={22} color={palette.ink900} strokeWidth={1.75} />

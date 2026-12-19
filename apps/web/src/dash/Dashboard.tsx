@@ -295,6 +295,7 @@ function SignedIn({
                 item={view === 'new' ? null : item}
                 items={items}
                 vaults={vaults}
+                defaults={data.defaults}
                 onSave={async (changes) => {
                   const problem = await push(db, changes);
                   // Even after a problem: part of it may have been saved, or the list was out of date
