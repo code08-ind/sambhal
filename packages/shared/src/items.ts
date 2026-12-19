@@ -259,7 +259,7 @@ const byName: readonly [RegExp, ItemLook, ItemCategory][] = [
   [/phone|iphone|galaxy|pixel|फ़ोन|फोन/i, 'phone', 'gadget'],
   [/scooter|bike|activa|motorcycle|बाइक|स्कूटर/i, 'bike', 'vehicle'],
   [/\bcar\b|kia|maruti|hyundai|कार/i, 'car', 'vehicle'],
-  [/sofa|bed|table|chair|wardrobe|सोफ़ा/i, 'furniture', 'furniture'],
+  [/sofa|bed|table|chair|wardrobe|सोफ़ा|सोफा/i, 'furniture', 'furniture'],
 ];
 
 const byCategory: Record<ItemCategory, ItemLook> = {

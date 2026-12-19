@@ -225,6 +225,7 @@ interface PushAnswer {
 
 /** Null when everything was saved. Safe to send again with the same ids. */
 export async function push(db: SupabaseClient, changes: Change[]): Promise<SaveProblem | null> {
+  if (!navigator.onLine) return 'failed'; // at once, not after the browser gives up
   const { data, error } = await db.rpc('sync_push', {
     // No updated_at: the server's clock decides, since this computer's may be wrong
     changes: changes.map((c) => ({ ...c, op: 'upsert', base_seq: 0 })),

@@ -38,6 +38,8 @@ export function CodeLogIn({
     setBusy(false);
   };
   const sendCode = run(async () => {
+    // The server would say "no account" for something that isn't an address
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return 'email';
     const { error: e } = await client.auth.signInWithOtp({
       email: address,
       options: { shouldCreateUser: false },

@@ -13,7 +13,7 @@ script is called `e2e`, not `test`: it never runs in the unit-test CI.
   `supabase_db_sambhal` (the tests use `docker exec ... psql` to seed and to check what reached the
   server; `E2E_DB_CONTAINER` to change)
 - The Edge Functions (`pnpm functions:serve`), with made-up values in `supabase/functions/.env` (see
-  `.env.example`): anything for the five `WHATSAPP_*` settings, and exactly
+  `.env.example`): anything for the five `WHATSAPP_*` settings except `WHATSAPP_NUMBER`, which needs some digits (like `919999999999`: the app reads only the digits, and with none it counts WhatsApp as off), and exactly
   `INBOUND_DOMAIN=bills.example.com`, `INBOUND_SECRET=made-up-inbound-secret` and
   `INBOUND_FILES_URL=http://host.docker.internal:8790`. Without them the app hides bill forwarding, and
   the email, Hindi and WhatsApp tests fail

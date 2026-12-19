@@ -29,9 +29,10 @@ export interface Insights {
   includesInactive: boolean;
   /** Most spent first; only categories with spending */
   byCategory: Amount<ItemCategory>[];
-  /** The last years up to now, oldest first, with empty years between; none without purchase dates */
+  /** The last years up to now, oldest first, with empty years between; none when nothing was spent in them */
   byYear: Amount<number>[];
-  /** Spent before the first of those years */
+  firstYear: number;
+  /** Spent before `firstYear` */
   earlier: number;
   /** Spent on things without a purchase date */
   undated: number;
@@ -54,7 +55,7 @@ export function insights(
   const now = Number(today.slice(0, 4));
   const yearOf = (i: InsightItem) => (i.purchase_date ? Number(i.purchase_date.slice(0, 4)) : null);
   const inPeriod = items.filter((i) => period === 'all' || yearOf(i) === now);
-  const priced = inPeriod.filter((i) => i.price_paise);
+  const priced = inPeriod.filter((i) => i.price_paise !== null); // ₹0 is a price: a gift
   const sum = (list: readonly InsightItem[]) => list.reduce((n, i) => n + (i.price_paise ?? 0), 0);
   const total = sum(priced);
   const amount = <K>(key: K, paise: number): Amount<K> => ({
@@ -75,11 +76,11 @@ export function insights(
   for (const i of priced) {
     const name = i.store_name?.trim().replace(/\s+/g, ' ');
     if (!name) {
-      noStore += i.price_paise!;
+      noStore += i.price_paise ?? 0;
       continue;
     }
     const s = stores.get(name.toLowerCase()) ?? { name, paise: 0 };
-    s.paise += i.price_paise!;
+    s.paise += i.price_paise ?? 0;
     stores.set(name.toLowerCase(), s);
   }
   const ranked = [...stores.values()].sort((a, b) => b.paise - a.paise);
@@ -99,11 +100,12 @@ export function insights(
       .map((c) => amount(c, sum(priced.filter((i) => i.category === c))))
       .filter((a) => a.paise)
       .sort((a, b) => b.paise - a.paise),
-    byYear: dated.length
+    byYear: dated.some((i) => i.price_paise && yearOf(i)! >= first)
       ? Array.from({ length: last - first + 1 }, (_, n) =>
           amount(first + n, sum(dated.filter((i) => yearOf(i) === first + n))),
         )
       : [],
+    firstYear: first,
     earlier: sum(dated.filter((i) => yearOf(i)! < first)),
     undated: sum(priced.filter((i) => yearOf(i) === null)),
     topStores: ranked.slice(0, STORES).map((s) => amount(s.name, s.paise)),

@@ -286,3 +286,18 @@ Left as they are: anyone who can edit family things can also move them out (they
 - `app.config.ts`: every plugin that mentions the microphone must allow it. `expo-image-picker` with `microphonePermission: false` blocks it for the whole Android app.
 - The Plus badge waits for paid plans. The tile is hidden on phones without a speech service.
 - Hindi: the design's words, except `voice.tapToSpeak`, `privacy`, `nothingFound`, `check`, `error.*` and the button labels, written in development.
+
+## 19 Dec 2026: Phase 4 review
+
+Three agents checked Phase 4: code, by hand, and end-to-end (65 tests, from 49). Fixed, each with a test where one could show it:
+
+- An edit on the web dashboard could be lost: it is sent without a time, and the server didn't move the row's `updated_at`, so an older offline edit from a phone looked newer (`20261219180000_sync_push_time.sql`).
+- Voice: a misheard "3000 years ago" stopped the screen or gave a nonsense date. Shops it doesn't know no longer end up in the name of a sofa.
+- Claim messages: "Old mixer" was addressed to "Old Support"; now to the shop, when the name has no brand.
+- Insights: an empty chart when everything was bought long ago; ₹0 and undated things are no longer left out silently; very large totals fit.
+- Service records can't be dated in the future. The resale page reminds you to read your service records before sharing them.
+- Web: changing the language keeps the open form and what was typed (in this tab only); a long account name stays in the sidebar; a badly written email is called that; a refused save says why after the form has gone; "no internet" shows at once; the purchase date that a warranty fills in is announced.
+
+Left as they are: "Under warranty" can be on for a day without a warranty (the hint says so); a sold item still shows its warranty, which the buyer may ask about; log-in says when an email has no account.
+
+Known limit: the later edit wins as a whole row (02_DB_DESIGN.md section 7). If two people change different fields of one item while one of them is offline, only the later person's change is kept.

@@ -42,7 +42,10 @@ const barTone: Record<CoverageNow['status'], string> = {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <View className="min-w-24 flex-1 gap-1 rounded-lg bg-surface px-3 py-4">
+    // A long amount gets half the row, so it isn't broken in the middle
+    <View
+      className={`flex-1 gap-1 rounded-lg bg-surface px-3 py-4 ${value.length > 11 ? 'min-w-[45%]' : 'min-w-24'}`}
+    >
       <Text variant="label" tone="ink-600">
         {label}
       </Text>

@@ -1,7 +1,8 @@
 // The claim kit's words (FR-CLM-3): the message to the brand
 import { formatDate } from './format';
 import type { Language } from './i18n';
-import type { Translate } from './items';
+import { BRANDS } from './billText';
+import { guessCategory, type Translate } from './items';
 
 export interface KitFacts {
   brand: string;
@@ -14,9 +15,29 @@ export interface KitFacts {
   fault: string;
 }
 
-/** The brand to address: the item's brand, else the first word of its name ("LG Washing Machine" -> "LG") */
-export function brandOf(item: { brand: string | null; name: string }): string {
-  return item.brand?.trim() || item.name.trim().split(/\s+/)[0] || item.name;
+/** First words that can't be a brand: "Old mixer", "मेरा फ्रिज" */
+const NOT_BRAND =
+  /^(old|new|my|our|the|an?|no|big|small|double|single|kitchen|bedroom|home|पुराना|पुरानी|नया|नई|मेरा|मेरी|हमारा|हमारी|\d.*)$/i;
+
+/**
+ * Whom to address: the item's brand, else a brand in its name ("LG Washing Machine" -> "LG"), else the
+ * first word if it could be one, else the shop ("Old mixer" from Croma -> "Croma").
+ */
+export function brandOf(item: {
+  brand: string | null;
+  name: string;
+  store_name?: string | null;
+}): string {
+  const name = item.name.trim();
+  if (item.brand?.trim()) return item.brand.trim();
+  const padded = ` ${name.toLowerCase()} `;
+  const known = BRANDS.filter((b) => padded.includes(` ${b.toLowerCase()} `)).sort(
+    (a, b) => b.length - a.length,
+  )[0];
+  if (known) return known;
+  const first = name.split(/\s+/)[0] ?? '';
+  const couldBe = first && !NOT_BRAND.test(first) && guessCategory(first) === null;
+  return (couldBe ? first : item.store_name?.trim()) || first || name;
 }
 
 /** `t` must look up strings in `language` */

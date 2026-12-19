@@ -27,6 +27,8 @@ const YEAR = set('year years yr yrs साल सालों वर्ष ई�
 const MEASURE = set(
   'inch inches इंच ton tonne tons टन litre litres liter liters लीटर kg kgs kilo kilos किलो gb जीबी tb watt watts वॉट वाट star स्टार mah mp cc door seater burner plate piece pieces pcs percent % cm mm feet foot',
 );
+/** Nobody bought it more than 75 years ago */
+const MAX_MONTHS_AGO = 75 * 12;
 const isDuration = (k: string) => DAY.has(k) || WEEK.has(k) || MONTH.has(k) || YEAR.has(k);
 const isUnit = (k: string) => isDuration(k) || MEASURE.has(k);
 
@@ -86,6 +88,8 @@ const STORES: readonly [string, string][] = [
   ['Sangeetha', 'sangeetha'],
   ['Meesho', 'meesho|मीशो'],
   ['IKEA', 'ikea|आइकिया'],
+  ['Pepperfry', 'pepperfry|pepper fry|पेपरफ्राई|पेपर फ्राई'],
+  ['Urban Ladder', 'urban ladder|अर्बन लैडर'],
   ['Decathlon', 'decathlon|डेकाथलॉन'],
   ['Apple', 'apple store|एप्पल स्टोर'],
 ];
@@ -261,6 +265,10 @@ export function readSpoken(text: string, today: string): SpokenFields {
   };
   for (const s of spans) {
     if (!free(s.start) || !isAgo(s.end) || !Number.isInteger(s.months)) continue;
+    if (s.months > MAX_MONTHS_AGO || s.days > MAX_MONTHS_AGO * 30) {
+      use(s.start, s.end + 1); // misheard: "3000 years ago"
+      continue;
+    }
     const whole = addDays(addMonths(today, -s.months), -Math.round(s.days));
     // "3 months ago" is seldom to the day
     setDate(whole, s.months || s.days >= 7 ? 'low' : 'high', s.start, s.end + 1);

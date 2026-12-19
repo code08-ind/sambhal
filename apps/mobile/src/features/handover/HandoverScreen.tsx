@@ -180,6 +180,7 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
           {records.length ? (
             <SwitchRow
               label={t('handover.service')}
+              hint={withService ? t('handover.serviceHint') : undefined}
               value={withService}
               onChange={setWithService}
             />

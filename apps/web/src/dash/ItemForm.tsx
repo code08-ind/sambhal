@@ -15,11 +15,14 @@ import {
   type WarrantyDefault,
 } from '@sambhal/shared';
 import { Bell } from 'lucide-react';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Field, input, primary, secondary } from '@/components/form';
 import { fill, text } from '@/text';
 import type { Change, Item, SaveProblem, Vault } from './data';
 import { Bars, ItemIcon, StatusChip, type Ui } from './parts';
+
+/** What is typed but not saved, kept in this tab so changing the language or reloading doesn't lose it */
+export const DRAFT = 'sambhal-draft';
 
 type Warranty = 12 | 24 | 'custom' | null;
 const FIELDS = [
@@ -37,6 +40,24 @@ const FIELDS = [
 
 const plain = (paise: number | null | undefined) =>
   paise === null || paise === undefined ? '' : formatMoney(paise).replace('₹', '');
+
+interface Draft {
+  item: string | null;
+  v: Record<string, string>;
+  picked: ItemCategory | null;
+  vaultId: string;
+  warranty: Warranty;
+}
+
+/** The kept draft, if it is for this item (null: a new one) */
+function readDraft(item: string | null): Draft | null {
+  try {
+    const d = JSON.parse(window.sessionStorage.getItem(DRAFT) ?? 'null') as Draft | null;
+    return d?.item === item ? d : null;
+  } catch {
+    return null;
+  }
+}
 
 export function ItemForm({
   item,
@@ -70,6 +91,7 @@ export function ItemForm({
   }));
   // What the form started from: the list behind it may refresh meanwhile
   const [start] = useState(item);
+  const [kept] = useState(() => readDraft(item?.id ?? null));
   const [v, setV] = useState({
     name: start?.name ?? '',
     room: start?.room ?? '',
@@ -81,15 +103,29 @@ export function ItemForm({
     delivery_date: start?.delivery_date ?? '',
     price: plain(start?.price_paise),
     months: '',
+    ...kept?.v,
   });
-  const [picked, setPicked] = useState<ItemCategory | null>(start?.category ?? null);
+  const [picked, setPicked] = useState<ItemCategory | null>(
+    kept?.picked ?? start?.category ?? null,
+  );
   const category = picked ?? guessCategory(v.name) ?? 'other';
-  const [vaultId, setVaultId] = useState(start?.vault_id ?? vaults[0]?.id ?? '');
-  const [warranty, setWarranty] = useState<Warranty>(null);
+  const [vaultId, setVaultId] = useState(
+    start?.vault_id ?? vaults.find((x) => x.id === kept?.vaultId)?.id ?? vaults[0]?.id ?? '',
+  );
+  const [warranty, setWarranty] = useState<Warranty>(kept?.warranty ?? null);
   const [errors, setErrors] = useState<Partial<Record<keyof typeof v, string>>>({});
   const [similar, setSimilar] = useState<Item | null>(null);
   const [problem, setProblem] = useState<SaveProblem | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    window.sessionStorage.setItem(
+      DRAFT,
+      JSON.stringify({ item: start?.id ?? null, v, picked, vaultId, warranty } satisfies Draft),
+    );
+  }, [start, v, picked, vaultId, warranty]);
+  // Leaving the form inside the dashboard (saved, cancelled, Back) drops it; leaving the page doesn't
+  useEffect(() => () => window.sessionStorage.removeItem(DRAFT), []);
 
   const canSetWarranty = !start?.coverages.length;
   const typedMonths = /^\d{1,3}$/.test(v.months.trim()) ? Number(v.months) : 0;
@@ -315,6 +351,11 @@ export function ItemForm({
             <p role="status" className="text-label font-semibold text-covered-600">
               {ends ? t('coverage.coveredUntil', { date: formatDate(ends, lang) }) : null}
             </p>
+            {warranty && !v.purchase_date ? (
+              <p className="text-label text-ink-600">
+                {fill(d.boughtToday, { date: formatDate(today, lang) })}
+              </p>
+            ) : null}
           </fieldset>
         ) : (
           <div className="flex flex-col gap-1 rounded-md bg-surface-2 p-4">

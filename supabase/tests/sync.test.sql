@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(35);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'owner@example.com',  '{"name":"Amit"}', 'authenticated', 'authenticated'),
@@ -166,5 +166,17 @@ insert into out values ('limit', public.sync_push(tests.change('items', 'upsert'
 select is((select res->'rejected'->0->>'code' from out where label = 'limit'), 'plan_required', 'the 101st item on the free plan is not backed up');
 select is((select res->'rejected'->0->'details'->>'limit' from out where label = 'limit'), '100', 'the rejection says the limit');
 
+-- Push: a change without a time (the web dashboard) happens now, so an older offline edit can't replace it
+select tests.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.items (id, vault_id, name, updated_at) values
+  ('20000000-0000-0000-0000-0000000000f1', '10000000-0000-0000-0000-000000000001', 'Iron', now() - interval '1 day');
+insert into out values ('untimed', public.sync_push(tests.change('items', 'upsert', 0,
+  '{"id":"20000000-0000-0000-0000-0000000000f1","store_name":"Croma"}')));
+select is((select updated_at from public.items where id = '20000000-0000-0000-0000-0000000000f1'), now(), 'it gets the server''s time');
+insert into out values ('offline', public.sync_push(tests.change('items', 'upsert', 1, jsonb_build_object(
+  'id', '20000000-0000-0000-0000-0000000000f1', 'store_name', null, 'updated_at', now() - interval '1 minute'))));
+select is((select store_name from public.items where id = '20000000-0000-0000-0000-0000000000f1'), 'Croma', 'and an older edit does not undo it');
+
+select tests.as_postgres();
 select * from finish();
 rollback;

@@ -87,7 +87,7 @@ export function ServiceFormScreen({ itemId, recordId }: { itemId: string; record
   function save() {
     const next: typeof errors = {};
     const paise = cost.trim() ? parseRupees(cost) : null;
-    if (!date) next.date = t('service.dateError');
+    if (!date || date > today) next.date = t('service.dateError');
     if (!what.trim()) next.what = t('service.whatError');
     if (cost.trim() && paise === null) next.cost = t('itemForm.priceError');
     setErrors(next);

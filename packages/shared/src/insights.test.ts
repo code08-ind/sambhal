@@ -48,6 +48,15 @@ describe('insights', () => {
     expect(insights([item({ purchase_date: null })], TODAY, 'all').byYear).toEqual([]);
   });
 
+  it('has no chart when all of it was long ago, and counts a gift', () => {
+    const r = insights(
+      [item({ purchase_date: '2015-01-01' }), item({ price_paise: 0 })],
+      TODAY,
+      'all',
+    );
+    expect(r).toMatchObject({ byYear: [], firstYear: 2023, earlier: 100, count: 2, unpriced: 0 });
+  });
+
   it('keeps to this year, but coverage is of everything owned', () => {
     const r = insights([item(), item({ purchase_date: '2025-06-01' })], TODAY, 'year');
     expect(r).toMatchObject({ total: 100, count: 1 });

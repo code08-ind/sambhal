@@ -11,10 +11,10 @@ export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
   const route = usePathname();
   const address = useSyncExternalStore(
     () => () => undefined,
-    () => window.location.pathname,
+    () => window.location.pathname + window.location.search, // ?view= says what is open in the dashboard
     () => null,
   );
-  const path = (address ?? route).replace(/^\/hi(?=\/|$)/, '') || '/';
+  const path = (address ?? route).replace(/^\/hi(?=[/?]|$)/, '') || '/';
   const options = [
     { code: 'en', short: 'EN', name: 'English', to: path },
     { code: 'hi', short: 'हिं', name: 'हिंदी', to: path === '/' ? '/hi' : `/hi${path}` },

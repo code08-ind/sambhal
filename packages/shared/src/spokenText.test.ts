@@ -131,6 +131,8 @@ describe('readSpoken', () => {
       'तीन महीने पहले फ्लिपकार्ट से मिक्सर साढ़े तीन हज़ार में लिया एक साल की गारंटी',
       { name: 'मिक्सर', store: 'Flipkart', date: '2026-09-05', total: 350000, months: 12 },
     ],
+    ['सोफा पेपरफ्राई से लिया 18000 में', { name: 'सोफा', store: 'Pepperfry', total: 1800000 }],
+    ['सोफा गुप्ता फर्नीचर से लिया', { name: 'सोफा', store: 'गुप्ता फर्नीचर' }],
     ['२८ नवंबर को पंखा खरीदा कीमत 1,850', { name: 'पंखा', date: '2026-11-28', total: 185000 }],
     ['पंखा दुकान से लिया डेढ़ साल की वारंटी', { name: 'पंखा', months: 18 }],
     [
@@ -145,6 +147,32 @@ describe('readSpoken', () => {
       total: { confidence: 'low' },
       name: { confidence: 'high' },
     });
+  });
+
+  it('ignores times that cannot be right', () => {
+    for (const s of ['3000 years ago', '5 lakh years ago', '100000 months ago', '1 crore days ago'])
+      expect(read(`Samsung fridge ${s}`)).toEqual({ name: 'Samsung fridge', brand: 'Samsung' });
+  });
+
+  it('never fails, whatever was heard', () => {
+    const words =
+      'bought tv ₹ rs rupees 5 54,990 12 3000 lakh crore हज़ार डेढ़ साढ़े सौ hundred and और a year years months days साल ago पहले last monday may march 28 2026 31/12/99 warranty वारंटी से from croma शर्मा with का की LG " - 1.5 k'.split(
+        ' ',
+      );
+    let seed = 7;
+    const next = () => (seed = (seed * 48271) % 2147483647);
+    for (let n = 0; n < 5000; n++) {
+      const text = Array.from(
+        { length: 1 + (next() % 12) },
+        () => words[next() % words.length],
+      ).join(' ');
+      const r = read(text) as { date?: string; total?: number; months?: number };
+      if (r.date)
+        expect(r.date >= '1950-01-01' && r.date <= TODAY, `${text}: ${r.date}`).toBe(true);
+      if (r.total !== undefined)
+        expect(Number.isSafeInteger(r.total) && r.total > 0, text).toBe(true);
+      if (r.months) expect(r.months >= 1 && r.months <= 600, text).toBe(true);
+    }
   });
 
   it('takes nothing that was not said', () => {

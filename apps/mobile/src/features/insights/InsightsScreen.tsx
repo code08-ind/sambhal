@@ -100,9 +100,7 @@ export function InsightsScreen() {
     peak && r.byYear.length > 1 && r.earlier <= peak.paise
       ? t('insights.yearLine', { year: peak.key, amount: formatMoney(peak.paise) })
       : null,
-    r.earlier
-      ? t('insights.earlier', { year: r.byYear[0]?.key, amount: formatMoney(r.earlier) })
-      : null,
+    r.earlier ? t('insights.earlier', { year: r.firstYear, amount: formatMoney(r.earlier) }) : null,
     r.undated ? t('insights.undated', { amount: formatMoney(r.undated) }) : null,
   ].filter(Boolean);
 
@@ -131,7 +129,13 @@ export function InsightsScreen() {
             <Text variant="label" tone="ink-600">
               {t('insights.total')}
             </Text>
-            <Text variant="metricL" tabular numberOfLines={1} adjustsFontSizeToFit>
+            {/* ₹10,00,00,000 and up need a smaller size on narrow phones */}
+            <Text
+              variant={formatMoney(r.total).length > 12 ? 'title' : 'metricL'}
+              tabular
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
               {formatMoney(r.total)}
             </Text>
             <Text variant="body" tone="ink-600">
@@ -180,32 +184,34 @@ export function InsightsScreen() {
           </Section>
         ) : null}
 
-        {period === 'all' && peak ? (
+        {period === 'all' && (peak || yearNote.length) ? (
           <Section title={t('insights.byYear')} note={yearNote.join('\n') || null}>
-            <View className="flex-row items-end gap-2">
-              {r.byYear.map((y) => (
-                <View
-                  key={y.key}
-                  accessible
-                  accessibilityLabel={`${y.key}, ${formatMoney(y.paise)}`}
-                  className="flex-1 items-center gap-1"
-                >
-                  <Text variant="micro" tabular numberOfLines={1} adjustsFontSizeToFit>
-                    {formatMoney(Math.round(y.paise / 100) * 100)}
-                  </Text>
+            {peak ? (
+              <View className="flex-row items-end gap-2">
+                {r.byYear.map((y) => (
                   <View
-                    className="w-6 rounded-t-[4px] bg-brand-600"
-                    style={{
-                      height: y.paise ? Math.max((y.paise / peak.paise) * CHART_HEIGHT, 2) : 0,
-                    }}
-                  />
-                  <View className="h-px w-full bg-line" />
-                  <Text variant="label" tone="ink-600" tabular>
-                    {String(y.key)}
-                  </Text>
-                </View>
-              ))}
-            </View>
+                    key={y.key}
+                    accessible
+                    accessibilityLabel={`${y.key}, ${formatMoney(y.paise)}`}
+                    className="flex-1 items-center gap-1"
+                  >
+                    <Text variant="micro" tabular numberOfLines={1} adjustsFontSizeToFit>
+                      {formatMoney(Math.round(y.paise / 100) * 100)}
+                    </Text>
+                    <View
+                      className="w-6 rounded-t-[4px] bg-brand-600"
+                      style={{
+                        height: y.paise ? Math.max((y.paise / peak.paise) * CHART_HEIGHT, 2) : 0,
+                      }}
+                    />
+                    <View className="h-px w-full bg-line" />
+                    <Text variant="label" tone="ink-600" tabular>
+                      {String(y.key)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
           </Section>
         ) : null}
 
@@ -236,7 +242,7 @@ export function InsightsScreen() {
         {owned ? (
           <Section
             title={t('insights.coverage')}
-            note={t('insights.coverageLine', { covered: covered + expiring, total: owned })}
+            note={t('insights.coverageLine', { covered: covered + expiring, count: owned })}
           >
             {(
               [

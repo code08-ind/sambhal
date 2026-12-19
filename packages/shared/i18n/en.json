@@ -582,7 +582,7 @@
     "count_other": "{{count}} records",
     "total": "Total spent on service",
     "date": "Date",
-    "dateError": "Pick the date of the service",
+    "dateError": "Pick a day that isn't in the future",
     "what": "What was done",
     "whatPlaceholder": "e.g. Motor replaced",
     "whatError": "Please enter what was done",
@@ -621,7 +621,8 @@
     "filesHint": "These may show your name, address and phone number. Open each one and check.",
     "failed": "Couldn't make the PDF. Try again.",
     "sold": "Sold it?",
-    "fileName": "Handover {{name}}"
+    "fileName": "Handover {{name}}",
+    "serviceHint": "They go in as you wrote them. Check there is no address or phone number."
   },
   "insights": {
     "title": "Insights",
@@ -646,7 +647,8 @@
     "storeLine": "{{store}}: {{percent}}% of your spending.",
     "coverage": "Coverage summary",
     "noWarranty": "No warranty",
-    "coverageLine": "{{covered}} of {{total}} things are covered today.",
+    "coverageLine_one": "{{covered}} of {{count}} thing is covered today.",
+    "coverageLine_other": "{{covered}} of {{count}} things are covered today.",
     "nothing": "No prices yet",
     "nothingBody": "Add prices to your things to see where your money goes.",
     "nothingYear": "Nothing bought this year has a price."

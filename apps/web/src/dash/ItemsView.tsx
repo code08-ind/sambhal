@@ -34,7 +34,7 @@ function Pick({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 min-w-0 rounded-pill bg-surface text-ink-600"
+        className="min-h-11 min-w-0 rounded-pill bg-surface pr-2 text-ink-600"
       >
         {options.map(([v, name]) => (
           <option key={v} value={v}>

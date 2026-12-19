@@ -14,8 +14,8 @@ import { Stores } from '@/components/Stores';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
 import { ClaimKit } from './ClaimKit';
-import { client, type Data, load, push, toItems } from './data';
-import { ItemForm } from './ItemForm';
+import { client, type Data, load, push, type SaveProblem, toItems } from './data';
+import { DRAFT, ItemForm } from './ItemForm';
 import { ItemPanel } from './ItemPanel';
 import { ItemsView } from './ItemsView';
 import { type PageWords, translator } from './words';
@@ -147,6 +147,11 @@ function SignedIn({
   const openId = params.get('item');
   const item = items.find((i) => i.id === openId) ?? null;
   const [query, setQuery] = useState('');
+  // Why a save was refused, when the form it came from has gone (the item was deleted, or the vault is
+  // now only to look at). Shown until they go somewhere else.
+  const here = params.toString();
+  const [refused, setRefused] = useState<{ why: SaveProblem; at: string } | null>(null);
+  const notice = refused?.at === here ? refused.why : null;
   const vaults = data?.vaults.filter((v) => v.canEdit) ?? [];
   const family = data?.vaults.find((v) => v.kind === 'family');
   const name = data?.name || user.email || '';
@@ -178,7 +183,7 @@ function SignedIn({
     <>
       <SkipLink lang={lang} />
       <div className="flex flex-1 flex-col lg:flex-row">
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface p-4 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:items-stretch lg:border-b-0 lg:border-r print:hidden">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface p-4 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:flex-nowrap lg:flex-col lg:items-stretch lg:border-b-0 lg:border-r print:hidden">
           <Link href={href(lang, '')} className="flex min-h-12 items-center lg:px-2">
             <Logo lang={lang} />
           </Link>
@@ -210,7 +215,10 @@ function SignedIn({
             <button
               type="button"
               // Only this browser: the phone stays signed in
-              onClick={() => void db.auth.signOut({ scope: 'local' })}
+              onClick={() => {
+                window.sessionStorage.removeItem(DRAFT);
+                void db.auth.signOut({ scope: 'local' });
+              }}
               className="flex min-h-11 items-center gap-2 rounded-pill px-2 text-label font-semibold text-ink-600"
             >
               <LogOut size={18} aria-hidden />
@@ -298,6 +306,8 @@ function SignedIn({
                 defaults={data.defaults}
                 onSave={async (changes) => {
                   const problem = await push(db, changes);
+                  if (problem === 'deleted' || problem === 'forbidden')
+                    setRefused({ why: problem, at: here });
                   // Even after a problem: part of it may have been saved, or the list was out of date
                   await refresh();
                   return problem;
@@ -317,7 +327,14 @@ function SignedIn({
               <div
                 className={`min-w-0 flex-1 flex-col gap-5 p-5 ${item ? 'hidden lg:flex' : 'flex'}`}
               >
-                {openId && !item && !failed ? (
+                {notice ? (
+                  <p
+                    role="alert"
+                    className="rounded-md bg-expiring-50 p-4 text-body text-expiring-700"
+                  >
+                    {d.saveErrors[notice]}
+                  </p>
+                ) : openId && !item && !failed ? (
                   <p role="status" className="rounded-md bg-surface p-4 text-body">
                     {t('itemDetail.notFound')}
                   </p>
