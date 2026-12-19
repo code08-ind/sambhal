@@ -1,5 +1,5 @@
-// Item actions (Designs/Item actions): edit, add coverage, sold / given away / disposed (FR-ITEM-7),
-// move between vaults (FR-FAM-3), archive, delete. Service record and resale PDF come later.
+// Item actions (Designs/Item actions): edit, add coverage, add a service record (FR-ITEM-6), resale PDF
+// (FR-SHR-2), move between vaults (FR-FAM-3), sold / given away / disposed (FR-ITEM-7), archive, delete.
 import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -15,9 +15,11 @@ import {
   type LucideIcon,
   Pencil,
   Recycle,
+  Share2,
   ShieldPlus,
   Trash2,
   Undo2,
+  Wrench,
 } from '@/ui/icons';
 import { deleteItem, type Item, setArchived, setItemStatus } from './model';
 
@@ -90,8 +92,13 @@ export function ItemActionsSheet({
     onClose();
     fn();
   };
-  const go = (path: '/items/[id]/edit' | '/items/[id]/coverage') =>
-    run(() => router.push({ pathname: path, params: { id: item.id } }));
+  const go = (
+    path:
+      | '/items/[id]/edit'
+      | '/items/[id]/coverage'
+      | '/items/[id]/service-record'
+      | '/items/[id]/handover',
+  ) => run(() => router.push({ pathname: path, params: { id: item.id } }));
   const active = item.status === 'active';
   const stop = t('itemActions.remindersStop');
 
@@ -138,6 +145,16 @@ export function ItemActionsSheet({
           icon={ShieldPlus}
           label={t('itemActions.addCoverage')}
           onPress={go('/items/[id]/coverage')}
+        />
+        <ActionRow
+          icon={Wrench}
+          label={t('itemActions.addService')}
+          onPress={go('/items/[id]/service-record')}
+        />
+        <ActionRow
+          icon={Share2}
+          label={t('itemActions.resale')}
+          onPress={go('/items/[id]/handover')}
         />
         {onMove ? (
           <ActionRow icon={ArrowRightLeft} label={onMove.label} onPress={run(onMove.open)} />

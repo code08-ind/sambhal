@@ -72,3 +72,12 @@ export function coverageEnd(startsOn: string, months: number): string {
 export function windowEnd(startsOn: string, days: number): string {
   return addDays(startsOn, days);
 }
+
+/** Whole months from `today` to `end`: 5 Dec 2025 to 8 Aug 2027 is 20. Never negative. */
+export function monthsLeft(today: string, end: string): number {
+  if (end <= today) return 0;
+  const [y1, m1] = today.split('-').map(Number) as [number, number];
+  const [y2, m2] = end.split('-').map(Number) as [number, number];
+  const months = (y2 - y1) * 12 + (m2 - m1);
+  return addMonths(today, months) > end ? months - 1 : months;
+}

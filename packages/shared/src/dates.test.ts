@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, addMonths, coverageEnd, daysBetween, localToday, windowEnd } from './dates';
+import {
+  addDays,
+  addMonths,
+  coverageEnd,
+  daysBetween,
+  localToday,
+  windowEnd,
+  monthsLeft,
+} from './dates';
 
 describe('daysBetween', () => {
   // The example data in the designs: today is 5 Dec 2026
@@ -51,5 +59,15 @@ describe('adding to dates', () => {
   it('closes a return window N days after the start, as on the designs', () => {
     expect(windowEnd('2026-11-30', 7)).toBe('2026-12-07'); // Add coverage - Return window
     expect(daysBetween('2026-12-05', windowEnd('2026-11-30', 7))).toBe(2);
+  });
+});
+
+describe('monthsLeft', () => {
+  it('counts whole months, across short ones', () => {
+    expect(monthsLeft('2025-12-05', '2027-08-08')).toBe(20);
+    expect(monthsLeft('2025-12-05', '2027-08-04')).toBe(19);
+    expect(monthsLeft('2026-01-31', '2026-02-28')).toBe(1); // the month's last day
+    expect(monthsLeft('2026-12-05', '2026-12-30')).toBe(0);
+    expect(monthsLeft('2026-12-05', '2024-01-01')).toBe(0);
   });
 });

@@ -257,3 +257,11 @@ Left as they are: anyone who can edit family things can also move them out (they
 - The suggested warranty is never filled in by itself: the app would be promising cover that may not exist. The periods come from the server's `warranty_defaults` (read once a day), so they can be corrected without an app release.
 - Rows for a part (a 10-year compressor) aren't suggested: the table has only category and brand, so an LG washing machine would be offered a compressor warranty. It needs the kind of appliance first.
 - Hindi: `service.*` follows the design; `service.empty*`, `service.coveredBy`, `service.notCovered`, `service.delete*` and `itemForm.suggest*` were written in development.
+
+## 19 Dec 2026: Resale handover PDF (FR-SHR-2)
+
+- A photo or PDF of a bill can't be blanked out reliably, and a miss would give a stranger someone's address. So while "Hide my name and address" or "Hide price paid" is on, no file is attached: the PDF has only what the app writes out. With both off, the user ticks the files to attach; none start ticked.
+- The design's "Include warranty card" switch became that list of files: the app doesn't know which file is a warranty card.
+- The design's Download button is left out: the share sheet saves the file too, as with the export and the claim kit.
+- Added to the design: service history (with a switch), other running cover, the serial number, a line to check with the brand that the warranty passes on, and "Mark as sold" after sharing. Item notes, service notes, insurance and return windows never go in.
+- Hindi: the design's words, except `handover.filesOut`, `files*`, `check`, `service`, `price`, `alsoCovered`, `sold` and `failed`, written in development.
