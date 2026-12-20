@@ -365,3 +365,12 @@ Left, knowingly:
 - Added to the designs: a fourth answer, "From your papers", for questions like "What do I need to make a claim?"; the consent card; waiting and error states. Left out: the yellow Plus badge, until there are plans to buy.
 - "Find a service centre" searches the web until the directory exists.
 - The consent now covers questions as well as bills, so its wording and `NOTICE_VERSION` changed ('2026-12-v2').
+
+## Complaint letter (20 December 2026)
+
+- Marking a claim Rejected opens "What you can do"; Claim status keeps a button to it. Screens in `apps/mobile/src/features/complaint`.
+- It works without AI: the app writes a plain letter from the claim. With an AI key and the consent, "Let AI write it" makes a fuller one. The name, phone number, serial and complaint number are added on the phone and never sent.
+- Sambhal doesn't send it. Opening email, WhatsApp or the PDF adds an event to the claim (status `rejected`, with the channel); whether it was really sent can't be known, so the app says "Noted on the claim".
+- The bill and the claim's timeline go only with the PDF: email and WhatsApp links can't carry files.
+- The phone number is typed each time and isn't saved.
+- Helpline 1915 and the commission's site e-jagriti.gov.in (which replaced e-Daakhil) were checked on 20 December 2026.

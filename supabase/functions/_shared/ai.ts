@@ -237,8 +237,8 @@ export async function askAi<T>(
       tokensIn: body?.usage?.total_input_tokens ?? null,
       tokensOut: body?.usage?.total_output_tokens ?? null,
     };
-  } catch {
-    throw new AiError('bad_answer');
+  } catch (e) {
+    throw e instanceof AiError ? e : new AiError('bad_answer');
   }
 }
 

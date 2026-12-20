@@ -426,7 +426,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 - [x] AI "Is this covered?" (FR-CLM-6), 20 Dec: server and the five Batch 3 screens. Off until there is an AI key; reads scans only with file backup on.
 - [ ] "Is this covered?", once there is an AI key: try 30 or more real questions on real cards (English and Hindi, good and bad photos), and check every quote against the card. At launch set the free plan's number in `ai_qa_limit` to 0 (01_PRD.md).
-- [ ] AI complaint drafting (FR-CLM-7).
+- [x] Complaint when a claim is refused (FR-CLM-7), 20 Dec: the three Batch 4 screens, the plain letter (works now, no account needed) and the AI's (off until there is an AI key).
+- [ ] Have the plain complaint letter and "What you can do" read by the lawyer and the Hindi reviewer. Check 1915 and e-jagriti.gov.in again before launch.
 - [ ] Monthly email digest (FR-REM-6); WhatsApp reminders for paid plans (FR-REM-7).
 - [x] Time-limited share links (FR-SHR-3), 20 Dec: make, list and stop on the phone; the page on the website. Needs the app's `EXPO_PUBLIC_SITE_URL`.
 - [ ] Service centre directory; optional end-to-end encrypted items.

@@ -2,6 +2,7 @@
 // resolved, rejected), the complaint number with copy, notes, Add update and Mark resolved.
 import { goBack } from '@/lib/nav';
 import { formatDate } from '@sambhal/shared';
+import { router } from 'expo-router';
 import { setStringAsync } from 'expo-clipboard';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -102,6 +103,7 @@ export function ClaimStatusScreen({ id }: { id: string }) {
     );
   }
   const { claim, events, item } = d;
+  const whatNow = () => router.push({ pathname: '/claims/[id]/refused', params: { id } });
   const steps = timeline(d);
   const notes = events.filter((e) => e.note).map((e) => e.note as string);
   const short = (date: string) => {
@@ -276,6 +278,12 @@ export function ClaimStatusScreen({ id }: { id: string }) {
         </View>
       ) : null}
 
+      {claim.status === 'rejected' && item ? (
+        <View className="px-5 pb-2 pt-3">
+          <Button label={t('complaint.whatNow')} block onPress={whatNow} />
+        </View>
+      ) : null}
+
       {sheet === 'update' ? (
         <UpdateSheet
           current={claim.status}
@@ -284,6 +292,7 @@ export function ClaimStatusScreen({ id }: { id: string }) {
             addClaimUpdate(db, claim, { status: status ?? claim.status, note }, today);
             setSheet(null);
             toast({ message: t('claim.updated') });
+            if (status === 'rejected') whatNow();
           }}
         />
       ) : null}

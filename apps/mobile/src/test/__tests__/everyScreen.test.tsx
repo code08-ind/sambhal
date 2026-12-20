@@ -17,6 +17,10 @@ import { CalendarScreen } from '@/features/calendar/CalendarScreen';
 import { AddSheet } from '@/features/capture/AddSheet';
 import { useAddSheet } from '@/features/capture/actions';
 import { ClaimScreen } from '@/features/claims/ClaimScreen';
+import { ClaimStatusScreen } from '@/features/claims/ClaimStatusScreen';
+import { ComplaintScreen } from '@/features/complaint/ComplaintScreen';
+import { RefusedScreen } from '@/features/complaint/RefusedScreen';
+import { addClaimUpdate, openClaim } from '@/features/claims/model';
 import { FamilyScreen } from '@/features/family/FamilyScreen';
 import { JoinSheet } from '@/features/family/JoinSheet';
 import { FeedbackScreen } from '@/features/feedback/FeedbackScreen';
@@ -88,6 +92,26 @@ jest.mock('@/lib/supabase', () => ({
 
 const USER = '11111111-1111-4111-8111-111111111111';
 type Ids = ReturnType<typeof seedHome>;
+/** A claim on the washing machine that LG refused */
+function refused(ids: Ids): string {
+  const id = openClaim(
+    mockDb,
+    { id: ids.washer, vault_id: VAULT },
+    null,
+    'LG',
+    '2026-11-29',
+    () => `00000000-0000-4000-9000-${String(++made).padStart(12, '0')}`,
+  );
+  addClaimUpdate(
+    mockDb,
+    { id, vault_id: VAULT, status: 'open' },
+    { status: 'rejected', note: 'LG', ticket_no: 'LG 1' },
+    '2026-12-03',
+    () => `00000000-0000-4000-9000-${String(++made).padStart(12, '0')}`,
+  );
+  return id;
+}
+let made = 0;
 const screens: Record<string, (ids: Ids) => ReactElement> = {
   Welcome: () => <WelcomeScreen />,
   'Choose mode': () => <ChooseModeScreen />,
@@ -113,6 +137,9 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   'Warranty terms': (i) => <TermsScreen itemId={i.washer} />,
   Claim: (i) => <ClaimScreen itemId={i.washer} />,
   'Claim, expired': (i) => <ClaimScreen itemId={i.ac} />,
+  'Claim status': (i) => <ClaimStatusScreen id={refused(i)} />,
+  'Claim refused': (i) => <RefusedScreen claimId={refused(i)} />,
+  Complaint: (i) => <ComplaintScreen claimId={refused(i)} />,
   Renewals: () => <RenewalsScreen />,
   'Renewal detail': (i) => <RenewalDetailScreen id={i.insurance} />,
   'Renewal form': () => <RenewalFormScreen />,
@@ -210,6 +237,7 @@ describe.each(['en', 'hi'] as const)('in %s', (language) => {
       }
       if (language === 'hi') {
         const english = shown
+          .map((s) => s.replace(/[a-z-]+(\.[a-z]+)+/g, '')) // web addresses
           .flatMap((s) => s.match(/[A-Za-z]{2,}/g) ?? [])
           .filter((w) => !OWN.has(w.toLowerCase()));
         expect([...new Set(english)]).toEqual([]);

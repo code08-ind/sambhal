@@ -284,13 +284,13 @@ Reads up to 5 of the item's backed-up documents (12 MB together; the likeliest t
 
 `verdict` is `covered`, `not_covered`, `unclear` or `info` (a question that isn't about cover). An answer without a quote becomes `unclear` with `text: null`; a quote from typed terms (`document_id: null`) must be in them word for word. Other outcomes: `no_papers` (costs nothing), `consent_off`, `too_fast`, `quota`, `failed` (not counted). Neither question nor answer is stored. `rpc('ai_rate', { job, good })` keeps the thumbs.
 
-### 6.3 `POST /ai-complaint-draft` (v2)
+### 6.3 `POST /ai-complaint-draft` (built 20 December 2026)
 
 ```json
-{ "claim_id": "...", "tone": "firm", "language": "hi" }
+{ "claim_id": "...", "problem": "It stopped cooling on 28 Nov.", "wants": "repair", "tone": "firm", "language": "hi" }
 ```
 
-Returns a draft complaint letter as text. The user edits and sends it themselves.
+`wants`: `repair`, `replacement` or `refund`. Only for a claim that was rejected. Returns `{ "outcome": "ok", "letter": { "subject", "paragraphs": [] }, "usage" }`: the middle of the letter. The phone adds the greeting, model, serial and complaint number, and the sender's name, none of which are sent to the AI. A letter with a blank to fill in, or with a number the claim doesn't have, is refused (`failed`, not counted). Counted together with the questions (`GET /ai-ask`). When this is off or fails, the app writes a plain letter itself.
 
 ## 7. Claims and sharing
 

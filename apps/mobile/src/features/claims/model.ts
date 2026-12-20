@@ -65,14 +65,17 @@ export function recordSent(
   claim: Pick<Claim, 'id' | 'vault_id'>,
   channel: ClaimChannel,
   makeId: () => string = newId,
+  /** 'rejected': a complaint about a refusal, not the claim itself */
+  status: 'open' | 'rejected' = 'open',
+  note: string | null = null,
 ): void {
   saveRow(db, 'claim_events', {
     id: makeId(),
     vault_id: claim.vault_id,
     claim_id: claim.id,
-    status: 'open',
+    status,
     channel,
-    note: null,
+    note,
   });
   dataChanged();
 }
@@ -175,7 +178,7 @@ export interface TimelineStep {
 
 export function timeline(d: ClaimDetail): TimelineStep[] {
   const { claim, events } = d;
-  const sent = events.find((e) => e.channel) ?? null;
+  const sent = events.find((e) => e.channel && e.status === 'open') ?? null;
   const at = (s: ClaimStatus) => dayOf(events.find((e) => e.status === s)?.created_at);
   const visited = at('technician_visited');
   const status = claim.status;

@@ -49,7 +49,7 @@ const en: Record<LegalPage, Doc> = {
           'These are off until you turn them on in the app, and you can turn them off again: Settings, Privacy and consents.',
         ],
         list: [
-          'AI reading: an AI service reads a bill to find the shop, date and warranty, or a thing’s papers to answer your question about its warranty.',
+          'AI reading: an AI service reads a bill to find the shop, date and warranty, or a thing’s papers to answer your question about its warranty. It can also draft a complaint letter from your claim, without your name or phone number.',
           'Adding by voice: your phone turns what you say into text. Some phones send the sound to Google or Apple for that, under their own privacy policies. We never get or keep the sound, or the sentence: only the details you save.',
           'Bill forwarding: we take in bills you forward by email or WhatsApp. We never see your inbox or your other chats.',
           'Analytics: how the app is used and what goes wrong, without what’s in your bills.',
@@ -248,7 +248,7 @@ const hi: Record<LegalPage, Doc> = {
           'ये तब तक बंद रहते हैं जब तक आप इन्हें ऐप में चालू न करें, और आप इन्हें फिर बंद कर सकते हैं: सेटिंग्स, गोपनीयता और सहमति।',
         ],
         list: [
-          'AI रीडिंग: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है, या किसी चीज़ के कागज़ पढ़कर उसकी वारंटी के बारे में आपके सवाल का जवाब देती है।',
+          'AI रीडिंग: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है, या किसी चीज़ के कागज़ पढ़कर उसकी वारंटी के बारे में आपके सवाल का जवाब देती है। यह आपके क्लेम से शिकायत की चिट्ठी भी लिख सकती है, आपके नाम और फ़ोन नंबर के बिना।',
           'बोलकर जोड़ना: आपका फ़ोन आपकी बात को शब्दों में बदलता है। कुछ फ़ोन इसके लिए आवाज़ Google या Apple को भेजते हैं, उनकी अपनी प्राइवेसी पॉलिसी के अनुसार। आवाज़ या पूरा वाक्य हमें नहीं मिलता और हम उसे नहीं रखते: सिर्फ़ वही जानकारी जो आप सेव करते हैं।',
           'बिल फ़ॉरवर्डिंग: हम वे बिल लेते हैं जो आप ईमेल या WhatsApp से भेजते हैं। हम आपका इनबॉक्स या दूसरी चैट कभी नहीं देखते।',
           'एनालिटिक्स: ऐप कैसे इस्तेमाल होता है और क्या खराब होता है, आपके बिलों की जानकारी के बिना।',
