@@ -37,6 +37,33 @@ export function pickWords(lang: Lang): PageWords {
   };
 }
 
+/** The page of a shared thing needs only a few */
+export function sharedWords(lang: Lang) {
+  const { status, claim, coverageKind, itemDetail, handover, service, shareLink } =
+    resources[lang].translation;
+  return {
+    status,
+    coverageKind,
+    handover,
+    claim: {
+      years_one: claim.years_one,
+      years_other: claim.years_other,
+      months_one: claim.months_one,
+      months_other: claim.months_other,
+      serial: claim.serial,
+      modelLine: claim.modelLine,
+    },
+    itemDetail: { part: itemDetail.part },
+    shareLink: {
+      left: shareLink.left,
+      daysLeft_one: shareLink.daysLeft_one,
+      daysLeft_other: shareLink.daysLeft_other,
+    },
+    service: { title: service.title, underWarranty: service.underWarranty },
+  };
+}
+export type SharedWords = ReturnType<typeof sharedWords>;
+
 /** Looks strings up the way i18next does: dotted keys, {{values}}, and _one / _other by `count` */
 export function translator(words: object, lang: Lang): Translate {
   const plural = new Intl.PluralRules(lang);

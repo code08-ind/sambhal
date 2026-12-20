@@ -59,6 +59,7 @@ const en: Record<LegalPage, Doc> = {
         title: 'Who can see it',
         text: [
           'You, and the people in your family vault for what is shared there. They also see your name and email. Your own things stay private.',
+          'Anyone you send a share link to, for that one thing, until the link ends or you stop it. The page never shows your name, address, phone number or bill.',
           'Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email and this website), Meta, if you forward bills on WhatsApp, and Google, if you turn on AI reading. Google reads the bill once, and doesn’t keep it for us or train its AI on it. Reminders sent from our server go through Expo and then Google or Apple to your phone.',
           'Authorities, when the law requires it.',
         ],
@@ -257,6 +258,7 @@ const hi: Record<LegalPage, Doc> = {
         title: 'इसे कौन देख सकता है',
         text: [
           'आप, और परिवार वॉल्ट में साझा की गई चीज़ों के लिए उसके सदस्य। वे आपका नाम और ईमेल भी देखते हैं। आपकी अपनी चीज़ें प्राइवेट रहती हैं।',
+          'जिसे आप किसी चीज़ का लिंक भेजते हैं, वह सिर्फ़ उसी चीज़ को देख सकता है, जब तक लिंक चले या आप उसे बंद न करें। उस पेज पर आपका नाम, पता, फ़ोन नंबर या बिल कभी नहीं दिखता।',
           'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), Meta, अगर आप WhatsApp पर बिल भेजते हैं, और Google, अगर आप AI रीडिंग चालू करते हैं। Google बिल को एक बार पढ़ता है, उसे हमारे लिए रखता नहीं और उससे अपने AI को नहीं सिखाता। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।',
           'सरकारी अधिकारी, जब कानून के अनुसार ज़रूरी हो।',
         ],

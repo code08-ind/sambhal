@@ -35,6 +35,7 @@ import {
   CloudCheck,
   Download,
   Languages,
+  Link2,
   Lock,
   MessageCircle,
   MessageSquare,
@@ -249,6 +250,13 @@ export function SettingsScreen() {
                 label={t('settings.privacy')}
                 onPress={() => router.push('/settings/privacy')}
               />
+              {config.siteUrl ? (
+                <SettingsRow
+                  icon={Link2}
+                  label={t('shareLink.listTitle')}
+                  onPress={() => router.push('/settings/shared-links')}
+                />
+              ) : null}
               <SettingsRow
                 icon={Download}
                 label={t('settings.export')}

@@ -405,7 +405,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Device matrix adds an older iPhone.
 - [x] Security review of RLS, functions and secrets, and the DPDP checklist, 19 Dec 2026 (Project Notes, "Security and DPDP check").
 - [ ] Security, with the hosted accounts: "Confirm email" ON in both Supabase projects (`health.yml` checks it), GraphQL not exposed, limits on calls per minute, two-step log-in on every service, Dependabot alerts on in GitHub.
-- [ ] Security check again for file backup and share links, which open new ways in.
+- [x] Security check again for file backup and share links, which open new ways in (20 Dec; Project Notes, "Share links").
 - [ ] Hindi review finished and applied.
 
 - [x] Phase 4 code so far reviewed by the three agents and fixed, 19 Dec 2026 (Project Notes, "Phase 4 review").
@@ -426,7 +426,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 - [ ] AI "Is this covered?" and complaint drafting (FR-CLM-6, 7).
 - [ ] Monthly email digest (FR-REM-6); WhatsApp reminders for paid plans (FR-REM-7).
-- [ ] Time-limited share links (FR-SHR-3); service centre directory; optional end-to-end encrypted items.
+- [x] Time-limited share links (FR-SHR-3), 20 Dec: make, list and stop on the phone; the page on the website. Needs the app's `EXPO_PUBLIC_SITE_URL`.
+- [ ] Service centre directory; optional end-to-end encrypted items.
 - [ ] Phone number sign-in when SMS cost is covered (FR-AUTH-7).
 - [ ] Move to Supabase Pro when the upgrade triggers in 04_SYSTEM_DESIGN.md section 6 are hit.
 

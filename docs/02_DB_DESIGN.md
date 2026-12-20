@@ -474,8 +474,11 @@ create table public.share_links (
   vault_id    uuid not null references public.vaults(id),
   item_id     uuid not null references public.items(id),
   token_hash  text not null unique,
-  hide_personal boolean not null default true,
-  expires_at  timestamptz not null default now() + interval '7 days',
+  show_price   boolean not null default false,  -- what the page shows besides the basics
+  show_service boolean not null default true,
+  show_serial  boolean not null default false,
+  opened      integer not null default 0,
+  expires_at  timestamptz not null default now() + interval '7 days',  -- at most 31 days
   revoked_at  timestamptz,
   created_by  uuid not null references public.profiles(id),
   created_at  timestamptz not null default now()
@@ -793,3 +796,11 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 - `claim_new_bills`: one push when forwarded bills arrive, outside quiet hours (`forwarded_bills.notified_at`).
 - `register_device` and `forget_device` are for the app; a token belongs to one phone. `push_tickets` holds what Expo accepted until its receipt is read; a phone Expo no longer knows loses its token.
 - `call_cron('cron-reminders')` runs every 15 minutes with `pg_cron` and `pg_net`, and does nothing until `functions_url` and `cron_secret` are in Supabase's vault.
+
+### 12.11 File backup (built 20 December 2026)
+
+`file_uploads` holds uploads that were allowed and not confirmed yet: they count towards the owner's storage for an hour, and after a day the clean-up deletes whatever arrived. `storage_limit(plan)` and `storage_held(user)` work out the space. See 03_API_DESIGN.md section 5.
+
+### 12.12 Share links (FR-SHR-3, built 20 December 2026)
+
+Only `sha256(token)` is kept. A link works while it isn't stopped or past its time, its item isn't deleted, and its maker may still change the item (`share_link_works`). It follows its item to another vault. Ended links are deleted after 30 days.

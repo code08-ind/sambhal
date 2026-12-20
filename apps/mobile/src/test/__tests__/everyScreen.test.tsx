@@ -39,6 +39,8 @@ import { ExportScreen } from '@/features/settings/ExportScreen';
 import { HelpScreen } from '@/features/settings/HelpScreen';
 import { PrivacyScreen } from '@/features/settings/PrivacyScreen';
 import { ReminderSettingsScreen } from '@/features/settings/ReminderSettingsScreen';
+import { SharedLinksScreen } from '@/features/shareLink/SharedLinksScreen';
+import { ShareLinkScreen } from '@/features/shareLink/ShareLinkScreen';
 import { SettingsScreen } from '@/features/settings/SettingsScreen';
 import { SimpleThingsScreen, WhatBrokeScreen } from '@/features/simple/SimpleThingsScreen';
 import { PleaseUpdateScreen } from '@/features/update/PleaseUpdateScreen';
@@ -102,6 +104,8 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   'Service history': (i) => <ServiceHistoryScreen itemId={i.washer} />,
   'Service form': (i) => <ServiceFormScreen itemId={i.washer} />,
   Handover: (i) => <HandoverScreen itemId={i.washer} />,
+  'Share by link': (i) => <ShareLinkScreen itemId={i.washer} />,
+  'Shared links': () => <SharedLinksScreen />,
   Claim: (i) => <ClaimScreen itemId={i.washer} />,
   'Claim, expired': (i) => <ClaimScreen itemId={i.ac} />,
   Renewals: () => <RenewalsScreen />,

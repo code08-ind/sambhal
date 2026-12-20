@@ -295,9 +295,20 @@ Builds one PDF (cover page with item, serial, purchase date, coverage left, clai
 
 The app can also build the kit offline with the same layout code (`packages/shared/pdf`) when the documents are on the device.
 
-### 7.2 `POST /share-link` and `GET /s/{token}` (v2)
+### 7.2 Share links (built 20 December 2026)
 
-Creates a time-limited, read-only link to one item for resale handover. The public page on the website shows the item, purchase date, remaining coverage and the invoice with name, phone and address redacted.
+Postgres functions, like the family's (section 8.1); `supabase/migrations/20261220140000_share_links.sql`.
+
+| Function | Arguments | Who |
+| --- | --- | --- |
+| `share_link_create` | `item`, `days` (1, 7 or 30), `price`, `service`, `serial` | Owner, admin, member; 20 a day. Returns `{ id, token, expires_at }`; the token is never shown again |
+| `share_links_list` | | Links to the things the caller may change, with how often each was opened; ended ones for 30 days |
+| `share_link_stop` | `link` | Its maker, or anyone who may change the thing |
+| `shared_item` | `token` | Anyone, signed in or not. `null` when the link doesn't work, whatever the reason |
+
+`shared_item` returns the name, category, model, shop, purchase date, warranties and (if chosen) price, serial number and service history. Never people, ids, notes, insurance, policy numbers, what a repair cost, or the bill.
+
+The page is `/s/TOKEN` on the website (`apps/web/src/components/SharedItem.tsx`): one static page that asks `shared_item`. Not for search engines.
 
 ## 8. Family vaults
 
@@ -431,7 +442,7 @@ Streams the file of one of the caller's forwarded bills (RLS decides). It comes 
 | `/app` (`/hi/app`) | One static page reading via supabase-js under RLS. What is open is in the address: `?item=<id>`, `?view=new`, `edit`, `claim` or `app` |
 | Saving an item | `rpc('sync_push')`, the function the phones' sync uses, so roles, the free limit and edits from two devices follow the same rules. An edit sends only the fields that changed, without `updated_at` (the server's clock decides) |
 | Bill files | Later, with R2: `/files-download-url` and `/files-upload-url` |
-| `/s/[token]` | Public handover page (v2) |
+| `/s/TOKEN` (`/hi/s/TOKEN`) | One static page reading `rpc('shared_item')` without an account (section 7.2) |
 
 ## 13. Security checklist for every function
 

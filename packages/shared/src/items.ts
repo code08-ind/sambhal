@@ -1,7 +1,7 @@
 // What the app and the web dashboard both work out about items: which coverage speaks for an item,
 // filters and sorting, a look-alike already saved, and what the name says the thing is.
 import { type CoverageStatus, coverageStatus, remainingShare } from './coverage';
-import { daysBetween } from './dates';
+import { addDays, daysBetween, monthsLeft } from './dates';
 import type { ItemCategory } from './ownedTypes';
 
 /** i18next's `t`, or anything that looks up the shared strings the same way */
@@ -92,6 +92,29 @@ export function timeLeft(daysLeft: number, t: Translate): string {
   if (daysLeft >= 730) return t('itemDetail.yearsLeft', { count: Math.floor(daysLeft / 365) });
   if (daysLeft >= 90) return t('itemDetail.monthsLeft', { count: Math.floor(daysLeft / 30) });
   return t('status.daysLeft', { count: daysLeft });
+}
+
+/**
+ * For a buyer: "1 year 8 months left", or days in the last month. `long` says what is left, for a page
+ * that stands on its own: "1 year 8 months of warranty left".
+ */
+export function warrantyLeft(
+  c: { ends_on: string; daysLeft: number },
+  today: string,
+  t: Translate,
+  long = false,
+): string {
+  const months = monthsLeft(today, addDays(c.ends_on, 1)); // the last day counts
+  if (!months)
+    return c.daysLeft
+      ? t(long ? 'shareLink.daysLeft' : 'status.daysLeft', { count: c.daysLeft })
+      : t('status.lastDay');
+  const years = Math.floor(months / 12);
+  const time = [
+    years ? t('claim.years', { count: years }) : null,
+    months % 12 ? t('claim.months', { count: months % 12 }) : null,
+  ];
+  return t(long ? 'shareLink.left' : 'handover.left', { time: time.filter(Boolean).join(' ') });
 }
 
 /** Show the count of days on a covered item when this close to the end (the designs show "41 days left") */

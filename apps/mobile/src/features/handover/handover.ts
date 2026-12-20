@@ -1,16 +1,18 @@
 // What a buyer gets to see (FR-SHR-2): the thing, when and where it was bought, the warranty left and
 // its service history. Never the owner's name, notes or anything else personal from the app.
-import { addDays, coverageTitle, formatDate, formatMoney, monthsLeft } from '@sambhal/shared';
+import { coverageTitle, formatDate, formatMoney, warrantyLeft } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import type { TFunction } from 'i18next';
 import { claimCoverage } from '@/features/claims/model';
-import type { CoverageNow, ItemDetail } from '@/features/items/model';
+import type { ItemDetail } from '@/features/items/model';
 import type { ServiceRecord } from '@/features/service/model';
 
 export interface HandoverChoices {
   hideName: boolean;
   hidePrice: boolean;
   withService: boolean;
+  /** "1 year of warranty left", as on a shared page */
+  long?: boolean;
 }
 
 export interface Handover {
@@ -25,20 +27,6 @@ export interface Handover {
   /** Other cover still running ("Motor (part warranty)", "until 27 Nov 2036") */
   others: { title: string; until: string }[];
   services: { date: string; summary: string; detail: string; cost: string | null }[];
-}
-
-/** "1 year 8 months left", or days in the last month */
-export function leftText(c: CoverageNow, today: string, t: TFunction): string {
-  const months = monthsLeft(today, addDays(c.ends_on, 1)); // the last day counts
-  if (!months) {
-    return c.daysLeft ? t('status.daysLeft', { count: c.daysLeft }) : t('status.lastDay');
-  }
-  const years = Math.floor(months / 12);
-  const time = [
-    years ? t('claim.years', { count: years }) : null,
-    months % 12 ? t('claim.months', { count: months % 12 }) : null,
-  ];
-  return t('handover.left', { time: time.filter(Boolean).join(' ') });
 }
 
 export function handoverOf(
@@ -62,7 +50,7 @@ export function handoverOf(
     price: money(item.price_paise),
     warranty: coverage && {
       until: formatDate(coverage.ends_on, language),
-      left: live ? leftText(coverage, today, t) : null,
+      left: live ? warrantyLeft(coverage, today, t, choices.long) : null,
     },
     others: coverages
       .filter(

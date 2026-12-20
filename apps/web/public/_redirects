@@ -1,3 +1,6 @@
 # Family invite links (/j/CODE): one page reads the code from the address
 /j/* /join 200
 /hi/j/* /hi/join 200
+# Shared things (/s/TOKEN), the same way
+/s/* /s 200
+/hi/s/* /hi/s 200

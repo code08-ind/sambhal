@@ -52,8 +52,12 @@ const rules = [
   ]),
   ...pages.flatMap((file) => {
     const path = `/${file.replace(/\.html$/, '')}`;
-    // An invite link /j/CODE is the join page (public/_redirects)
-    const also = /^(\/hi)?\/join$/.test(path) ? [path.replace('/join', '/j/*')] : [];
+    // An invite link /j/CODE is the join page, and /s/TOKEN the page of a shared thing (public/_redirects)
+    const also = /^(\/hi)?\/join$/.test(path)
+      ? [path.replace('/join', '/j/*')]
+      : /^(\/hi)?\/s$/.test(path)
+        ? [`${path}/*`]
+        : [];
     // "!" takes away the one from /*, or a browser would want both
     return [path, ...also].map((p) => rule(p, ['  ! Content-Security-Policy', csp(file)]));
   }),

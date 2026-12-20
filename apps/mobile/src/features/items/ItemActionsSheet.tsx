@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { db } from '@/db/client';
+import { config } from '@/lib/config';
 import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Button, Text, useUi } from '@/ui';
 import {
@@ -12,6 +13,7 @@ import {
   ArrowRightLeft,
   Gift,
   IndianRupee,
+  Link2,
   type LucideIcon,
   Pencil,
   Recycle,
@@ -97,7 +99,8 @@ export function ItemActionsSheet({
       | '/items/[id]/edit'
       | '/items/[id]/coverage'
       | '/items/[id]/service-record'
-      | '/items/[id]/handover',
+      | '/items/[id]/handover'
+      | '/items/[id]/share',
   ) => run(() => router.push({ pathname: path, params: { id: item.id } }));
   const active = item.status === 'active';
   const stop = t('itemActions.remindersStop');
@@ -156,6 +159,15 @@ export function ItemActionsSheet({
           label={t('itemActions.resale')}
           onPress={go('/items/[id]/handover')}
         />
+        {/* The link opens a page of the website, so there must be one */}
+        {config.siteUrl ? (
+          <ActionRow
+            icon={Link2}
+            label={t('shareLink.action')}
+            hint={t('shareLink.actionHint')}
+            onPress={go('/items/[id]/share')}
+          />
+        ) : null}
         {onMove ? (
           <ActionRow icon={ArrowRightLeft} label={onMove.label} onPress={run(onMove.open)} />
         ) : null}

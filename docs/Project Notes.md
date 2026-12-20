@@ -348,3 +348,12 @@ Left, knowingly:
 - Bills go up only while the app is open. Uploading in the background needs a real phone to try.
 - `e2e/storage.ts` stands in for R2 and checks signatures with its own code, so it also tests the signing.
 - A file the storage doesn't have is skipped until the app restarts, so it can't hold up the others.
+
+## Share links (20 December 2026)
+
+- On the phone: Item actions > Share by link, and Settings > Shared links (`features/shareLink`). Both show only when the app knows the website's address (`EXPO_PUBLIC_SITE_URL`).
+- The page shows the thing as it is now, not as it was when the link was made.
+- "Opened" counts page loads, also the owner's own. Link previews in WhatsApp don't count: they don't run the page.
+- The link ends when its maker leaves the family or becomes a viewer, so nobody who left can keep showing its things.
+- Security check of the two new ways in (03_API_DESIGN.md section 13): every function checks the caller; a token has about 70 bits and wrong ones get the same answer as ended ones; addresses for files last 10 minutes and take or give one file; strangers get no ids, names or notes (tested by searching the whole answer for them). Still to set when hosted: a limit on calls per minute, also for `shared_item`.
+- The service history is the owner's own words. The app asks them to check for an address or phone number; nothing removes it by itself.
