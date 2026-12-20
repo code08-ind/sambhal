@@ -19,6 +19,7 @@ export const pages = [
   'join',
   'app',
   's',
+  'stop-emails',
 ] as const;
 export type PageName = (typeof pages)[number];
 

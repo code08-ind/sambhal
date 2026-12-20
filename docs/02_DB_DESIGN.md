@@ -812,3 +812,7 @@ Only `sha256(token)` is kept. A link works while it isn't stopped or past its ti
 ### 12.14 Service centres (built 20 December 2026)
 
 `20261220180000_service_centres.sql`. `service_centres` gains `name` and `address` for a centre in a city (both empty for a brand's all-India line). Row-level security gives out only rows with `verified_at`. Filled from `supabase/service_numbers.csv` by `scripts/service-numbers.mjs`, which leaves out lines without a date.
+
+### 12.15 Monthly summary and WhatsApp reminders (FR-REM-6, FR-REM-7, built 20 December 2026)
+
+`20261220200000_messages.sql`; pgTAP: `supabase/tests/messages.test.sql`. `message_prefs` holds the choices (both off at first) and the summary's state. `claim_digests` takes the people due: the 1st from 9:00 in their time zone, the 2nd if that was missed, three tries. `reminders_firing` has the timing rules, shared by `claim_due_reminders` (push) and `claim_due_whatsapp` (ten a day per person at most). `messages_allowed` says who may have them: everyone during the beta, paid plans at launch.

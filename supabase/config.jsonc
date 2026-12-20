@@ -463,7 +463,10 @@
     // Called by the database every 15 minutes, with a shared secret
     "cron-reminders": { "verify_jwt": false },
     // The same, every hour
-    "cron-files": { "verify_jwt": false }
+    "cron-files": { "verify_jwt": false },
+    "cron-digest": { "verify_jwt": false },
+    // The "Unsubscribe" button of mail apps; a token in the address is the check
+    "email-stop": { "verify_jwt": false }
   },
 
   "edge_runtime": {

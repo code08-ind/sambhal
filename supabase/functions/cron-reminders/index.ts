@@ -1,11 +1,18 @@
 // POST /cron-reminders (03_API_DESIGN.md section 11; FR-REM-4), called by the database every 15
 // minutes. The database decides what is due and for which phones (claim_due_reminders,
-// claim_new_bills); this writes the words and hands them to Expo.
+// claim_new_bills, claim_due_whatsapp); this writes the words and hands them to Expo and WhatsApp.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail, json, newRequestId, sameSecret } from '../_shared/http.ts';
 import { type Push, readReceipts, sendPushes } from '../_shared/push.ts';
-import { type DueReminder, type Lang, reminderText, say } from '../_shared/reminderText.ts';
+import {
+  dateText,
+  type DueReminder,
+  type Lang,
+  reminderText,
+  say,
+} from '../_shared/reminderText.ts';
 import { adminClient } from '../_shared/supabase.ts';
+import { sendReminder, whatsappRemindersOn } from '../_shared/whatsapp.ts';
 
 interface NewBills {
   token: string;
@@ -20,6 +27,7 @@ export async function handle(
   secret: string | undefined,
   admin: () => SupabaseClient = adminClient,
   fetcher: typeof fetch = fetch,
+  whatsapp: ReturnType<typeof whatsappRemindersOn> = null,
 ): Promise<Response> {
   const requestId = newRequestId();
   if (!secret) return fail('not_found', requestId);
@@ -85,6 +93,29 @@ export async function handle(
     const reminder = reminders[i]?.reminder;
     if (r.ok && reminder) sent.add(reminder);
   });
+  let onWhatsApp = 0;
+  if (whatsapp) {
+    const { data, error: failed } = await db.rpc('claim_due_whatsapp');
+    if (failed) console.error(`[${requestId}] claim_due_whatsapp failed: ${failed.code}`);
+    for (const r of (data ?? []) as (Omit<DueReminder, 'token'> & {
+      phone: string | null;
+      wa_user_id: string;
+    })[]) {
+      const how = await sendReminder(
+        whatsapp,
+        r,
+        {
+          what: reminderText({ ...r, token: '' }).title,
+          date: dateText(r.due_on, r.lang),
+          lang: r.lang,
+          open: r.item_id ? `item=${r.item_id}` : 'view=app',
+        },
+        fetcher as Parameters<typeof sendReminder>[3],
+      );
+      if (how === 'sent') onWhatsApp++;
+      if (how !== 'retry') sent.add(r.reminder);
+    }
+  }
   const { error } = await db.rpc('reminders_sent', {
     sent: [...sent],
     dead_tokens: dead,
@@ -94,9 +125,20 @@ export async function handle(
   if (error) console.error(`[${requestId}] reminders_sent failed: ${error.code}`);
   return due.error || bills.error || error
     ? fail('internal', requestId)
-    : json({ pushes: pushes.length, ok: results.filter((r) => r.ok).length }, requestId);
+    : json(
+        { pushes: pushes.length, ok: results.filter((r) => r.ok).length, whatsapp: onWhatsApp },
+        requestId,
+      );
 }
 
 if (import.meta.main) {
-  Deno.serve((req) => handle(req, Deno.env.get('CRON_SECRET')?.trim() || undefined));
+  Deno.serve((req) =>
+    handle(
+      req,
+      Deno.env.get('CRON_SECRET')?.trim() || undefined,
+      adminClient,
+      fetch,
+      whatsappRemindersOn(),
+    ),
+  );
 }

@@ -2,6 +2,7 @@
 // of deadline, quiet hours, family reminders and the monthly digest (Plus, later).
 import { goBack } from '@/lib/nav';
 import { formatTime, type ReminderGroup, reminderGroups } from '@sambhal/shared';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,10 +13,41 @@ import { askForNotifications } from '@/notifications/permission';
 import { ReminderChips } from '@/reminders/ReminderChips';
 import { rescheduleReminders } from '@/reminders/ReminderHost';
 import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
+import { loadMessages, useMessages } from '@/features/messages/model';
 import { saveReminderSettings, useReminderSettings } from '@/reminders/settings';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, IconButton, SwitchRow, Text, TimeField, toast, useUi } from '@/ui';
 import { ArrowLeft, ChevronRight } from '@/ui/icons';
+
+function LinkRow({
+  label,
+  value,
+  divider,
+  onPress,
+}: {
+  label: string;
+  value: string;
+  divider?: boolean;
+  onPress: () => void;
+}) {
+  const { palette } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, ${value}`}
+      onPress={onPress}
+      className={`min-h-14 flex-row items-center gap-3 py-2 ${divider ? 'border-b border-line' : ''}`}
+    >
+      <Text variant="body" className="flex-1">
+        {label}
+      </Text>
+      <Text variant="body" tone="ink-600">
+        {value}
+      </Text>
+      <ChevronRight size={20} color={palette.ink600} />
+    </Pressable>
+  );
+}
 
 export function ReminderSettingsScreen() {
   const { t, language } = useUi();
@@ -24,6 +56,9 @@ export function ReminderSettingsScreen() {
   const userId = useSession((s) => s.session?.user.id ?? null);
   const [editing, setEditing] = useState<ReminderGroup | null>(null);
   const [allowed, setAllowed] = useState(true);
+
+  const messages = useMessages((s) => s.status);
+  useEffect(() => void loadMessages().catch(() => undefined), []);
 
   useEffect(() => {
     if (notificationsSupported) void notificationsAllowed().then(setAllowed);
@@ -102,22 +137,38 @@ export function ReminderSettingsScreen() {
             onChange={(family) => save({ family })}
             divider
           />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${t('reminders.digest')}, ${t('reminders.plus')}`}
-            onPress={() => toast({ message: t('reminders.comingSoon') })}
-            className="min-h-14 flex-row items-center gap-3 py-2"
-          >
-            <Text variant="body" className="flex-1">
-              {t('reminders.digest')}
-            </Text>
-            <View className="rounded-pill bg-highlight-400 px-3 py-1">
-              <Text variant="label" weight="600" tone="on-highlight">
-                {t('reminders.plus')}
+          {messages?.email.available ? (
+            <LinkRow
+              label={t('messages.digestTitle')}
+              value={t(messages.digest_on ? 'settings.on' : 'settings.off')}
+              divider={messages.whatsapp.available}
+              onPress={() => router.push('/settings/monthly-summary')}
+            />
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${t('reminders.digest')}, ${t('reminders.plus')}`}
+              onPress={() => toast({ message: t('reminders.comingSoon') })}
+              className="min-h-14 flex-row items-center gap-3 py-2"
+            >
+              <Text variant="body" className="flex-1">
+                {t('reminders.digest')}
               </Text>
-            </View>
-            <ChevronRight size={20} color={palette.ink600} />
-          </Pressable>
+              <View className="rounded-pill bg-highlight-400 px-3 py-1">
+                <Text variant="label" weight="600" tone="on-highlight">
+                  {t('reminders.plus')}
+                </Text>
+              </View>
+              <ChevronRight size={20} color={palette.ink600} />
+            </Pressable>
+          )}
+          {messages?.whatsapp.available ? (
+            <LinkRow
+              label={t('messages.waTitle')}
+              value={t(messages.wa_on ? 'settings.on' : 'settings.off')}
+              onPress={() => router.push('/settings/whatsapp-reminders')}
+            />
+          ) : null}
         </Card>
         <Text variant="caption" tone="ink-600">
           {`${t('reminders.timeOfDay')}: ${formatTime(settings.time, language)}`}

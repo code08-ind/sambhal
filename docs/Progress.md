@@ -36,7 +36,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [ ] Meta Business account, WhatsApp Business Platform app and a Sambhal phone number (for WhatsApp forwarding, FR-CAP-10) | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] Designs: Add Sheet with the WhatsApp row, Connect WhatsApp, Settings forwarding rows (prompts in `Designs/README.md`) | Beta | 3. Closed beta | `Designs/README.md` |
 | [ ] App icon and the 8 category illustrations | Play listing, beta | 3. Closed beta | 06_DESIGN_DOC.md section 10 |
-| [ ] Brand service numbers: call the 18 numbers in `supabase/service_numbers.csv` and date them, so Claim Mode can call the brand directly; until then "Call {brand}" searches the web | Beta | 3. Closed beta | Project Notes, step 5 |
+| [ ] Brand service numbers: call the 18 numbers in `supabase/service_numbers.csv` and date them, so Claim Mode can call the brand directly; until then "Call {brand}" searches the web | Just before launch (decided 20 Dec) | 3. Closed beta | Project Notes, step 5 |
 | [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
 | [ ] Native-speaker review of all Hindi strings | Before v1 | 4. v1 launch | "Handled in development" below |
 | [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
@@ -428,10 +428,14 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] "Is this covered?", once there is an AI key: try 30 or more real questions on real cards (English and Hindi, good and bad photos), and check every quote against the card. At launch set the free plan's number in `ai_qa_limit` to 0 (01_PRD.md).
 - [x] Complaint when a claim is refused (FR-CLM-7), 20 Dec: the three Batch 4 screens, the plain letter (works now, no account needed) and the AI's (off until there is an AI key).
 - [ ] Have the plain complaint letter and "What you can do" read by the lawyer and the Hindi reviewer. Check 1915 and e-jagriti.gov.in again before launch.
-- [ ] Monthly email digest (FR-REM-6); WhatsApp reminders for paid plans (FR-REM-7).
+- [x] Monthly summary email (FR-REM-6) and WhatsApp reminders (FR-REM-7), 20 Dec: the three Batch 6 screens, sending, and stopping from the message itself. Off until the accounts exist.
+- [ ] Monthly summary, once there is a domain and an email sender: `EMAIL_API_KEY`, `EMAIL_FROM`, `SITE_URL`; then look at it in Gmail, Outlook and on a phone, and press Gmail's Unsubscribe.
+- [ ] WhatsApp reminders, once there is the Meta account: get the template in `_shared/whatsapp.ts` (`whatsappRemindersOn`) approved in English and Hindi, set `WHATSAPP_REMINDER_TEMPLATE`, and check the price per message.
+- [ ] At launch: limit both to paid plans (`messages_allowed` in the database; 01_PRD.md section 6).
 - [x] Time-limited share links (FR-SHR-3), 20 Dec: make, list and stop on the phone; the page on the website. Needs the app's `EXPO_PUBLIC_SITE_URL`.
 - [x] Service centres, 20 Dec: the two Batch 5 screens, used by claims, "Is this covered?" and Item actions. Shows nothing until numbers are checked.
-- [ ] Call each number in `supabase/service_numbers.csv` (18 lines, from the brands' own sites on 20 Dec 2026), correct it, and write the day in `checked_on`; then `pnpm --silent service-numbers` makes the SQL for the hosted database. Again every three months.
+- [ ] *(Left for the very end, just before launch: decided 20 Dec 2026.)* Call each number in `supabase/service_numbers.csv` (18 lines, from the brands' own sites on 20 Dec 2026), correct it, and write the day in `checked_on`; then `pnpm --silent service-numbers` makes the SQL for the hosted database. Again every three months.
+- [ ] Service centres "Near you" as designed (asked for on 20 Dec): distance, opening hours, call and directions, from Google Maps through our server, with the person's location only when they tap. Off until there is a Maps key.
 - [ ] Optional end-to-end encrypted items.
 - [ ] Phone number sign-in when SMS cost is covered (FR-AUTH-7).
 - [ ] Move to Supabase Pro when the upgrade triggers in 04_SYSTEM_DESIGN.md section 6 are hit.

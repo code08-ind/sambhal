@@ -132,6 +132,15 @@ const en = {
     noCode: 'This link has no invite code. Ask for a new invite.',
     noApp: 'Don’t have the app yet?',
   },
+  stopEmails: {
+    title: 'Stop the monthly summary',
+    body: 'We won’t email you a summary any more. Reminders on your phone go on as before.',
+    stop: 'Stop these emails',
+    doneTitle: 'Stopped',
+    done: 'You won’t get the monthly summary any more. You can turn it on again in the app: Settings, Reminders.',
+    bad: 'This link isn’t complete. Open it again from the email, or turn the summary off in the app: Settings, Reminders.',
+    failed: 'That didn’t work. Check your internet and try again.',
+  },
   shared: {
     title: 'Shared with you',
     about: 'Warranty and service history of a thing, shared by its owner on Sambhal.',
@@ -344,6 +353,15 @@ const hi: Text = {
     code: 'या ऐप में यह कोड लिखें: परिवार, निमंत्रण से जुड़ें',
     noCode: 'इस लिंक में निमंत्रण कोड नहीं है। नया निमंत्रण माँगें।',
     noApp: 'ऐप अभी नहीं है?',
+  },
+  stopEmails: {
+    title: 'मासिक सारांश बंद करें',
+    body: 'हम आपको सारांश का ईमेल नहीं भेजेंगे। फ़ोन पर रिमाइंडर पहले की तरह आते रहेंगे।',
+    stop: 'ये ईमेल बंद करें',
+    doneTitle: 'बंद हो गया',
+    done: 'अब आपको मासिक सारांश नहीं आएगा। इसे ऐप में फिर चालू कर सकते हैं: सेटिंग्स, रिमाइंडर।',
+    bad: 'यह लिंक पूरा नहीं है। इसे ईमेल से फिर खोलें, या ऐप में सारांश बंद करें: सेटिंग्स, रिमाइंडर।',
+    failed: 'यह नहीं हो पाया। इंटरनेट जाँचें और फिर कोशिश करें।',
   },
   shared: {
     title: 'आपके साथ साझा किया गया',

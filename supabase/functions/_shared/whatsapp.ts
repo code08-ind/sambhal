@@ -26,6 +26,20 @@ export function whatsappConfig(): WhatsAppConfig | null {
   return Object.values(config).every(Boolean) ? config : null;
 }
 
+/**
+ * Reminders on WhatsApp start the conversation, so Meta wants an approved template and charges for each.
+ * Null until WHATSAPP_REMINDER_TEMPLATE names it. The template, in English (en) and Hindi (hi), category
+ * Utility:
+ *   body   "Sambhal reminder: {{1}}. Date: {{2}}. It is in your Sambhal app too."
+ *   button "Open item", website https://<site>/app?{{1}}
+ *   button "Stop reminders", quick reply
+ */
+export function whatsappRemindersOn(): { config: WhatsAppConfig; template: string } | null {
+  const config = whatsappConfig();
+  const template = Deno.env.get('WHATSAPP_REMINDER_TEMPLATE')?.trim();
+  return config && template ? { config, template } : null;
+}
+
 const GRAPH = 'https://graph.facebook.com/v27.0';
 const TIMEOUT_MS = 10_000;
 
@@ -71,7 +85,12 @@ export interface WaMessage {
   text?: { body?: string };
   image?: Media;
   document?: Media;
+  /** A tap on a template's quick reply */
+  button?: { payload?: string; text?: string };
 }
+
+/** What the "Stop reminders" button sends back */
+export const STOP_PAYLOAD = 'STOP_REMINDERS';
 
 /** What whatsapp_receive (SQL) takes */
 export interface Incoming {
@@ -79,7 +98,7 @@ export interface Incoming {
   wa_user_id: string;
   phone: string | null;
   received_at: string;
-  kind: 'link' | 'unlink' | 'bill' | 'chat' | 'unsupported';
+  kind: 'link' | 'unlink' | 'stop' | 'bill' | 'chat' | 'unsupported';
   code?: string;
   title?: string | null;
   body?: string | null;
@@ -120,6 +139,7 @@ export function readMessage(m: WaMessage): Incoming | null {
       const code = /^link[\s:]+([a-z0-9]{6})$/i.exec(body)?.[1];
       if (code) return { ...base, kind: 'link', code: code.toUpperCase() };
       if (/^unlink$/i.test(body)) return { ...base, kind: 'unlink' };
+      if (/^(stop|बंद|बंद करें)[.!।]?$/i.test(body)) return { ...base, kind: 'stop' };
       if (!looksLikeBill(body)) return { ...base, kind: 'chat' };
       return { ...base, kind: 'bill', title: firstLine(body), body };
     }
@@ -140,6 +160,8 @@ export function readMessage(m: WaMessage): Incoming | null {
         media_id: media.id,
       };
     }
+    case 'button':
+      return m.button?.payload === STOP_PAYLOAD ? { ...base, kind: 'stop' } : null;
     case 'audio':
     case 'video':
     case 'sticker':
@@ -171,6 +193,10 @@ const REPLIES: Record<string, Line> = {
   unlinked: {
     en: 'Unlinked. Bills sent here will no longer be saved to Sambhal.',
     hi: 'लिंक हटा दिया गया। अब यहाँ भेजे बिल संभाल में सेव नहीं होंगे।',
+  },
+  reminders_off: {
+    en: 'Done. No more reminders here. They still come on your phone. Turn these on again in Sambhal: Settings, Reminders.',
+    hi: 'हो गया। अब यहाँ रिमाइंडर नहीं आएँगे। फ़ोन पर वे आते रहेंगे। इन्हें फिर चालू करने के लिए संभाल में सेटिंग्स, रिमाइंडर खोलें।',
   },
   bad_code: {
     en: 'This code has expired or was already used. Open Sambhal, tap Add, then Connect WhatsApp to get a new one.',
@@ -248,6 +274,58 @@ export async function sendReply(
   });
   await res.body?.cancel();
   if (!res.ok) throw new Error(`WhatsApp reply refused: ${res.status}`);
+}
+
+// Meta refuses line breaks, tabs and long gaps in a template's words
+const inline = (s: string, max: number) =>
+  [...s.replace(/\s+/g, ' ').trim()].slice(0, max).join('') || '-';
+
+/** One reminder. 'refused': it will never go (blocked, not on WhatsApp); 'retry': try again later. */
+export async function sendReminder(
+  { config, template }: { config: WhatsAppConfig; template: string },
+  to: { phone: string | null; wa_user_id: string },
+  r: { what: string; date: string; lang: 'en' | 'hi'; open: string },
+  fetcher: Fetch = fetch,
+): Promise<'sent' | 'retry' | 'refused'> {
+  const words = (text: string) => ({ type: 'text', text });
+  try {
+    const res = await fetcher(`${GRAPH}/${config.phoneNumberId}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${config.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        ...(to.phone ? { to: to.phone } : { recipient: to.wa_user_id }),
+        type: 'template',
+        template: {
+          name: template,
+          language: { code: r.lang },
+          components: [
+            { type: 'body', parameters: [words(inline(r.what, 200)), words(inline(r.date, 40))] },
+            { type: 'button', sub_type: 'url', index: '0', parameters: [words(r.open)] },
+            {
+              type: 'button',
+              sub_type: 'quick_reply',
+              index: '1',
+              parameters: [{ type: 'payload', payload: STOP_PAYLOAD }],
+            },
+          ],
+        },
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (res.ok) {
+      await res.body?.cancel();
+      return 'sent';
+    }
+    const code = ((await res.json().catch(() => null)) as { error?: { code?: number } } | null)
+      ?.error?.code;
+    console.error(`WhatsApp reminder refused: ${res.status} ${code ?? ''}`);
+    // 131026: can't be delivered; 131047, 131050: the person doesn't want these
+    return [131026, 131047, 131050].includes(code ?? 0) ? 'refused' : 'retry';
+  } catch {
+    return 'retry';
+  }
 }
 
 /** A received file's bytes; 'gone' after Meta's 7 days */

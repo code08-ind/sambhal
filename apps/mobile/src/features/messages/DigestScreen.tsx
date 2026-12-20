@@ -1,0 +1,93 @@
+// Settings - Monthly summary (Designs/Settings - Monthly summary; FR-REM-6)
+import { useState } from 'react';
+import { View } from 'react-native';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Button, Card, Chip, ChipRow, SwitchRow, Text, toast, useUi } from '@/ui';
+import { Check } from '@/ui/icons';
+import { sendSample } from './model';
+import { MessagePage } from './parts';
+
+export function DigestScreen() {
+  const { t } = useUi();
+  const { palette } = useTheme();
+  const [busy, setBusy] = useState(false);
+
+  async function sample() {
+    setBusy(true);
+    const how = await sendSample().catch(() => 'failed' as const);
+    setBusy(false);
+    toast({
+      message: t(
+        {
+          sent: 'messages.sampleSent',
+          wait: 'messages.sampleWait',
+          failed: 'messages.offline',
+        }[how],
+      ),
+    });
+  }
+
+  return (
+    <MessagePage title={t('messages.digestTitle')}>
+      {(s, save) => (
+        <>
+          <Card className="py-1">
+            <SwitchRow
+              label={t('messages.digestOn')}
+              hint={t('messages.digestOnHint')}
+              value={s.digest_on}
+              onChange={(digest_on) => save({ digest_on })}
+            />
+          </Card>
+          <Card className="gap-1">
+            <Text variant="label" tone="ink-600">
+              {t('messages.sendTo')}
+            </Text>
+            <Text variant="bodyL">{s.email.address}</Text>
+            <Text variant="caption" tone="ink-600">
+              {t('messages.sendToHint')}
+            </Text>
+          </Card>
+          <Card className="gap-3">
+            <Text accessibilityRole="header" variant="headline">
+              {t('messages.inside')}
+            </Text>
+            {(['in1', 'in2', 'in3'] as const).map((key) => (
+              <View key={key} className="flex-row items-center gap-3">
+                <Check size={18} color={palette.covered600} />
+                <Text variant="body" className="flex-1">
+                  {t(`messages.${key}`)}
+                </Text>
+              </View>
+            ))}
+          </Card>
+          <Card className="gap-3">
+            <Text accessibilityRole="header" variant="headline">
+              {t('messages.language')}
+            </Text>
+            <ChipRow>
+              {(['en', 'hi'] as const).map((l) => (
+                <Chip
+                  key={l}
+                  role="radio"
+                  label={l === 'en' ? 'English' : 'हिंदी'}
+                  selected={s.digest_language === l}
+                  onPress={() => save({ digest_language: l })}
+                />
+              ))}
+            </ChipRow>
+          </Card>
+          <Button
+            label={t('messages.sample')}
+            variant="ghost"
+            loading={busy}
+            onPress={() => void sample()}
+          />
+          <Text variant="caption" tone="ink-600" className="text-center">
+            {t('messages.stopNote')}
+          </Text>
+        </>
+      )}
+    </MessagePage>
+  );
+}

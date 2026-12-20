@@ -381,3 +381,13 @@ Left, knowingly:
 - `supabase/service_numbers.csv` holds 18 candidates with their official page and what to find out. The numbers are kept on the phone and read again once a day.
 - Different from the design: no distances or opening hours "near you". They need the person's location and a source we can trust. "Find one on the map" opens the maps app instead. Checked centres in a city can be added to the table (`city`, `name`, `address`) and then show, with a choice of city.
 - "This number is wrong" and "Ask us to add it" arrive as feedback (`Service number wrong: ...`, `Add service number: ...`).
+
+## Monthly summary and WhatsApp reminders (20 December 2026)
+
+- Settings > Reminders leads to both once the server can send them. Screens in `apps/mobile/src/features/messages`.
+- The summary goes only to the account's own address. The design had a way to pick another; that would need checking that the address is theirs.
+- Nobody with nothing saved gets an email. A failed one is tried three times; a bad address isn't tried again.
+- Opening the stop link does nothing by itself, because mail scanners open every link. The code is after the `#`, so it isn't in any server's log.
+- "See a sample" in the design is "Email me a sample": it sends the real thing.
+- A WhatsApp reminder comes as well as the phone's, at the same time, outside quiet hours. "Open item" opens the web dashboard, since WhatsApp buttons can't open an app directly.
+- Left out: the Plus badges, until there are plans to buy.

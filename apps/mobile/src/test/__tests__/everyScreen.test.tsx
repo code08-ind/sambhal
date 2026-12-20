@@ -33,6 +33,9 @@ import { ItemFormScreen } from '@/features/items/ItemFormScreen';
 import { ItemsScreen } from '@/features/items/ItemsScreen';
 import { AllowNotificationsScreen } from '@/features/onboarding/AllowNotificationsScreen';
 import { ChooseModeScreen } from '@/features/onboarding/ChooseModeScreen';
+import { DigestScreen } from '@/features/messages/DigestScreen';
+import { useMessages } from '@/features/messages/store';
+import { WhatsAppRemindersScreen } from '@/features/messages/WhatsAppRemindersScreen';
 import { OwnedTypesScreen } from '@/features/onboarding/OwnedTypesScreen';
 import { RenewalDetailScreen } from '@/features/renewals/RenewalDetailScreen';
 import { RenewalFormScreen } from '@/features/renewals/RenewalFormScreen';
@@ -154,6 +157,8 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   Export: () => <ExportScreen />,
   'Reminder settings': () => <ReminderSettingsScreen />,
   Insights: () => <InsightsScreen />,
+  'Monthly summary': () => <DigestScreen />,
+  'WhatsApp reminders': () => <WhatsAppRemindersScreen />,
   Backup: () => <BackupScreen />,
   'Largest files': () => <LargestFilesScreen />,
   'Bringing back your bills': () => <RestoreScreen />,
@@ -171,7 +176,7 @@ const OWN = new Set(
   `lg washing machine croma samsung fridge boat airdopes amazon voltas ac vijay sales honda city mh ab acko ack
   car insurance puc certificate ro purifier service health policy star amit garg gmail com kent netflix passport
   fhm bdl kwxy sambhal whatsapp pdf csv zip plus qr english excel google sheets delete amc id tv am pm ios web
-  android wi fi gb mb kb jpeg abcde fghjk ai apple inr gst upi havells pin family floater en mock`.split(
+  android meta wi fi gb mb kb jpeg abcde fghjk ai apple inr gst upi havells pin family floater en mock`.split(
     /\s+/,
   ),
 );
@@ -206,6 +211,18 @@ beforeEach(() => {
     ready: true,
   });
   useAddSheet.setState({ open: true, attachTo: null });
+  useMessages.setState({
+    status: {
+      email: { available: true, address: 'amit@gmail.com' },
+      whatsapp: { available: true },
+      digest_on: true,
+      digest_language: 'en',
+      wa_on: true,
+      wa_kinds: ['warranty', 'renewal'],
+      linked: true,
+      phone: '919800000210',
+    },
+  });
   useServiceCentres.setState({
     checkedAt: Date.now(),
     rows: [

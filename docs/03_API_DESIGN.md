@@ -441,6 +441,14 @@ The app makes or replaces the address with the database function `forwarding_add
 
 Streams the file of one of the caller's forwarded bills (RLS decides). It comes straight from WhatsApp, which keeps received files for 7 days; then 404, and the app asks to send the bill again. Files over 20 MB: 413. When R2 exists, `webhook-whatsapp` should store the file on arrival (`file_key`) and this should serve it from there, which removes the 7-day limit.
 
+### 10.6 Messages outside the app (built 20 December 2026)
+
+- `GET /message-settings`: `{ "email": { "available", "address" }, "whatsapp": { "available" }, "digest_on", "digest_language", "wa_on", "wa_kinds", "linked", "phone" }`. `available` is false until the server can send.
+- `rpc('message_prefs_set', { change })`: any of `digest_on`, `digest_language` (`en`, `hi`), `wa_on` (needs a linked number), `wa_kinds` (`warranty`, `return_window`, `renewal`; at least one).
+- `POST /message-settings` `{ "sample": true }`: the caller's own summary, now, to their own address. Once in 10 minutes (`outcome`: `sent`, `wait`, `failed`).
+- `POST /email-stop?t=TOKEN`: the Unsubscribe button of mail apps, no log-in. The link in the email goes to the website's `/stop-emails#TOKEN`, which asks first and calls `rpc('digest_stop')`.
+- `webhook-whatsapp`: the "Stop reminders" button, or the word STOP, turns WhatsApp reminders off and leaves bill forwarding on.
+
 ## 11. Scheduled jobs
 
 | Job | Schedule (IST) | Work |
