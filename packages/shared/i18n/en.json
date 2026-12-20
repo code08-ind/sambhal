@@ -1613,5 +1613,26 @@
       "polite": "I look forward to your reply.",
       "firm": "Please reply within 15 days. If this is not settled, I will take it to the National Consumer Helpline (1915) and the consumer commission."
     }
+  },
+  "centres": {
+    "title": "Service centres",
+    "search": "Search a brand",
+    "care": "{{brand}} customer care",
+    "allIndia": "All India",
+    "tollFree": "toll free",
+    "checked": "Checked {{date}}",
+    "call": "Call",
+    "page": "Their help page",
+    "near": "Near you",
+    "onMap": "Find one on the map",
+    "map": "On the map",
+    "mapNote": "Opens your maps app. Check that the centre is the brand's own before you pay.",
+    "wrong": "This number is wrong",
+    "told": "Thank you. We'll check it.",
+    "noneTitle": "We don't have {{brand}} yet",
+    "emptyTitle": "No numbers yet",
+    "onlyChecked": "We only list numbers we have checked.",
+    "web": "Search the web",
+    "ask": "Ask us to add it"
   }
 }

@@ -1,0 +1,123 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type { Db } from '@/db/types';
+import { openUrl } from '@/features/claims/native';
+import { tell } from '@/features/feedback/model';
+import { supabase } from '@/lib/supabase';
+import { memoryDb } from '@/test/memoryDb';
+import { ServiceCentresScreen } from '../ServiceCentresScreen';
+import {
+  brandsWithNumbers,
+  careOf,
+  isTollFree,
+  refreshServiceCentres,
+  type ServiceCentre,
+  telUrl,
+  useServiceCentres,
+} from '../store';
+
+let mockDb: Db;
+jest.mock('@/db/client', () => ({
+  get db() {
+    return mockDb;
+  },
+}));
+jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true } }));
+jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn() } }));
+jest.mock('@/features/claims/native', () => ({ openUrl: jest.fn(async () => true) }));
+jest.mock('@/features/feedback/model', () => ({ tell: jest.fn(async () => undefined) }));
+
+const row = (brand: string, more: Partial<ServiceCentre> = {}): ServiceCentre => ({
+  id: 1,
+  brand,
+  city: null,
+  name: null,
+  address: null,
+  phone: '1800 000 0000',
+  whatsapp: null,
+  url: 'https://example.com',
+  verified_at: '2026-12-02',
+  ...more,
+});
+const press = async (role: 'button' | 'radio', name: string | RegExp) =>
+  act(async () => void fireEvent.press(screen.getByRole(role, { name })));
+const open = jest.mocked(openUrl);
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockDb = memoryDb();
+  useServiceCentres.setState({
+    checkedAt: Date.now(),
+    rows: [
+      row('LG', { whatsapp: '919800000000' }),
+      row('Samsung', { phone: '080 0000 0000' }),
+      row('LG', { id: 3, city: 'Delhi', name: 'LG Lajpat Nagar', address: 'Ring Road' }),
+      row('LG', { id: 4, city: 'Pune', name: 'LG Kothrud' }),
+    ],
+  });
+});
+
+it('calls, writes, and shows the centres of the city picked', async () => {
+  await render(<ServiceCentresScreen brand="lg" />);
+  expect(screen.getByText('LG customer care')).toBeOnTheScreen();
+  expect(screen.getByText('All India · toll free')).toBeOnTheScreen();
+  expect(screen.getByText('Checked 2 Dec 2026')).toBeOnTheScreen();
+  await press('button', 'Call');
+  expect(open).toHaveBeenLastCalledWith('tel:18000000000');
+  await press('button', 'WhatsApp');
+  expect(open).toHaveBeenLastCalledWith('https://wa.me/919800000000');
+  expect(screen.getByText('LG Lajpat Nagar, Delhi')).toBeOnTheScreen();
+  await press('radio', 'Pune');
+  expect(screen.queryByText('LG Lajpat Nagar, Delhi')).toBeNull();
+  await press('button', 'On the map: LG Kothrud');
+  expect(open.mock.lastCall![0]).toContain('LG%20Kothrud%2C%20Pune');
+
+  await press('radio', 'Samsung');
+  expect(screen.getByText('All India')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'WhatsApp' })).toBeNull();
+});
+
+it('reports a wrong number once', async () => {
+  await render(<ServiceCentresScreen brand="Samsung" />);
+  await press('button', 'This number is wrong');
+  expect(tell).toHaveBeenCalledWith('issue', 'Service number wrong: Samsung, 080 0000 0000');
+  expect(screen.getByRole('button', { name: 'This number is wrong' })).toBeDisabled();
+});
+
+it('a brand we have not checked: the web, or asking us', async () => {
+  await render(<ServiceCentresScreen brand="Orient" />);
+  expect(screen.getByText("We don't have Orient yet")).toBeOnTheScreen();
+  await press('button', 'Search the web');
+  expect(open.mock.lastCall![0]).toContain('Orient%20customer%20care');
+  await press('button', 'Ask us to add it');
+  expect(tell).toHaveBeenCalledWith('idea', 'Add service number: Orient');
+  await fireEvent.changeText(screen.getByLabelText('Search a brand'), 'sam');
+  expect(screen.getByText('Samsung customer care')).toBeOnTheScreen();
+});
+
+it('with no numbers at all, says why', async () => {
+  useServiceCentres.setState({ rows: [] });
+  await render(<ServiceCentresScreen />);
+  expect(screen.getByText('We only list numbers we have checked.')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Search the web' })).toBeNull();
+});
+
+it('asks the server once a day, and keeps the old list when it fails', async () => {
+  const from = jest.mocked(supabase.from);
+  await refreshServiceCentres();
+  expect(from).not.toHaveBeenCalled();
+  useServiceCentres.setState({ checkedAt: 0 });
+  from.mockReturnValue({
+    select: () => ({ order: async () => ({ data: null, error: { message: 'offline' } }) }),
+  } as never);
+  await refreshServiceCentres();
+  expect(useServiceCentres.getState().rows).toHaveLength(4);
+});
+
+it('puts brands at home first, and reads numbers right', () => {
+  const rows = [row('Bosch'), row('Sony'), row('LG')];
+  expect(brandsWithNumbers(rows, ['sony'])).toEqual(['Sony', 'Bosch', 'LG']);
+  expect(careOf(rows, ' lg ')?.brand).toBe('LG');
+  expect(isTollFree('1800 315 9999')).toBe(true);
+  expect(isTollFree('080 1800 0000')).toBe(false);
+  expect(telUrl('+91 98-000 00')).toBe('tel:+919800000');
+});

@@ -13,6 +13,7 @@ import { config, functionsUrl } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
 import { runBackup } from '@/features/backup/engine';
 import { syncForwarded } from '@/features/forwarding/model';
+import { refreshServiceCentres } from '@/features/serviceCentres/store';
 import { refreshWarrantyDefaults } from '@/features/items/warrantyDefaults';
 import { flushFeedback } from '@/features/feedback/model';
 import { registerPhone } from '@/notifications/push';
@@ -73,6 +74,8 @@ export async function syncNow(): Promise<void> {
     void flushFeedback().catch(() => undefined);
     // Usual warranty periods, to suggest when a bill doesn't say (FR-ITEM-4)
     void refreshWarrantyDefaults().catch(() => undefined);
+    // Brands' checked service numbers, to call them offline too
+    void refreshServiceCentres().catch(() => undefined);
     // Bills forwarded on WhatsApp, waiting for review (FR-CAP-10)
     void syncForwarded().catch(() => undefined);
     // Bill files, up and down (file backup)

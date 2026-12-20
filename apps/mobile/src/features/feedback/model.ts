@@ -7,7 +7,9 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { useSession } from '@/auth/session';
 import { config } from '@/lib/config';
+import i18n from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
+import { newId } from '@/sync/ids';
 
 export type FeedbackKind = 'bug' | 'issue' | 'idea';
 
@@ -61,6 +63,20 @@ export function deviceInfo() {
       `${Platform.OS === 'android' ? 'Android' : Platform.OS === 'ios' ? 'iOS' : 'Web'} ${osVersion ?? ''}`.trim(),
     device_model: modelName ?? null,
   };
+}
+
+/** A short message to the team from another screen (a wrong service number). Sent like any feedback. */
+export async function tell(kind: FeedbackKind, message: string): Promise<void> {
+  useFeedback.getState().add({
+    id: newId(),
+    kind,
+    message: message.slice(0, 500),
+    replyEmail: null,
+    language: i18n.language === 'hi' ? 'hi' : 'en',
+    createdAt: new Date().toISOString(),
+    sent: false,
+  });
+  await flushFeedback().catch(() => undefined);
 }
 
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

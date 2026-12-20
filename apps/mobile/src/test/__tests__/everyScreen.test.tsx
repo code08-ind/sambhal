@@ -48,6 +48,8 @@ import { PrivacyScreen } from '@/features/settings/PrivacyScreen';
 import { ReminderSettingsScreen } from '@/features/settings/ReminderSettingsScreen';
 import { SharedLinksScreen } from '@/features/shareLink/SharedLinksScreen';
 import { ShareLinkScreen } from '@/features/shareLink/ShareLinkScreen';
+import { ServiceCentresScreen } from '@/features/serviceCentres/ServiceCentresScreen';
+import { useServiceCentres } from '@/features/serviceCentres/store';
 import { SettingsScreen } from '@/features/settings/SettingsScreen';
 import { SimpleThingsScreen, WhatBrokeScreen } from '@/features/simple/SimpleThingsScreen';
 import { PleaseUpdateScreen } from '@/features/update/PleaseUpdateScreen';
@@ -135,6 +137,8 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   'Shared links': () => <SharedLinksScreen />,
   'Is this covered': (i) => <AskScreen itemId={i.washer} />,
   'Warranty terms': (i) => <TermsScreen itemId={i.washer} />,
+  'Service centres': () => <ServiceCentresScreen brand="LG" />,
+  'Service centres, not listed': () => <ServiceCentresScreen brand="Havells" />,
   Claim: (i) => <ClaimScreen itemId={i.washer} />,
   'Claim, expired': (i) => <ClaimScreen itemId={i.ac} />,
   'Claim status': (i) => <ClaimStatusScreen id={refused(i)} />,
@@ -202,6 +206,22 @@ beforeEach(() => {
     ready: true,
   });
   useAddSheet.setState({ open: true, attachTo: null });
+  useServiceCentres.setState({
+    checkedAt: Date.now(),
+    rows: [
+      {
+        id: 1,
+        brand: 'LG',
+        city: null,
+        name: null,
+        address: null,
+        phone: '1800 000 0000',
+        whatsapp: '919800000000',
+        url: 'https://example.com',
+        verified_at: '2026-12-02',
+      },
+    ],
+  });
   useAsk.setState({ status: { available: true, used: 2, limit: 20 } });
   useBackup.setState({ status: { available: true, used: 222298112, limit: 1073741824 } });
 });

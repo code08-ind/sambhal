@@ -374,3 +374,10 @@ Left, knowingly:
 - The bill and the claim's timeline go only with the PDF: email and WhatsApp links can't carry files.
 - The phone number is typed each time and isn't saved.
 - Helpline 1915 and the commission's site e-jagriti.gov.in (which replaced e-Daakhil) were checked on 20 December 2026.
+
+## Service centres (20 December 2026)
+
+- A wrong number is worse than none. The brands' own sites contradict themselves (Godrej, LG, Whirlpool and Blue Star each list several), so a number counts only after somebody has called it. The rule is in the database, not only in the app.
+- `supabase/service_numbers.csv` holds 18 candidates with their official page and what to find out. The numbers are kept on the phone and read again once a day.
+- Different from the design: no distances or opening hours "near you". They need the person's location and a source we can trust. "Find one on the map" opens the maps app instead. Checked centres in a city can be added to the table (`city`, `name`, `address`) and then show, with a choice of city.
+- "This number is wrong" and "Ask us to add it" arrive as feedback (`Service number wrong: ...`, `Add service number: ...`).

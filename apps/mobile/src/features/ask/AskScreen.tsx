@@ -5,7 +5,6 @@ import { type ComponentRef, type ReactNode, useEffect, useMemo, useRef, useState
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -176,9 +175,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
   }
   const addTerms = () => router.push({ pathname: '/items/[id]/terms', params: { id: itemId } });
   const findCentre = () =>
-    void Linking.openURL(
-      `https://www.google.com/search?q=${encodeURIComponent(`${brandOf(item)} service centre near me`)}`,
-    ).catch(() => toast({ message: t('claim.cantOpen') }));
+    router.push({ pathname: '/service-centres', params: { brand: brandOf(item) } });
   const again = () => setStep({ is: 'start' });
 
   const note = (text: string) => (

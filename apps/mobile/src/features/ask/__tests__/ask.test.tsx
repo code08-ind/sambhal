@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
-import { Linking } from 'react-native';
 import { coverages, documents, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { sendNow } from '@/features/backup/engine';
@@ -134,13 +133,15 @@ it('asks about the papers ticked, and shows the words the answer rests on', asyn
 
 it('not covered: offers a service centre', async () => {
   says({ ...covered, verdict: 'not_covered', text: 'Damage by animals is left out.' });
-  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await render(<AskScreen itemId={ids.washer} />);
   await fireEvent.changeText(screen.getByLabelText('Ask in English or Hindi'), 'The cat chewed it');
   await press('button', 'Send');
   expect(screen.getByText('Looks not covered')).toBeOnTheScreen();
   await press('button', 'Find a service centre');
-  expect(open).toHaveBeenCalledWith(expect.stringContaining('LG%20service%20centre'));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/service-centres',
+    params: { brand: 'LG' },
+  });
 });
 
 it('no answer in the papers: says so in its own words', async () => {

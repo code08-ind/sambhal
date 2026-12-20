@@ -15,6 +15,7 @@ import { documentsFor } from '@/features/capture/documents';
 import { ItemIcon } from '@/features/items/ItemIcon';
 import { type CoverageNow, getItem, type ItemDetail } from '@/features/items/model';
 import { createRenewal } from '@/features/renewals/model';
+import { careOf, telUrl, useServiceCentres, webSearchUrl } from '@/features/serviceCentres/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import {
   BottomSheet,
@@ -144,7 +145,6 @@ function Expired({
   ]
     .filter(Boolean)
     .join(' ');
-  const search = (q: string) => openUrl(`https://www.google.com/search?q=${enc(q)}`);
   return (
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
@@ -189,7 +189,7 @@ function Expired({
           <LinkRow
             icon={Phone}
             label={t('claim.callService', { brand })}
-            onPress={() => void search(`${brand} customer care number India`)}
+            onPress={() => router.push({ pathname: '/service-centres', params: { brand } })}
           />
           <LinkRow
             icon={Wrench}
@@ -260,6 +260,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
   const today = useToday();
   const [detail] = useState(() => getItem(db, itemId, today));
   useBringHere(itemId);
+  const centres = useServiceCentres((s) => s.rows);
   const version = useDataVersion((s) => s.version);
   const docs = useMemo(
     () => documentsFor(db, { kind: 'item', id: itemId }).filter((d) => d.localUri),
@@ -294,6 +295,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
 
   const { item } = detail;
   const brand = brandOf(item);
+  const care = careOf(centres, brand)?.phone ?? null;
   const faultKeys = Object.keys(
     t(`claim.fault.${item.category}`, { returnObjects: true }) as Record<string, string>,
   ).filter((k) => k !== 'otherFault'); // always offered last, for every category
@@ -658,14 +660,8 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
           <SendTile
             icon={Phone}
             label={t('claim.call', { brand })}
-            sub={t('claim.findNumber')}
-            onPress={() =>
-              void open(
-                `https://www.google.com/search?q=${enc(`${brand} customer care number India`)}`,
-                null,
-                'call',
-              )
-            }
+            sub={care ?? t('claim.findNumber')}
+            onPress={() => void open(care ? telUrl(care) : webSearchUrl(brand), null, 'call')}
           />
           <SendTile icon={Share2} label={t('claim.sharePdf')} onPress={() => void share()} />
         </View>

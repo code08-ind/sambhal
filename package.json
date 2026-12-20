@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "i18n:check": "node scripts/check-i18n.mjs",
+    "service-numbers": "node scripts/service-numbers.mjs",
     "prepare": "lefthook install",
     "db:start": "supabase start -x realtime,storage-api,imgproxy,studio,logflare,vector,supavisor,postgres-meta",
     "db:stop": "supabase stop",

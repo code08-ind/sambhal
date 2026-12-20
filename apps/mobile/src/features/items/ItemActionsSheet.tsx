@@ -1,5 +1,6 @@
 // Item actions (Designs/Item actions): edit, add coverage, add a service record (FR-ITEM-6), resale PDF
 // (FR-SHR-2), move between vaults (FR-FAM-3), sold / given away / disposed (FR-ITEM-7), archive, delete.
+import { brandOf } from '@sambhal/shared';
 import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -12,6 +13,7 @@ import {
   Archive,
   ArrowRightLeft,
   Gift,
+  Headset,
   IndianRupee,
   Link2,
   type LucideIcon,
@@ -158,6 +160,13 @@ export function ItemActionsSheet({
           icon={Share2}
           label={t('itemActions.resale')}
           onPress={go('/items/[id]/handover')}
+        />
+        <ActionRow
+          icon={Headset}
+          label={t('ask.findCentre')}
+          onPress={run(() =>
+            router.push({ pathname: '/service-centres', params: { brand: brandOf(item) } }),
+          )}
         />
         {/* The link opens a page of the website, so there must be one */}
         {config.siteUrl ? (

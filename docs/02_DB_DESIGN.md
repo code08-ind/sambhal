@@ -808,3 +808,7 @@ Only `sha256(token)` is kept. A link works while it isn't stopped or past its ti
 ### 12.13 Questions about cover (FR-CLM-6, built 20 December 2026)
 
 `20261220160000_ai_ask.sql`. `ai_start`, `ai_finish` and `ai_usage` now take the kind of work; questions and complaint letters share one count (`ai_qa`, limit `ai_qa_limit`: 20 a month for everyone in the beta, 100 paid). `ai_jobs.helpful` holds the thumbs. Pasted terms are in `coverages.terms_text`.
+
+### 12.14 Service centres (built 20 December 2026)
+
+`20261220180000_service_centres.sql`. `service_centres` gains `name` and `address` for a centre in a city (both empty for a brand's all-India line). Row-level security gives out only rows with `verified_at`. Filled from `supabase/service_numbers.csv` by `scripts/service-numbers.mjs`, which leaves out lines without a date.

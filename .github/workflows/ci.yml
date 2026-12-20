@@ -24,6 +24,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Hindi strings complete
         run: pnpm i18n:check
+      - name: Service numbers are well formed
+        run: pnpm service-numbers --check && node --test scripts/service-numbers.test.mjs
       - name: Formatting
         run: pnpm format:check
       - name: Lint, type-check, unit tests
