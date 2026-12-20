@@ -11,6 +11,7 @@ import { db } from '@/db/client';
 import i18n from '@/lib/i18n';
 import { config, functionsUrl } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
+import { runBackup } from '@/features/backup/engine';
 import { syncForwarded } from '@/features/forwarding/model';
 import { refreshWarrantyDefaults } from '@/features/items/warrantyDefaults';
 import { flushFeedback } from '@/features/feedback/model';
@@ -74,6 +75,8 @@ export async function syncNow(): Promise<void> {
     void refreshWarrantyDefaults().catch(() => undefined);
     // Bills forwarded on WhatsApp, waiting for review (FR-CAP-10)
     void syncForwarded().catch(() => undefined);
+    // Bill files, up and down (file backup)
+    void runBackup().catch(() => undefined);
     dataChanged(); // pulled rows may have changed what screens show
     useSyncStatus.setState({
       running: false,

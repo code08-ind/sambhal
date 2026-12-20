@@ -193,16 +193,17 @@ Tests: `supabase/tests/sync.test.sql` (merge rules) and `supabase/functions/test
 
 ## 5. Files
 
-### 5.1 `POST /files-upload-url`
+Built 20 December 2026 (`supabase/functions/files-*`, `_shared/storage.ts`, `20261220120000_file_backup.sql`). Off until the four `R2_*` secrets exist: `GET /files-upload-url` then answers `{ "available": false }` and the app doesn't mention file backup.
 
-```json
-{ "document_id": "d41f...", "vault_id": "a7f2...", "mime_type": "application/pdf", "bytes": 612344, "sha256": "9f86d0..." }
-```
+### 5.1 `GET` and `POST /files-upload-url`
 
-Response:
+`GET` returns `{ "available": true, "used": 222298112, "limit": 1073741824 }`: the storage of the vaults the caller owns.
+
+`POST { "document_id": "d41f..." }`. The document's row must have synced first; type, size and SHA-256 come from it, never from the request. Response:
 
 ```json
 {
+  "outcome": "ok",
   "upload_url": "https://<account>.r2.cloudflarestorage.com/sambhal-docs/v/a7f2.../d/d41f....pdf?X-Amz-...",
   "method": "PUT",
   "headers": { "Content-Type": "application/pdf", "x-amz-checksum-sha256": "..." },
@@ -211,23 +212,23 @@ Response:
 }
 ```
 
-Checks before signing: caller can write to the vault; size up to 20 MB; allowed MIME type; storage quota for the plan. Duplicate `sha256` in the same vault returns `409 conflict` with the existing `document_id`; the app then shows the "Duplicate warning - Same file" sheet (open the saved item or discard, never save a second copy).
+Type, length and fingerprint are part of the signature, so the address takes that one file only. Other outcomes (also `200`): `uploaded` (nothing to do), `storage_full` (with `used`, `limit` and `mine`: is it the caller's own storage), `wait` (the old file under this key is still being deleted). `404` when the caller can't write to the vault.
+
+Storage: Free 1 GB, Plus 5 GB, Family 20 GB, counted for the vault's owner. Deleted bills don't count, but files still in their 30 days may take at most as much again.
 
 ### 5.2 `POST /files-complete`
 
-```json
-{ "document_id": "d41f..." }
-```
-
-The server checks that the object exists with the declared size and checksum, sets `upload_state = 'uploaded'`, queues a thumbnail, and adds the bytes to storage usage.
+`POST { "document_id": "d41f..." }`. The server asks the storage whether the object is there with the right size and checksum, and only then sets `upload_state = 'uploaded'`, which other phones hear in their next pull. Returns `{ "uploaded": true | false }`.
 
 ### 5.3 `POST /files-download-url`
 
-```json
-{ "document_id": "d41f...", "variant": "original" }
-```
+`POST { "document_ids": ["d41f...", "..."] }` (1 to 50). Returns `{ "files": [{ "document_id", "url", "bytes", "sha256" }], "expires_at" }`: addresses that work for 10 minutes, for the bills the caller may see. The phone checks the fingerprint of what it gets.
 
-`variant` is `original`, `thumb` or `ocr_text`. Returns a signed GET URL valid for 10 minutes.
+### 5.4 `POST /cron-files`
+
+Every hour, with the cron secret (section 11): deletes the files in `files_to_delete` (purged bills, deleted accounts, uploads given up for a day). A key a living document uses is never deleted.
+
+Not built: thumbnails and stored OCR text (the phone makes both itself).
 
 ## 6. AI
 

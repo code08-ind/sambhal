@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { documentLabel } from '@/features/capture/documentText';
+import { useBringHere } from '@/features/backup/useBringHere';
 import { documentsFor } from '@/features/capture/documents';
 import { buildKitPdf, sharePdf } from '@/features/claims/native';
 import { getItem, setItemStatus } from '@/features/items/model';
@@ -40,11 +41,12 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
   const { palette } = useTheme();
   const today = useToday();
   const version = useDataVersion((s) => s.version);
+  useBringHere(itemId);
   const { detail, records, docs } = useMemo(
     () => ({
       detail: getItem(db, itemId, today),
       records: serviceFor(db, itemId),
-      // The PDF can't take WebP, and files from another phone aren't here
+      // The PDF can't take WebP, and a bill no phone has backed up isn't here
       docs: documentsFor(db, { kind: 'item', id: itemId }).filter(
         (d) => d.localUri && d.mime_type !== 'image/webp',
       ),

@@ -17,6 +17,10 @@ script is called `e2e`, not `test`: it never runs in the unit-test CI.
   `INBOUND_DOMAIN=bills.example.com`, `INBOUND_SECRET=made-up-inbound-secret` and
   `INBOUND_FILES_URL=http://host.docker.internal:8790`. Without them the app hides bill forwarding, and
   the email, Hindi and WhatsApp tests fail
+- In the same file, for file backup: `R2_ENDPOINT=http://host.docker.internal:8791`,
+  `R2_BUCKET=sambhal-docs`, `R2_ACCESS_KEY_ID=made-up-r2-key` and
+  `R2_SECRET_ACCESS_KEY=made-up-r2-secret`. The test run starts its own stand-in for the storage
+  (`storage.ts`) on port 8791
 - Mailpit at <http://127.0.0.1:56324> for the sign-in codes (`E2E_MAILPIT` to change)
 - Google Chrome installed (Playwright uses it, no browser download)
 

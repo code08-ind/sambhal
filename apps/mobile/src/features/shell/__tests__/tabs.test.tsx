@@ -7,6 +7,7 @@ import { usePrefs } from '@/prefs/store';
 import { Text } from '@/ui';
 import TabsLayout from '../../../../app/(tabs)/_layout';
 
+jest.mock('@/features/backup/BackupHost', () => ({ BackupHost: () => null }));
 jest.mock('@/sync/runner', () => ({ useSyncRunner: jest.fn() }));
 jest.mock('@/features/capture/actions', () => ({ useAddSheet: { getState: jest.fn() } }));
 

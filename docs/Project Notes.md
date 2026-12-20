@@ -336,3 +336,15 @@ Left, knowingly:
 - Add a field to `sync_field_group` if it only makes sense with another one.
 - Fixed on the way: an edit typed while a sync was running could be overwritten by the row that came back.
 - The two-phone test signs in with a code link now. It had failed in CI since the security check, because passwords no longer work; run `pnpm --filter @sambhal/mobile test:integration` locally too, not only the function tests.
+
+## File backup (20 December 2026)
+
+- Bills go straight between the phone and Cloudflare R2 with signed addresses (03_API_DESIGN.md section 5). The phone's side is `apps/mobile/src/features/backup`: it runs after each sync, one bill at a time. Everything is hidden until the server has the `R2_*` settings.
+- A file keeps its key when its item moves to another vault; who may open it follows from the document's row. Nothing is copied.
+- By itself a phone downloads bills of the last year; older ones when opened, or all with "Keep all bills on this phone". Opening one, a claim kit and the resale PDF fetch over any connection.
+- "Wi-Fi only" is on at first. "Back up now" uses whatever connection there is.
+- Signing out deletes backed-up bills from the phone and keeps the ones that are nowhere else.
+- Different from the design: "Photos are made smaller before they are backed up" reads "Scanned pages are made smaller", because an uploaded photo is kept as it is (its fingerprint finds duplicates). "See the largest files" had no design; deleting a single bill is only possible there for now.
+- Bills go up only while the app is open. Uploading in the background needs a real phone to try.
+- `e2e/storage.ts` stands in for R2 and checks signatures with its own code, so it also tests the signing.
+- A file the storage doesn't have is skipped until the app restarts, so it can't hold up the others.

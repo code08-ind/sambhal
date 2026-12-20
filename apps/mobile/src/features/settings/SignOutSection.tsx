@@ -4,23 +4,32 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { signOut } from '@/auth/signOut';
+import { runBackup } from '@/features/backup/engine';
 import { db } from '@/db/client';
-import { local_files } from '@/db/schema';
+import { listFiles } from '@/features/backup/model';
+import { useBackup } from '@/features/backup/store';
 import { pendingCount } from '@/sync/local';
 import { syncNow } from '@/sync/runner';
 import { Button, Card, Text, useUi } from '@/ui';
+
+const countOnlyHere = () =>
+  listFiles(db).filter((f) => f.localUri && f.doc.upload_state !== 'uploaded').length;
 
 export function SignOutSection() {
   const { t } = useUi();
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [hasLocalFiles] = useState(() => !!db.select().from(local_files).limit(1).get());
+  // Bills that are only on this phone
+  const [onlyHere, setOnlyHere] = useState(countOnlyHere);
+  const backupOn = useBackup((s) => s.status?.available === true);
 
   async function confirm() {
     setBusy(true);
     if (pending === 0) {
       await syncNow();
+      await runBackup().catch(() => undefined);
+      setOnlyHere(countOnlyHere());
       const left = pendingCount(db);
       if (left > 0) {
         setPending(left);
@@ -50,9 +59,9 @@ export function SignOutSection() {
       <Text variant="body" tone="ink-600">
         {t('auth.signOutBody')}
       </Text>
-      {hasLocalFiles ? (
+      {onlyHere ? (
         <Text variant="body" tone="ink-600">
-          {t('auth.filesStay')}
+          {backupOn ? t('auth.filesStayCount', { count: onlyHere }) : t('auth.filesStay')}
         </Text>
       ) : null}
       {pending > 0 ? (

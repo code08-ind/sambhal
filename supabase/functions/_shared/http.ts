@@ -1,5 +1,6 @@
 // The one error shape every function returns (03_API_DESIGN.md section 2.3).
 // Never put document content, names, phone numbers or emails in logs or messages.
+import { timingSafeEqual } from '@std/crypto/timing-safe-equal';
 
 export type ErrorCode =
   | 'invalid_request'
@@ -75,6 +76,12 @@ export function fail(
   );
 }
 
+/** Compares a shared secret without giving away, by the time it takes, how much of it was right */
+export function sameSecret(a: string, b: string): boolean {
+  const [x, y] = [a, b].map((s) => new TextEncoder().encode(s)) as [Uint8Array, Uint8Array];
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
 /**
  * Lets the website's pages call a function from the browser. Any origin is fine: the caller's token
  * is the check, and no cookies are involved.
@@ -88,6 +95,6 @@ export const withCors =
       'Access-Control-Allow-Headers',
       'authorization, apikey, content-type, x-client-info',
     );
-    res.headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     return res;
   };

@@ -2,7 +2,7 @@
 // and the app's own file store. Kept in one module so tests can replace it.
 import { recognizeText } from '@infinitered/react-native-mlkit-text-recognition';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory, File, Paths, UploadType } from 'expo-file-system';
 import { fetch as expoFetch } from 'expo/fetch';
 import { printToFileAsync } from 'expo-print';
 import DocumentScanner, {
@@ -128,6 +128,48 @@ export async function downloadBill(
   }
 }
 
+/**
+ * Puts a kept file into the storage (file backup). The answer's status, or null when there was none
+ * (offline). `onPart` hears how much has gone, 0 to 1.
+ */
+export async function putFile(
+  url: string,
+  headers: Record<string, string>,
+  uri: string,
+  onPart: (part: number) => void,
+): Promise<number | null> {
+  try {
+    const res = await new File(uri).upload(url, {
+      httpMethod: 'PUT',
+      uploadType: UploadType.BINARY_CONTENT,
+      headers,
+      onProgress: ({ bytesSent, totalBytes }) => totalBytes > 0 && onPart(bytesSent / totalBytes),
+    });
+    return res.status;
+  } catch {
+    return null;
+  }
+}
+
+/** Fetches a backed-up file into the phone's cache. 'gone': storage refused it; 'offline': no answer. */
+export async function fetchFile(
+  url: string,
+  name: string,
+  onPart: (part: number) => void,
+): Promise<{ uri: string } | 'gone' | 'offline'> {
+  try {
+    const file = await File.downloadFileAsync(url, new File(Paths.cache, name), {
+      idempotent: true,
+      onProgress: ({ bytesWritten, totalBytes }) =>
+        totalBytes > 0 && onPart(bytesWritten / totalBytes),
+    });
+    return { uri: file.uri };
+  } catch (e) {
+    // The status is only in the message, as in downloadBill
+    return e instanceof Error && /\b4\d\d\b/.test(e.message) ? 'gone' : 'offline';
+  }
+}
+
 export async function sha256(uri: string): Promise<string> {
   return (await new File(uri).digest('SHA-256')).toLowerCase();
 }
@@ -158,6 +200,16 @@ export function keptFile(name: string): string | null {
     return f.exists ? f.uri : null;
   } catch {
     return null;
+  }
+}
+
+/** On signing out: a bill the backup has needn't stay on this phone */
+export function deleteKept(name: string): void {
+  try {
+    const f = new File(Paths.document, 'bills', name);
+    if (f.exists) f.delete();
+  } catch {
+    // Stays, as before file backup; only its own document leads to it
   }
 }
 

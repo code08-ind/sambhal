@@ -1,6 +1,6 @@
 // Bill files as rows (02_DB_DESIGN.md: documents, local_files). A document row syncs at once with
-// upload_state 'pending'; the file itself stays in the app's storage (local_files) until file
-// upload exists (R2, with the Cloudflare account), then uploads and becomes 'uploaded'.
+// upload_state 'pending'; the file itself stays in the app's storage (local_files) until file backup
+// (features/backup) has sent it; the server then says 'uploaded'.
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import { dataChanged } from '@/data/changes';
 import { documents, items, local_files, renewals } from '@/db/schema';
@@ -102,6 +102,9 @@ export function addDocument(
 export interface ItemDocument extends DocumentRow {
   /** The file on this phone, or null when it was added on another phone and isn't downloaded */
   localUri: string | null;
+  /** How backing it up went (features/backup) */
+  localState: (typeof local_files.$inferSelect)['upload_state'] | null;
+  attempts: number;
 }
 
 export type DocumentOwner = { kind: 'item' | 'renewal'; id: string; name: string };
@@ -109,7 +112,7 @@ export type DocumentOwner = { kind: 'item' | 'renewal'; id: string; name: string
 export function documentsFor(db: Db, owner: Pick<DocumentOwner, 'kind' | 'id'>): ItemDocument[] {
   const of = owner.kind === 'item' ? documents.item_id : documents.renewal_id;
   return db
-    .select({ doc: documents, local: local_files.local_path })
+    .select({ doc: documents, file: local_files })
     .from(documents)
     .leftJoin(local_files, eq(local_files.document_id, documents.id))
     .where(and(eq(of, owner.id), isNull(documents.deleted_at)))
@@ -118,6 +121,8 @@ export function documentsFor(db: Db, owner: Pick<DocumentOwner, 'kind' | 'id'>):
     .map((r) => ({
       ...r.doc,
       // Found by name first: the saved address is lost on sign-out and goes stale on iOS updates
-      localUri: keptFile(`${r.doc.id}.${extFor(r.doc.mime_type)}`) ?? r.local ?? null,
+      localUri: keptFile(`${r.doc.id}.${extFor(r.doc.mime_type)}`) ?? r.file?.local_path ?? null,
+      localState: r.file?.upload_state ?? null,
+      attempts: r.file?.attempts ?? 0,
     }));
 }

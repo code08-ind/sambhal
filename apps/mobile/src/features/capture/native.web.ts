@@ -89,6 +89,40 @@ export async function downloadBill(
   }
 }
 
+export async function putFile(
+  url: string,
+  headers: Record<string, string>,
+  uri: string,
+  onPart: (part: number) => void,
+): Promise<number | null> {
+  try {
+    const body = blobs.get(uri) ?? (await fetch(uri).then((r) => r.blob()));
+    const res = await fetch(url, { method: 'PUT', headers, body });
+    onPart(1);
+    return res.status;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchFile(
+  url: string,
+  _name: string,
+  onPart: (part: number) => void,
+): Promise<{ uri: string } | 'gone' | 'offline'> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return res.status < 500 ? 'gone' : 'offline';
+    const blob = await res.blob();
+    const uri = URL.createObjectURL(blob);
+    blobs.set(uri, blob);
+    onPart(1);
+    return { uri };
+  } catch {
+    return 'offline';
+  }
+}
+
 export const readImageText = async (_uri: string): Promise<string> => '';
 
 export async function sha256(uri: string): Promise<string> {
@@ -105,6 +139,7 @@ export function fileInfo(uri: string): { bytes: number; data: Uint8Array } {
 
 export const keepFile = (uri: string, _name: string): string => uri;
 export const keptFile = (_name: string): string | null => null;
+export const deleteKept = (_name: string): void => undefined;
 export const deleteKeptFiles = (): void => undefined;
 export const fileExists = (uri: string): boolean => blobs.has(uri);
 export async function openFile(uri: string): Promise<void> {

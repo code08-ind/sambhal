@@ -1,10 +1,11 @@
 // App lock, Privacy, Export, Sign out and Delete account
+import { addDocument } from '@/features/capture/documents';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { authenticateAsync, getEnrolledLevelAsync } from 'expo-local-authentication';
 import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { signOut } from '@/auth/signOut';
-import { local_files, vault_members, vaults } from '@/db/schema';
+import { vault_members, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { createItem, setArchived } from '@/features/items/model';
 import i18n from '@/lib/i18n';
@@ -38,7 +39,12 @@ jest.mock('@/sync/local', () => ({
 jest.mock('@/auth/signOut', () => ({ signOut: jest.fn(async () => undefined) }));
 jest.mock('@/lib/functions', () => ({ callFunction: jest.fn() }));
 jest.mock('../exportNative', () => ({ shareCsv: jest.fn(), sharePdfHtml: jest.fn() }));
-jest.mock('@/features/capture/native', () => ({ deleteKeptFiles: jest.fn() }));
+jest.mock('@/features/capture/native', () => ({
+  deleteKeptFiles: jest.fn(),
+  deleteKept: jest.fn(),
+  keptFile: () => null,
+  fileExists: () => true,
+}));
 const mockInsert = jest.fn();
 const mockRows = jest.fn();
 jest.mock('@/lib/supabase', () => ({
@@ -229,10 +235,17 @@ describe('Sign out', () => {
   });
 
   it('warns before losing changes that are not backed up, and that files stay', async () => {
-    mockDb
-      .insert(local_files)
-      .values({ document_id: 'd', local_path: 'x', upload_state: 'pending', updated_at: 'x' })
-      .run();
+    const fridge = createItem(mockDb, VAULT, { name: 'Fridge', category: 'appliance' });
+    addDocument(mockDb, {
+      vaultId: VAULT,
+      itemId: fridge,
+      sha: 's',
+      mime: 'application/pdf',
+      bytes: 1,
+      pages: 1,
+      source: 'scan',
+      localUri: 'file:///bill.pdf',
+    });
     jest.mocked(pendingCount).mockReturnValue(3);
     await render(<SignOutSection />);
     await press('button', /^Sign out/);

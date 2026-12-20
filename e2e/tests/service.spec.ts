@@ -72,6 +72,7 @@ test('a service record with its receipt reaches the other phone, can be changed 
 
   const other = await newApp();
   await logIn(other, email, [await latestCode(email)]);
+  await button(other, 'Go to Home').click(); // the new phone brings the receipt first
   await tab(other, 'Items').click(); // Home only lists what needs attention
   await syncUntil(other, async () => {
     await other.getByText('LG Washing Machine').first().click({ timeout: 3000 });

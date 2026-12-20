@@ -8,8 +8,9 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useToday } from '@/data/changes';
+import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
+import { useBringHere } from '@/features/backup/useBringHere';
 import { documentsFor } from '@/features/capture/documents';
 import { ItemIcon } from '@/features/items/ItemIcon';
 import { type CoverageNow, getItem, type ItemDetail } from '@/features/items/model';
@@ -258,9 +259,12 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
   const { palette, name: theme } = useTheme();
   const today = useToday();
   const [detail] = useState(() => getItem(db, itemId, today));
+  useBringHere(itemId);
+  const version = useDataVersion((s) => s.version);
   const docs = useMemo(
     () => documentsFor(db, { kind: 'item', id: itemId }).filter((d) => d.localUri),
-    [itemId],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
+    [itemId, version],
   );
   const [step, setStep] = useState<1 | 2>(1);
   const [faults, setFaults] = useState<string[]>([]);

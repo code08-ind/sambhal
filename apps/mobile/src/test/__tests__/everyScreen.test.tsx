@@ -5,6 +5,11 @@ import type { ReactElement } from 'react';
 import { useSession } from '@/auth/session';
 import { profiles, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
+import { StorageFullSheet } from '@/features/backup/BackupHost';
+import { BackupScreen } from '@/features/backup/BackupScreen';
+import { LargestFilesScreen } from '@/features/backup/LargestFilesScreen';
+import { RestoreScreen } from '@/features/backup/RestoreScreen';
+import { useBackup } from '@/features/backup/store';
 import { CalendarScreen } from '@/features/calendar/CalendarScreen';
 import { AddSheet } from '@/features/capture/AddSheet';
 import { useAddSheet } from '@/features/capture/actions';
@@ -64,6 +69,7 @@ jest.mock('expo-router', () => ({
     canGoBack: () => true,
   },
   useLocalSearchParams: () => ({}),
+  usePathname: () => '/home',
 }));
 jest.mock('@/lib/supabase', () => ({
   supabase: {
@@ -108,6 +114,10 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   Export: () => <ExportScreen />,
   'Reminder settings': () => <ReminderSettingsScreen />,
   Insights: () => <InsightsScreen />,
+  Backup: () => <BackupScreen />,
+  'Largest files': () => <LargestFilesScreen />,
+  'Bringing back your bills': () => <RestoreScreen />,
+  'Storage full': () => <StorageFullSheet onClose={jest.fn()} />,
   Help: () => <HelpScreen />,
   Feedback: () => <FeedbackScreen />,
   'Delete account': () => <DeleteAccountDialog onClose={jest.fn()} />,
@@ -121,7 +131,9 @@ const OWN = new Set(
   `lg washing machine croma samsung fridge boat airdopes amazon voltas ac vijay sales honda city mh ab acko ack
   car insurance puc certificate ro purifier service health policy star amit garg gmail com kent netflix passport
   fhm bdl kwxy sambhal whatsapp pdf csv zip plus qr english excel google sheets delete amc id tv am pm ios web
-  android abcde fghjk ai apple inr gst upi havells pin family floater en mock`.split(/\s+/),
+  android wi fi gb mb kb jpeg abcde fghjk ai apple inr gst upi havells pin family floater en mock`.split(
+    /\s+/,
+  ),
 );
 
 /** Everything a person can see or a screen reader can say */
@@ -154,6 +166,7 @@ beforeEach(() => {
     ready: true,
   });
   useAddSheet.setState({ open: true, attachTo: null });
+  useBackup.setState({ status: { available: true, used: 222298112, limit: 1073741824 } });
 });
 afterAll(async () => {
   usePrefs.setState({ uiMode: 'standard' });

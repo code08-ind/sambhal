@@ -3,7 +3,10 @@
 // on sign-out or when someone else signs in.
 import { clearLocalData } from '@/db/reset';
 import type { Db } from '@/db/types';
+import { keptName, listFiles } from '@/features/backup/model';
+import { useBackup } from '@/features/backup/store';
 import { useAi } from '@/features/capture/ai';
+import { deleteKept } from '@/features/capture/native';
 import { clearUnshared } from '@/features/family/unsharedInvite';
 import { useFeedback } from '@/features/feedback/model';
 import { useForwarding } from '@/features/forwarding/model';
@@ -13,9 +16,9 @@ import { usePrefs } from '@/prefs/store';
 import { useSnoozes } from '@/reminders/snoozes';
 
 /**
- * Removes everything on this phone that belongs to the account. Bill files stay in the app's private
- * storage: until file backup exists they are the only copy, and only their own documents lead to
- * them (documentsFor). Deleting the account removes them (deleteKeptFiles).
+ * Removes everything on this phone that belongs to the account. A bill that isn't backed up stays in
+ * the app's private storage: it is the only copy, and only its own document leads to it
+ * (documentsFor). Deleting the account removes them all (deleteKeptFiles).
  */
 export async function wipePhone(db: Db): Promise<void> {
   // The account's reminders leave the phone with its data
@@ -24,7 +27,10 @@ export async function wipePhone(db: Db): Promise<void> {
   useForwarding.getState().clear();
   useFeedback.getState().clear();
   useAi.setState({ status: null });
+  useBackup.getState().clear();
   clearUnshared();
+  for (const { doc } of listFiles(db))
+    if (doc.upload_state === 'uploaded') deleteKept(keptName(doc));
   clearLocalData(db);
   usePrefs.getState().resetAccount();
 }

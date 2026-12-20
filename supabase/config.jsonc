@@ -461,7 +461,9 @@
     // Called by our Email Worker; signed with a shared secret
     "webhook-inbound": { "verify_jwt": false },
     // Called by the database every 15 minutes, with a shared secret
-    "cron-reminders": { "verify_jwt": false }
+    "cron-reminders": { "verify_jwt": false },
+    // The same, every hour
+    "cron-files": { "verify_jwt": false }
   },
 
   "edge_runtime": {

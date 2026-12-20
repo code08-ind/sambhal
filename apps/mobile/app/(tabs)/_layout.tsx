@@ -1,5 +1,6 @@
 import { Redirect, router, Tabs } from 'expo-router';
 import { useEffect } from 'react';
+import { BackupHost } from '@/features/backup/BackupHost';
 import { useAddSheet } from '@/features/capture/actions';
 import { takeInvite } from '@/features/family/pendingInvite';
 import { useSession } from '@/auth/session';
@@ -18,15 +19,18 @@ export default function TabsLayout() {
   if (ready && !session) return <Redirect href="/welcome" />;
 
   return (
-    <Tabs
-      screenOptions={{ headerShown: false }}
-      tabBar={(props) => <TabBar {...props} onAdd={() => useAddSheet.getState().show()} />}
-    >
-      <Tabs.Screen name="home" />
-      <Tabs.Screen name="items" />
-      <Tabs.Screen name="calendar" />
-      <Tabs.Screen name="family" />
-      <Tabs.Screen name="help" />
-    </Tabs>
+    <>
+      <Tabs
+        screenOptions={{ headerShown: false }}
+        tabBar={(props) => <TabBar {...props} onAdd={() => useAddSheet.getState().show()} />}
+      >
+        <Tabs.Screen name="home" />
+        <Tabs.Screen name="items" />
+        <Tabs.Screen name="calendar" />
+        <Tabs.Screen name="family" />
+        <Tabs.Screen name="help" />
+      </Tabs>
+      <BackupHost />
+    </>
   );
 }

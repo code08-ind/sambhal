@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Last updated | 19 December 2026 |
+| Last updated | 20 December 2026 |
 | Design source | Google Stitch project: https://stitch.google.com/projects/15366964742358407206 |
 | Related docs | 01_PRD.md, 05_TECH_STACK.md, 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md (v1.2), Project Notes.md |
 
@@ -226,13 +226,13 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 - [ ] Auth: Google and email one-time code (FR-AUTH-1); Apple sign-in added when iOS starts. Profile created on first sign-in. *(Email code done 13 Dec: Create account, Log in, Enter the code, sign-out (clears the phone's copy, warns about changes not yet backed up), session in Keychain / Keystore, profile and personal vault on first sign-in. Tested against the local auth server, including the email. Google sign-in waits for the Google Cloud and Supabase accounts.)*
 - [x] Device database: `expo-sqlite` + Drizzle schema mirroring the server tables, with FTS5 for search (02_DB_DESIGN.md section 6). *(`apps/mobile/src/db`, migrations in `apps/mobile/drizzle`; English and Hindi prefix search tested.)*
 - [x] Sync engine: outbox, `POST /sync-push`, `GET /sync-pull` with the `server_seq` cursor (02_DB_DESIGN.md section 7, 03_API_DESIGN.md section 4). *(Server: 03_API_DESIGN.md section 4.3. Phone: `apps/mobile/src/sync`. Runs on sign-in, when the app comes to the foreground, and every 60 seconds while open.)*
-- [ ] Files: `files-upload-url`, `files-complete`, `files-download-url` Edge Functions with R2 signed URLs; upload queue on the phone.
+- [x] Files: `files-upload-url`, `files-complete`, `files-download-url` Edge Functions with R2 signed URLs; upload queue on the phone (20 Dec; off until the R2 settings exist).
 - [ ] UI kit in `apps/mobile/src/components`: buttons, cards, chips, list rows, coverage bar, bottom sheet, tab bar, toasts, empty states (06_DESIGN_DOC.md). *(In `apps/mobile/src/ui`: text (Inter / Noto Sans Devanagari, Hindi line height, Simple Mode sizes), buttons, icon button, card, status chip, Coverage Bars, segmented control, screen header, tab bar, empty state. Still to do: list rows, bottom sheet and toasts, built with the screens that first need them in MVP steps 2 and 3.)*
 - [ ] App shell: tab bar (Home, Items, Calendar, Family), theme switching, language switching, Sentry. *(Done except Sentry, which needs the account. Theme, language and mode are in Settings, apply at once and are remembered on the phone.)*
 
 **Test**
 - [x] pgTAP tests for every table as non-member, viewer, member and owner (`supabase test db`). *(119 tests.)*
-- [ ] Deno tests for each sync and file function: happy path, auth failure, validation. *(Sync functions done; file functions wait for R2.)*
+- [ ] Deno tests for each sync and file function: happy path, auth failure, validation. *(All done.)*
 - [ ] Unit tests for the sync merge rules and the date and money helpers. *(Sync rules and date helper done; money helper comes with the item forms.)*
 - [x] Add pgTAP and function tests to `ci.yml` against a local Supabase.
 
@@ -410,6 +410,9 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 - [x] Phase 4 code so far reviewed by the three agents and fixed, 19 Dec 2026 (Project Notes, "Phase 4 review").
 - [x] Keep both changes when two people edit different fields of one item while one is offline (20 Dec; the same field: the later edit wins).
+- [x] File backup (20 Dec): server, phone and the four Batch 1 screens (Settings - Backup, Item Detail - Document states, New phone, Storage full), plus a list of the largest files where a bill can be deleted. Off until the R2 settings exist.
+- [ ] File backup, once the Cloudflare account exists: private bucket `sambhal-docs` with the CORS rule and token in `supabase/functions/.env.example`; the four `R2_*` secrets; then on real phones: upload and download on Wi-Fi and mobile data, a 20 MB file, the progress ring, and a new phone.
+- [ ] After file backup: bills in the web dashboard (view, upload, claim kit), "Full backup (ZIP)" in Export, feedback screenshots, and keeping WhatsApp files on arrival.
 
 **Deploy**
 - [ ] Before charging users: trademark check for "Sambhal", chartered accountant advice on income tax and GST, store listings in English and Hindi, data safety / privacy labels.

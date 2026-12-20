@@ -2,8 +2,7 @@
 // minutes. The database decides what is due and for which phones (claim_due_reminders,
 // claim_new_bills); this writes the words and hands them to Expo.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { timingSafeEqual } from '@std/crypto/timing-safe-equal';
-import { fail, json, newRequestId } from '../_shared/http.ts';
+import { fail, json, newRequestId, sameSecret } from '../_shared/http.ts';
 import { type Push, readReceipts, sendPushes } from '../_shared/push.ts';
 import { type DueReminder, type Lang, reminderText, say } from '../_shared/reminderText.ts';
 import { adminClient } from '../_shared/supabase.ts';
@@ -16,12 +15,6 @@ interface NewBills {
   bills: number;
 }
 
-const bytes = (s: string) => new TextEncoder().encode(s);
-const same = (a: string, b: string) => {
-  const [x, y] = [bytes(a), bytes(b)];
-  return x.length === y.length && timingSafeEqual(x, y);
-};
-
 export async function handle(
   req: Request,
   secret: string | undefined,
@@ -31,7 +24,7 @@ export async function handle(
   const requestId = newRequestId();
   if (!secret) return fail('not_found', requestId);
   if (req.method !== 'POST') return fail('method_not_allowed', requestId);
-  if (!same(req.headers.get('X-Cron-Secret') ?? '', secret)) {
+  if (!sameSecret(req.headers.get('X-Cron-Secret') ?? '', secret)) {
     return fail('unauthenticated', requestId);
   }
   const db = admin();

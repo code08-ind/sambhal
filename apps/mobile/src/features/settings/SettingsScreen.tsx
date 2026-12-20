@@ -11,6 +11,8 @@ import { useSession } from '@/auth/session';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
+import { formatBytes } from '@/features/backup/model';
+import { useBackup } from '@/features/backup/store';
 import {
   canForward,
   forwardingOn,
@@ -30,6 +32,7 @@ import {
   Bell,
   ChartColumn,
   CircleHelp,
+  CloudCheck,
   Download,
   Languages,
   Lock,
@@ -105,6 +108,7 @@ export function SettingsScreen() {
   useEffect(() => {
     if (signedIn) void loadForwardingStatus().catch(() => false);
   }, [signedIn]);
+  const backup = useBackup((s) => s.status);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [deleting, setDeleting] = useState(false);
   const [naming, setNaming] = useState(false);
@@ -224,6 +228,14 @@ export function SettingsScreen() {
                 value={appLock.enabled ? t('settings.on') : t('settings.off')}
                 onPress={() => router.push('/settings/app-lock')}
               />
+              {backup?.available ? (
+                <SettingsRow
+                  icon={CloudCheck}
+                  label={t('backup.title')}
+                  value={formatBytes(backup.used ?? 0)}
+                  onPress={() => router.push('/settings/backup')}
+                />
+              ) : null}
               {canForward(forwarding) ? (
                 <SettingsRow
                   icon={MessageCircle}
