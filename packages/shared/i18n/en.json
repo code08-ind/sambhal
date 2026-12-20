@@ -1633,7 +1633,28 @@
     "emptyTitle": "No numbers yet",
     "onlyChecked": "We only list numbers we have checked.",
     "web": "Search the web",
-    "ask": "Ask us to add it"
+    "ask": "Ask us to add it",
+    "openUntil": "Open until {{time}}",
+    "openNow": "Open now",
+    "opens": "Closed, opens {{time}}",
+    "closed": "Closed now",
+    "km": "{{km}} km",
+    "aboutKm": "about {{km}} km",
+    "notChecked": "From Google Maps, not checked by us. Anyone can put a place there: before you pay, call {{brand}}'s own number and ask if this centre is theirs.",
+    "noneNear": "No {{brand}} centre found there. Try a bigger place nearby, or look on the map.",
+    "denied": "Sambhal can't see where you are. Type a place instead, or allow it in your phone's settings.",
+    "nowhere": "This phone doesn't know where it is right now. Type a place instead.",
+    "phoneSettings": "Open phone settings",
+    "useLocation": "Use my location",
+    "orPlace": "Or type a place",
+    "placeHint": "Lajpat Nagar, Delhi",
+    "find": "Find centres",
+    "locationNote": "Your exact location stays on this phone. Google gets only the rough area, and we don't keep it.",
+    "problem": {
+      "quota": "That's all the searches for this month. You can still look on the map.",
+      "failed": "That didn't work. Try again, or look on the map.",
+      "offline": "Connect to the internet and try again."
+    }
   },
   "messages": {
     "digestTitle": "Monthly summary",

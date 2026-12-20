@@ -435,7 +435,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Time-limited share links (FR-SHR-3), 20 Dec: make, list and stop on the phone; the page on the website. Needs the app's `EXPO_PUBLIC_SITE_URL`.
 - [x] Service centres, 20 Dec: the two Batch 5 screens, used by claims, "Is this covered?" and Item actions. Shows nothing until numbers are checked.
 - [ ] *(Left for the very end, just before launch: decided 20 Dec 2026.)* Call each number in `supabase/service_numbers.csv` (18 lines, from the brands' own sites on 20 Dec 2026), correct it, and write the day in `checked_on`; then `pnpm --silent service-numbers` makes the SQL for the hosted database. Again every three months.
-- [ ] Service centres "Near you" as designed (asked for on 20 Dec): distance, opening hours, call and directions, from Google Maps through our server, with the person's location only when they tap. Off until there is a Maps key.
+- [x] Service centres "Near you" as designed, 20 Dec: distance, opening hours, call and directions, from Google Maps through our server, with the person's location only when they tap, or a place they type. Off until there is a Maps key.
+- [ ] "Near you", once there is a Google Cloud account: a key for the Places API (New) only, `GOOGLE_MAPS_KEY`, `GOOGLE_MAPS_MONTHLY_MAX`, a budget alert, and the price per search; then try it for five brands in three cities. Say in the stores' forms that the app uses location (approximate, not kept).
 - [ ] Optional end-to-end encrypted items.
 - [ ] Phone number sign-in when SMS cost is covered (FR-AUTH-7).
 - [ ] Move to Supabase Pro when the upgrade triggers in 04_SYSTEM_DESIGN.md section 6 are hit.

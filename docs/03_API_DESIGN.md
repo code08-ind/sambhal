@@ -449,6 +449,10 @@ Streams the file of one of the caller's forwarded bills (RLS decides). It comes 
 - `POST /email-stop?t=TOKEN`: the Unsubscribe button of mail apps, no log-in. The link in the email goes to the website's `/stop-emails#TOKEN`, which asks first and calls `rpc('digest_stop')`.
 - `webhook-whatsapp`: the "Stop reminders" button, or the word STOP, turns WhatsApp reminders off and leaves bill forwarding on.
 
+### 10.7 `GET` and `POST /service-centres-near` (built 20 December 2026)
+
+`GET` returns `{ "available": false }` without `GOOGLE_MAPS_KEY`. `POST { "brand", "language", "lat", "lng" }` (rounded by the phone) or `{ "brand", "language", "place" }` returns `{ "outcome": "ok", "centres": [{ "id", "name", "address", "phone", "lat", "lng", "open_now", "closes_at", "opens_at", "maps_url", "credits" }] }`, or `quota` or `failed`. Nothing is stored but the count (`usage_counters`, metric `places`).
+
 ## 11. Scheduled jobs
 
 | Job | Schedule (IST) | Work |

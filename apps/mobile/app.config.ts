@@ -31,7 +31,11 @@ const config: ExpoConfig = {
     // Bills and the database stay on the phone: no copy in Google Drive or over a cable
     allowBackup: false,
     // Drawing over other apps: asked for by the template, never used
-    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      // The location is only for "Near you", while the app is open
+      'android.permission.ACCESS_BACKGROUND_LOCATION',
+    ],
     adaptiveIcon: {
       backgroundColor: '#F3F3F1',
       foregroundImage: './assets/android-icon-foreground.png',
@@ -52,6 +56,16 @@ const config: ExpoConfig = {
       },
     ],
     'expo-localization',
+    // "Near you" on Service centres, only when somebody taps "Use my location"
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission:
+          'Sambhal uses your location, when you ask, to find service centres near you.',
+        locationAlwaysPermission: false,
+        locationAlwaysAndWhenInUsePermission: false,
+      },
+    ],
     'expo-font',
     'expo-notifications',
     [

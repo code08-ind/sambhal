@@ -52,6 +52,7 @@ import { ReminderSettingsScreen } from '@/features/settings/ReminderSettingsScre
 import { SharedLinksScreen } from '@/features/shareLink/SharedLinksScreen';
 import { ShareLinkScreen } from '@/features/shareLink/ShareLinkScreen';
 import { ServiceCentresScreen } from '@/features/serviceCentres/ServiceCentresScreen';
+import { useNear } from '@/features/serviceCentres/near';
 import { useServiceCentres } from '@/features/serviceCentres/store';
 import { SettingsScreen } from '@/features/settings/SettingsScreen';
 import { SimpleThingsScreen, WhatBrokeScreen } from '@/features/simple/SimpleThingsScreen';
@@ -176,7 +177,7 @@ const OWN = new Set(
   `lg washing machine croma samsung fridge boat airdopes amazon voltas ac vijay sales honda city mh ab acko ack
   car insurance puc certificate ro purifier service health policy star amit garg gmail com kent netflix passport
   fhm bdl kwxy sambhal whatsapp pdf csv zip plus qr english excel google sheets delete amc id tv am pm ios web
-  android meta wi fi gb mb kb jpeg abcde fghjk ai apple inr gst upi havells pin family floater en mock`.split(
+  android meta google maps wi fi gb mb kb jpeg abcde fghjk ai apple inr gst upi havells pin family floater en mock`.split(
     /\s+/,
   ),
 );
@@ -211,6 +212,7 @@ beforeEach(() => {
     ready: true,
   });
   useAddSheet.setState({ open: true, attachTo: null });
+  useNear.setState({ available: true });
   useMessages.setState({
     status: {
       email: { available: true, address: 'amit@gmail.com' },

@@ -379,7 +379,7 @@ Left, knowingly:
 
 - A wrong number is worse than none. The brands' own sites contradict themselves (Godrej, LG, Whirlpool and Blue Star each list several), so a number counts only after somebody has called it. The rule is in the database, not only in the app.
 - `supabase/service_numbers.csv` holds 18 candidates with their official page and what to find out. The numbers are kept on the phone and read again once a day.
-- Different from the design: no distances or opening hours "near you". They need the person's location and a source we can trust. "Find one on the map" opens the maps app instead. Checked centres in a city can be added to the table (`city`, `name`, `address`) and then show, with a choice of city.
+- "Near you" (distances, opening hours) comes from Google Maps when the server has a key; see below. "Find one on the map" always works. Checked centres in a city can be added to the table (`city`, `name`, `address`) and then show, with a choice of city.
 - "This number is wrong" and "Ask us to add it" arrive as feedback (`Service number wrong: ...`, `Add service number: ...`).
 
 ## Monthly summary and WhatsApp reminders (20 December 2026)
@@ -391,3 +391,11 @@ Left, knowingly:
 - "See a sample" in the design is "Email me a sample": it sends the real thing.
 - A WhatsApp reminder comes as well as the phone's, at the same time, outside quiet hours. "Open item" opens the web dashboard, since WhatsApp buttons can't open an app directly.
 - Left out: the Plus badges, until there are plans to buy.
+
+## Service centres near you (20 December 2026)
+
+- Asked for by Aryan after the first version left it out. `features/serviceCentres/near.ts` and `NearYou.tsx`, server `service-centres-near` and `_shared/places.ts`.
+- The exact position never leaves the phone: the server gets it rounded to two decimals (about a kilometre), and the phone works out the distances. The permission is asked on the first tap, never before; a typed place works without it.
+- Google's rules (Places API policies, read 20 December 2026): results may not be kept, so they are gone when the screen closes; they are shown with the words "Google Maps", never translated, and with anyone else Google names.
+- Only places with the brand in their name and open for business. Anyone can add a place to Google Maps, and fake service centres are a known trick, so the list says it isn't checked by us and to ask the brand first.
+- Each search costs money: 30 a month for one person, and a limit for everybody together.

@@ -24,6 +24,8 @@ import {
   X,
 } from '@/ui/icons';
 import { textStyle } from '@/ui/typography';
+import { loadNear, useNear } from './near';
+import { NearYou } from './NearYou';
 import {
   brandsWithNumbers,
   careOf,
@@ -51,7 +53,11 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
   const [picked, setPicked] = useState(first ?? null);
   const [asked, setAsked] = useState<string | null>(null);
   const [city, setCity] = useState<string | null>(null);
-  useEffect(() => void refreshServiceCentres().catch(() => undefined), []);
+  const nearby = useNear((s) => s.available === true);
+  useEffect(() => {
+    void refreshServiceCentres().catch(() => undefined);
+    void loadNear().catch(() => undefined);
+  }, []);
 
   const query = typed.trim().toLowerCase();
   const shown = query ? brands.filter((b) => b.toLowerCase().includes(query)) : brands;
@@ -240,6 +246,7 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
                   />
                 </Card>
               ))}
+            {nearby ? <NearYou key={brand} brand={brand} go={go} /> : null}
             <Button
               label={t('centres.onMap')}
               variant="tonal"
@@ -269,6 +276,14 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
             <Text variant="body" tone="ink-600" className="text-center">
               {t('centres.onlyChecked')}
             </Text>
+            {missing && nearby ? (
+              <View className="w-full gap-3">
+                <Text accessibilityRole="header" variant="headline">
+                  {t('centres.near')}
+                </Text>
+                <NearYou key={missing} brand={missing} go={go} />
+              </View>
+            ) : null}
             {missing ? (
               <View className="w-full gap-3">
                 <Button
