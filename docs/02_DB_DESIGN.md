@@ -804,3 +804,7 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 ### 12.12 Share links (FR-SHR-3, built 20 December 2026)
 
 Only `sha256(token)` is kept. A link works while it isn't stopped or past its time, its item isn't deleted, and its maker may still change the item (`share_link_works`). It follows its item to another vault. Ended links are deleted after 30 days.
+
+### 12.13 Questions about cover (FR-CLM-6, built 20 December 2026)
+
+`20261220160000_ai_ask.sql`. `ai_start`, `ai_finish` and `ai_usage` now take the kind of work; questions and complaint letters share one count (`ai_qa`, limit `ai_qa_limit`: 20 a month for everyone in the beta, 100 paid). `ai_jobs.helpful` holds the thumbs. Pasted terms are in `coverages.terms_text`.

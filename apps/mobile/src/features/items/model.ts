@@ -307,6 +307,12 @@ export interface CoverageFields {
   reminder_offsets?: number[] | null;
 }
 
+/** The warranty's small print, for "Is this covered?" (features/ask) */
+export function setTerms(db: Db, coverageId: string, text: string): void {
+  saveRow(db, 'coverages', { id: coverageId, terms_text: text.trim() || null });
+  dataChanged();
+}
+
 /** Adds (no id) or changes a coverage on an item (FR-ITEM-2, FR-ITEM-3) */
 export function saveCoverage(
   db: Db,

@@ -49,7 +49,7 @@ const en: Record<LegalPage, Doc> = {
           'These are off until you turn them on in the app, and you can turn them off again: Settings, Privacy and consents.',
         ],
         list: [
-          'AI reading: an AI service reads a bill to find the shop, date and warranty.',
+          'AI reading: an AI service reads a bill to find the shop, date and warranty, or a thing’s papers to answer your question about its warranty.',
           'Adding by voice: your phone turns what you say into text. Some phones send the sound to Google or Apple for that, under their own privacy policies. We never get or keep the sound, or the sentence: only the details you save.',
           'Bill forwarding: we take in bills you forward by email or WhatsApp. We never see your inbox or your other chats.',
           'Analytics: how the app is used and what goes wrong, without what’s in your bills.',
@@ -60,7 +60,7 @@ const en: Record<LegalPage, Doc> = {
         text: [
           'You, and the people in your family vault for what is shared there. They also see your name and email. Your own things stay private.',
           'Anyone you send a share link to, for that one thing, until the link ends or you stop it. The page never shows your name, address, phone number or bill.',
-          'Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email and this website), Meta, if you forward bills on WhatsApp, and Google, if you turn on AI reading. Google reads the bill once, and doesn’t keep it for us or train its AI on it. Reminders sent from our server go through Expo and then Google or Apple to your phone.',
+          'Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email and this website), Meta, if you forward bills on WhatsApp, and Google, if you turn on AI reading. Google reads the bill, or the papers and your question, once, and doesn’t keep them for us or train its AI on them. We don’t keep your questions or the answers either, only whether an answer helped, if you tell us. Reminders sent from our server go through Expo and then Google or Apple to your phone.',
           'Authorities, when the law requires it.',
         ],
       },
@@ -248,7 +248,7 @@ const hi: Record<LegalPage, Doc> = {
           'ये तब तक बंद रहते हैं जब तक आप इन्हें ऐप में चालू न करें, और आप इन्हें फिर बंद कर सकते हैं: सेटिंग्स, गोपनीयता और सहमति।',
         ],
         list: [
-          'AI रीडिंग: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है।',
+          'AI रीडिंग: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है, या किसी चीज़ के कागज़ पढ़कर उसकी वारंटी के बारे में आपके सवाल का जवाब देती है।',
           'बोलकर जोड़ना: आपका फ़ोन आपकी बात को शब्दों में बदलता है। कुछ फ़ोन इसके लिए आवाज़ Google या Apple को भेजते हैं, उनकी अपनी प्राइवेसी पॉलिसी के अनुसार। आवाज़ या पूरा वाक्य हमें नहीं मिलता और हम उसे नहीं रखते: सिर्फ़ वही जानकारी जो आप सेव करते हैं।',
           'बिल फ़ॉरवर्डिंग: हम वे बिल लेते हैं जो आप ईमेल या WhatsApp से भेजते हैं। हम आपका इनबॉक्स या दूसरी चैट कभी नहीं देखते।',
           'एनालिटिक्स: ऐप कैसे इस्तेमाल होता है और क्या खराब होता है, आपके बिलों की जानकारी के बिना।',
@@ -259,7 +259,7 @@ const hi: Record<LegalPage, Doc> = {
         text: [
           'आप, और परिवार वॉल्ट में साझा की गई चीज़ों के लिए उसके सदस्य। वे आपका नाम और ईमेल भी देखते हैं। आपकी अपनी चीज़ें प्राइवेट रहती हैं।',
           'जिसे आप किसी चीज़ का लिंक भेजते हैं, वह सिर्फ़ उसी चीज़ को देख सकता है, जब तक लिंक चले या आप उसे बंद न करें। उस पेज पर आपका नाम, पता, फ़ोन नंबर या बिल कभी नहीं दिखता।',
-          'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), Meta, अगर आप WhatsApp पर बिल भेजते हैं, और Google, अगर आप AI रीडिंग चालू करते हैं। Google बिल को एक बार पढ़ता है, उसे हमारे लिए रखता नहीं और उससे अपने AI को नहीं सिखाता। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।',
+          'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), Meta, अगर आप WhatsApp पर बिल भेजते हैं, और Google, अगर आप AI रीडिंग चालू करते हैं। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।',
           'सरकारी अधिकारी, जब कानून के अनुसार ज़रूरी हो।',
         ],
       },

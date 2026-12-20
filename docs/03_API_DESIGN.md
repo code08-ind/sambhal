@@ -259,13 +259,30 @@ All AI endpoints require the `ai_processing` consent and check the monthly quota
 
 Other outcomes, also `200`: `consent_off`, `quota`, `too_fast`, `failed` (not counted; the app offers "Try AI again"). What the AI says is checked field by field before it is returned (`_shared/ai.ts`). The app shows fields below 0.8 as "Please check", never overwrites what the user typed meanwhile, and saves nothing by itself.
 
-### 6.2 `POST /ai-ask` (v2)
+### 6.2 `GET` and `POST /ai-ask` (built 20 December 2026)
+
+`GET` returns `{ "available": true, "used": 2, "limit": 20 }`; `{ "available": false }` without an AI key.
 
 ```json
-{ "item_id": "...", "question": "Is the motor covered if it stops working?" }
+{ "item_id": "...", "question": "Is the motor covered if it stops working?", "document_ids": ["..."] }
 ```
 
-Answers only from the item's own documents and `terms_text`. The response includes quoted passages and a fixed disclaimer that this is not legal advice.
+Reads up to 5 of the item's backed-up documents (12 MB together; the likeliest to hold the terms first) and the `terms_text` of its coverages, under the caller's row-level security. The AI also gets the item's name, brand, model, purchase date and coverage dates, and nothing else.
+
+```json
+{
+  "outcome": "ok",
+  "job": "...",
+  "answer": {
+    "verdict": "covered",
+    "text": "Yes. The motor has its own 10-year warranty, until 27 Nov 2036.",
+    "quotes": [{ "text": "The motor is warranted for ...", "document_id": "...", "page": 1 }]
+  },
+  "usage": { "used": 3, "limit": 20 }
+}
+```
+
+`verdict` is `covered`, `not_covered`, `unclear` or `info` (a question that isn't about cover). An answer without a quote becomes `unclear` with `text: null`; a quote from typed terms (`document_id: null`) must be in them word for word. Other outcomes: `no_papers` (costs nothing), `consent_off`, `too_fast`, `quota`, `failed` (not counted). Neither question nor answer is stored. `rpc('ai_rate', { job, good })` keeps the thumbs.
 
 ### 6.3 `POST /ai-complaint-draft` (v2)
 

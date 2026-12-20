@@ -11,7 +11,7 @@ export const consentPurposes: readonly ConsentPurpose[] = [
   'analytics',
 ];
 /** Which privacy notice the user saw when choosing (bump when the notice changes) */
-export const NOTICE_VERSION = '2026-12-v1';
+export const NOTICE_VERSION = '2026-12-v2';
 
 /** Latest choice for each purpose from the server; keeps the phone's copy when offline */
 export async function loadConsents(): Promise<Partial<Record<ConsentPurpose, boolean>>> {

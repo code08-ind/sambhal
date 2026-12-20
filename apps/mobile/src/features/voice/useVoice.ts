@@ -21,7 +21,8 @@ const problems: Record<string, VoiceProblem> = {
   'language-not-supported': 'language',
 };
 
-export function useVoice(firstLanguage: Language) {
+/** `atOnce`: listen as soon as the screen opens, if the microphone is already allowed */
+export function useVoice(firstLanguage: Language, atOnce = true) {
   const [phase, setPhase] = useState<'idle' | 'listening' | 'done'>('idle');
   const [words, setWords] = useState('');
   const [problem, setProblem] = useState<VoiceProblem | null>(null);
@@ -99,7 +100,7 @@ export function useVoice(firstLanguage: Language) {
     const s = now.current;
     s.gone = false;
     // Already allowed: listen at once. Otherwise explain first, and ask when they tap.
-    void microphoneAllowed()
+    void (atOnce ? microphoneAllowed() : Promise.resolve(false))
       .then((yes) => {
         if (yes && !s.running && !s.gone) void begin(s.language);
       })
@@ -108,7 +109,7 @@ export function useVoice(firstLanguage: Language) {
       s.gone = true;
       if (s.running) cancel();
     };
-  }, [begin]);
+  }, [begin, atOnce]);
 
   return {
     phase,

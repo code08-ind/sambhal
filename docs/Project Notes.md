@@ -357,3 +357,11 @@ Left, knowingly:
 - The link ends when its maker leaves the family or becomes a viewer, so nobody who left can keep showing its things.
 - Security check of the two new ways in (03_API_DESIGN.md section 13): every function checks the caller; a token has about 70 bits and wrong ones get the same answer as ended ones; addresses for files last 10 minutes and take or give one file; strangers get no ids, names or notes (tested by searching the whole answer for them). Still to set when hosted: a limit on calls per minute, also for `shared_item`.
 - The service history is the owner's own words. The app asks them to check for an address or phone number; nothing removes it by itself.
+
+## "Is this covered?" (20 December 2026)
+
+- Item Detail shows the button when the server has an AI key and the item has a warranty. Screens in `apps/mobile/src/features/ask`, server in `supabase/functions/ai-ask` and `_shared/ask.ts`.
+- The AI may only answer from the item's papers and must quote them. An answer with no quote is shown as "Your papers don't say". Quotes from pasted terms are checked word for word; from a scan they can't be, so the quote opens the paper.
+- Added to the designs: a fourth answer, "From your papers", for questions like "What do I need to make a claim?"; the consent card; waiting and error states. Left out: the yellow Plus badge, until there are plans to buy.
+- "Find a service centre" searches the web until the directory exists.
+- The consent now covers questions as well as bills, so its wording and `NOTICE_VERSION` changed ('2026-12-v2').

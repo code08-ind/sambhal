@@ -10,6 +10,9 @@ import { BackupScreen } from '@/features/backup/BackupScreen';
 import { LargestFilesScreen } from '@/features/backup/LargestFilesScreen';
 import { RestoreScreen } from '@/features/backup/RestoreScreen';
 import { useBackup } from '@/features/backup/store';
+import { AskScreen } from '@/features/ask/AskScreen';
+import { TermsScreen } from '@/features/ask/TermsScreen';
+import { useAsk } from '@/features/ask/store';
 import { CalendarScreen } from '@/features/calendar/CalendarScreen';
 import { AddSheet } from '@/features/capture/AddSheet';
 import { useAddSheet } from '@/features/capture/actions';
@@ -106,6 +109,8 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   Handover: (i) => <HandoverScreen itemId={i.washer} />,
   'Share by link': (i) => <ShareLinkScreen itemId={i.washer} />,
   'Shared links': () => <SharedLinksScreen />,
+  'Is this covered': (i) => <AskScreen itemId={i.washer} />,
+  'Warranty terms': (i) => <TermsScreen itemId={i.washer} />,
   Claim: (i) => <ClaimScreen itemId={i.washer} />,
   'Claim, expired': (i) => <ClaimScreen itemId={i.ac} />,
   Renewals: () => <RenewalsScreen />,
@@ -170,6 +175,7 @@ beforeEach(() => {
     ready: true,
   });
   useAddSheet.setState({ open: true, attachTo: null });
+  useAsk.setState({ status: { available: true, used: 2, limit: 20 } });
   useBackup.setState({ status: { available: true, used: 222298112, limit: 1073741824 } });
 });
 afterAll(async () => {

@@ -165,7 +165,7 @@ describe('Privacy and consents', () => {
       error: null,
     });
     await render(<PrivacyScreen />);
-    expect(screen.getByRole('switch', { name: 'AI reading of bills' })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'AI reading' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Usage analytics' })).not.toBeChecked();
     await press('switch', 'Usage analytics');
     expect(mockInsert).toHaveBeenCalledWith(
@@ -177,8 +177,8 @@ describe('Privacy and consents', () => {
   it('does not pretend a choice was saved when it was not', async () => {
     mockInsert.mockResolvedValue({ error: { message: 'offline' } });
     await render(<PrivacyScreen />);
-    await press('switch', 'AI reading of bills');
-    expect(screen.getByRole('switch', { name: 'AI reading of bills' })).not.toBeChecked();
+    await press('switch', 'AI reading');
+    expect(screen.getByRole('switch', { name: 'AI reading' })).not.toBeChecked();
     expect(toastText()).toMatch(/Couldn't save/);
   });
 

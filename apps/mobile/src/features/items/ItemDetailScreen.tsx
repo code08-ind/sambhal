@@ -10,19 +10,20 @@ import {
   timeLeft,
 } from '@sambhal/shared';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, CoverageBars, IconButton, StatusChip, Text, useUi } from '@/ui';
-import { ArrowLeft, ChevronRight, Ellipsis } from '@/ui/icons';
+import { ArrowLeft, ChevronRight, Ellipsis, Sparkles } from '@/ui/icons';
 import { useFamily } from '@/features/family/useFamily';
 import { MoveSheet } from '@/features/family/MoveSheet';
 import { setItemRecipients } from '@/features/family/model';
 import { RecipientsCard } from '@/features/family/Recipients';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
+import { loadAskStatus, useAsk } from '@/features/ask/model';
 import { claimsForItem, isOpen } from '@/features/claims/model';
 import { RenewalCard } from '@/features/renewals/RenewalCard';
 import { renewalsForItem } from '@/features/renewals/model';
@@ -135,6 +136,8 @@ export function ItemDetailScreen({ id }: { id: string }) {
   const version = useDataVersion((s) => s.version);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
   const detail = useMemo(() => getItem(db, id, today), [id, today, version]);
+  const canAsk = useAsk((s) => s.status?.available === true);
+  useEffect(() => void loadAskStatus().catch(() => undefined), []);
   const [actions, setActions] = useState(false);
   const [timing, setTiming] = useState(false);
   const [moving, setMoving] = useState(false);
@@ -278,6 +281,16 @@ export function ItemDetailScreen({ id }: { id: string }) {
             label={t('itemDetail.claim')}
             block
             onPress={() => router.push({ pathname: '/items/[id]/claim', params: { id: item.id } })}
+          />
+        ) : null}
+
+        {canAsk && lead && !item.archived_at ? (
+          <Button
+            label={t('ask.title')}
+            variant="tonal"
+            block
+            icon={<Sparkles size={20} color={palette.brand700} />}
+            onPress={() => router.push({ pathname: '/items/[id]/ask', params: { id: item.id } })}
           />
         ) : null}
 

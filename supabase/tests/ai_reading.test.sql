@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(22);
 insert into auth.users (id, email) values ('a1000000-0000-4000-8000-000000000001', 'ai@example.com');
 create function pg_temp.start() returns jsonb language sql as $$ select public.ai_start('a1000000-0000-4000-8000-000000000001', 'test') $$;
 create function pg_temp.used() returns int language sql as $$
@@ -24,5 +24,33 @@ set local role authenticated;
 select is(public.ai_usage(), '{"used": 9, "limit": 300}'::jsonb, 'the app sees what is left');
 select throws_ok($$select public.ai_start(auth.uid(), 'x')$$, '42501', null, 'but cannot start one itself');
 select throws_ok($$select * from public.ai_jobs$$, '42501', null, 'or read the log');
+
+-- Questions (20261220160000_ai_ask.sql) have their own count
+reset role;
+set local request.jwt.claims = '';
+update public.ai_jobs set created_at = now() - interval '1 hour';
+update public.entitlements set plan = 'free' where user_id = 'a1000000-0000-4000-8000-000000000001';
+create temp table q as select public.ai_start('a1000000-0000-4000-8000-000000000001', 'test', 'qa') r;
+grant select on q to authenticated;
+select is((select r->>'outcome' from q), 'ok', 'a question can be asked with no bill readings left');
+select is((select value::int from public.usage_counters where metric = 'ai_qa'), 1, 'and counts on its own');
+select public.ai_finish((select (r->>'job')::uuid from q), null, 900, 80);
+select is((select value::int from public.usage_counters where metric = 'ai_qa'), 1, 'an answer stays counted');
+select public.ai_finish((public.ai_start('a1000000-0000-4000-8000-000000000001', 'test', 'complaint_draft')->>'job')::uuid, 'timeout', null, null);
+select is((select value::int from public.usage_counters where metric = 'ai_qa'), 1, 'a letter that failed does not');
+select is(pg_temp.used(), 9, 'bill readings are untouched');
+set local request.jwt.claims = '{"sub":"a1000000-0000-4000-8000-000000000001","role":"authenticated"}';
+set local role authenticated;
+select is(public.ai_usage('qa'), '{"used": 1, "limit": 20}'::jsonb, 'the app sees its own number');
+select public.ai_rate((select (r->>'job')::uuid from q), true);
+reset role;
+select is((select helpful from public.ai_jobs where id = (select (r->>'job')::uuid from q)), true, 'a thumbs up is kept');
+set local request.jwt.claims = '{"sub":"a1000000-0000-4000-8000-000000000009","role":"authenticated"}';
+set local role authenticated;
+select public.ai_rate((select (r->>'job')::uuid from q), false);
+reset role;
+select is((select helpful from public.ai_jobs where id = (select (r->>'job')::uuid from q)), true, 'only from the one who asked');
+update public.usage_counters set value = 20 where metric = 'ai_qa';
+select is(public.ai_start('a1000000-0000-4000-8000-000000000001', 'test', 'qa')->>'outcome', 'quota', 'twenty a month');
 select * from finish();
 rollback;

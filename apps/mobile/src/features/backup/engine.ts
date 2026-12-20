@@ -210,6 +210,21 @@ export async function retryUpload(id: string): Promise<void> {
   await runBackup(false);
 }
 
+/** Sends these bills now, over any connection: somebody is waiting for them to be read */
+export async function sendNow(ids: readonly string[]): Promise<void> {
+  if (!ids.length || !useBackup.getState().status?.available) return;
+  const who = account();
+  try {
+    for (const f of listFiles(db)) {
+      if (!ids.includes(f.doc.id) || !f.localUri || f.doc.server_seq === 0) continue;
+      if (f.doc.upload_state !== 'uploaded') await upload(who, f);
+    }
+  } catch (e) {
+    if (!(e instanceof Stop)) throw e; // offline: the question itself will say so
+  }
+  dataChanged();
+}
+
 /** Brings bills here that are only on the backup, over any connection. True when all are here. */
 export async function bringHere(ids: readonly string[]): Promise<boolean> {
   if (!useBackup.getState().status?.available) return false;
