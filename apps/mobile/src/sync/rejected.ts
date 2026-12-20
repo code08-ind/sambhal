@@ -5,6 +5,7 @@
 import { and, eq } from 'drizzle-orm';
 import { outbox, sync_issues } from '@/db/schema';
 import type { Db } from '@/db/types';
+import { refusedBase } from './base';
 import { PLAN_REQUIRED } from './requeue';
 import { pushableTables, type PushableTableName, syncedTables } from './tables';
 
@@ -61,6 +62,7 @@ export function retryRejected(db: Db, now: () => Date = () => new Date()): numbe
           row_id: r.id,
           op: 'upsert',
           base_seq: r.serverSeq,
+          base: refusedBase(tx, r.table, r.id)?.base ?? null,
           created_at: now().toISOString(),
         })
         .run();

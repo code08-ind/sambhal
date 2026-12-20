@@ -265,6 +265,8 @@ export const outbox = sqliteTable(
     op: text('op', { enum: ['upsert', 'delete'] }).notNull(),
     /** server_seq the device last saw for this row (0 for a new row) */
     base_seq: integer('base_seq').notNull().default(0),
+    /** The changed fields as they were before; null sends the whole row (src/sync/base.ts) */
+    base: text('base', { mode: 'json' }).$type<Record<string, unknown>>(),
     rev: integer('rev').notNull().default(1),
     attempts: integer('attempts').notNull().default(0),
     created_at: text('created_at').notNull(),
@@ -296,6 +298,8 @@ export const sync_issues = sqliteTable('sync_issues', {
   message: text('message'),
   /** The device's version that lost, so it can be recovered */
   local_row: text('local_row', { mode: 'json' }).$type<Record<string, unknown>>(),
+  /** A refused change's `base`, for sending it again */
+  base: text('base', { mode: 'json' }).$type<Record<string, unknown>>(),
   created_at: text('created_at').notNull(),
 });
 

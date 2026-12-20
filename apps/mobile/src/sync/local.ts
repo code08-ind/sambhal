@@ -3,6 +3,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { outbox } from '@/db/schema';
 import type { Db } from '@/db/types';
+import { addToBase, type Base, changedFrom, refusedBase } from './base';
 import { type PushableTableName, syncedTables } from './tables';
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
@@ -18,17 +19,32 @@ function enqueue(
   op: 'upsert' | 'delete',
   baseSeq: number,
   at: string,
+  base: Base = null,
 ) {
   tx.insert(outbox)
-    .values({ table_name: table, row_id: rowId, op, base_seq: baseSeq, created_at: at })
+    .values({ table_name: table, row_id: rowId, op, base_seq: baseSeq, base, created_at: at })
     .onConflictDoUpdate({
       target: [outbox.table_name, outbox.row_id],
       set: {
         op: op === 'delete' ? 'delete' : sql`${outbox.op}`,
         rev: sql`${outbox.rev} + 1`,
+        ...(op === 'upsert' && { base }),
       },
     })
     .run();
+}
+
+/** What a save starts from, counting the changes to this row that the server doesn't have yet */
+function baseOf(tx: Tx | Db, table: PushableTableName, existing: Row | undefined, values: Row) {
+  if (!existing || Number(existing.server_seq ?? 0) === 0) return null;
+  const changed = changedFrom(existing, values);
+  const waiting = tx
+    .select({ base: outbox.base })
+    .from(outbox)
+    .where(and(eq(outbox.table_name, table), eq(outbox.row_id, values.id)))
+    .get();
+  const older = waiting ?? refusedBase(tx, table, values.id);
+  return older ? addToBase(older.base, changed) : changed;
 }
 
 function findRow(tx: Tx | Db, table: PushableTableName, id: string): Row | undefined {
@@ -56,12 +72,13 @@ export function saveRow(
       updated_at: at,
       server_seq: existing?.server_seq ?? 0,
     };
+    const base = baseOf(tx, table, existing, values);
     const t = syncedTables[table];
     tx.insert(t)
       .values(row as never)
       .onConflictDoUpdate({ target: t.id, set: row as never })
       .run();
-    enqueue(tx, table, values.id, 'upsert', Number(existing?.server_seq ?? 0), at);
+    enqueue(tx, table, values.id, 'upsert', Number(existing?.server_seq ?? 0), at, base);
     return row;
   });
 }

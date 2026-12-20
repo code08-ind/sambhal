@@ -615,7 +615,7 @@ create virtual table search_index using fts5(
 
 ## 7. Sync model
 
-1. **Push.** The device sends outbox rows in batches of up to 200, each with `base_seq` (the `server_seq` it last saw for that row). The server applies each with an upsert under RLS. If the server row has changed since (`server_seq > base_seq`), the change with the later `updated_at` (device edit time) wins at row level, and the losing version is returned to the device, which keeps it in a local conflict log for 7 days. Exceptions:
+1. **Push.** The device sends outbox rows in batches of up to 200, each with `base_seq` (the `server_seq` it last saw for that row). The server applies each with an upsert under RLS. If the server row has changed since (`server_seq > base_seq`), the two are merged field by field: the device also sends `base`, the fields it changed as they were before, so changes to different fields both stay. Where both changed the same field, the later `updated_at` (device edit time) wins; a losing version is kept in the device's conflict log for 7 days. Fields that only make sense together count as one (`sync_field_group`: a warranty's start and end, a renewal's due date and history). Without `base` (new rows, the web dashboard, older apps) the later edit wins for all the fields sent. Exceptions:
    - `deleted_at` always wins (a delete is never undone by an older edit).
    - Membership and role changes are server-only.
 2. **Pull.** The device asks for rows with `server_seq > last_pull_seq` across its vaults, in pages of 500, then stores the highest `server_seq` it received.

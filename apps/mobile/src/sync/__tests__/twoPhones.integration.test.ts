@@ -32,17 +32,22 @@ let vaultId = '';
 
 beforeAll(async () => {
   const email = `phones-${randomUUID()}@example.com`;
-  const password = randomUUID();
   const user = await rest('/auth/v1/admin/users', {
     method: 'POST',
     key: serviceKey,
-    body: JSON.stringify({ email, password, email_confirm: true }),
+    body: JSON.stringify({ email, email_confirm: true }),
   });
   userId = user.id;
-  const session = await rest('/auth/v1/token?grant_type=password', {
+  // As the emailed code does: there are no passwords (20261219200000_security.sql)
+  const link = await rest('/auth/v1/admin/generate_link', {
+    method: 'POST',
+    key: serviceKey,
+    body: JSON.stringify({ type: 'magiclink', email }),
+  });
+  const session = await rest('/auth/v1/verify', {
     method: 'POST',
     key: anonKey,
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ type: 'magiclink', token_hash: link.hashed_token }),
   });
   token = session.access_token;
   const vaults = await rest(`/rest/v1/vaults?select=id&kind=eq.personal`, {
@@ -119,6 +124,17 @@ describe('two phones, one user', () => {
     await a.engine.sync();
     expect(itemOn(a, id)?.notes).toBe('Edited on B later');
     expect(itemOn(b, id)?.notes).toBe('Edited on B later');
+  });
+
+  it('when both edit different fields offline, both changes stay on both phones', async () => {
+    const ago = (minutes: number) => () => new Date(Date.now() - minutes * 60_000);
+    saveRow(a.db, 'items', { id, brand: 'LG' });
+    saveRow(b.db, 'items', { id, model: 'FHM1207' }, ago(3)); // earlier, but sent last
+    await a.engine.sync();
+    const report = await b.engine.sync();
+    expect(report.conflictsLost).toBe(0);
+    await a.engine.sync();
+    for (const p of [a, b]) expect(itemOn(p, id)).toMatchObject({ brand: 'LG', model: 'FHM1207' });
   });
 
   it('an older edit loses to a newer server version and is kept as an issue', async () => {

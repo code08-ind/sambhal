@@ -171,6 +171,133 @@ describe('sync engine', () => {
     expect(db.select().from(items).get()?.room).toBe('Kitchen');
   });
 
+  describe('changes to different fields', () => {
+    /** An item both the server and the phone have */
+    const synced = () => {
+      const db = memoryDb();
+      saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Fridge', notes: 'Old' });
+      db.update(items).set({ server_seq: 40 }).run();
+      db.delete(outbox).run();
+      return db;
+    };
+    const waiting = (db: ReturnType<typeof memoryDb>) => db.select().from(outbox).get();
+    const refusal = { table: 'items', id: 'a', code: 'invalid_request', message: 'no' };
+
+    it('sends what each changed field was before the first waiting edit', async () => {
+      const db = synced();
+      saveRow(db, 'items', { id: 'a', name: 'Fridge', room: 'Kitchen', notes: 'New' });
+      saveRow(db, 'items', { id: 'a', notes: 'Newer', brand: 'LG' });
+      const { api, calls } = fakeApi({});
+      await createSyncEngine({
+        db,
+        api: { ...api, push: jestOnce(api.push) },
+        deviceId: 'd',
+      }).sync();
+      expect(calls.push[0]!.changes[0]).toMatchObject({
+        base: { room: null, notes: 'Old', brand: null },
+        row: { name: 'Fridge', room: 'Kitchen', notes: 'Newer', brand: 'LG' },
+      });
+      expect(calls.push[0]!.changes[0]!.base).not.toHaveProperty('name');
+    });
+
+    it('sends a new item whole, also after more edits', async () => {
+      const db = memoryDb();
+      saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Fridge' });
+      saveRow(db, 'items', { id: 'a', room: 'Kitchen' });
+      expect(waiting(db)?.base).toBeNull();
+    });
+
+    it('stores the merged row, and keeps a note of what lost', async () => {
+      const db = synced();
+      saveRow(db, 'items', { id: 'a', room: 'Kitchen', notes: 'Mine' });
+      const { api } = fakeApi({
+        push: [
+          {
+            ...noPush,
+            applied: [
+              {
+                table: 'items',
+                id: 'a',
+                server_seq: 50,
+                lost: ['notes'],
+                server_row: serverItem('a', 50, { room: 'Kitchen', notes: 'Theirs', brand: 'LG' }),
+              },
+            ],
+          },
+        ],
+      });
+      const report = await createSyncEngine({ db, api, deviceId: 'd' }).sync();
+      expect(report).toMatchObject({ pushed: 1, conflictsLost: 1 });
+      expect(db.select().from(items).get()).toMatchObject({
+        room: 'Kitchen',
+        notes: 'Theirs',
+        brand: 'LG',
+        server_seq: 50,
+      });
+      expect(db.select().from(sync_issues).get()).toMatchObject({
+        kind: 'server_won',
+        local_row: { notes: 'Mine' },
+      });
+      expect(waiting(db)).toBeUndefined();
+    });
+
+    it.each(['applied', 'conflicts'] as const)(
+      'keeps an edit made during the push on top of the row that comes back (%s)',
+      async (answer) => {
+        const db = synced();
+        saveRow(db, 'items', { id: 'a', room: 'Kitchen' });
+        const server_row = serverItem('a', 50, { room: 'Hall', notes: 'Theirs', brand: 'LG' });
+        const push = async () => {
+          saveRow(db, 'items', { id: 'a', notes: 'Typed meanwhile' });
+          return answer === 'applied'
+            ? { ...noPush, applied: [{ table: 'items', id: 'a', server_seq: 50, server_row }] }
+            : {
+                ...noPush,
+                conflicts: [
+                  { table: 'items', id: 'a', resolution: 'server_won' as const, server_row },
+                ],
+              };
+        };
+        const { api } = fakeApi({});
+        await createSyncEngine({ db, api: { ...api, push: jestOnce(push) }, deviceId: 'd' }).sync();
+        expect(db.select().from(items).get()).toMatchObject({
+          room: 'Hall',
+          notes: 'Typed meanwhile',
+          brand: 'LG',
+        });
+        expect(waiting(db)).toMatchObject({ base_seq: 50, base: { notes: 'Theirs' } });
+      },
+    );
+
+    it('stays deleted when the merged row of an earlier edit comes back', async () => {
+      const db = synced();
+      saveRow(db, 'items', { id: 'a', room: 'Kitchen' });
+      const push = async () => {
+        deleteRow(db, 'items', 'a');
+        const server_row = serverItem('a', 50, { room: 'Kitchen' });
+        return { ...noPush, applied: [{ table: 'items', id: 'a', server_seq: 50, server_row }] };
+      };
+      const { api } = fakeApi({});
+      await createSyncEngine({ db, api: { ...api, push: jestOnce(push) }, deviceId: 'd' }).sync();
+      expect(db.select().from(items).get()?.deleted_at).toBeTruthy();
+      expect(waiting(db)).toMatchObject({ op: 'delete', base_seq: 50 });
+    });
+
+    it('sends a refused change again with the correction, and what it started from', async () => {
+      const db = synced();
+      saveRow(db, 'items', { id: 'a', room: 'Kitchen' });
+      const { api } = fakeApi({ push: [{ ...noPush, rejected: [refusal] }] });
+      await createSyncEngine({ db, api, deviceId: 'd' }).sync();
+      expect(waiting(db)).toBeUndefined();
+
+      retryRejected(db);
+      expect(waiting(db)).toMatchObject({ base: { room: null } });
+      db.delete(outbox).run();
+      saveRow(db, 'items', { id: 'a', notes: 'Shorter' }); // the user corrects another field
+      expect(waiting(db)).toMatchObject({ base: { room: null, notes: 'Old' } });
+    });
+  });
+
   it('deletes on the server what was deleted here while its first push was in flight', async () => {
     const db = memoryDb();
     saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Fridge' });

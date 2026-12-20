@@ -4,11 +4,21 @@ export interface PushChange {
   table: string;
   op: 'upsert' | 'delete';
   base_seq: number;
+  /** The fields changed here, as they were before; null: take the whole row */
+  base?: Record<string, unknown> | null;
   row: Record<string, unknown> & { id: string };
 }
 
 export interface PushResult {
-  applied: { table: string; id: string; server_seq: number }[];
+  applied: {
+    table: string;
+    id: string;
+    server_seq: number;
+    /** With `base`: the row as it is now, with other people's changes */
+    server_row?: Record<string, unknown>;
+    /** Fields where someone else's later edit was kept */
+    lost?: string[];
+  }[];
   conflicts: {
     table: string;
     id: string;

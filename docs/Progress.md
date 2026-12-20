@@ -409,7 +409,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Hindi review finished and applied.
 
 - [x] Phase 4 code so far reviewed by the three agents and fixed, 19 Dec 2026 (Project Notes, "Phase 4 review").
-- [ ] Keep both changes when two people edit different fields of one item while one is offline (today the later edit wins as a whole row). Just before file backup.
+- [x] Keep both changes when two people edit different fields of one item while one is offline (20 Dec; the same field: the later edit wins).
 
 **Deploy**
 - [ ] Before charging users: trademark check for "Sambhal", chartered accountant advice on income tax and GST, store listings in English and Hindi, data safety / privacy labels.

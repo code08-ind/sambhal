@@ -3,6 +3,7 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
 import { outbox, sync_issues, sync_state } from '@/db/schema';
 import type { Db } from '@/db/types';
 import type { PullResult, PushChange, PushResult, SyncApi } from './api';
+import { changedFrom } from './base';
 import { requeueUnbacked } from './requeue';
 import {
   isSyncedTable,
@@ -87,6 +88,7 @@ export function createSyncEngine(options: {
       code?: string;
       message?: string;
       local?: unknown;
+      base?: Record<string, unknown> | null;
     },
   ) {
     // One record per refused row, however often it is tried (rejected.ts, requeue.ts)
@@ -99,6 +101,7 @@ export function createSyncEngine(options: {
         code: entry.code ?? null,
         message: entry.message ?? null,
         local_row: (entry.local as Record<string, unknown> | undefined) ?? null,
+        base: entry.base ?? null,
         created_at: now().toISOString(),
       })
       .run();
@@ -135,7 +138,7 @@ export function createSyncEngine(options: {
     if (entries.length === 0) return false;
 
     const changes: PushChange[] = [];
-    const sent = new Map<string, (typeof entries)[number]>();
+    const sent = new Map<string, (typeof entries)[number] & { row: Record<string, unknown> }>();
     for (const e of entries) {
       const table = e.table_name as PushableTableName;
       const row = (pushableTables as readonly string[]).includes(table)
@@ -146,8 +149,14 @@ export function createSyncEngine(options: {
         continue;
       }
       const { server_seq: _seq, updated_by: _by, ...payload } = row;
-      changes.push({ table, op: e.op, base_seq: e.base_seq, row: payload as PushChange['row'] });
-      sent.set(`${table}:${e.row_id}`, e);
+      changes.push({
+        table,
+        op: e.op,
+        base_seq: e.base_seq,
+        ...(e.base && { base: e.base }),
+        row: payload as PushChange['row'],
+      });
+      sent.set(`${table}:${e.row_id}`, { ...e, row });
     }
     if (changes.length === 0) return true;
 
@@ -161,25 +170,51 @@ export function createSyncEngine(options: {
 
     db.transaction((tx) => {
       // Clears the outbox entry unless the row was edited again while the push was in flight;
-      // then it stays, based on the version the server now has.
-      const settle = (table: string, id: string, serverSeq: number | null) => {
+      // then it stays, with only the new edits, based on the version the server now has.
+      // `serverRow` replaces the phone's copy, except for those new edits.
+      const settle = (
+        table: PushableTableName,
+        id: string,
+        serverSeq: number | null,
+        serverRow?: Record<string, unknown>,
+      ) => {
         const e = sent.get(`${table}:${id}`);
+        const local = localRow(tx, table, id);
+        const newer = e && local ? changedFrom(e.row, local) : {};
+        if (serverRow) {
+          const mine: Record<string, unknown> = {};
+          for (const k of Object.keys(newer)) {
+            mine[k] = local![k];
+            newer[k] = serverRow[k] ?? null;
+          }
+          if (local?.deleted_at && !e?.row.deleted_at) mine.deleted_at = local.deleted_at;
+          if (Object.keys(mine).length) mine.updated_at = local!.updated_at;
+          storeServerRow(tx, table, { ...serverRow, ...mine });
+        }
         if (!e) return;
         const current = tx.select().from(outbox).where(eq(outbox.id, e.id)).get();
         if (!current) return;
         if (current.rev === e.rev) tx.delete(outbox).where(eq(outbox.id, e.id)).run();
         else if (serverSeq !== null)
-          tx.update(outbox).set({ base_seq: serverSeq }).where(eq(outbox.id, e.id)).run();
+          tx.update(outbox)
+            .set({ base_seq: serverSeq, base: newer })
+            .where(eq(outbox.id, e.id))
+            .run();
       };
 
       for (const a of result.applied) {
         if (!isSyncedTable(a.table)) continue;
-        const t = syncedTables[a.table as PushableTableName];
+        const table = a.table as PushableTableName;
+        const t = syncedTables[table];
+        if (a.lost?.length) {
+          logIssue(tx, { table, id: a.id, kind: 'server_won', local: localRow(tx, table, a.id) });
+          report.conflictsLost++;
+        }
         tx.update(t)
           .set({ server_seq: a.server_seq } as never)
           .where(eq(t.id, a.id))
           .run();
-        settle(a.table, a.id, a.server_seq);
+        settle(table, a.id, a.server_seq, a.server_row);
         // Deleted here while its first push was on the way: the server has it now, so delete it there
         const gone = tx
           .select({ deleted: t.deleted_at })
@@ -205,8 +240,7 @@ export function createSyncEngine(options: {
         if (!isSyncedTable(c.table)) continue;
         const table = c.table as PushableTableName;
         logIssue(tx, { table, id: c.id, kind: 'server_won', local: localRow(tx, table, c.id) });
-        storeServerRow(tx, table, c.server_row);
-        settle(table, c.id, Number(c.server_row.server_seq ?? 0));
+        settle(table, c.id, Number(c.server_row.server_seq ?? 0), c.server_row);
         report.conflictsLost++;
       }
       for (const r of result.rejected) {
@@ -229,8 +263,9 @@ export function createSyncEngine(options: {
           code: r.code,
           message: r.message,
           local,
+          base: sent.get(`${r.table}:${r.id}`)?.base,
         });
-        settle(r.table, r.id, null);
+        if (isSyncedTable(r.table)) settle(r.table as PushableTableName, r.id, null);
         // A pull may have skipped the server's newer version while this change was waiting: look again
         const seq = Number(local?.server_seq ?? 0);
         if (seq > 0) {

@@ -42,9 +42,13 @@ async function webLogIn(page: Page, email: string, used: string[]) {
   await expect(page.getByRole('searchbox')).toBeVisible();
 }
 
-/** Opens an item on the phone from the Items tab. */
+/** Opens an item on the phone from the Items tab, from another item's page. */
 async function openOnPhone(page: Page, name: RegExp) {
   await button(page, 'Back', true).click();
+  await openOnPhoneFromHome(page, name);
+}
+
+async function openOnPhoneFromHome(page: Page, name: RegExp) {
   await tab(page, 'Items').click();
   await syncUntil(page, () => expect(button(page, name)).toBeVisible({ timeout: 3_000 }));
   await button(page, name).click();
@@ -97,11 +101,9 @@ test('an item edited on the web reaches the phone, and the phone’s edit reache
   }).toPass({ timeout: 20_000 });
 });
 
-// Confirmed three times: the web saves only the fields it changed, and sync_push leaves updated_at
-// alone for such a partial row (the column list is built from the keys sent), so the web's edit looks
-// older than the phone's earlier offline one. The phone's push then wins and its whole row blanks
-// what the web wrote (here the store). Fix: add updated_at to the columns sync_push updates.
-test('a newer edit on the web is kept when a phone comes back with an older one', async ({
+// The phone says which fields it changed, so the server keeps both people's changes; where both changed
+// the same field, the later edit stays (docs/02_DB_DESIGN.md section 7).
+test('edits on the web and on an offline phone are both kept, and the same field keeps the later one', async ({
   newApp,
   account,
   allowError,
@@ -118,12 +120,12 @@ test('a newer edit on the web is kept when a phone comes back with an older one'
   await web.getByRole('button', { name: 'Steam Iron' }).click();
 
   await phone.context().setOffline(true);
-  await editOnPhone(phone, { Name: 'Phone Iron' });
+  await editOnPhone(phone, { Name: 'Phone Iron', Store: 'Croma' });
   await button(phone, 'Back', true).click();
   await expect(text(phone, /^You are offline/)).toBeVisible();
   await expect(text(phone, /^Pending [1-9]/)).toBeVisible();
 
-  // Meanwhile the web changes another field
+  // Later the web, which hasn't heard, changes one of the two fields
   await web.getByRole('button', { name: 'Edit' }).click();
   await expect(web.getByLabel(/What is it/)).toBeVisible(); // the form is open
   await web.getByLabel('Store').fill('Reliance Digital');
@@ -132,13 +134,12 @@ test('a newer edit on the web is kept when a phone comes back with an older one'
   await expectRows(email, 'items', "name || ' ' || store_name", 'Steam Iron Reliance Digital');
 
   await phone.context().setOffline(false);
-  // The later edit wins, as a whole (docs/02_DB_DESIGN.md section 7), and the phone takes it over
   await syncUntil(phone, () =>
     expect(text(phone, /^You are offline/)).toBeHidden({ timeout: 2000 }),
   );
-  await tab(phone, 'Items').click();
-  await syncUntil(phone, () => expect(button(phone, /^Steam Iron/)).toBeVisible({ timeout: 2000 }));
-  await expectRows(email, 'items', "name || ' ' || store_name", 'Steam Iron Reliance Digital');
+  await expectRows(email, 'items', "name || ' ' || store_name", 'Phone Iron Reliance Digital');
+  await openOnPhoneFromHome(phone, /^Phone Iron/);
+  await expect(text(phone, 'Reliance Digital')).toBeVisible();
 });
 
 test('a warranty added on the web shows on the phone, with the days left', async ({

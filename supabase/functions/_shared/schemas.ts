@@ -18,6 +18,8 @@ export const pushBody = z.object({
         table: z.enum(PUSHABLE_TABLES),
         op: z.enum(['upsert', 'delete']),
         base_seq: z.number().int().min(0),
+        // The fields the device changed, as they were before (none from older apps)
+        base: z.record(z.string(), z.unknown()).nullish(),
         row,
       }),
     )

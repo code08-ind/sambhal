@@ -300,7 +300,7 @@ Three agents checked Phase 4: code, by hand, and end-to-end (65 tests, from 49).
 
 Left as they are: "Under warranty" can be on for a day without a warranty (the hint says so); a sold item still shows its warranty, which the buyer may ask about; log-in says when an email has no account.
 
-Known limit: the later edit wins as a whole row (02_DB_DESIGN.md section 7). If two people change different fields of one item while one of them is offline, only the later person's change is kept.
+The limit found here (the later edit won as a whole row) is gone since 20 December: see "Merging by field".
 
 ## 19 Dec 2026: Screen tests
 
@@ -328,3 +328,11 @@ Left, knowingly:
 - 8 "moderate" notes on packages used only to build or test, or for drawing icons: none can be reached with anybody's data.
 - Bill files stay on the phone after signing out, as they are the only copy. Ends with file backup.
 - Export is in the app only.
+
+## Merging by field (20 December 2026)
+
+- Two people can change different fields of one thing while one is offline; both changes stay. The phone remembers what each changed field was before (`outbox.base`, `apps/mobile/src/sync/base.ts`) and `sync_push` does a three-way merge (`supabase/migrations/20261220100000_sync_merge.sql`).
+- The same field changed twice: the later edit wins, by the time of the whole row's last change. So an edit can lose to a slightly earlier one if another field was changed after it. A time per field would fix that rare case and isn't worth its cost.
+- Add a field to `sync_field_group` if it only makes sense with another one.
+- Fixed on the way: an edit typed while a sync was running could be overwritten by the row that came back.
+- The two-phone test signs in with a code link now. It had failed in CI since the security check, because passwords no longer work; run `pnpm --filter @sambhal/mobile test:integration` locally too, not only the function tests.

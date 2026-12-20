@@ -133,6 +133,7 @@ Request:
 - `table` must be one of: `profiles`, `items`, `documents`, `coverages`, `renewals`, `service_events`, `claims`, `claim_events`.
 - `op: "delete"` sets `deleted_at`; it never removes the row.
 - `base_seq` is the `server_seq` the device last saw for this row (`0` for a new row).
+- `base` (optional): the fields the device changed, with their values before the change, e.g. `{ "room": null }`. `row` still holds the whole row. Only these fields are saved; other people's changes to the rest stay.
 
 Response `200`:
 
@@ -151,7 +152,8 @@ Response `200`:
 Rules:
 
 - Each change is applied on its own; one rejected change does not block the batch.
-- Conflict when the stored `server_seq` is greater than `base_seq`. The later `updated_at` wins; a delete always wins over an edit.
+- Conflict when the stored `server_seq` is greater than `base_seq`. The later `updated_at` wins, per field when `base` is sent; a delete always wins over an edit.
+- With `base`, an `applied` entry also has `server_row` (the merged row, which replaces the device's copy) and, if a later edit by someone else was kept, `lost` (the field names). If every change lost, it is a conflict as before.
 - The device removes applied and rejected items from its outbox, applies `server_row` for conflicts it lost, and logs them locally for 7 days.
 - Quotas are checked here (for example `items.cloud_limit` on the free plan). Over-limit inserts are rejected with `plan_required`; the item stays on the device and the app explains why it isn't backed up.
 

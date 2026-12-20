@@ -161,19 +161,25 @@ describe('readSpoken', () => {
       );
     let seed = 7;
     const next = () => (seed = (seed * 48271) % 2147483647);
+    const wrong: string[] = [];
     for (let n = 0; n < 5000; n++) {
       const text = Array.from(
         { length: 1 + (next() % 12) },
         () => words[next() % words.length],
       ).join(' ');
-      const r = read(text) as { date?: string; total?: number; months?: number };
-      if (r.date)
-        expect(r.date >= '1950-01-01' && r.date <= TODAY, `${text}: ${r.date}`).toBe(true);
-      if (r.total !== undefined)
-        expect(Number.isSafeInteger(r.total) && r.total > 0, text).toBe(true);
-      if (r.months) expect(r.months >= 1 && r.months <= 600, text).toBe(true);
+      const { date, total, months } = read(text) as {
+        date?: string;
+        total?: number;
+        months?: number;
+      };
+      const ok =
+        (!date || (date >= '1950-01-01' && date <= TODAY)) &&
+        (total === undefined || (Number.isSafeInteger(total) && total > 0)) &&
+        (!months || (months >= 1 && months <= 600));
+      if (!ok) wrong.push(`${text}: ${JSON.stringify({ date, total, months })}`);
     }
-  });
+    expect(wrong).toEqual([]);
+  }, 30_000); // a busy CI machine is many times slower
 
   it('takes nothing that was not said', () => {
     expect(read('')).toEqual({});
