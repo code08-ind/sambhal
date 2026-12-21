@@ -489,3 +489,19 @@ Checked for all ten on 19 December 2026 (Project Notes, "Security and DPDP check
 - [ ] Apply rate limits and idempotency keys. *(Monthly limits for AI and forwarding, daily for invites, repeats ignored for webhooks; rows per vault and text sizes have an end. Calls per minute: set when the project is hosted, at Cloudflare or Supabase.)*
 - [x] Never log document content, OCR text, names, phone numbers or emails
 - [x] Return the standard error shape with a `request_id`
+
+## 14. Extra-private things (built 21 December 2026)
+
+A thing in someone's own vault can be locked on their phones, so that not even Sambhal can read it (Stitch Batch 8). Code: `apps/mobile/src/features/private`; server: `20261221120000_extra_private.sql` (02_DB_DESIGN.md 12.16).
+
+**Keys.** Each account that turns it on has one random 256-bit key, made on a phone and kept in its Keychain or Keystore. The server keeps a copy locked with the recovery code (`private_key_save`, `private_key_get`): 24 Crockford base32 characters, 120 random bits, shown as six groups of four, made on the phone and never sent. HKDF-SHA-256 makes the locking key from the code and the account id; there is no slow key-stretching, because a 120-bit random code can't be guessed. Libraries: `@noble/ciphers`, `@noble/hashes`, `@noble/curves` (audited, pure JavaScript).
+
+**Rows.** The private columns of a private thing and of everything that belongs to it (coverages, bills, service records, claims and their events, renewals) travel as JSON in `sealed`, encrypted with XChaCha20-Poly1305 and a random nonce, with the table and row id bound in, so the server can't move one to another row. The readable columns hold placeholders ("Extra private", or nothing); the server's guard puts them there whatever arrives, and refuses an unsealed row that belongs to a private thing (`must_be_sealed`), so an older app or a phone that hasn't heard yet can't put words back. Kept readable, so reminders still come: what kind of thing it is, coverage kinds and dates, renewal kinds and due dates, and the bills' kind, type and page count. The phone seals as it syncs (`rows.ts`, the engine's `codec`), and rewrites the change's base so the server's field-by-field merge takes `sealed`; items go first in every push.
+
+**Bills.** Encrypted on the phone before upload: each file with its own key from the account key and the file's fingerprint, so the same file always gives the same bytes and the phone can always work out what the server expects. The server's size and fingerprint are the encrypted file's (`e2e_encrypted`); they may change only when a bill becomes private or stops being so, and then the upload replaces the readable file under the same key.
+
+**A new phone.** Either the recovery code, or another of the person's phones (`key_request_new`, `key_requests_open`, `key_request_answer`, `key_request_decline`, `key_request_get`): the new phone sends an X25519 public key; the other phone, after the person has compared a six-digit number made from that key on both screens, sends the account key encrypted to it. The number stops a server, or anyone in between, from putting in its own key. Requests last 10 minutes, ten an hour. Signing out removes the key from the phone. Until a phone has the key, private things show as locked there.
+
+**What it gives up.** Not in search (the phone's index skips them), AI reading and questions (both refuse), the web dashboard (left out), share links (refused, and stopped when a thing becomes private), and family vaults (refused). Server messages name it "Extra private thing" in the reader's language.
+
+**Limits.** Two phones editing different fields of a private thing at once: the later sealed copy wins whole, as the server can't merge inside it. There is no way yet to make a new recovery code (one could be added: lock the same key with a new code).

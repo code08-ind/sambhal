@@ -8,7 +8,7 @@ import { DocumentStatus, stateText, useBillStates } from '@/features/backup/Docu
 import { retryUpload } from '@/features/backup/engine';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, Text, useUi } from '@/ui';
-import { CircleAlert, FileText, Image as ImageIcon, Paperclip } from '@/ui/icons';
+import { CircleAlert, FileText, Image as ImageIcon, Lock, Paperclip } from '@/ui/icons';
 import { useAddSheet } from './actions';
 import { type DocumentOwner, documentsFor } from './documents';
 import { documentLabel, openDocument } from './documentText';
@@ -16,10 +16,13 @@ import { documentLabel, openDocument } from './documentText';
 export function DocumentsSection({
   owner,
   readOnly,
+  locked,
 }: {
   owner: DocumentOwner;
   /** A family viewer: no adding */
   readOnly?: boolean;
+  /** Extra private: each bill shows a lock (Stitch "Item Detail - Extra private") */
+  locked?: boolean;
 }) {
   const { t } = useUi();
   const { palette } = useTheme();
@@ -84,6 +87,7 @@ export function DocumentsSection({
               {label}
             </Text>
             {state ? <DocumentStatus state={state} /> : null}
+            {locked ? <Lock size={18} color={palette.ink600} /> : null}
           </Pressable>
         );
       })}

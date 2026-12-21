@@ -88,6 +88,8 @@ export function toDownload(files: readonly FileRow[], keepAll: boolean, now = ne
     (f) =>
       f.doc.upload_state === 'uploaded' &&
       f.localUri === null &&
+      // Extra private, and this phone has no key yet: it couldn't be opened
+      !f.doc.locked &&
       (keepAll || now.getTime() - new Date(f.doc.created_at).getTime() < YEAR_MS),
   );
 }

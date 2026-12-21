@@ -76,7 +76,7 @@ export async function handle(
   const [item, covers, docs] = await Promise.all([
     supabase
       .from('items')
-      .select('name, brand, model, purchase_date')
+      .select('name, brand, model, purchase_date, sealed')
       .eq('id', item_id)
       .is('deleted_at', null)
       .maybeSingle(),
@@ -99,7 +99,8 @@ export async function handle(
     console.error(`[${requestId}] ai-ask read failed: ${problem.code}`);
     return fail('internal', requestId);
   }
-  if (!item.data) return fail('not_found', requestId);
+  // An extra-private thing's words and bills are locked on the person's phones: the AI can't read them
+  if (!item.data || item.data.sealed) return fail('not_found', requestId);
   const cover = covers.data as Cover[];
   const files = storage ? (docs.data as Doc[]) : [];
   // Refusals the app words itself: 200 with an outcome. Nothing to read costs nothing.

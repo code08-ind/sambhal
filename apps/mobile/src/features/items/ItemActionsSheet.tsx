@@ -16,7 +16,7 @@ import {
   Headset,
   IndianRupee,
   Link2,
-  type LucideIcon,
+  Lock,
   Pencil,
   Recycle,
   Share2,
@@ -24,7 +24,9 @@ import {
   Trash2,
   Undo2,
   Wrench,
+  type LucideIcon,
 } from '@/ui/icons';
+import { canBePrivate } from '@/features/private/model';
 import { deleteItem, type Item, setArchived, setItemStatus } from './model';
 
 export function ActionRow({
@@ -102,7 +104,8 @@ export function ItemActionsSheet({
       | '/items/[id]/coverage'
       | '/items/[id]/service-record'
       | '/items/[id]/handover'
-      | '/items/[id]/share',
+      | '/items/[id]/share'
+      | '/items/[id]/private',
   ) => run(() => router.push({ pathname: path, params: { id: item.id } }));
   const active = item.status === 'active';
   const stop = t('itemActions.remindersStop');
@@ -169,7 +172,16 @@ export function ItemActionsSheet({
           )}
         />
         {/* The link opens a page of the website, so there must be one */}
-        {config.siteUrl ? (
+        {/* Extra private: only a thing in the person's own vault (features/private) */}
+        {!item.sealed && canBePrivate(db, item.id) ? (
+          <ActionRow
+            icon={Lock}
+            label={t('private.action')}
+            hint={t('private.actionHint')}
+            onPress={go('/items/[id]/private')}
+          />
+        ) : null}
+        {config.siteUrl && !item.sealed ? (
           <ActionRow
             icon={Link2}
             label={t('shareLink.action')}

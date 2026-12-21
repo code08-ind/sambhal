@@ -16,9 +16,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, CoverageBars, IconButton, StatusChip, Text, useUi } from '@/ui';
-import { ArrowLeft, ChevronRight, Ellipsis, Sparkles } from '@/ui/icons';
+import { Button, Card, CoverageBars, IconButton, StatusChip, Text, toast, useUi } from '@/ui';
+import { ArrowLeft, ChevronRight, Ellipsis, Lock, LockOpen, Sparkles } from '@/ui/icons';
+import { ConfirmDialog } from '@/features/family/ConfirmDialog';
 import { useFamily } from '@/features/family/useFamily';
+import { turnOffPrivate } from '@/features/private/model';
+import { syncNow } from '@/sync/runner';
 import { MoveSheet } from '@/features/family/MoveSheet';
 import { setItemRecipients } from '@/features/family/model';
 import { RecipientsCard } from '@/features/family/Recipients';
@@ -141,6 +144,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
   const [actions, setActions] = useState(false);
   const [timing, setTiming] = useState(false);
   const [moving, setMoving] = useState(false);
+  const [turningOff, setTurningOff] = useState(false);
   const { family, writable, canEdit: canEditVault } = useFamily();
   const settings = useReminderSettings();
   const claims = useMemo(
@@ -172,6 +176,34 @@ export function ItemDetailScreen({ id }: { id: string }) {
   }
 
   const { item, coverages, lead } = detail;
+  const isPrivate = !!item.sealed;
+
+  // Extra private, and this phone doesn't have the key yet
+  if (item.locked) {
+    return (
+      <SafeAreaView className="flex-1">
+        <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+          <View className="flex-row items-center gap-3 pt-4">
+            {back}
+            <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
+              {t('private.lockedName')}
+            </Text>
+            <View className="w-12" />
+          </View>
+          <View className="h-44 items-center justify-center rounded-xl bg-surface">
+            <Lock size={56} color={palette.brand700} strokeWidth={1.25} />
+          </View>
+          <Card className="gap-3">
+            <Text variant="title">{t('private.lockedTitle')}</Text>
+            <Text variant="body" tone="ink-600">
+              {t('private.lockedBody')}
+            </Text>
+            <Button label={t('private.open')} onPress={() => router.push('/private/open')} />
+          </Card>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
   const shared = family?.id === item.vault_id ? family : null;
   const canEdit = canEditVault(item.vault_id);
   const editCoverage = (coverageId?: string) =>
@@ -224,14 +256,32 @@ export function ItemDetailScreen({ id }: { id: string }) {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <ItemIcon
-            name={item.name}
-            category={item.category}
-            size={72}
-            color={name === 'dark' ? palette.brand600 : palette.brand700}
-            strokeWidth={1.25}
-          />
+          <View>
+            <ItemIcon
+              name={item.name}
+              category={item.category}
+              size={72}
+              color={name === 'dark' ? palette.brand600 : palette.brand700}
+              strokeWidth={1.25}
+            />
+            {isPrivate ? (
+              <View className="absolute -bottom-1 -right-2 h-8 w-8 items-center justify-center rounded-pill bg-brand-600">
+                <Lock size={16} color={palette.onPrimary} strokeWidth={2} />
+              </View>
+            ) : null}
+          </View>
         </View>
+
+        {isPrivate ? (
+          <View className="flex-row">
+            <View className="flex-row items-center gap-2 rounded-pill bg-brand-50 px-3 py-1.5">
+              <Lock size={16} color={palette.brand700} />
+              <Text variant="label" weight="600" tone="brand-700">
+                {t('private.chip')}
+              </Text>
+            </View>
+          </View>
+        ) : null}
 
         {item.status !== 'active' || item.archived_at ? (
           <Card className="gap-3 bg-surface-2">
@@ -284,7 +334,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
           />
         ) : null}
 
-        {canAsk && lead && !item.archived_at ? (
+        {canAsk && lead && !item.archived_at && !isPrivate ? (
           <Button
             label={t('ask.title')}
             variant="tonal"
@@ -356,7 +406,14 @@ export function ItemDetailScreen({ id }: { id: string }) {
         <DocumentsSection
           owner={{ kind: 'item', id: item.id, name: item.name }}
           readOnly={!canEdit}
+          locked={isPrivate}
         />
+
+        {isPrivate ? (
+          <Card className="bg-surface-2">
+            <Text variant="body">{t('private.lockedNote')}</Text>
+          </Card>
+        ) : null}
 
         {canEdit || services ? (
           <Pressable
@@ -411,14 +468,40 @@ export function ItemDetailScreen({ id }: { id: string }) {
             onPress={() => editCoverage()}
           />
         ) : null}
+
+        {isPrivate && canEdit ? (
+          <Button
+            label={t('private.turnOff')}
+            variant="secondary"
+            block
+            icon={<LockOpen size={18} color={palette.ink900} />}
+            onPress={() => setTurningOff(true)}
+          />
+        ) : null}
       </ScrollView>
+      {turningOff ? (
+        <ConfirmDialog
+          icon={LockOpen}
+          calm
+          title={t('private.turnOffTitle')}
+          body={t('private.turnOffBody')}
+          action={t('private.turnOff')}
+          onClose={() => setTurningOff(false)}
+          onConfirm={() => {
+            turnOffPrivate(db, item.id);
+            setTurningOff(false);
+            void syncNow();
+            toast({ message: t('private.turnedOff', { name: item.name }) });
+          }}
+        />
+      ) : null}
 
       <ItemActionsSheet
         item={item}
         visible={actions}
         onClose={() => setActions(false)}
         onMove={
-          writable
+          writable && !isPrivate
             ? {
                 label: t(shared ? 'family.moveToMe' : 'family.moveToFamily'),
                 open: () => setMoving(true),

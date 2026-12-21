@@ -1,0 +1,283 @@
+-- Extra-private things (Stitch Batch 8; 03_API_DESIGN.md section 14; 02_DB_DESIGN.md 12.16).
+-- A thing in someone's own vault can be locked on their phones: its words and its bills are encrypted
+-- there with a key only their phones and their recovery code can open. The server keeps what reminders
+-- need (the kind of thing, coverage kinds and dates), and `sealed`, which it can't read.
+--
+-- Here: the `sealed` columns, a guard that keeps the words out of the readable columns of a private
+-- thing and of everything that belongs to it, the server's copy of the key (locked with the recovery
+-- code), and the requests a new phone makes to be sent the key by another of the person's phones.
+
+-- 1. Sealed columns ------------------------------------------------------------------------------
+do $$
+declare t text;
+begin
+  foreach t in array array['items', 'coverages', 'documents', 'service_events', 'claims',
+                           'claim_events', 'renewals']
+  loop
+    execute format('alter table public.%I add column sealed text
+                      check (sealed is null or (sealed ~ ''^v1\.[A-Za-z0-9_-]+$'' and char_length(sealed) <= 40000))', t);
+  end loop;
+end $$;
+
+-- Is this thing private? (Deleted things stay as they were: their rows still follow them.)
+create function public.item_is_private(item uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select i.sealed is not null from public.items i where i.id = item), false)
+$$;
+revoke all on function public.item_is_private(uuid) from public, anon, authenticated;
+
+-- 2. The guard -----------------------------------------------------------------------------------
+-- A private thing's words are only in `sealed`: whatever comes in the readable columns is replaced. A row
+-- that belongs to a private thing must come sealed, or it is refused (an older app, or a phone that
+-- hasn't heard yet: it tries again after its next sync, sealed). A private thing stays in its owner's own
+-- vault: not in a family vault, and so never seen by anyone else.
+create function public.guard_sealed() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  item uuid;
+begin
+  if tg_table_name = 'items' then
+    if new.sealed is not null then
+      if (select v.kind from public.vaults v where v.id = new.vault_id) <> 'personal' then
+        raise exception 'private_needs_personal' using errcode = 'P0001';
+      end if;
+      new.name := 'Extra private';
+      new.room := null; new.brand := null; new.model := null; new.serial_no := null;
+      new.purchase_date := null; new.delivery_date := null; new.price_paise := null;
+      new.store_name := null; new.store_gstin := null; new.order_ref := null; new.notes := null;
+      -- Links to it stop as it becomes private
+      if tg_op = 'INSERT' or old.sealed is null then
+        update public.share_links set revoked_at = now()
+          where item_id = new.id and revoked_at is null;
+      end if;
+    end if;
+    return new;
+  end if;
+
+  -- One branch per shape of row: PL/pgSQL looks up a field only when its branch runs
+  if tg_table_name = 'claim_events' then
+    item := (select c.item_id from public.claims c where c.id = new.claim_id);
+  elsif tg_table_name = 'documents' then
+    item := coalesce(new.item_id, (select r.item_id from public.renewals r where r.id = new.renewal_id));
+  else
+    item := new.item_id;
+  end if;
+  if new.sealed is null then
+    if new.deleted_at is null and item is not null and public.item_is_private(item) then
+      raise exception 'must_be_sealed' using errcode = 'P0001',
+        hint = 'This belongs to an extra-private thing';
+    end if;
+    return new;
+  end if;
+
+  case tg_table_name
+    when 'coverages' then
+      new.provider := null; new.policy_no := null; new.terms_text := null;
+      new.part_name := case when new.kind = 'part_warranty' then 'Extra private' end;
+    when 'documents' then
+      new.extracted := null; new.extracted_by := null;
+    when 'service_events' then
+      new.summary := 'Extra private'; new.provider := null; new.note := null; new.cost_paise := null;
+    when 'claims' then
+      new.fault_text := null; new.ticket_no := null;
+    when 'claim_events' then
+      new.note := null;
+    when 'renewals' then
+      new.title := 'Extra private'; new.provider := null; new.reference_no := null;
+      new.notes := null; new.amount_paise := null;
+    else null;
+  end case;
+  return new;
+end $$;
+revoke all on function public.guard_sealed() from public, anon, authenticated;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['items', 'coverages', 'documents', 'service_events', 'claims',
+                           'claim_events', 'renewals']
+  loop
+    execute format('create trigger %I_sealed before insert or update on public.%I
+                    for each row execute function public.guard_sealed()', t, t);
+  end loop;
+end $$;
+
+-- 3. Bills: a private bill is stored encrypted, so its size and fingerprint are the encrypted file's.
+-- They can change only when the bill becomes private or stops being so, and then the file must be sent
+-- again: the new upload replaces the old one, under the same key.
+create or replace function public.guard_file_fields() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.e2e_encrypted := new.sealed is not null;
+  if current_user not in ('anon', 'authenticated') then return new; end if;
+  if tg_op = 'INSERT' then
+    new.file_key := format('v/%s/d/%s.%s', new.vault_id, new.id, case new.mime_type
+      when 'application/pdf' then 'pdf' when 'image/jpeg' then 'jpg' when 'image/png' then 'png' else 'webp' end);
+    new.upload_state := 'pending';
+    new.thumb_key := null;
+    new.ocr_text_key := null;
+  else
+    new.file_key := old.file_key;
+    new.mime_type := old.mime_type;
+    if new.e2e_encrypted is distinct from old.e2e_encrypted
+       and (new.sha256, new.bytes) is distinct from (old.sha256, old.bytes) then
+      new.upload_state := 'pending';
+      new.thumb_key := null;
+      new.ocr_text_key := null;
+    else
+      new.upload_state := old.upload_state;
+      new.thumb_key := old.thumb_key;
+      new.ocr_text_key := old.ocr_text_key;
+      new.bytes := old.bytes;
+      new.sha256 := old.sha256;
+    end if;
+  end if;
+  return new;
+end $$;
+
+-- 4. Share links: never for a private thing
+create or replace function public.share_link_create(
+  item uuid, days int default 7, price boolean default false, service boolean default true,
+  serial boolean default false) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid constant uuid := public.family_caller();
+  v uuid;
+  token constant text := public.share_token();
+  made public.share_links;
+begin
+  select i.vault_id into v from public.items i where i.id = item and i.deleted_at is null;
+  if v is null or public.vault_role(v) is null then raise exception 'not_found'; end if;
+  if not public.can_write(v) then raise exception 'forbidden'; end if;
+  if public.item_is_private(item) then raise exception 'private'; end if;
+  if days is null or days not in (1, 7, 30) then raise exception 'invalid'; end if;
+  if (select count(*) from public.share_links s
+      where s.created_by = uid and s.created_at > now() - interval '1 day') >= 20 then
+    raise exception 'too_many';
+  end if;
+  insert into public.share_links (vault_id, item_id, token_hash, expires_at, created_by,
+                                  show_price, show_service, show_serial)
+    values (v, item, public.share_token_hash(token), now() + make_interval(days => days), uid,
+            coalesce(price, false), coalesce(service, true), coalesce(serial, false))
+    returning * into made;
+  perform public.family_audit(v, 'item.shared', item);
+  return jsonb_build_object('id', made.id, 'token', token, 'expires_at', made.expires_at);
+end $$;
+
+-- 5. The server's copy of the key, locked with the recovery code ---------------------------------
+create table public.private_keys (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  locked     text not null check (locked ~ '^v1\.[A-Za-z0-9_-]+$' and char_length(locked) <= 200),
+  key_id     text not null check (key_id ~ '^[0-9a-f]{16}$'),
+  created_at timestamptz not null default now()
+);
+alter table public.private_keys enable row level security;
+-- Only through the functions below
+revoke all on public.private_keys from anon, authenticated;
+
+-- { outcome: 'saved' }, or { outcome: 'exists', key_id } when another phone set it up first (then this
+-- phone needs the recovery code, or the other phone, to get that key instead)
+create function public.private_key_save(locked text, key_id text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid constant uuid := auth.uid();
+  have text;
+begin
+  if uid is null then raise exception 'sign in required' using errcode = '42501'; end if;
+  insert into public.private_keys as k (user_id, locked, key_id)
+    values (uid, private_key_save.locked, private_key_save.key_id)
+    on conflict (user_id) do nothing;
+  select k.key_id into have from public.private_keys k where k.user_id = uid;
+  if have = private_key_save.key_id then return jsonb_build_object('outcome', 'saved'); end if;
+  return jsonb_build_object('outcome', 'exists', 'key_id', have);
+end $$;
+
+-- { locked, key_id }, or null before it is set up
+create function public.private_key_get() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('locked', k.locked, 'key_id', k.key_id)
+  from public.private_keys k where k.user_id = auth.uid()
+$$;
+
+-- 6. A new phone asks another of the person's phones for the key -----------------------------------
+-- The request holds the new phone's public key; the answer, the key encrypted to it. Neither is any use
+-- to the server. Both phones show a number made from the public key, so the person can see that the
+-- phone answering sends to the phone in their hand. Requests last 10 minutes.
+create table public.key_requests (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references auth.users(id) on delete cascade,
+  public_key    text not null check (public_key ~ '^[A-Za-z0-9_-]{43}$'),
+  answer_public text check (answer_public ~ '^[A-Za-z0-9_-]{43}$'),
+  answer_box    text check (answer_box ~ '^v1\.[A-Za-z0-9_-]+$' and char_length(answer_box) <= 200),
+  declined      boolean not null default false,
+  created_at    timestamptz not null default now(),
+  expires_at    timestamptz not null default now() + interval '10 minutes'
+);
+create index key_requests_user on public.key_requests(user_id, expires_at);
+alter table public.key_requests enable row level security;
+revoke all on public.key_requests from anon, authenticated;
+
+create function public.key_request_new(public_key text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid constant uuid := auth.uid();
+  made uuid;
+begin
+  if uid is null then raise exception 'sign in required' using errcode = '42501'; end if;
+  if not exists (select 1 from public.private_keys k where k.user_id = uid) then
+    raise exception 'not_set_up' using errcode = 'P0001';
+  end if;
+  delete from public.key_requests r where r.expires_at < now() - interval '1 day';
+  if (select count(*) from public.key_requests r
+      where r.user_id = uid and r.created_at > now() - interval '1 hour') >= 10 then
+    raise exception 'too_many' using errcode = 'P0001';
+  end if;
+  insert into public.key_requests (user_id, public_key) values (uid, key_request_new.public_key)
+    returning id into made;
+  return made;
+end $$;
+
+-- For the phones that have the key: requests still waiting
+create function public.key_requests_open() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'public_key', r.public_key,
+                                               'created_at', r.created_at) order by r.created_at), '[]')
+  from public.key_requests r
+  where r.user_id = auth.uid() and r.expires_at > now() and r.answer_box is null and not r.declined
+$$;
+
+create function public.key_request_answer(request uuid, answer_public text, answer_box text)
+returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.key_requests r
+    set answer_public = key_request_answer.answer_public, answer_box = key_request_answer.answer_box
+    where r.id = request and r.user_id = auth.uid() and r.expires_at > now()
+      and r.answer_box is null and not r.declined;
+  return found;
+end $$;
+
+create function public.key_request_decline(request uuid) returns void
+language sql security definer set search_path = '' as $$
+  update public.key_requests r set declined = true
+  where r.id = request and r.user_id = auth.uid() and r.answer_box is null
+$$;
+
+-- For the new phone: { state: 'waiting' | 'answered' | 'declined' | 'expired', answer_public, answer_box }
+create function public.key_request_get(request uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce((
+    select jsonb_build_object(
+      'state', case when r.declined then 'declined' when r.answer_box is not null then 'answered'
+                    when r.expires_at <= now() then 'expired' else 'waiting' end,
+      'answer_public', r.answer_public, 'answer_box', r.answer_box)
+    from public.key_requests r where r.id = request and r.user_id = auth.uid()),
+    jsonb_build_object('state', 'expired'))
+$$;
+
+revoke all on function public.private_key_save(text, text), public.private_key_get(),
+  public.key_request_new(text), public.key_requests_open(), public.key_request_answer(uuid, text, text),
+  public.key_request_decline(uuid), public.key_request_get(uuid) from public, anon;
+grant execute on function public.private_key_save(text, text), public.private_key_get(),
+  public.key_request_new(text), public.key_requests_open(), public.key_request_answer(uuid, text, text),
+  public.key_request_decline(uuid), public.key_request_get(uuid) to authenticated;

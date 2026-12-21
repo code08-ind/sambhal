@@ -135,6 +135,22 @@ Deno.test('ai-complaint-draft', async (t) => {
       const { body } = await call(ask);
       assertEquals([body.outcome, body.letter, body.usage.used], ['failed', undefined, 2]);
     });
+    await t.step(
+      'nothing for an extra-private thing, whose words are locked on the phone',
+      async () => {
+        const seal = { sealed: 'v1.c2VhbGVk' };
+        for (const [table, id] of [
+          ['items', item],
+          ['claims', claim],
+        ] as const) {
+          const { error } = await admin.from(table).update(seal).eq('id', id);
+          if (error) throw error;
+        }
+        sent = '';
+        assertEquals((await call(ask)).status, 404);
+        assertEquals(sent, '');
+      },
+    );
   } finally {
     for (const table of ['claim_events', 'claims', 'coverages', 'items'])
       await admin.from(table).delete().eq('vault_id', vault);

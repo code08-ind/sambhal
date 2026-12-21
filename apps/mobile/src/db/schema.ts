@@ -22,6 +22,16 @@ const syncColumns = {
   updated_by: text('updated_by'),
 };
 
+/**
+ * Extra-private things (src/features/private): `sealed` is the server's encrypted copy of the private
+ * columns, or, on an item, 'pending' once it is made private here and not yet sealed. `locked` (this
+ * phone only) is 1 while the row can't be opened because this phone doesn't have the key yet.
+ */
+const privateColumns = {
+  sealed: text('sealed'),
+  locked: integer('locked').notNull().default(0),
+};
+
 // Server tables ------------------------------------------------------------------------------------
 
 export const profiles = sqliteTable('profiles', {
@@ -105,6 +115,7 @@ export const items = sqliteTable(
     notes: text('notes'),
     /** Who added it (set by the server) */
     created_by: text('created_by'),
+    ...privateColumns,
     ...syncColumns,
   },
   (t) => [index('items_vault').on(t.vault_id)],
@@ -140,6 +151,10 @@ export const documents = sqliteTable(
       enum: ['scan', 'upload', 'share', 'email', 'manual', 'voice', 'web', 'whatsapp'],
     }).notNull(),
     e2e_encrypted: integer('e2e_encrypted', { mode: 'boolean' }).notNull().default(false),
+    ...privateColumns,
+    /** A private bill's encrypted file, as the server and the backup have it (this phone only) */
+    cipher_sha256: text('cipher_sha256'),
+    cipher_bytes: integer('cipher_bytes'),
     ...syncColumns,
   },
   (t) => [index('documents_item').on(t.item_id)],
@@ -162,6 +177,7 @@ export const coverages = sqliteTable(
     terms_text: text('terms_text'),
     reminder_offsets: text('reminder_offsets', { mode: 'json' }).$type<number[]>(),
     remind_user_ids: text('remind_user_ids', { mode: 'json' }).$type<string[]>(),
+    ...privateColumns,
     ...syncColumns,
   },
   (t) => [index('coverages_item').on(t.item_id), index('coverages_ends_on').on(t.ends_on)],
@@ -201,6 +217,7 @@ export const renewals = sqliteTable(
       .$type<{ done_on: string; due_on: string; amount_paise: number | null }[]>()
       .notNull()
       .default(sql`'[]'`),
+    ...privateColumns,
     ...syncColumns,
   },
   (t) => [index('renewals_due_on').on(t.due_on)],
@@ -217,6 +234,7 @@ export const service_events = sqliteTable('service_events', {
   note: text('note'),
   under_warranty: integer('under_warranty', { mode: 'boolean' }).notNull().default(false),
   document_id: text('document_id'),
+  ...privateColumns,
   ...syncColumns,
 });
 
@@ -235,6 +253,7 @@ export const claims = sqliteTable('claims', {
   kit_file_key: text('kit_file_key'),
   opened_on: text('opened_on').notNull(),
   closed_on: text('closed_on'),
+  ...privateColumns,
   ...syncColumns,
 });
 
@@ -247,6 +266,7 @@ export const claim_events = sqliteTable('claim_events', {
   }).notNull(),
   channel: text('channel', { enum: ['call', 'whatsapp', 'email', 'pdf', 'in_person'] }),
   note: text('note'),
+  ...privateColumns,
   ...syncColumns,
 });
 

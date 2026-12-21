@@ -1,6 +1,6 @@
 // The monthly summary email (FR-REM-6; Designs/Email - Monthly summary). Plain tables and inline
 // styles: mail apps know little else. Names come from the person's own things, so all of it is escaped.
-import { dateText, type Lang } from './reminderText.ts';
+import { dateText, type Lang, shownName } from './reminderText.ts';
 
 export interface DigestContents {
   things: number;
@@ -113,10 +113,10 @@ export function digestEmail(d: Digest, siteUrl: string, stopUrl: string) {
       title: w.endingTitle,
       total: c.ending,
       rows: c.ending_list.map((e) => [
-        e.name,
+        shownName(e.name, lang),
         w.ends(
           e.kind === 'part_warranty' && e.part
-            ? `${e.part} ${w.kind.warranty}`
+            ? `${shownName(e.part, lang)} ${w.kind.warranty}`
             : (w.kind[e.kind] ?? ''),
           dateText(e.ends_on, lang),
         ),
@@ -127,7 +127,7 @@ export function digestEmail(d: Digest, siteUrl: string, stopUrl: string) {
       title: w.dueTitle,
       total: c.due,
       rows: c.due_list.map((r) => [
-        r.title,
+        shownName(r.title, lang),
         dateText(r.due_on, lang),
         ...(r.due_on < today ? [w.overdue] : []),
       ]),
@@ -136,7 +136,7 @@ export function digestEmail(d: Digest, siteUrl: string, stopUrl: string) {
       title: w.addedTitle(MONTHS[lang][(month + 11) % 12]!),
       total: c.added,
       rows: c.added_list.map((a) => [
-        a.name,
+        shownName(a.name, lang),
         a.covered_until ? w.until(dateText(a.covered_until, lang)) : w.noCover,
       ]),
     },

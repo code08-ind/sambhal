@@ -215,6 +215,15 @@ Deno.test('ai-ask', async (t) => {
       const { body } = await call(question);
       assertEquals([body.outcome, body.usage.used], ['failed', 3]);
     });
+    await t.step(
+      'nothing about an extra-private thing, whose words are locked on the phone',
+      async () => {
+        must(await admin.from('items').update({ sealed: 'v1.c2VhbGVk' }).eq('id', item));
+        const before = asked;
+        assertEquals((await call(question)).status, 404);
+        assertEquals(asked, before);
+      },
+    );
   } finally {
     for (const table of ['documents', 'coverages', 'items'])
       await admin.from(table).delete().eq('vault_id', me.vault);

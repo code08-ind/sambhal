@@ -818,3 +818,8 @@ Only `sha256(token)` is kept. A link works while it isn't stopped or past its ti
 ### 12.15 Monthly summary and WhatsApp reminders (FR-REM-6, FR-REM-7, built 20 December 2026)
 
 `20261220200000_messages.sql`; pgTAP: `supabase/tests/messages.test.sql`. `message_prefs` holds the choices (both off at first) and the summary's state. `claim_digests` takes the people due: the 1st from 9:00 in their time zone, the 2nd if that was missed, three tries. `reminders_firing` has the timing rules, shared by `claim_due_reminders` (push) and `claim_due_whatsapp` (ten a day per person at most). `messages_allowed` says who may have them: everyone during the beta, paid plans at launch.
+
+### 12.16 Extra-private things (built 21 December 2026)
+
+`20261221120000_extra_private.sql`; pgTAP: `supabase/tests/extra_private.test.sql`. A `sealed` column on `items`, `coverages`, `documents`, `service_events`, `claims`, `claim_events` and `renewals` holds the encrypted private columns; `guard_sealed` (a trigger on each) puts placeholders in the readable ones, refuses an unsealed row that belongs to a private thing, and keeps private things in their owner's own vault. `guard_file_fields` lets a bill's size and fingerprint change only as `e2e_encrypted` does. `private_keys` (the key locked with the recovery code) and `key_requests` (a new phone asking another) are closed tables, reached only through their functions. How it works: 03_API_DESIGN.md section 14. On the phone, the same tables have `sealed` and `locked` (and `cipher_sha256`, `cipher_bytes` on documents), migration `0007_extra_private.sql`, which also keeps private things out of the search index.
+

@@ -3,7 +3,8 @@
 import { act, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { useSession } from '@/auth/session';
-import { profiles, vaults } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { items, profiles, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { StorageFullSheet } from '@/features/backup/BackupHost';
 import { BackupScreen } from '@/features/backup/BackupScreen';
@@ -29,6 +30,10 @@ import { HomeScreen } from '@/features/home/HomeScreen';
 import { InsightsScreen } from '@/features/insights/InsightsScreen';
 import { CoverageFormScreen } from '@/features/items/CoverageFormScreen';
 import { ItemDetailScreen } from '@/features/items/ItemDetailScreen';
+import { CheckCodeScreen, RecoveryCodeScreen } from '@/features/private/CodeScreens';
+import { IntroScreen } from '@/features/private/IntroScreen';
+import { OpenScreen } from '@/features/private/OpenScreen';
+import { useSetUp } from '@/features/private/setUpStore';
 import { ItemFormScreen } from '@/features/items/ItemFormScreen';
 import { ItemsScreen } from '@/features/items/ItemsScreen';
 import { AllowNotificationsScreen } from '@/features/onboarding/AllowNotificationsScreen';
@@ -137,6 +142,22 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   'Add item': () => <ItemFormScreen />,
   'Edit item': (i) => <ItemFormScreen itemId={i.washer} />,
   'Item detail': (i) => <ItemDetailScreen id={i.washer} />,
+  'Item detail, extra private': (i) => {
+    mockDb.update(items).set({ sealed: 'v1.c2VhbGVk' }).where(eq(items.id, i.washer)).run();
+    return <ItemDetailScreen id={i.washer} />;
+  },
+  'Item detail, locked': (i) => {
+    mockDb
+      .update(items)
+      .set({ sealed: 'v1.c2VhbGVk', locked: 1, name: 'Extra private' })
+      .where(eq(items.id, i.washer))
+      .run();
+    return <ItemDetailScreen id={i.washer} />;
+  },
+  'Extra private': (i) => <IntroScreen itemId={i.washer} />,
+  'Recovery code': () => <RecoveryCodeScreen />,
+  'Check the code': () => <CheckCodeScreen />,
+  'Open private things': () => <OpenScreen />,
   'Add coverage': (i) => <CoverageFormScreen itemId={i.washer} />,
   'Service history': (i) => <ServiceHistoryScreen itemId={i.washer} />,
   'Service form': (i) => <ServiceFormScreen itemId={i.washer} />,
@@ -223,6 +244,11 @@ beforeEach(() => {
   useAddSheet.setState({ open: true, attachTo: null });
   useNear.setState({ available: true });
   usePhoneSignIn.setState({ on: true });
+  // No two letters together, so the Hindi check doesn't read the code as English
+  useSetUp.setState({
+    draft: { key: new Uint8Array(32), code: 'K7Q2 7X4P 9R3T 6H4W 8C8F 2R5S' },
+    itemId: '00000000-0000-0000-0000-000000000000',
+  });
   useMessages.setState({
     status: {
       email: { available: true, address: 'amit@gmail.com' },

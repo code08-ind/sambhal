@@ -12,6 +12,8 @@ import { useMessages } from '@/features/messages/store';
 import { clearUnshared } from '@/features/family/unsharedInvite';
 import { useFeedback } from '@/features/feedback/model';
 import { useForwarding } from '@/features/forwarding/model';
+import { forgetKey, loadKey } from '@/features/private/key';
+import { openLocked } from '@/features/private/model';
 import { nativeNotifications, notificationsSupported } from '@/notifications/native';
 import { cancelAll } from '@/notifications/scheduler';
 import { usePrefs } from '@/prefs/store';
@@ -36,13 +38,19 @@ export async function wipePhone(db: Db): Promise<void> {
   for (const { doc } of listFiles(db))
     if (doc.upload_state === 'uploaded') deleteKept(keptName(doc));
   clearLocalData(db);
+  // The key to extra-private things goes too: the next sign-in here needs the recovery code
+  await forgetKey(usePrefs.getState().accountId);
   usePrefs.getState().resetAccount();
 }
 
 /** Call before showing anything to a signed-in user: another account's data is cleared first */
 export async function claimPhone(db: Db, userId: string): Promise<void> {
   const { accountId, setAccountId } = usePrefs.getState();
-  if (accountId === userId) return;
-  if (accountId) await wipePhone(db);
-  setAccountId(userId);
+  if (accountId !== userId) {
+    if (accountId) await wipePhone(db);
+    setAccountId(userId);
+  }
+  // The key to extra-private things, if this phone has it; then what arrived before it, opened
+  await loadKey(userId);
+  openLocked(db);
 }

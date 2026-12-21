@@ -118,10 +118,10 @@ export async function load(db: SupabaseClient, userId: string): Promise<Data> {
         .select('vault_id, role')
         .eq('user_id', userId)
         .is('deleted_at', null),
-      all<ItemRow>(
+      all<ItemRow & { sealed: string | null }>(
         db,
         'items',
-        'id, vault_id, name, category, room, brand, model, serial_no, purchase_date, delivery_date, price_paise, store_name, status, archived_at, created_at',
+        'id, vault_id, name, category, room, brand, model, serial_no, purchase_date, delivery_date, price_paise, store_name, status, archived_at, created_at, sealed',
       ),
       all<CoverageRow>(db, 'coverages', 'id, item_id, kind, part_name, starts_on, ends_on'),
       all<DocumentRow>(db, 'documents', 'id, item_id, kind, mime_type'),
@@ -139,7 +139,9 @@ export async function load(db: SupabaseClient, userId: string): Promise<Data> {
     vaults: vaults
       .map((v) => ({ ...v, canEdit: ['owner', 'admin', 'member'].includes(role.get(v.id) ?? '') }))
       .sort((a, b) => b.kind.localeCompare(a.kind)), // personal first
-    items,
+    // Extra-private things are locked on the person's phones: not on the web at all (their coverages,
+    // bills and service records go with them, as they are grouped by item)
+    items: items.filter((i) => i.sealed === null).map(({ sealed: _sealed, ...i }) => i),
     coverages,
     documents,
     services,

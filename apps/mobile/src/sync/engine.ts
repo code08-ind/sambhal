@@ -2,6 +2,7 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { outbox, sync_issues, sync_state } from '@/db/schema';
 import type { Db } from '@/db/types';
+import { itemsFirst, type RowCodec } from '@/features/private/rows';
 import type { PullResult, PushChange, PushResult, SyncApi } from './api';
 import { changedFrom } from './base';
 import { requeueUnbacked } from './requeue';
@@ -48,8 +49,12 @@ export function createSyncEngine(options: {
   now?: () => Date;
   /** Who is signed in now */
   account?: () => string | null;
+  /** Seals extra-private rows on the way out and opens them on the way in (features/private) */
+  codec?: RowCodec;
 }): SyncEngine {
   const { db, api, deviceId } = options;
+  const open = (table: string, row: Record<string, unknown>) =>
+    options.codec ? options.codec.open(table, row) : row;
   const now = options.now ?? (() => new Date());
   let running: Promise<SyncReport> | null = null;
   let startedBy: string | null = null;
@@ -138,6 +143,7 @@ export function createSyncEngine(options: {
     if (entries.length === 0) return false;
 
     const changes: PushChange[] = [];
+    let waited = 0;
     const sent = new Map<string, (typeof entries)[number] & { row: Record<string, unknown> }>();
     for (const e of entries) {
       const table = e.table_name as PushableTableName;
@@ -148,23 +154,31 @@ export function createSyncEngine(options: {
         db.delete(outbox).where(eq(outbox.id, e.id)).run(); // the row is gone; nothing to send
         continue;
       }
-      const { server_seq: _seq, updated_by: _by, ...payload } = row;
+      const { server_seq: _seq, updated_by: _by, ...local } = row;
+      const out = options.codec
+        ? options.codec.seal(table, local, (e.base as Record<string, unknown> | null) ?? null)
+        : { row: local, base: e.base };
+      if (out === 'wait') {
+        waited++; // an extra-private bill not ready yet: it stays for later
+        continue;
+      }
       changes.push({
         table,
         op: e.op,
         base_seq: e.base_seq,
-        ...(e.base && { base: e.base }),
-        row: payload as PushChange['row'],
+        ...(out.base && { base: out.base }),
+        row: out.row as PushChange['row'],
       });
       sent.set(`${table}:${e.row_id}`, { ...e, row });
     }
-    if (changes.length === 0) return true;
+    // Only rows that were gone, or that wait: more to look at unless all of them wait
+    if (changes.length === 0) return waited < entries.length;
 
     const result: PushResult = sameAccount(
       await api.push({
         device_id: deviceId,
         schema_version: SCHEMA_VERSION,
-        changes,
+        changes: itemsFirst(changes),
       }),
     );
 
@@ -189,7 +203,7 @@ export function createSyncEngine(options: {
           }
           if (local?.deleted_at && !e?.row.deleted_at) mine.deleted_at = local.deleted_at;
           if (Object.keys(mine).length) mine.updated_at = local!.updated_at;
-          storeServerRow(tx, table, { ...serverRow, ...mine });
+          storeServerRow(tx, table, { ...open(table, serverRow), ...mine });
         }
         if (!e) return;
         const current = tx.select().from(outbox).where(eq(outbox.id, e.id)).get();
@@ -307,7 +321,7 @@ export function createSyncEngine(options: {
           // the phone didn't know when it pushed (created_by, the vault after a move)
           if (have && have.s > Number(row.server_seq ?? 0)) continue;
         }
-        storeServerRow(tx, table, row);
+        storeServerRow(tx, table, open(table, row));
         report.pulled++;
       }
     }

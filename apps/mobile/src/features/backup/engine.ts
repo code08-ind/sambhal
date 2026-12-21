@@ -7,7 +7,17 @@ import { useSession } from '@/auth/session';
 import { dataChanged } from '@/data/changes';
 import { db } from '@/db/client';
 import { documents } from '@/db/schema';
-import { fetchFile, keepFile, putFile, sha256 } from '@/features/capture/native';
+import {
+  dropFile,
+  fetchFile,
+  keepFile,
+  putFile,
+  readBytes,
+  sha256,
+  writeCache,
+} from '@/features/capture/native';
+import { openFile as openPrivateFile, sealFile } from '@/features/private/crypto';
+import { accountKey } from '@/features/private/key';
 import { callFunction } from '@/lib/functions';
 import {
   type FileRow,
@@ -90,7 +100,14 @@ async function upload(who: string | null, f: FileRow): Promise<boolean | 'full'>
   }
   setProgress(id, 0);
   try {
-    const sent = await putFile(body.upload_url, body.headers, f.localUri!, (part) =>
+    // An extra-private bill goes up encrypted: the server has the encrypted file's size and fingerprint
+    let from = f.localUri!;
+    if (f.doc.sealed) {
+      const key = accountKey();
+      if (!key) return false;
+      from = writeCache(`${id}.sealed`, sealFile(key, await readBytes(from)));
+    }
+    const sent = await putFile(body.upload_url, body.headers, from, (part) =>
       setProgress(id, part),
     );
     if (account() !== who || sent === null) throw new Stop();
@@ -125,10 +142,18 @@ async function download(who: string | null, files: readonly FileRow[]): Promise<
         missing.add(id); // the others can still come
         continue;
       }
-      const { uri } = got;
+      let { uri } = got;
       if ((await sha256(uri)) !== sum.trim()) continue; // cut short: next time
+      if (f.doc.sealed) {
+        // Extra private: opened here, with the readable file's fingerprint from the sealed row
+        const key = accountKey();
+        const plain = key ? openPrivateFile(key, await readBytes(uri), f.doc.sha256) : null;
+        if (!plain) continue;
+        uri = writeCache(`${id}.open`, plain);
+      }
       if (account() !== who) throw new Stop();
       markFile(db, f, { localUri: keepFile(uri, keptName(f.doc)), state: 'uploaded', attempts: 0 });
+      if (f.doc.sealed) dropFile(uri);
       arrived++;
       dataChanged();
     } finally {

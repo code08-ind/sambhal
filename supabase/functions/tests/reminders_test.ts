@@ -1,6 +1,6 @@
 // Server reminders: the words match the app's, and the sender against the local database with a
 // stand-in for Expo.
-import { assertEquals } from '@std/assert';
+import { assertEquals, assertStringIncludes } from '@std/assert';
 import { createClient } from '@supabase/supabase-js';
 import { moneyText, reminderText, words } from '../_shared/reminderText.ts';
 import { handle } from '../cron-reminders/index.ts';
@@ -200,4 +200,27 @@ Deno.test('cron-reminders', async (t) => {
     await admin.from('vaults').delete().eq('owner_id', userId);
     await admin.auth.admin.deleteUser(userId);
   }
+});
+
+Deno.test('an extra-private thing is named in the reader’s language, never by its words', () => {
+  const r = {
+    reminder: 'r',
+    token: 't',
+    source: 'coverages' as const,
+    source_id: 's',
+    kind: 'warranty',
+    name: 'Extra private',
+    part: null,
+    item_id: 'i',
+    due_on: '2031-03-14',
+    offset_days: 30,
+    amount_paise: null,
+    provider: null,
+  };
+  assertStringIncludes(reminderText({ ...r, lang: 'en' }).title, 'Extra private thing');
+  assertStringIncludes(reminderText({ ...r, lang: 'hi' }).title, 'अतिरिक्त निजी चीज़');
+  assertEquals(
+    reminderText({ ...r, name: 'LG Fridge', lang: 'en' }).title.includes('private'),
+    false,
+  );
 });

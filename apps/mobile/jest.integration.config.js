@@ -6,6 +6,8 @@ module.exports = {
   testEnvironment: 'node',
   testMatch: ['**/*.integration.test.ts'],
   transform: { '\\.[jt]sx?$': 'babel-jest' },
+  // @noble (extra-private things) ships ES modules only
+  transformIgnorePatterns: ['node_modules/(?!(\\.pnpm|@noble/.*))'],
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
   testTimeout: 30000,
 };

@@ -174,6 +174,30 @@ export async function sha256(uri: string): Promise<string> {
   return (await new File(uri).digest('SHA-256')).toLowerCase();
 }
 
+/** A file's bytes (extra-private bills are encrypted and decrypted in memory, up to 20 MB) */
+export async function readBytes(uri: string): Promise<Uint8Array> {
+  return new File(uri).bytes();
+}
+
+/** Writes bytes to a file in the cache, replacing one of the same name. Returns its URI. */
+export function writeCache(name: string, data: Uint8Array): string {
+  const f = new File(Paths.cache, name);
+  if (f.exists) f.delete();
+  f.create();
+  f.write(data);
+  return f.uri;
+}
+
+/** Removes a file the app made for a moment (an opened private bill, before it is kept) */
+export function dropFile(uri: string): void {
+  try {
+    const f = new File(uri);
+    if (f.exists) f.delete();
+  } catch {
+    // The cache is cleared by the phone in time
+  }
+}
+
 export function fileInfo(uri: string): { bytes: number; data: Uint8Array } {
   const f = new File(uri);
   return { bytes: f.size, data: f.bytesSync() };

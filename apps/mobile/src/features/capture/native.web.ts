@@ -133,6 +133,23 @@ export async function sha256(uri: string): Promise<string> {
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+export async function readBytes(uri: string): Promise<Uint8Array> {
+  const blob: Blob | undefined = blobs.get(uri) ?? (await fetch(uri).then((r) => r.blob()));
+  if (!blob) throw new Error('File not found');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+export function writeCache(_name: string, data: Uint8Array): string {
+  const blob = new Blob([data as BlobPart]);
+  const uri = URL.createObjectURL(blob);
+  blobs.set(uri, blob);
+  return uri;
+}
+
+export function dropFile(_uri: string): void {
+  // Blobs go with the page
+}
+
 export function fileInfo(uri: string): { bytes: number; data: Uint8Array } {
   return { bytes: blobs.get(uri)?.size ?? 0, data: new Uint8Array() };
 }

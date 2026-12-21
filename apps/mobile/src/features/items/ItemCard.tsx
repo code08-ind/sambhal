@@ -3,7 +3,7 @@ import { Pressable, useWindowDimensions, View } from 'react-native';
 import { usePrefs } from '@/prefs/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { CoverageBars, StatusChip, Text, useUi } from '@/ui';
-import { CloudOff } from '@/ui/icons';
+import { CloudOff, Lock } from '@/ui/icons';
 import { ItemIcon } from './ItemIcon';
 import { inactiveLabel, leadLabel } from './look';
 import type { ItemSummary } from './model';
@@ -16,6 +16,8 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
   const { width, fontScale } = useWindowDimensions();
   const roomy = width >= 360 && fontScale <= 1.3 && !simple && !bigger;
   const { name, palette } = useTheme();
+  // Extra private, and this phone has no key yet: no name to show (features/private)
+  const title = item.locked ? t('private.lockedName') : item.name;
   const sub = [
     item.store_name,
     item.purchase_date ? formatDate(item.purchase_date, language) : null,
@@ -31,7 +33,13 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[item.name, sub, status, item.unbacked ? t('freeLimit.notBacked') : null]
+      accessibilityLabel={[
+        title,
+        item.sealed ? t('private.chip') : null,
+        sub,
+        status,
+        item.unbacked ? t('freeLimit.notBacked') : null,
+      ]
         .filter(Boolean)
         .join(', ')}
       onPress={onPress}
@@ -44,10 +52,15 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
           size={26}
           color={name === 'dark' ? palette.brand600 : palette.brand700}
         />
+        {item.sealed ? (
+          <View className="absolute -bottom-1 -right-1 h-6 w-6 items-center justify-center rounded-pill bg-brand-600">
+            <Lock size={12} color={palette.onPrimary} strokeWidth={2.25} />
+          </View>
+        ) : null}
       </View>
       <View className="flex-1 gap-1">
         <Text variant="headline" numberOfLines={2}>
-          {item.name}
+          {title}
         </Text>
         {sub ? (
           <Text variant="body" tone="ink-600" numberOfLines={2} tabular>

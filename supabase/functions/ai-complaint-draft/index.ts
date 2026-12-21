@@ -45,7 +45,7 @@ export async function handle(
   const found = await supabase
     .from('claims')
     .select(
-      'status, opened_on, closed_on, items(name, brand, purchase_date, store_name), coverages(starts_on, ends_on), claim_events(status, note, deleted_at)',
+      'status, sealed, opened_on, closed_on, items(name, brand, purchase_date, store_name), coverages(starts_on, ends_on), claim_events(status, note, deleted_at)',
     )
     .eq('id', claim_id)
     .is('deleted_at', null)
@@ -58,6 +58,7 @@ export async function handle(
   // One claim has one item and at most one coverage
   const claim = found.data as unknown as {
     status: string;
+    sealed: string | null;
     opened_on: string;
     closed_on: string | null;
     items: {
@@ -69,6 +70,8 @@ export async function handle(
     coverages: { starts_on: string; ends_on: string } | null;
     claim_events: { status: string; note: string | null; deleted_at: string | null }[];
   };
+  // An extra-private thing's words are locked on the person's phones: nothing here to write from
+  if (claim.sealed) return fail('not_found', requestId);
   if (claim.status !== 'rejected') {
     return fail('invalid_request', requestId, { fields: { claim_id: 'Not a refused claim' } });
   }

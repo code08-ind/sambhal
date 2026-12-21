@@ -19,6 +19,7 @@ import { flushFeedback } from '@/features/feedback/model';
 import { registerPhone } from '@/notifications/push';
 import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
+import { prepareBills, syncCodec } from '@/features/private/model';
 import { AccountChangedError, createSyncEngine, type SyncEngine } from './engine';
 import { deviceId } from './device';
 import { useBackOnline } from './offline';
@@ -47,6 +48,7 @@ function getEngine(): SyncEngine {
     db,
     deviceId: deviceId(),
     account: () => useSession.getState().session?.user.id ?? null,
+    codec: syncCodec(db),
     api: createHttpSyncApi({
       functionsUrl: functionsUrl(),
       apiKey: config.supabaseKey,
@@ -65,6 +67,8 @@ export async function syncNow(): Promise<void> {
   if (!session || useSyncStatus.getState().upgradeRequired) return;
   useSyncStatus.setState({ running: true });
   try {
+    // Extra-private bills added here: their encrypted files first, or they wait (features/private)
+    await prepareBills(db).catch(() => 0);
     await getEngine().sync();
     // The profile may have just arrived: save or adopt display choices, and back them up at once
     if (applyProfileSync(db, session.user.id) === 'pushed') await getEngine().sync();

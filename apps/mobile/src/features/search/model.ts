@@ -1,8 +1,9 @@
 // Offline search (FR-ORG-1; Designs/Search, Search - No results): items by name, brand, model,
 // serial and store (FTS5 prefix search), documents by the words read from the bill, and renewals
-// by title, provider and reference number. Everything runs on the phone's database.
-import { and, isNull } from 'drizzle-orm';
-import { documents } from '@/db/schema';
+// by title, provider and reference number. Everything runs on the phone's database. Extra-private
+// things, and what belongs to them, are never found (Stitch "Item Detail - Extra private").
+import { and, isNull, isNotNull } from 'drizzle-orm';
+import { documents, items, renewals } from '@/db/schema';
 import { searchItemIds } from '@/db/search';
 import type { Db } from '@/db/types';
 import { type ItemSummary, listItems } from '@/features/items/model';
@@ -41,7 +42,23 @@ function itemsByLike(list: readonly ItemSummary[], ws: readonly string[]) {
 export function search(db: Db, query: string, today: string): SearchResults {
   const ws = words(query);
   if (!ws.length) return { items: [], documents: [], renewals: [] };
-  const all = listItems(db, today);
+  const hidden = new Set(
+    db
+      .select({ id: items.id })
+      .from(items)
+      .where(isNotNull(items.sealed))
+      .all()
+      .map((i) => i.id),
+  );
+  const privateRenewals = new Set(
+    db
+      .select({ id: renewals.id, item: renewals.item_id })
+      .from(renewals)
+      .all()
+      .filter((r) => r.item && hidden.has(r.item))
+      .map((r) => r.id),
+  );
+  const all = listItems(db, today).filter((i) => !hidden.has(i.id));
   const byId = new Map(all.map((i) => [i.id, i]));
 
   let itemHits: ItemSummary[];
@@ -68,6 +85,8 @@ export function search(db: Db, query: string, today: string): SearchResults {
   for (const d of docs) {
     const text = typeof d.extracted?.text === 'string' ? d.extracted.text : '';
     if (!text || !hasAll(text, ws)) continue;
+    if ((d.item_id && hidden.has(d.item_id)) || (d.renewal_id && privateRenewals.has(d.renewal_id)))
+      continue;
     const first = ws[0]!;
     const at = norm(text).indexOf(first);
     const item = d.item_id ? byId.get(d.item_id) : undefined;
@@ -82,8 +101,10 @@ export function search(db: Db, query: string, today: string): SearchResults {
     });
   }
 
-  const renewalHits = listRenewals(db, today).filter((r) =>
-    hasAll([r.title, r.provider, r.reference_no, r.itemName].filter(Boolean).join(' '), ws),
+  const renewalHits = listRenewals(db, today).filter(
+    (r) =>
+      !privateRenewals.has(r.id) &&
+      hasAll([r.title, r.provider, r.reference_no, r.itemName].filter(Boolean).join(' '), ws),
   );
 
   return { items: itemHits, documents: docHits, renewals: renewalHits };

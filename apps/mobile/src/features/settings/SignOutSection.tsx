@@ -8,6 +8,7 @@ import { runBackup } from '@/features/backup/engine';
 import { db } from '@/db/client';
 import { listFiles } from '@/features/backup/model';
 import { useBackup } from '@/features/backup/store';
+import { privateCount } from '@/features/private/model';
 import { pendingCount } from '@/sync/local';
 import { syncNow } from '@/sync/runner';
 import { Button, Card, Text, useUi } from '@/ui';
@@ -23,6 +24,8 @@ export function SignOutSection() {
   // Bills that are only on this phone
   const [onlyHere, setOnlyHere] = useState(countOnlyHere);
   const backupOn = useBackup((s) => s.status?.available === true);
+  // The key to them leaves the phone with the account (auth/account.ts)
+  const [hasPrivate] = useState(() => privateCount(db) > 0);
 
   async function confirm() {
     setBusy(true);
@@ -62,6 +65,11 @@ export function SignOutSection() {
       {onlyHere ? (
         <Text variant="body" tone="ink-600">
           {backupOn ? t('auth.filesStayCount', { count: onlyHere }) : t('auth.filesStay')}
+        </Text>
+      ) : null}
+      {hasPrivate ? (
+        <Text variant="body" tone="ink-600">
+          {t('auth.privateWarning')}
         </Text>
       ) : null}
       {pending > 0 ? (

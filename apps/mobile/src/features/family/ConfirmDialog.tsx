@@ -1,4 +1,5 @@
 // A question before something that is hard to undo (Designs/Family - Leave vault)
+import type { ReactNode } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Text, useUi } from '@/ui';
@@ -14,6 +15,8 @@ export function ConfirmDialog({
   busy,
   error,
   calm,
+  cancel,
+  children,
 }: {
   icon: LucideIcon;
   title: string;
@@ -26,6 +29,10 @@ export function ConfirmDialog({
   error?: string | null;
   /** Not a removal: green instead of red */
   calm?: boolean;
+  /** The other button's words, when "Cancel" isn't right */
+  cancel?: string;
+  /** Under the text: something to look at before answering */
+  children?: ReactNode;
 }) {
   const { t } = useUi();
   const { palette, vars } = useTheme();
@@ -54,6 +61,7 @@ export function ConfirmDialog({
           <Text variant="body" tone="ink-600">
             {body}
           </Text>
+          {children}
           {error ? (
             <Text variant="body" tone="expired-700" accessibilityRole="alert">
               {error}
@@ -62,7 +70,7 @@ export function ConfirmDialog({
           <View className="flex-row gap-3">
             <View className="flex-1">
               <Button
-                label={action ? t('common.cancel') : t('common.close')}
+                label={cancel ?? (action ? t('common.cancel') : t('common.close'))}
                 variant="secondary"
                 block
                 onPress={onClose}

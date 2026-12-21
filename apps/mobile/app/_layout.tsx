@@ -12,6 +12,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from
 import { useMemo } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ApproveHost } from '@/features/private/ApproveHost';
 import { claimPhone } from '@/auth/account';
 import { startSessionListener } from '@/auth/session';
 import { db } from '@/db/client';
@@ -76,6 +77,8 @@ export default function RootLayout() {
           {/* Phone notifications only: the web preview has none */}
           {notificationsSupported ? <ReminderHost /> : null}
           <UpdateHost />
+          {/* A new phone of the same person asking for the key to extra-private things */}
+          <ApproveHost />
           <AppLockGate />
         </DatabaseGate>
       </ThemeProvider>

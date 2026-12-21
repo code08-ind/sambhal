@@ -95,6 +95,16 @@ const MONTHS: Record<Lang, string[]> = {
   hi: ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नवं', 'दिसं'],
 };
 /** '2026-12-16' -> '16 Dec 2026' */
+/**
+ * An extra-private thing's words are only on the person's phones: the server has the placeholder
+ * (20261221120000_extra_private.sql), which messages show as a plain name in the reader's language.
+ */
+export const PRIVATE_PLACEHOLDER = 'Extra private';
+export function shownName<T extends string | null>(name: T, lang: Lang): T | string {
+  if (name !== PRIVATE_PLACEHOLDER) return name;
+  return lang === 'hi' ? 'अतिरिक्त निजी चीज़' : 'Extra private thing';
+}
+
 export function dateText(iso: string, lang: Lang): string {
   const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
   return `${d} ${MONTHS[lang][m - 1]} ${y}`;
@@ -123,7 +133,9 @@ export interface DueReminder {
 }
 
 export function reminderText(r: DueReminder): { title: string; body: string; url: string } {
-  const { lang, name, offset_days: days } = r;
+  const { lang, offset_days: days } = r;
+  const name = shownName(r.name, lang);
+  const part = r.part && shownName(r.part, lang);
   const date = dateText(r.due_on, lang);
   if (r.source === 'coverages') {
     const url = `/items/${r.item_id}`;
@@ -135,8 +147,8 @@ export function reminderText(r: DueReminder): { title: string; body: string; url
       };
     }
     const what =
-      r.kind === 'part_warranty' && r.part
-        ? say(lang, 'partWarranty', { name, part: r.part })
+      r.kind === 'part_warranty' && part
+        ? say(lang, 'partWarranty', { name, part })
         : say(lang, `coverage.${r.kind}` as Key, { name });
     return {
       title: `${what} ${when(lang, 'ends', days)}`,
@@ -150,7 +162,7 @@ export function reminderText(r: DueReminder): { title: string; body: string; url
       : r.kind === 'servicing' || r.kind === 'other'
         ? 'due'
         : 'renews';
-  const detail = [r.part, r.provider, r.amount_paise !== null ? moneyText(r.amount_paise) : null]
+  const detail = [part, r.provider, r.amount_paise !== null ? moneyText(r.amount_paise) : null]
     .filter(Boolean)
     .join(' · ');
   const tap = say(lang, 'renewalTap');
