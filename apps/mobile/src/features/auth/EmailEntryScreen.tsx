@@ -23,12 +23,15 @@ export function EmailEntryScreen({
   initialEmail = '',
   initialPhone = '',
   initialMethod = 'email',
+  changeFrom,
 }: {
   mode: EntryMode;
   initialEmail?: string;
   initialPhone?: string;
   /** For 'add', the one being added; otherwise the switch's first choice */
   initialMethod?: SignInKind;
+  /** For 'add': the email or number it replaces, when changing one */
+  changeFrom?: string;
 }) {
   const { t, language } = useUi();
   const phoneOn = usePhoneSignIn((s) => s.on) === true;
@@ -60,15 +63,23 @@ export function EmailEntryScreen({
     setSending(false);
     if (!result.ok) return setError(result.error);
     const target = kind === 'phone' ? { phone: phone.trim() } : { email: email.trim() };
-    if (adding) router.push({ pathname: '/settings/verify-sign-in', params: target });
+    if (adding)
+      router.push({
+        pathname: '/settings/verify-sign-in',
+        params: changeFrom ? { ...target, from: changeFrom } : target,
+      });
     else router.push({ pathname: '/verify', params: { ...target, mode } });
   }
 
   const title = adding
-    ? t(usePhone ? 'signIn.addPhoneTitle' : 'signIn.addEmailTitle')
+    ? changeFrom
+      ? t(usePhone ? 'signIn.changePhoneTitle' : 'signIn.changeEmailTitle')
+      : t(usePhone ? 'signIn.addPhoneTitle' : 'signIn.addEmailTitle')
     : t(signUp ? 'auth.signUpTitle' : 'auth.logInTitle');
   const body = adding
-    ? t(usePhone ? 'signIn.addPhoneBody' : 'signIn.addEmailBody')
+    ? changeFrom
+      ? t(usePhone ? 'signIn.changePhoneBody' : 'signIn.changeEmailBody')
+      : t(usePhone ? 'signIn.addPhoneBody' : 'signIn.addEmailBody')
     : t(signUp ? 'auth.signUpBody' : 'auth.logInBody');
 
   return (

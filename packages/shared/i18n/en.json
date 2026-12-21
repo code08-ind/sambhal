@@ -1729,6 +1729,19 @@
     "addEmailTitle": "Add your email",
     "addEmailBody": "Then you can also sign in with a code sent by email, and use the website and the monthly summary.",
     "phoneAdded": "Phone added. You can sign in with it now.",
-    "emailAdded": "Email added. You can sign in with it now."
+    "emailAdded": "Email added. You can sign in with it now.",
+    "change": "Change",
+    "remove": "Remove",
+    "changeEmailTitle": "Change your email",
+    "changeEmailBody": "We'll send a code to the new address, and one to your current address to make sure it's you.",
+    "changePhoneTitle": "Change your phone number",
+    "changePhoneBody": "We'll send a code by SMS to the new number. The old one then stops working for signing in.",
+    "confirmOld": "We also sent a code to your current email, {{email}}. Enter it to finish the change.",
+    "emailChanged": "Email changed. Sign in with the new one from now on.",
+    "phoneChanged": "Phone number changed. Sign in with the new one from now on.",
+    "removePhoneTitle": "Remove your phone number?",
+    "removePhoneBody": "{{phone}} will no longer sign you in. You'll sign in with your email, {{email}}. You can add a number again later.",
+    "phoneRemoved": "Phone number removed.",
+    "removeFailed": "Couldn't remove it. Check your internet and try again."
   }
 }

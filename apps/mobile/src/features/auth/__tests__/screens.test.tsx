@@ -23,6 +23,8 @@ jest.mock('expo-router', () => ({
 const mockSignInWithOtp = jest.fn();
 const mockVerifyOtp = jest.fn();
 const mockUpdateUser = jest.fn();
+const mockGetUser = jest.fn();
+const mockRpc = jest.fn();
 const mockInsert = jest.fn(async (_row: unknown) => ({ error: null }));
 jest.mock('@/lib/supabase', () => ({
   supabase: {
@@ -31,9 +33,10 @@ jest.mock('@/lib/supabase', () => ({
       verifyOtp: (a: unknown) => mockVerifyOtp(a),
       updateUser: (a: unknown) => mockUpdateUser(a),
       refreshSession: async () => ({ error: null }),
-      getUser: async () => ({ data: { user: { id: 'u1' } } }),
+      getUser: () => mockGetUser(),
     },
     from: () => ({ insert: mockInsert }),
+    rpc: (name: string) => mockRpc(name),
   },
 }));
 
@@ -42,6 +45,8 @@ beforeEach(() => {
   mockSignInWithOtp.mockResolvedValue({ error: null });
   mockVerifyOtp.mockResolvedValue({ error: null });
   mockUpdateUser.mockResolvedValue({ error: null });
+  mockGetUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
+  mockRpc.mockResolvedValue({ error: null });
   // The server says whether it has SMS; known here, so nothing is fetched
   usePhoneSignIn.setState({ on: false });
 });
@@ -297,5 +302,105 @@ describe('Ways to sign in', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'This number is already used by another Sambhal account.',
     );
+  });
+});
+
+describe('Changing and removing a way to sign in', () => {
+  const signedIn = (user: { email?: string; phone?: string }) =>
+    useSession.setState({ ready: true, session: { user: { id: 'u1', ...user } } as never });
+
+  it('offers Change for both, and Remove for the phone while there is an email', async () => {
+    usePhoneSignIn.setState({ on: true });
+    signedIn({ email: 'amit.k@gmail.com', phone: '919876543210' });
+    await render(<SignInMethodsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Change: Email' }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/settings/add-sign-in',
+      params: { kind: 'email', from: 'amit.k@gmail.com' },
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Change: Phone' }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/settings/add-sign-in',
+      params: { kind: 'phone', from: '919876543210' },
+    });
+    expect(screen.queryByRole('button', { name: 'Remove: Email' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove: Phone' }));
+    expect(screen.getByText('Remove your phone number?')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+    expect(mockRpc).toHaveBeenCalledWith('remove_sign_in_phone');
+    expect(useToast.getState().toast?.message).toBe('Phone number removed.');
+  });
+
+  it('a phone that is the only way in cannot be removed', async () => {
+    usePhoneSignIn.setState({ on: true });
+    signedIn({ phone: '919876543210' });
+    await render(<SignInMethodsScreen />);
+    expect(screen.queryByRole('button', { name: 'Remove: Phone' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Change: Phone' })).toBeOnTheScreen();
+  });
+
+  it('says so when the number could not be removed', async () => {
+    mockRpc.mockResolvedValue({ error: { message: 'offline' } });
+    signedIn({ email: 'amit.k@gmail.com', phone: '919876543210' });
+    await render(<SignInMethodsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove: Phone' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+    expect(
+      screen.getByText("Couldn't remove it. Check your internet and try again."),
+    ).toBeOnTheScreen();
+  });
+
+  it('a new email needs the code from the current address too', async () => {
+    await render(
+      <EmailEntryScreen mode="add" initialMethod="email" changeFrom="amit.k@gmail.com" />,
+    );
+    expect(screen.getByRole('header')).toHaveTextContent('Change your email');
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'amit.garg@gmail.com');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send me a code' }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/settings/verify-sign-in',
+      params: { email: 'amit.garg@gmail.com', from: 'amit.k@gmail.com' },
+    });
+
+    // The new address's code: the account still has the old one, so on to its code
+    mockGetUser.mockResolvedValue({ data: { user: { id: 'u1', email: 'amit.k@gmail.com' } } });
+    await render(
+      <VerifyScreen
+        target={{ kind: 'email', value: 'amit.garg@gmail.com' }}
+        mode="add"
+        changeFrom="amit.k@gmail.com"
+      />,
+    );
+    await fireEvent.changeText(screen.getByLabelText('6-digit verification code'), '745971');
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/settings/verify-sign-in',
+      params: { email: 'amit.k@gmail.com', confirmFor: 'amit.garg@gmail.com' },
+    });
+    expect(router.dismissTo).not.toHaveBeenCalled();
+
+    // The current address's code finishes it
+    await render(
+      <VerifyScreen
+        target={{ kind: 'email', value: 'amit.k@gmail.com' }}
+        mode="add"
+        confirmFor="amit.garg@gmail.com"
+      />,
+    );
+    expect(
+      screen.getByText(
+        'We also sent a code to your current email, amit.k@gmail.com. Enter it to finish the change.',
+      ),
+    ).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText('6-digit verification code'), '174479');
+    expect(mockVerifyOtp).toHaveBeenLastCalledWith({
+      email: 'amit.k@gmail.com',
+      token: '174479',
+      type: 'email_change',
+    });
+    expect(useToast.getState().toast?.message).toBe(
+      'Email changed. Sign in with the new one from now on.',
+    );
+    expect(router.dismissTo).toHaveBeenCalledWith('/settings/sign-in');
   });
 });

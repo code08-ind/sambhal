@@ -8,6 +8,7 @@ import { type AuthErrorKey, requestCode, verifyCode } from '@/auth/emailCode';
 import {
   addSignIn,
   formatPhone,
+  hasEmail,
   requestPhoneCode,
   type SignInKind,
   verifyAdded,
@@ -32,7 +33,22 @@ const LENGTH = 6;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-export function VerifyScreen({ target, mode }: { target: CodeTarget; mode: EntryMode }) {
+export function VerifyScreen({
+  target,
+  mode,
+  changeFrom,
+  confirmFor,
+}: {
+  target: CodeTarget;
+  mode: EntryMode;
+  /** Changing (not adding): the email or number being replaced */
+  changeFrom?: string;
+  /**
+   * The second step of an email change: `target` is the current address, and this the new one. The
+   * auth server changes the email only when the codes from both have been typed.
+   */
+  confirmFor?: string;
+}) {
   const { t, language } = useUi();
   const phone = target.kind === 'phone';
   const shown = phone ? formatPhone(target.value) : target.value;
@@ -66,7 +82,26 @@ export function VerifyScreen({ target, mode }: { target: CodeTarget; mode: Entry
       return;
     }
     if (mode === 'add') {
-      toast({ message: t(phone ? 'signIn.phoneAdded' : 'signIn.emailAdded') });
+      if (!phone && changeFrom && !(await hasEmail(supabase, target.value))) {
+        // Now the code sent to the current address
+        router.replace({
+          pathname: '/settings/verify-sign-in',
+          params: { email: changeFrom, confirmFor: target.value },
+        });
+        return;
+      }
+      const changed = !!(changeFrom || confirmFor);
+      toast({
+        message: t(
+          phone
+            ? changed
+              ? 'signIn.phoneChanged'
+              : 'signIn.phoneAdded'
+            : changed
+              ? 'signIn.emailChanged'
+              : 'signIn.emailAdded',
+        ),
+      });
       router.dismissTo('/settings/sign-in');
       return;
     }
@@ -91,7 +126,8 @@ export function VerifyScreen({ target, mode }: { target: CodeTarget; mode: Entry
     const options = { createUser: mode === 'signUp', language };
     const result =
       mode === 'add'
-        ? await addSignIn(supabase, target.kind, target.value)
+        ? // Asking again for the new address sends both codes again
+          await addSignIn(supabase, target.kind, confirmFor ?? target.value)
         : phone
           ? await requestPhoneCode(supabase, target.value, options)
           : await requestCode(supabase, target.value, options);
@@ -111,7 +147,11 @@ export function VerifyScreen({ target, mode }: { target: CodeTarget; mode: Entry
         </Text>
         <View className="mt-3 flex-row flex-wrap items-center gap-x-1">
           <Text variant="body" tone="ink-600">
-            {phone ? t('auth.sentToPhone', { phone: shown }) : t('auth.sentTo', { email: shown })}
+            {confirmFor
+              ? t('signIn.confirmOld', { email: shown })
+              : phone
+                ? t('auth.sentToPhone', { phone: shown })
+                : t('auth.sentTo', { email: shown })}
           </Text>
           <Pressable
             accessibilityRole="link"

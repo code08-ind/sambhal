@@ -113,4 +113,21 @@ export async function verifyAdded(
   return { ok: true };
 }
 
+/** True once the account has this email: an email change needs a code from the old address too */
+export async function hasEmail(client: SupabaseClient, email: string): Promise<boolean> {
+  const { data } = await client.auth.getUser();
+  return normaliseEmail(data.user?.email ?? '') === normaliseEmail(email);
+}
+
+/**
+ * Takes the phone number off the account (a lost or changed SIM). The server allows it only while a
+ * confirmed email is left. False when it couldn't be done.
+ */
+export async function removePhone(client: SupabaseClient): Promise<boolean> {
+  const { error } = await client.rpc('remove_sign_in_phone');
+  if (error) return false;
+  await client.auth.refreshSession().catch(() => undefined);
+  return true;
+}
+
 export type { AuthErrorKey };

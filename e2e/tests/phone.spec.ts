@@ -69,6 +69,12 @@ test('make an account with a phone number, add an email, and log in to the websi
   await site.locator('#code').fill(CODE);
   await site.locator('#code').press('Enter');
   await expect(site.getByRole('searchbox')).toBeVisible();
+
+  // A lost SIM: take the number off, now that there is an email
+  await button(page, 'Remove: Phone').click();
+  await button(page, 'Remove', true).click();
+  await expect(page.getByLabel('Phone, Not added')).toBeVisible();
+  await expectSql(`select count(*) from auth.users where phone = ${lit(NUMBER)}`, '0');
   deletePhoneAccount(NUMBER);
 });
 

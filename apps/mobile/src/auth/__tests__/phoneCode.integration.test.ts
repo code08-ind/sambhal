@@ -3,7 +3,14 @@
 // email to that account, with the code from the local mail catcher, and the profile following it.
 import { createClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
-import { addSignIn, requestPhoneCode, verifyAdded, verifyPhoneCode } from '@/auth/phoneCode';
+import {
+  addSignIn,
+  hasEmail,
+  removePhone,
+  requestPhoneCode,
+  verifyAdded,
+  verifyPhoneCode,
+} from '@/auth/phoneCode';
 import { localStack } from '@/test/localStack';
 
 const { url, anonKey, serviceKey, mailpitUrl } = localStack();
@@ -27,7 +34,7 @@ async function removeAccountWith(phone: string) {
   }
 }
 
-async function codeFromEmail(email: string): Promise<string> {
+async function codeFromEmail(email: string, not: string[] = []): Promise<string> {
   for (let i = 0; i < 20; i++) {
     const list = await (
       await fetch(`${mailpitUrl}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
@@ -36,7 +43,7 @@ async function codeFromEmail(email: string): Promise<string> {
     if (id) {
       const msg = await (await fetch(`${mailpitUrl}/api/v1/message/${id}`)).json();
       const code = /\b(\d{6})\b/.exec(msg.Text)?.[1];
-      if (code) return code;
+      if (code && !not.includes(code)) return code;
     }
     await new Promise((r) => setTimeout(r, 250));
   }
@@ -99,5 +106,44 @@ describe('phone sign-in (local stack)', () => {
       ok: false,
       error: 'errorPhoneTaken',
     });
+  });
+
+  it('changes the email only with the codes from both addresses', async () => {
+    const client = newClient();
+    await requestPhoneCode(client, A.phone, { createUser: false, language: 'en' });
+    expect(await verifyPhoneCode(client, A.phone, A.code)).toEqual({ ok: true });
+    const old = (await client.auth.getUser()).data.user!.email!;
+    const used = [await codeFromEmail(old)];
+    const neu = `changed-${randomUUID()}@example.com`;
+    // The auth server sends one email a second to an address, and the test before just did
+    await new Promise((r) => setTimeout(r, 1100));
+    expect(await addSignIn(client, 'email', neu)).toEqual({ ok: true });
+    expect(await verifyAdded(client, 'email', neu, await codeFromEmail(neu))).toEqual({ ok: true });
+    expect(await hasEmail(client, neu)).toBe(false);
+    expect(await verifyAdded(client, 'email', old, await codeFromEmail(old, used))).toEqual({
+      ok: true,
+    });
+    expect(await hasEmail(client, neu)).toBe(true);
+    const profile = await client.from('profiles').select('email').single();
+    expect(profile.data?.email).toBe(neu);
+  });
+
+  it('removes the phone, which then no longer signs in', async () => {
+    const client = newClient();
+    await requestPhoneCode(client, A.phone, { createUser: false, language: 'en' });
+    expect(await verifyPhoneCode(client, A.phone, A.code)).toEqual({ ok: true });
+    expect(await removePhone(client)).toBe(true);
+    expect((await client.auth.getUser()).data.user?.phone).toBe('');
+    expect(
+      await requestPhoneCode(newClient(), A.phone, { createUser: false, language: 'en' }),
+    ).toEqual({ ok: false, error: 'errorNoAccountPhone' });
+  });
+
+  it('a phone that is the only way in is not removed', async () => {
+    const client = newClient();
+    await requestPhoneCode(client, B.phone, { createUser: false, language: 'en' });
+    expect(await verifyPhoneCode(client, B.phone, B.code)).toEqual({ ok: true });
+    expect(await removePhone(client)).toBe(false);
+    expect((await client.auth.getUser()).data.user?.phone).toBe(B.server);
   });
 });

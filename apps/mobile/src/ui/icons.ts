@@ -73,6 +73,7 @@ export { default as Package } from 'lucide-react-native/icons/package';
 export { default as Paperclip } from 'lucide-react-native/icons/paperclip';
 export { default as Pencil } from 'lucide-react-native/icons/pencil';
 export { default as Phone } from 'lucide-react-native/icons/phone';
+export { default as PhoneOff } from 'lucide-react-native/icons/phone-off';
 export { default as Plus } from 'lucide-react-native/icons/plus';
 export { default as QrCode } from 'lucide-react-native/icons/qr-code';
 export { default as ReceiptIndianRupee } from 'lucide-react-native/icons/receipt-indian-rupee';
