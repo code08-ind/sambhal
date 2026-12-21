@@ -93,9 +93,17 @@ const en = {
     codeSent: 'We sent a code to {email}.',
     check: 'Continue',
     otherEmail: 'Use another email',
+    phone: 'Your account’s mobile number',
+    smsCode: 'Send a code by SMS',
+    usePhone: 'Use your mobile number instead',
+    useEmail: 'Use your email instead',
+    otherPhone: 'Use another number',
     errors: {
       email: 'Check the email address.',
+      phone: 'Enter a 10-digit Indian mobile number.',
       noAccount: 'There’s no account with this email.',
+      noAccountPhone: 'There’s no account with this number.',
+      sms: 'Couldn’t send the SMS. Check the number, or use your email.',
       code: 'That code isn’t right, or it’s too old.',
       tooMany: 'Too many tries. Wait a few minutes.',
       failed: 'That didn’t work. Check your internet and try again.',
@@ -104,7 +112,8 @@ const en = {
   remove: {
     title: 'Delete your Sambhal account',
     intro: 'You can also do this in the app: Settings, Delete account.',
-    cantLogIn: 'Can’t log in? Write to us from your account’s email address:',
+    cantLogIn:
+      'Can’t log in? Write to us from your account’s email address, or tell us its mobile number:',
     steps: [
       'You’re signed out on every phone straight away.',
       'Your items, bills, reminders and files are erased within 30 days. Backups are gone within 35 days.',
@@ -315,9 +324,17 @@ const hi: Text = {
     codeSent: 'हमने {email} पर कोड भेजा है।',
     check: 'आगे बढ़ें',
     otherEmail: 'दूसरा ईमेल इस्तेमाल करें',
+    phone: 'आपके अकाउंट का मोबाइल नंबर',
+    smsCode: 'SMS से कोड भेजें',
+    usePhone: 'इसके बजाय मोबाइल नंबर इस्तेमाल करें',
+    useEmail: 'इसके बजाय ईमेल इस्तेमाल करें',
+    otherPhone: 'दूसरा नंबर इस्तेमाल करें',
     errors: {
       email: 'ईमेल पता जाँचें।',
+      phone: '10 अंकों का भारतीय मोबाइल नंबर डालें।',
       noAccount: 'इस ईमेल का कोई अकाउंट नहीं है।',
+      noAccountPhone: 'इस नंबर का कोई अकाउंट नहीं है।',
+      sms: 'SMS नहीं भेज पाए। नंबर जाँचें, या अपना ईमेल इस्तेमाल करें।',
       code: 'यह कोड सही नहीं है या पुराना हो गया है।',
       tooMany: 'बहुत बार कोशिश हुई। कुछ मिनट रुकें।',
       failed: 'यह नहीं हो पाया। इंटरनेट जाँचें और फिर कोशिश करें।',
@@ -326,7 +343,7 @@ const hi: Text = {
   remove: {
     title: 'अपना संभाल अकाउंट हटाएँ',
     intro: 'आप यह ऐप में भी कर सकते हैं: सेटिंग्स, अकाउंट हटाएँ।',
-    cantLogIn: 'लॉग इन नहीं कर पा रहे? अपने अकाउंट के ईमेल से हमें लिखें:',
+    cantLogIn: 'लॉग इन नहीं कर पा रहे? अपने अकाउंट के ईमेल से हमें लिखें, या उसका मोबाइल नंबर बताएँ:',
     steps: [
       'आप हर फ़ोन से तुरंत साइन आउट हो जाते हैं।',
       'आपकी चीज़ें, बिल, रिमाइंडर और फ़ाइलें 30 दिनों में मिटा दी जाती हैं। बैकअप 35 दिनों में हट जाते हैं।',

@@ -1,39 +1,75 @@
-// Create account and Log in (Designs/sign_up, Designs/log_in): email, then a 6-digit code.
+// Create account and Log in (Designs/sign_up, Designs/log_in): email or, when the server has SMS, a
+// mobile number (Stitch "Sign up - Phone"), then a 6-digit code. Also adding a second way to sign in
+// from Settings > Ways to sign in (mode 'add'), with the same field and button.
 // Google and Apple buttons are added when their sign-in is set up (needs the accounts).
 import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type AuthErrorKey, requestCode } from '@/auth/emailCode';
+import { addSignIn, requestPhoneCode, type SignInKind } from '@/auth/phoneCode';
+import { checkPhoneSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
 import { supabase } from '@/lib/supabase';
-import { Button, IconButton, Text, TextField, useUi } from '@/ui';
+import { Button, IconButton, SegmentedControl, Text, TextField, useUi } from '@/ui';
 import { ChevronLeft } from '@/ui/icons';
 import { LegalLinks } from './LegalLinks';
 
 export type EmailMode = 'signUp' | 'logIn';
+export type EntryMode = EmailMode | 'add';
 
 export function EmailEntryScreen({
   mode,
   initialEmail = '',
+  initialPhone = '',
+  initialMethod = 'email',
 }: {
-  mode: EmailMode;
+  mode: EntryMode;
   initialEmail?: string;
+  initialPhone?: string;
+  /** For 'add', the one being added; otherwise the switch's first choice */
+  initialMethod?: SignInKind;
 }) {
   const { t, language } = useUi();
+  const phoneOn = usePhoneSignIn((s) => s.on) === true;
+  const [method, setMethod] = useState<SignInKind>(initialMethod);
   const [email, setEmail] = useState(initialEmail);
+  const [phone, setPhone] = useState(initialPhone);
   const [error, setError] = useState<AuthErrorKey | null>(null);
   const [sending, setSending] = useState(false);
   const signUp = mode === 'signUp';
+  const adding = mode === 'add';
+  // Until the server says SMS is on, email only (adding a phone is offered only when it is)
+  const usePhone = method === 'phone' && (phoneOn || adding);
+  const value = usePhone ? phone : email;
+
+  useEffect(() => {
+    if (!adding) void checkPhoneSignIn();
+  }, [adding]);
 
   async function send() {
+    if (sending) return;
     setSending(true);
     setError(null);
-    const result = await requestCode(supabase, email, { createUser: signUp, language });
+    const kind: SignInKind = usePhone ? 'phone' : 'email';
+    const result = adding
+      ? await addSignIn(supabase, kind, value)
+      : usePhone
+        ? await requestPhoneCode(supabase, phone, { createUser: signUp, language })
+        : await requestCode(supabase, email, { createUser: signUp, language });
     setSending(false);
     if (!result.ok) return setError(result.error);
-    router.push({ pathname: '/verify', params: { email: email.trim(), mode } });
+    const target = kind === 'phone' ? { phone: phone.trim() } : { email: email.trim() };
+    if (adding) router.push({ pathname: '/settings/verify-sign-in', params: target });
+    else router.push({ pathname: '/verify', params: { ...target, mode } });
   }
+
+  const title = adding
+    ? t(usePhone ? 'signIn.addPhoneTitle' : 'signIn.addEmailTitle')
+    : t(signUp ? 'auth.signUpTitle' : 'auth.logInTitle');
+  const body = adding
+    ? t(usePhone ? 'signIn.addPhoneBody' : 'signIn.addEmailBody')
+    : t(signUp ? 'auth.signUpBody' : 'auth.logInBody');
 
   return (
     <SafeAreaView className="flex-1">
@@ -45,48 +81,99 @@ export function EmailEntryScreen({
           <View className="pt-4">
             <IconButton
               icon={ChevronLeft}
-              label={t('auth.backToWelcome')}
+              label={adding ? t('common.back') : t('auth.backToWelcome')}
               onPress={() => goBack()}
             />
           </View>
           <Text accessibilityRole="header" variant="display" className="mt-8">
-            {t(signUp ? 'auth.signUpTitle' : 'auth.logInTitle')}
+            {title}
           </Text>
           <Text variant="body" tone="ink-600" className="mt-3">
-            {t(signUp ? 'auth.signUpBody' : 'auth.logInBody')}
+            {body}
           </Text>
 
-          <View className="mt-8 gap-4">
-            <TextField
-              label={t('auth.email')}
-              placeholder={t('auth.emailPlaceholder')}
-              value={email}
-              onChangeText={(v) => {
-                setEmail(v);
-                if (error) setError(null);
-              }}
-              error={error ? t(`auth.${error}`) : null}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="email"
-              textContentType="emailAddress"
-              returnKeyType="send"
-              onSubmitEditing={() => void send()}
-            />
+          {phoneOn && !adding ? (
+            <View className="mt-6">
+              <SegmentedControl
+                label={t('auth.methodLabel')}
+                layout="fill"
+                value={method}
+                onChange={(m) => {
+                  setMethod(m);
+                  setError(null);
+                }}
+                options={[
+                  { value: 'email', label: t('auth.methodEmail') },
+                  { value: 'phone', label: t('auth.methodPhone') },
+                ]}
+              />
+            </View>
+          ) : null}
+
+          <View className="mt-6 gap-4">
+            {usePhone ? (
+              <TextField
+                key="phone"
+                label={t('auth.mobile')}
+                prefix="+91"
+                placeholder={t('auth.mobilePlaceholder')}
+                value={phone}
+                onChangeText={(v) => {
+                  setPhone(v);
+                  if (error) setError(null);
+                }}
+                error={error ? t(`auth.${error}`) : null}
+                keyboardType="phone-pad"
+                autoComplete="tel-national"
+                textContentType="telephoneNumber"
+                maxLength={16}
+                returnKeyType="send"
+                onSubmitEditing={() => void send()}
+              />
+            ) : (
+              <TextField
+                key="email"
+                label={t('auth.email')}
+                placeholder={t('auth.emailPlaceholder')}
+                value={email}
+                onChangeText={(v) => {
+                  setEmail(v);
+                  if (error) setError(null);
+                }}
+                error={error ? t(`auth.${error}`) : null}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                textContentType="emailAddress"
+                returnKeyType="send"
+                onSubmitEditing={() => void send()}
+              />
+            )}
+            {usePhone ? (
+              <Text variant="caption" tone="ink-600">
+                {t('auth.smsNote')}
+              </Text>
+            ) : null}
             <Button
               label={t('auth.sendCode')}
               onPress={() => void send()}
               loading={sending}
-              disabled={email.trim() === ''}
+              disabled={value.trim() === ''}
               block
             />
-            {error === 'errorNoAccount' ? (
+            {error === 'errorNoAccount' || error === 'errorNoAccountPhone' ? (
               <Button
                 label={t('auth.createAccount')}
                 variant="tonal"
                 block
-                onPress={() => router.replace({ pathname: '/sign-up', params: { email } })}
+                onPress={() =>
+                  router.replace(
+                    usePhone
+                      ? { pathname: '/sign-up', params: { method: 'phone', phone } }
+                      : { pathname: '/sign-up', params: { email } },
+                  )
+                }
               />
             ) : null}
           </View>
@@ -98,20 +185,27 @@ export function EmailEntryScreen({
             </Text>
           ) : null}
           {signUp ? <LegalLinks /> : null}
-          <View className="mt-4 flex-row flex-wrap items-center justify-center gap-1">
-            <Text variant="body" tone="ink-600">
-              {t(signUp ? 'auth.haveAccount' : 'auth.newHere')}
-            </Text>
-            <Pressable
-              accessibilityRole="link"
-              onPress={() => router.replace(signUp ? '/log-in' : '/sign-up')}
-              className="min-h-12 justify-center px-1"
-            >
-              <Text variant="body" weight="600" tone="brand-600">
-                {t(signUp ? 'auth.logIn' : 'auth.createAccount')}
+          {adding ? null : (
+            <View className="mt-4 flex-row flex-wrap items-center justify-center gap-1">
+              <Text variant="body" tone="ink-600">
+                {t(signUp ? 'auth.haveAccount' : 'auth.newHere')}
               </Text>
-            </Pressable>
-          </View>
+              <Pressable
+                accessibilityRole="link"
+                onPress={() =>
+                  router.replace({
+                    pathname: signUp ? '/log-in' : '/sign-up',
+                    params: usePhone ? { method: 'phone' } : {},
+                  })
+                }
+                className="min-h-12 justify-center px-1"
+              >
+                <Text variant="body" weight="600" tone="brand-600">
+                  {t(signUp ? 'auth.logIn' : 'auth.createAccount')}
+                </Text>
+              </Pressable>
+            </View>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

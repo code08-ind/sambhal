@@ -1,6 +1,7 @@
 // Email on Settings - Bill forwarding (prompt 5 in Designs/README.md; FR-CAP-6): turn it on, then the
 // address with Copy, which email to send from, and a way to replace the address.
 import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
@@ -44,8 +45,23 @@ export function EmailCard({ address }: { address: string | null }) {
         </View>
       </View>
       <Text variant="body" tone="ink-600">
-        {address ? t('forwarding.emailFrom', { email: sender }) : t('forwarding.emailPrivacy')}
+        {!address
+          ? t('forwarding.emailPrivacy')
+          : sender
+            ? t('forwarding.emailFrom', { email: sender })
+            : t('forwarding.needEmail')}
       </Text>
+      {address && !sender ? (
+        // Made with a phone number: no email of theirs to take bills from yet
+        <Button
+          label={t('signIn.addEmailTitle')}
+          variant="secondary"
+          size="M"
+          onPress={() =>
+            router.push({ pathname: '/settings/add-sign-in', params: { kind: 'email' } })
+          }
+        />
+      ) : null}
       {failed && !asking ? (
         <Text variant="body" tone="expired-700" accessibilityRole="alert">
           {t('privacy.offline')}

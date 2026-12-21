@@ -1,9 +1,10 @@
 'use client';
-// Log in with a code sent by email, for accounts made in the app (it never creates one)
+// Log in with a code sent by email, or by SMS when the auth server has it on (an account made in the app
+// with a phone number may have no email). For accounts made in the app: it never creates one.
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { authProblem, type AuthProblem } from '@/auth';
-import type { Lang } from '@/site';
+import { type Lang, site } from '@/site';
 import { fill, text } from '@/text';
 import { Field, input, primary } from './form';
 
@@ -23,11 +24,28 @@ export function CodeLogIn({
 }) {
   const t = text[lang].logIn;
   const [step, setStep] = useState<'email' | 'code'>('email');
+  const [byPhone, setByPhone] = useState(false);
+  const [phoneOn, setPhoneOn] = useState(false);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AuthProblem | null>(null);
   const address = email.trim().toLowerCase();
+  const phone = mobileDigits(email);
+
+  useEffect(() => {
+    if (!site.supabaseUrl) return;
+    let live = true;
+    fetch(`${site.supabaseUrl}/auth/v1/settings`, { headers: { apikey: site.supabaseKey ?? '' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b: { external?: { phone?: boolean } } | null) => {
+        if (live) setPhoneOn(b?.external?.phone === true);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const run = (work: () => Promise<AuthProblem | null>) => async (e: FormEvent) => {
     e.preventDefault();
@@ -38,6 +56,16 @@ export function CodeLogIn({
     setBusy(false);
   };
   const sendCode = run(async () => {
+    if (byPhone) {
+      if (!phone) return 'phone';
+      const { error: e } = await client.auth.signInWithOtp({
+        phone: `+91${phone}`,
+        options: { shouldCreateUser: false },
+      });
+      if (e) return authProblem(e, 'phone');
+      setStep('code');
+      return null;
+    }
     // The server would say "no account" for something that isn't an address
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return 'email';
     const { error: e } = await client.auth.signInWithOtp({
@@ -49,11 +77,9 @@ export function CodeLogIn({
     return null;
   });
   const checkCode = run(async () => {
-    const { data, error: e } = await client.auth.verifyOtp({
-      email: address,
-      token: code.trim(),
-      type: 'email',
-    });
+    const { data, error: e } = byPhone
+      ? await client.auth.verifyOtp({ phone: `+91${phone}`, token: code.trim(), type: 'sms' })
+      : await client.auth.verifyOtp({ email: address, token: code.trim(), type: 'email' });
     if (e) return authProblem(e);
     if (!data.session) return 'failed';
     await onSession(data.session);
@@ -73,27 +99,60 @@ export function CodeLogIn({
           <h2 className="text-title font-semibold">{title}</h2>
           {note ? <p className="text-body text-ink-600">{note}</p> : null}
         </div>
-        <Field id="email" label={t.email}>
-          <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className={input}
-          />
-        </Field>
+        {byPhone ? (
+          <Field id="phone" label={t.phone}>
+            <div className="flex items-center gap-2">
+              <span className="text-body font-semibold">+91</span>
+              <input
+                id="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                maxLength={16}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={input}
+              />
+            </div>
+          </Field>
+        ) : (
+          <Field id="email" label={t.email}>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={input}
+            />
+          </Field>
+        )}
         {problem}
         <button type="submit" disabled={busy || !address} className={primary}>
-          {t.sendCode}
+          {byPhone ? t.smsCode : t.sendCode}
         </button>
+        {phoneOn ? (
+          <button
+            type="button"
+            onClick={() => {
+              setByPhone(!byPhone);
+              setEmail('');
+              setError(null);
+            }}
+            className="min-h-12 text-label font-semibold text-brand-700"
+          >
+            {byPhone ? t.useEmail : t.usePhone}
+          </button>
+        ) : null}
       </form>
     );
   }
   return (
     <form onSubmit={(e) => void checkCode(e)} className="flex flex-col gap-5">
       <p role="status" className="text-body">
-        {fill(t.codeSent, { email: email.trim() })}
+        {fill(t.codeSent, {
+          email: byPhone && phone ? `+91 ${phone.slice(0, 5)} ${phone.slice(5)}` : email.trim(),
+        })}
       </p>
       <Field id="code" label={t.code}>
         <input
@@ -119,8 +178,17 @@ export function CodeLogIn({
         }}
         className="min-h-12 text-label font-semibold text-brand-700"
       >
-        {t.otherEmail}
+        {byPhone ? t.otherPhone : t.otherEmail}
       </button>
     </form>
   );
+}
+
+/** The 10 digits of an Indian mobile number, as the app takes it (apps/mobile/src/auth/phoneCode.ts) */
+export function mobileDigits(input: string): string | null {
+  let d = input.replace(/[\s()-]/g, '');
+  if (d.startsWith('+91')) d = d.slice(3);
+  else if (/^91\d{10}$/.test(d)) d = d.slice(2);
+  else if (/^0\d{10}$/.test(d)) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : null;
 }

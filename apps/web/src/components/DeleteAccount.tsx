@@ -136,7 +136,9 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
               client={client}
               onSession={async (session) => {
                 const owned = await ownedVault(session.user.id);
-                setEmail(session.user.email ?? '');
+                setEmail(
+                  session.user.email || (session.user.phone ? `+${session.user.phone}` : ''),
+                );
                 setToken(session.access_token);
                 setVault(owned);
                 setHeir(owned?.others[0]?.id ?? '');

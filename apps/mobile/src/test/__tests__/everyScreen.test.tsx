@@ -34,6 +34,10 @@ import { ItemsScreen } from '@/features/items/ItemsScreen';
 import { AllowNotificationsScreen } from '@/features/onboarding/AllowNotificationsScreen';
 import { ChooseModeScreen } from '@/features/onboarding/ChooseModeScreen';
 import { DigestScreen } from '@/features/messages/DigestScreen';
+import { EmailEntryScreen } from '@/features/auth/EmailEntryScreen';
+import { SignInMethodsScreen } from '@/features/auth/SignInMethodsScreen';
+import { VerifyScreen } from '@/features/auth/VerifyScreen';
+import { usePhoneSignIn } from '@/auth/phoneSignIn';
 import { useMessages } from '@/features/messages/store';
 import { WhatsAppRemindersScreen } from '@/features/messages/WhatsAppRemindersScreen';
 import { OwnedTypesScreen } from '@/features/onboarding/OwnedTypesScreen';
@@ -159,6 +163,11 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   'Reminder settings': () => <ReminderSettingsScreen />,
   Insights: () => <InsightsScreen />,
   'Monthly summary': () => <DigestScreen />,
+  'Create account, phone': () => <EmailEntryScreen mode="signUp" initialMethod="phone" />,
+  'Phone code': () => <VerifyScreen target={{ kind: 'phone', value: '9876543210' }} mode="logIn" />,
+  'Ways to sign in': () => <SignInMethodsScreen />,
+  'Add a phone': () => <EmailEntryScreen mode="add" initialMethod="phone" />,
+  'Add an email': () => <EmailEntryScreen mode="add" initialMethod="email" />,
   'WhatsApp reminders': () => <WhatsAppRemindersScreen />,
   Backup: () => <BackupScreen />,
   'Largest files': () => <LargestFilesScreen />,
@@ -177,7 +186,7 @@ const OWN = new Set(
   `lg washing machine croma samsung fridge boat airdopes amazon voltas ac vijay sales honda city mh ab acko ack
   car insurance puc certificate ro purifier service health policy star amit garg gmail com kent netflix passport
   fhm bdl kwxy sambhal whatsapp pdf csv zip plus qr english excel google sheets delete amc id tv am pm ios web
-  android meta google maps wi fi gb mb kb jpeg abcde fghjk ai apple inr gst upi havells pin family floater en mock`.split(
+  android meta google maps wi fi gb mb kb jpeg abcde fghjk ai apple inr gst upi havells pin family floater en mock sms you example`.split(
     /\s+/,
   ),
 );
@@ -213,6 +222,7 @@ beforeEach(() => {
   });
   useAddSheet.setState({ open: true, attachTo: null });
   useNear.setState({ available: true });
+  usePhoneSignIn.setState({ on: true });
   useMessages.setState({
     status: {
       email: { available: true, address: 'amit@gmail.com' },

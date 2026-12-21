@@ -544,6 +544,8 @@ create trigger on_auth_user_created after insert on auth.users
 for each row execute function public.handle_new_user();
 ```
 
+An account made with a phone number (FR-AUTH-7) starts with no email. When it adds one, the trigger `on_auth_user_email_changed` copies the confirmed address to `profiles.email` (`20261221100000_phone_sign_in.sql`); a profile's email is never changed by the device.
+
 ## 5. Row-level security
 
 RLS is enabled on every table in `public`. Server-only tables (`inbound_emails`, `ai_jobs`, `usage_counters`, `audit_log`, `reminders`) have no client policies; only Edge Functions using the service role can touch them.

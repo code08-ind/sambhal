@@ -1,0 +1,21 @@
+<!-- Code to add (or change) the email of an account, typed in Settings > Ways to sign in. Both languages,
+     as in code.html. Set the same template in the hosted projects' Auth settings ("Change email address"). -->
+<div
+  style="
+    font-family: Inter, 'Noto Sans Devanagari', Arial, sans-serif;
+    color: #111214;
+    max-width: 480px;
+  "
+>
+  <p style="font-size: 16px">Your code to sign in to Sambhal with this email is</p>
+  <p style="font-size: 16px">इस ईमेल से संभाल में साइन इन करने का आपका कोड है</p>
+  <p style="font-size: 36px; font-weight: 600; letter-spacing: 6px; margin: 16px 0">{{ .Token }}</p>
+  <p style="font-size: 14px; color: #5b5f66">
+    It works for 10 minutes. If you didn't ask for it, don't share it with anyone: someone may be
+    trying to add your email to their account. You can ignore this email.
+  </p>
+  <p style="font-size: 14px; color: #5b5f66">
+    यह 10 मिनट तक काम करेगा। अगर आपने यह नहीं माँगा था, तो यह कोड किसी को न बताएँ: हो सकता है कोई आपका ईमेल
+    अपने खाते में जोड़ने की कोशिश कर रहा हो। आप इस ईमेल को अनदेखा कर सकते हैं।
+  </p>
+</div>

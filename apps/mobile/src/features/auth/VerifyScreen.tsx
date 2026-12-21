@@ -1,24 +1,41 @@
-// Enter the code (Designs/verify_email). Six boxes drawn over one hidden number field, so the phone's
-// own keyboard, iOS code autofill and screen readers all work.
+// Enter the code (Designs/verify_email, Stitch "Verify phone"). Six boxes drawn over one hidden number
+// field, so the phone's own keyboard, iOS and Android code autofill and screen readers all work.
+// Also the code for a way to sign in added in Settings (mode 'add').
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type AuthErrorKey, requestCode, verifyCode } from '@/auth/emailCode';
+import {
+  addSignIn,
+  formatPhone,
+  requestPhoneCode,
+  type SignInKind,
+  verifyAdded,
+  verifyPhoneCode,
+} from '@/auth/phoneCode';
 import { recordSignUpNotice } from '@/features/settings/account';
 import { goBack, resetTo } from '@/lib/nav';
+import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { usePrefs } from '@/prefs/store';
-import { Button, IconButton, Text, useUi } from '@/ui';
+import { Button, IconButton, Text, toast, useUi } from '@/ui';
 import { ChevronLeft } from '@/ui/icons';
-import type { EmailMode } from './EmailEntryScreen';
+import type { EntryMode } from './EmailEntryScreen';
+
+export interface CodeTarget {
+  kind: SignInKind;
+  value: string;
+}
 
 export const RESEND_AFTER_S = 60;
 const LENGTH = 6;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-export function VerifyScreen({ email, mode }: { email: string; mode: EmailMode }) {
+export function VerifyScreen({ target, mode }: { target: CodeTarget; mode: EntryMode }) {
   const { t, language } = useUi();
+  const phone = target.kind === 'phone';
+  const shown = phone ? formatPhone(target.value) : target.value;
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [code, setCode] = useState('');
   const [error, setError] = useState<AuthErrorKey | null>(null);
@@ -36,11 +53,21 @@ export function VerifyScreen({ email, mode }: { email: string; mode: EmailMode }
     if (value.length !== LENGTH || busy) return;
     setBusy(true);
     setError(null);
-    const result = await verifyCode(supabase, email, value);
+    const result =
+      mode === 'add'
+        ? await verifyAdded(supabase, target.kind, target.value, value)
+        : phone
+          ? await verifyPhoneCode(supabase, target.value, value)
+          : await verifyCode(supabase, target.value, value);
     setBusy(false);
     if (!result.ok) {
       setError(result.error);
       setCode('');
+      return;
+    }
+    if (mode === 'add') {
+      toast({ message: t(phone ? 'signIn.phoneAdded' : 'signIn.emailAdded') });
+      router.dismissTo('/settings/sign-in');
       return;
     }
     const prefs = usePrefs.getState();
@@ -61,7 +88,13 @@ export function VerifyScreen({ email, mode }: { email: string; mode: EmailMode }
   async function resend() {
     setNotice(null);
     setError(null);
-    const result = await requestCode(supabase, email, { createUser: mode === 'signUp', language });
+    const options = { createUser: mode === 'signUp', language };
+    const result =
+      mode === 'add'
+        ? await addSignIn(supabase, target.kind, target.value)
+        : phone
+          ? await requestPhoneCode(supabase, target.value, options)
+          : await requestCode(supabase, target.value, options);
     if (!result.ok) return setError(result.error);
     setWait(RESEND_AFTER_S);
     setNotice(t('auth.resent'));
@@ -78,7 +111,7 @@ export function VerifyScreen({ email, mode }: { email: string; mode: EmailMode }
         </Text>
         <View className="mt-3 flex-row flex-wrap items-center gap-x-1">
           <Text variant="body" tone="ink-600">
-            {t('auth.sentTo', { email })}
+            {phone ? t('auth.sentToPhone', { phone: shown }) : t('auth.sentTo', { email: shown })}
           </Text>
           <Pressable
             accessibilityRole="link"
@@ -149,16 +182,37 @@ export function VerifyScreen({ email, mode }: { email: string; mode: EmailMode }
         <View className="mt-6 items-center">
           {wait > 0 ? (
             <Text variant="body" tone="ink-600" tabular>
-              {t('auth.resendIn', { time: clock(wait) })}
+              {t(phone ? 'auth.sendAgainIn' : 'auth.resendIn', { time: clock(wait) })}
             </Text>
           ) : (
-            <Button label={t('auth.resend')} variant="ghost" onPress={() => void resend()} />
+            <Button
+              label={t(phone ? 'auth.sendAgain' : 'auth.resend')}
+              variant="ghost"
+              onPress={() => void resend()}
+            />
           )}
         </View>
 
+        {phone && mode !== 'add' ? (
+          <View className="mt-4">
+            <Button
+              label={t('auth.useEmail')}
+              variant="secondary"
+              block
+              // Back to the screen before, on Email (it is the one behind this, so no second copy)
+              onPress={() =>
+                router.dismissTo({
+                  pathname: mode === 'logIn' ? '/log-in' : '/sign-up',
+                  params: { method: 'email' },
+                })
+              }
+            />
+          </View>
+        ) : null}
+
         <View className="flex-1" />
         <Button
-          label={t('auth.verify')}
+          label={t(phone ? 'auth.continue' : 'auth.verify')}
           onPress={() => void verify()}
           loading={busy}
           disabled={code.length !== LENGTH}

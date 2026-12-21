@@ -31,7 +31,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | Item | Needed by | Phase | Where it's covered |
 | --- | --- | --- | --- |
 | [x] Decide whether the RO purifier service counts as a "renewal" on Home: yes, everything on Renewals counts (14 Dec) | MVP step 4 (renewals) | 2. MVP build | `Designs/README.md`, "Still to handle in code" |
-| [ ] Email sender for sign-in codes (SMTP, e.g. Resend or Amazon SES, on the Sambhal domain), and the code email template (`supabase/templates/code.html`) and 10-minute code expiry set in both hosted projects. Supabase's built-in sender only allows a few emails an hour | First tester sign-ins | 1. Foundations (with the accounts) | 03_API_DESIGN.md section 3 |
+| [ ] Email sender for sign-in codes (SMTP, e.g. Resend or Amazon SES, on the Sambhal domain), and the code email templates (`supabase/templates/code.html`, and `email-change.html` for "Change email address") and 10-minute code expiry set in both hosted projects. Supabase's built-in sender only allows a few emails an hour | First tester sign-ins | 1. Foundations (with the accounts) | 03_API_DESIGN.md section 3 |
 | [ ] Move the domain's DNS to Cloudflare (for bill forwarding) | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] Meta Business account, WhatsApp Business Platform app and a Sambhal phone number (for WhatsApp forwarding, FR-CAP-10) | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] Designs: Add Sheet with the WhatsApp row, Connect WhatsApp, Settings forwarding rows (prompts in `Designs/README.md`) | Beta | 3. Closed beta | `Designs/README.md` |
@@ -438,7 +438,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Service centres "Near you" as designed, 20 Dec: distance, opening hours, call and directions, from Google Maps through our server, with the person's location only when they tap, or a place they type. Off until there is a Maps key.
 - [ ] "Near you", once there is a Google Cloud account: a key for the Places API (New) only, `GOOGLE_MAPS_KEY`, `GOOGLE_MAPS_MONTHLY_MAX`, a budget alert, and the price per search; then try it for five brands in three cities. Say in the stores' forms that the app uses location (approximate, not kept).
 - [ ] Optional end-to-end encrypted items.
-- [ ] Phone number sign-in when SMS cost is covered (FR-AUTH-7).
+- [x] Phone number sign-in (FR-AUTH-7), 21 Dec: the three Batch 7 screens (Email or Phone on Create account and Log in, the SMS code, Settings > Ways to sign in), adding an email to a phone account or a phone to an email account, and log-in by phone on the website. Off until a hosted project has an SMS sender; on locally with test numbers.
+- [ ] Phone sign-in, once SMS cost is covered: an SMS sender, DLT registration of the sender and text, and the settings in 03_API_DESIGN.md section 3; then try it on a real phone (Android code autofill) with Jio, Airtel and Vi numbers.
 - [ ] Move to Supabase Pro when the upgrade triggers in 04_SYSTEM_DESIGN.md section 6 are hit.
 
 ### After launch (ongoing)
@@ -450,7 +451,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here:** all Phase 3 code that needs no accounts is built and reviewed (18 to 19 Dec; pull request 1). What is left of Phase 3 needs the user: the domain, the accounts under "Pending items", the legal review, the app icon and illustrations, and a real phone. Then the open boxes in Phase 3 above (each says what to set), AI reading on real bills, real pushes, the Maestro flow and the workflows, and the 14-day test with 12 people. The web dashboard, service history, warranty suggestions, the resale handover PDF, insights and voice add (Phase 4) are built too (19 Dec). No Phase 4 code is left that can start without accounts.
+1. **Resume here:** all Phase 3 code that needs no accounts is built and reviewed (18 to 19 Dec; pull request 1). What is left of Phase 3 needs the user: the domain, the accounts under "Pending items", the legal review, the app icon and illustrations, and a real phone. Then the open boxes in Phase 3 above (each says what to set), AI reading on real bills, real pushes, the Maestro flow and the workflows, and the 14-day test with 12 people. The web dashboard, service history, warranty suggestions, the resale handover PDF, insights and voice add (Phase 4) are built too (19 Dec). No Phase 4 code is left that can start without accounts. Phase 5 (version 2, 20 to 21 Dec): everything up to phone sign-in (Batch 7) is built; next is extra-private things (Batch 8), the last one.
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

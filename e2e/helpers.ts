@@ -55,7 +55,16 @@ export const vaultId = (email: string) =>
  * vault_members, vaults, then the auth user), after clearing the rows that hang off its vaults.
  */
 export function deleteAccountRows(email: string) {
-  const uid = userId(email);
+  deleteUserRows(userId(email));
+}
+
+/** As deleteAccountRows, for an account made with one of the local test numbers (supabase/config.jsonc) */
+export function deletePhoneAccount(phone: string) {
+  for (const id of sql(`select id from auth.users where phone = ${lit(phone)}`).split('\n'))
+    deleteUserRows(id);
+}
+
+function deleteUserRows(uid: string) {
   if (!uid) return;
   const u = lit(uid);
   sql(`set session_replication_role = replica;

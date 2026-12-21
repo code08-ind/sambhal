@@ -154,7 +154,7 @@ function SignedIn({
   const notice = refused?.at === here ? refused.why : null;
   const vaults = data?.vaults.filter((v) => v.canEdit) ?? [];
   const family = data?.vaults.find((v) => v.kind === 'family');
-  const name = data?.name || user.email || '';
+  const name = data?.name || user.email || (user.phone ? `+${user.phone}` : '');
 
   // The panel is after the table in the page: take keyboards and screen readers to it
   const panelId = view === 'items' && item ? item.id : null;

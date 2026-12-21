@@ -54,6 +54,7 @@ export { default as Image } from 'lucide-react-native/icons/image';
 export { default as ImageOff } from 'lucide-react-native/icons/image-off';
 export { default as IndianRupee } from 'lucide-react-native/icons/indian-rupee';
 export { default as Info } from 'lucide-react-native/icons/info';
+export { default as KeyRound } from 'lucide-react-native/icons/key-round';
 export { default as Lamp } from 'lucide-react-native/icons/lamp';
 export { default as Languages } from 'lucide-react-native/icons/languages';
 export { default as Laptop } from 'lucide-react-native/icons/laptop';

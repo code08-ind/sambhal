@@ -7,6 +7,8 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { formatPhone } from '@/auth/phoneCode';
+import { checkPhoneSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
 import { useSession } from '@/auth/session';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
@@ -34,6 +36,7 @@ import {
   CircleHelp,
   CloudCheck,
   Download,
+  KeyRound,
   Languages,
   Link2,
   Lock,
@@ -125,7 +128,15 @@ export function SettingsScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
     [userId, version],
   );
+  const phoneOn = usePhoneSignIn((s) => s.on) === true;
+  useEffect(() => {
+    if (signedIn) void checkPhoneSignIn();
+  }, [signedIn]);
+  // An account made with a phone number may have no email
   const email = session?.user.email ?? '';
+  const phone = session?.user.phone ? formatPhone(session.user.phone) : '';
+  const contact = email || phone;
+  const showMethods = phoneOn || !email || phone !== '';
   const shown = name ?? email.split('@')[0] ?? '';
   const initials = shown
     .split(/[\s._-]+/)
@@ -164,7 +175,7 @@ export function SettingsScreen() {
         {signedIn ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${t('settings.profile')}: ${shown}, ${email}`}
+            accessibilityLabel={`${t('settings.profile')}: ${shown}, ${contact}`}
             accessibilityHint={t('settings.changeName')}
             // The profile arrives with the first sync
             disabled={!name}
@@ -181,7 +192,7 @@ export function SettingsScreen() {
                   {shown}
                 </Text>
                 <Text variant="body" tone="ink-600" numberOfLines={1}>
-                  {email}
+                  {contact}
                 </Text>
               </View>
               {name ? <Pencil size={20} color={palette.ink600} /> : null}
@@ -243,6 +254,13 @@ export function SettingsScreen() {
                   label={t('forwarding.settingsTitle')}
                   value={forwardingOn(forwarding) ? t('settings.on') : t('settings.off')}
                   onPress={() => router.push('/settings/forwarding')}
+                />
+              ) : null}
+              {showMethods ? (
+                <SettingsRow
+                  icon={KeyRound}
+                  label={t('signIn.title')}
+                  onPress={() => router.push('/settings/sign-in')}
                 />
               ) : null}
               <SettingsRow

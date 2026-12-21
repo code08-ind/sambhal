@@ -3,7 +3,18 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type AuthErrorKey =
-  'errorEmail' | 'errorNoAccount' | 'errorCode' | 'errorTooMany' | 'errorNetwork';
+  | 'errorEmail'
+  | 'errorNoAccount'
+  | 'errorCode'
+  | 'errorTooMany'
+  | 'errorNetwork'
+  // Phone sign-in and adding a way to sign in (phoneCode.ts)
+  | 'errorPhone'
+  | 'errorNoAccountPhone'
+  | 'errorPhoneTaken'
+  | 'errorEmailTaken'
+  | 'errorSms'
+  | 'errorPhoneOff';
 
 export type AuthResult = { ok: true } | { ok: false; error: AuthErrorKey };
 
@@ -27,6 +38,10 @@ export function authErrorKey(
   if (code === 'otp_expired' || code === 'invalid_credentials') return 'errorCode';
   if (code.startsWith('over_') || error?.status === 429) return 'errorTooMany';
   if (code === 'email_address_invalid' || code === 'validation_failed') return 'errorEmail';
+  if (code === 'phone_exists') return 'errorPhoneTaken';
+  if (code === 'email_exists') return 'errorEmailTaken';
+  if (code === 'sms_send_failed') return 'errorSms';
+  if (code === 'phone_provider_disabled') return 'errorPhoneOff';
   return 'errorNetwork';
 }
 

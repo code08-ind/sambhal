@@ -462,7 +462,24 @@
     "signOutAnyway": "Sign out anyway",
     "filesStay": "Photos and PDFs of bills aren't backed up yet. They stay on this phone, and show again when you sign in here.",
     "filesStayCount_one": "{{count}} bill isn't backed up yet. It stays on this phone, and shows again when you sign in here.",
-    "filesStayCount_other": "{{count}} bills aren't backed up yet. They stay on this phone, and show again when you sign in here."
+    "filesStayCount_other": "{{count}} bills aren't backed up yet. They stay on this phone, and show again when you sign in here.",
+    "methodLabel": "Sign in with",
+    "methodEmail": "Email",
+    "methodPhone": "Phone",
+    "mobile": "Mobile number",
+    "mobilePlaceholder": "98765 43210",
+    "smsNote": "We'll send a 6-digit code by SMS. Your network's charges may apply.",
+    "sentToPhone": "Sent to {{phone}}",
+    "useEmail": "Use email instead",
+    "continue": "Continue",
+    "sendAgainIn": "Send again in {{time}}",
+    "sendAgain": "Send again",
+    "errorPhone": "Please enter a 10-digit Indian mobile number.",
+    "errorNoAccountPhone": "There's no account with this number yet. Create one instead.",
+    "errorPhoneTaken": "This number is already used by another Sambhal account.",
+    "errorEmailTaken": "This email is already used by another Sambhal account.",
+    "errorSms": "Couldn't send the SMS. Check the number, or use email.",
+    "errorPhoneOff": "Signing in with a phone isn't available right now. Please use email."
   },
   "itemForm": {
     "addTitle": "Add item",
@@ -1347,7 +1364,8 @@
     "newAddress": "Get a new address",
     "newAddressBody": "The old address stops working at once. Do this if you get email you didn't send.",
     "replace": "Replace",
-    "goneEmail": "This file is no longer available. Please forward the email again."
+    "goneEmail": "This file is no longer available. Please forward the email again.",
+    "needEmail": "Bills are taken only from your account's own email. Add one first."
   },
   "notBackedUp": {
     "body_one": "{{count}} change couldn't be backed up. It is saved on this phone only.",
@@ -1694,6 +1712,23 @@
     "meta": "Meta, which runs WhatsApp, can see that we sent you a message and what it says.",
     "offline": "Connect to the internet to change this.",
     "loading": "Loading…",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "needEmail": "The summary goes to your account's email. Add one first."
+  },
+  "signIn": {
+    "title": "Ways to sign in",
+    "intro": "Keep at least two, so you can still get in if you lose one.",
+    "email": "Email",
+    "phone": "Phone",
+    "notAdded": "Not added",
+    "add": "Add",
+    "added": "Added",
+    "simWarning": "If you lose your phone number, whoever gets it next could receive your codes. Keep your email up to date.",
+    "addPhoneTitle": "Add your phone",
+    "addPhoneBody": "Then you can also sign in with a code sent by SMS.",
+    "addEmailTitle": "Add your email",
+    "addEmailBody": "Then you can also sign in with a code sent by email, and use the website and the monthly summary.",
+    "phoneAdded": "Phone added. You can sign in with it now.",
+    "emailAdded": "Email added. You can sign in with it now."
   }
 }

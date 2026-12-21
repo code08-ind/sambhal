@@ -1,5 +1,5 @@
 import { type ComponentRef, type ReactNode, type Ref, useState } from 'react';
-import { TextInput, type TextInputProps, View } from 'react-native';
+import { Platform, TextInput, type TextInputProps, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Text } from './Text';
 import { textStyle } from './typography';
@@ -14,6 +14,8 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style' | 'ref'> {
   labelAccessory?: ReactNode;
   /** Amber "Please check" state for a value read with low confidence (not an error) */
   warn?: string | null;
+  /** Fixed text inside the field, left of what is typed: "+91" for a mobile number */
+  prefix?: string;
 }
 
 /** Filled input: label above (never placeholder-only), 56 tall, brand border on focus, red border and message on error (section 5.11) */
@@ -22,6 +24,7 @@ export function TextField({
   error,
   labelAccessory,
   warn,
+  prefix,
   onFocus,
   onBlur,
   ref,
@@ -50,25 +53,39 @@ export function TextField({
           labelAccessory
         )}
       </View>
-      <TextInput
-        ref={ref}
-        // The server takes no more than this for a one-line detail
-        maxLength={200}
-        {...rest}
-        accessibilityLabel={label}
-        accessibilityHint={error ?? warn ?? undefined}
-        placeholderTextColor={palette.ink400}
-        onFocus={(e) => {
-          setFocused(true);
-          onFocus?.(e);
-        }}
-        onBlur={(e) => {
-          setFocused(false);
-          onBlur?.(e);
-        }}
-        className={`rounded-md bg-surface-2 px-4 text-ink-900 ${border}`}
-        style={[textStyle('body', language, mode), { minHeight: simple ? 64 : 56 }]}
-      />
+      <View
+        className={`flex-row items-center rounded-md bg-surface-2 ${border}`}
+        style={{ minHeight: simple ? 64 : 56 }}
+      >
+        {prefix ? (
+          <Text variant="body" weight="600" className="pl-4">
+            {prefix}
+          </Text>
+        ) : null}
+        <TextInput
+          ref={ref}
+          // The server takes no more than this for a one-line detail
+          maxLength={200}
+          {...rest}
+          accessibilityLabel={label}
+          accessibilityHint={error ?? warn ?? undefined}
+          placeholderTextColor={palette.ink400}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          className={`flex-1 self-stretch text-ink-900 ${prefix ? 'pl-2 pr-4' : 'px-4'}`}
+          // The box around it shows focus; the browser's own ring would draw a second one (web preview)
+          style={[
+            textStyle('body', language, mode),
+            Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
+          ]}
+        />
+      </View>
       {error ? (
         <Text
           variant="caption"

@@ -399,3 +399,12 @@ Left, knowingly:
 - Google's rules (Places API policies, read 20 December 2026): results may not be kept, so they are gone when the screen closes; they are shown with the words "Google Maps", never translated, and with anyone else Google names.
 - Only places with the brand in their name and open for business. Anyone can add a place to Google Maps, and fake service centres are a known trick, so the list says it isn't checked by us and to ask the brand first.
 - Each search costs money: 30 a month for one person, and a limit for everybody together.
+
+## Phone sign-in (21 December 2026)
+
+- Stitch Batch 7. Beside email, never instead of it: the same Create account and Log in screens with an Email / Phone switch, shown only when the auth server has SMS on. Screens in `apps/mobile/src/features/auth`.
+- Only Indian mobile numbers. People may type or paste +91, 91, a leading 0, spaces or dashes; all are taken.
+- An account made with a phone number has no email until one is added in Settings > Ways to sign in. Until then the monthly summary and email forwarding ask for one first, and the website's delete page says to write in with the account's number.
+- The website's log-in (dashboard and delete account) takes the number too, as a "Use your mobile number instead" link (no web design for it).
+- Different from the design: the "Continue with Google" button and the Google row on Ways to sign in wait for Google sign-in (needs the Google Cloud account). A number or email can be added but not changed or removed yet: with only two ways in, removing one would leave a single way, which the screen's own advice is against.
+- Hindi: the design's words, except `auth.methodLabel`, `auth.errorPhone`, `auth.errorNoAccountPhone`, `auth.errorPhoneTaken`, `auth.errorEmailTaken`, `auth.errorSms`, `auth.errorPhoneOff`, `auth.sendAgain`, `signIn.added`, `signIn.addPhoneTitle`, `signIn.addPhoneBody`, `signIn.addEmailTitle`, `signIn.addEmailBody`, `signIn.phoneAdded`, `signIn.emailAdded`, `messages.needEmail`, `forwarding.needEmail`, the website's new log-in words, and the email-change email, written in development.
