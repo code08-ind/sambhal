@@ -5,6 +5,7 @@
 import { logProblem, serve } from '../_shared/log.ts';
 import { fail, json, newRequestId } from '../_shared/http.ts';
 import { type InboundConfig, inboundConfig } from '../_shared/inbound.ts';
+import { tooMany } from '../_shared/rate.ts';
 import { PG_FORBIDDEN, userClient } from '../_shared/supabase.ts';
 import { type WhatsAppConfig, whatsappConfig } from '../_shared/whatsapp.ts';
 
@@ -18,6 +19,8 @@ export async function handle(
   const supabase = userClient(req);
   if (!supabase) return fail('unauthenticated', requestId);
   if (req.method === 'POST' && !config) return fail('not_found', requestId);
+  const over = req.method === 'POST' && (await tooMany(supabase, 'whatsapp-link', requestId));
+  if (over) return over;
 
   const { data, error } = await supabase.rpc(
     req.method === 'GET' ? 'forwarding_status' : 'new_whatsapp_link_code',

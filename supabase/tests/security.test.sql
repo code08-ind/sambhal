@@ -1,7 +1,7 @@
 -- The security check of 19 December 2026: 20261219200000_security.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(15);
 
 insert into auth.users (id, email, encrypted_password, aud, role) values
   ('5ec00000-0000-4000-8000-000000000001', 'a@example.com', 'hash', 'authenticated', 'authenticated'),
@@ -49,5 +49,17 @@ set local role authenticated;
 select throws_ok($$insert into public.coverages (vault_id, item_id, kind, starts_on, ends_on)
   select id, '5ec00000-0000-4000-8000-0000000000a1', 'amc', '2026-01-01', '2026-02-01' from v$$, '54000', null, 'endless ones are not');
 select lives_ok($$update public.coverages set provider = 'LG'$$, 'what is there can still be changed');
+reset role;
+alter table public.documents disable trigger user;
+insert into public.documents (vault_id, item_id, file_key, mime_type, bytes, sha256, source)
+  select v.id, '5ec00000-0000-4000-8000-0000000000a1', 'k' || n, 'application/pdf', 10, encode(sha256(n::text::bytea), 'hex'), 'upload'
+  from v, generate_series(1, 2998) n;
+alter table public.documents enable trigger user;
+set local role authenticated;
+create function pg_temp.bill(n int) returns void language sql as $$
+  insert into public.documents (vault_id, item_id, file_key, mime_type, bytes, sha256, source)
+    select id, '5ec00000-0000-4000-8000-0000000000a1', 'x', 'application/pdf', 10, encode(sha256(('b' || n)::bytea), 'hex'), 'upload' from v $$;
+select lives_ok('select pg_temp.bill(1)', 'three thousand bills fit');
+select throws_ok('select pg_temp.bill(2)', '54000', null, 'their read text can''t fill the database');
 select * from finish();
 rollback;

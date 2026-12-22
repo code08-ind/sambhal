@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { type AiConfig, aiConfig, AiError } from '../_shared/ai.ts';
 import { ask, type Cover, type Paper, typedTerms } from '../_shared/ask.ts';
 import { fail, json, newRequestId } from '../_shared/http.ts';
+import { tooMany } from '../_shared/rate.ts';
 import { fieldErrors } from '../_shared/schemas.ts';
 import { downloadUrl, type StorageConfig, storageConfig } from '../_shared/storage.ts';
 import { adminClient, userClient } from '../_shared/supabase.ts';
@@ -69,6 +70,8 @@ export async function handle(
     return json({ available: config !== null, ...(config ? await usage() : {}) }, requestId);
   }
   if (!config) return fail('not_found', requestId);
+  const over = await tooMany(supabase, 'ai-ask', requestId);
+  if (over) return over;
 
   const { data: me, error: who } = await supabase.auth.getUser();
   if (who || !me.user) return fail('unauthenticated', requestId);

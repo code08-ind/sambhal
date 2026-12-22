@@ -3,6 +3,7 @@
 import { logProblem, serve } from '../_shared/log.ts';
 import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
+import { tooMany } from '../_shared/rate.ts';
 import { fieldErrors } from '../_shared/schemas.ts';
 import { downloadUrl, type StorageConfig, storageConfig, URL_SECONDS } from '../_shared/storage.ts';
 import { userClient } from '../_shared/supabase.ts';
@@ -15,6 +16,8 @@ export async function handle(req: Request, config: StorageConfig | null): Promis
   const supabase = userClient(req);
   if (!supabase) return fail('unauthenticated', requestId);
   if (!config) return fail('not_found', requestId);
+  const over = await tooMany(supabase, 'files-download-url', requestId);
+  if (over) return over;
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail('invalid_request', requestId, fieldErrors(parsed.error));
 

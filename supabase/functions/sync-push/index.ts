@@ -2,6 +2,7 @@
 import { logProblem, serve } from '../_shared/log.ts';
 import { MIN_APP_VERSION, MIN_SCHEMA_VERSION } from '../_shared/config.ts';
 import { fail, json, newRequestId } from '../_shared/http.ts';
+import { tooMany } from '../_shared/rate.ts';
 import { fieldErrors, pushBody } from '../_shared/schemas.ts';
 import { PG_FORBIDDEN, userClient } from '../_shared/supabase.ts';
 
@@ -11,6 +12,8 @@ export async function handler(req: Request): Promise<Response> {
 
   const supabase = userClient(req);
   if (!supabase) return fail('unauthenticated', requestId);
+  const over = await tooMany(supabase, 'sync-push', requestId);
+  if (over) return over;
 
   let raw: unknown;
   try {

@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { encodeBase64 } from '@std/encoding/base64';
 import { type AiConfig, aiConfig, AiError, extract } from '../_shared/ai.ts';
 import { fail, json, newRequestId } from '../_shared/http.ts';
+import { tooMany } from '../_shared/rate.ts';
 import { adminClient, userClient } from '../_shared/supabase.ts';
 import { BILL_MIMES } from '../_shared/whatsapp.ts';
 
@@ -29,6 +30,8 @@ export async function handle(
     return json({ available: config !== null, ...(config ? await usage() : {}) }, requestId);
   }
   if (!config) return fail('not_found', requestId);
+  const over = await tooMany(supabase, 'ai-extract', requestId);
+  if (over) return over;
 
   // The database checks the token, not only its contents, before the file is read or anything is spent
   const { data: me, error: who } = await supabase.auth.getUser();

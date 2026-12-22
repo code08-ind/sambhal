@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { fail, json, newRequestId } from '../_shared/http.ts';
 import { findCentres, type PlacesConfig, placesConfig } from '../_shared/places.ts';
+import { tooMany } from '../_shared/rate.ts';
 import { fieldErrors } from '../_shared/schemas.ts';
 import { adminClient, userClient } from '../_shared/supabase.ts';
 
@@ -33,6 +34,8 @@ export async function handle(
   if (!supabase) return fail('unauthenticated', requestId);
   if (req.method === 'GET') return json({ available: config !== null }, requestId);
   if (!config) return fail('not_found', requestId);
+  const over = await tooMany(supabase, 'service-centres-near', requestId);
+  if (over) return over;
   const { data: me, error: who } = await supabase.auth.getUser();
   if (who || !me.user) return fail('unauthenticated', requestId);
   const parsed = body.safeParse(await req.json().catch(() => null));
