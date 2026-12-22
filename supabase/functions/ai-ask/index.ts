@@ -14,6 +14,7 @@ import { adminClient, userClient } from '../_shared/supabase.ts';
 
 /** The AI takes 20 MB for the whole request, and base64 adds a third */
 const MAX_BYTES = 12 * 1024 * 1024;
+const FILE_TIMEOUT_MS = 20_000;
 const body = z.object({
   item_id: z.uuid(),
   question: z.string().trim().min(3).max(500),
@@ -30,7 +31,7 @@ interface Doc {
   bytes: number;
 }
 
-async function fetchPapers(
+export async function fetchPapers(
   storage: StorageConfig,
   docs: readonly Doc[],
   fetcher: typeof fetch,
@@ -41,7 +42,9 @@ async function fetchPapers(
     .filter((d) => d.bytes <= room && (room -= d.bytes) >= 0);
   return Promise.all(
     fits.map(async (d) => {
-      const res = await fetcher(await downloadUrl(storage, d.file_key, d.mime_type, d.id));
+      const res = await fetcher(await downloadUrl(storage, d.file_key, d.mime_type, d.id), {
+        signal: AbortSignal.timeout(FILE_TIMEOUT_MS),
+      });
       if (!res.ok) throw new AiError(`storage_${res.status}`);
       const base64 = encodeBase64(new Uint8Array(await res.arrayBuffer()));
       return { id: d.id, kind: d.kind, mime: d.mime_type, base64 };

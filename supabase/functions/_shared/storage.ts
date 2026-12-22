@@ -25,6 +25,8 @@ export function storageConfig(): StorageConfig | null {
 
 /** How long a signed address works */
 export const URL_SECONDS = 600;
+/** For a question to storage, not for moving a file */
+const TIMEOUT_MS = 10_000;
 
 const aws = (c: StorageConfig) =>
   new AwsClient({
@@ -91,7 +93,7 @@ export async function hasFile(
     method: 'HEAD',
     headers: { 'x-amz-checksum-mode': 'ENABLED' },
   });
-  const res = await fetcher(req);
+  const res = await fetcher(req, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (res.status === 404) return false;
   if (!res.ok) throw new Error(`storage answered ${res.status}`);
   const sum = res.headers.get('x-amz-checksum-sha256');
@@ -106,7 +108,8 @@ export async function removeFile(
   key: string,
   fetcher: typeof fetch = fetch,
 ): Promise<boolean> {
-  const res = await fetcher(await aws(c).sign(address(c, key), { method: 'DELETE' }));
+  const req = await aws(c).sign(address(c, key), { method: 'DELETE' });
+  const res = await fetcher(req, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   await res.body?.cancel();
   return res.ok || res.status === 404;
 }

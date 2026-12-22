@@ -43,6 +43,7 @@ export function whatsappRemindersOn(): { config: WhatsAppConfig; template: strin
 
 const GRAPH = 'https://graph.facebook.com/v27.0';
 const TIMEOUT_MS = 10_000;
+const FILE_TIMEOUT_MS = 60_000;
 
 /** Files the app can keep (documents.mime_type) */
 export const BILL_MIMES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
@@ -349,7 +350,8 @@ export async function fetchMedia(
   const info = (await meta.json()) as { url?: string; file_size?: number | string };
   if (Number(info.file_size) > MAX_FILE_BYTES) return 'too_large';
   if (!info.url?.startsWith('https://')) throw new Error('WhatsApp media has no address');
-  const file = await fetcher(info.url, { headers });
+  // The time covers the whole file, which is passed on as it arrives
+  const file = await fetcher(info.url, { headers, signal: AbortSignal.timeout(FILE_TIMEOUT_MS) });
   if (file.ok && file.body) return file;
   await file.body?.cancel();
   if (file.status === 404) return 'gone';
