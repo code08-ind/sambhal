@@ -6,16 +6,41 @@ import { useMemo, useState } from 'react';
 import { Field, input, secondary } from '@/components/form';
 import type { Lang } from '@/site';
 import { text } from '@/text';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Item } from './data';
+import { Documents } from './Documents';
+import { useFileUrls } from './files';
 import type { Ui } from './parts';
 import { type PageWords, translator } from './words';
 
-export function ClaimKit({ item, words, ui }: { item: Item; words: PageWords['claim']; ui: Ui }) {
+export function ClaimKit({
+  item,
+  words,
+  db,
+  ui,
+}: {
+  item: Item;
+  words: PageWords['claim'];
+  /** Null until there is file storage */
+  db: SupabaseClient | null;
+  ui: Ui;
+}) {
   const { t, lang } = ui;
   const d = text[lang].dash;
   const [fault, setFault] = useState('');
   const [language, setLanguage] = useState<Lang>(lang); // what the brand reads
   const [copied, setCopied] = useState(false);
+  // Photos of papers are printed with the kit; a browser can't put a PDF inside another, so those are
+  // offered to open and send along
+  const papers = item.documents.filter(
+    (x) => x.id !== item.cover_document_id && x.upload_state === 'uploaded',
+  );
+  const pictures = papers.filter((x) => x.mime_type !== 'application/pdf');
+  const urls = useFileUrls(
+    db,
+    pictures.map((x) => x.id),
+  );
+  const [left, setLeft] = useState<string[]>([]);
   const say = useMemo(() => translator(words[language], language), [words, language]);
   const { coverage, live } = claimCoverageOf(item.coverages);
   const facts = {
@@ -97,7 +122,28 @@ export function ClaimKit({ item, words, ui }: { item: Item; words: PageWords['cl
             <span aria-live="polite">{copied ? t('claim.copied') : d.copyMessage}</span>
           </button>
         </div>
-        <p className="text-label text-ink-600">{d.printHint}</p>
+        <p className="text-label text-ink-600">{db ? d.printHintFiles : d.printHint}</p>
+        {db && pictures.length ? (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="pb-2 text-label font-semibold">{t('claim.docsToSend')}</legend>
+            {pictures.map((x) => (
+              <label key={x.id} className="flex min-h-11 items-center gap-3 text-body">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5"
+                  checked={!left.includes(x.id)}
+                  onChange={(e) =>
+                    setLeft(e.target.checked ? left.filter((i) => i !== x.id) : [...left, x.id])
+                  }
+                />
+                {t(`docs.kind.${x.kind}`)}
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
+        {db ? (
+          <Documents documents={papers.filter((x) => !pictures.includes(x))} db={db} ui={ui} />
+        ) : null}
       </div>
 
       <article lang={language} className="flex flex-col gap-5 rounded-lg bg-surface p-6 print:p-0">
@@ -116,6 +162,16 @@ export function ClaimKit({ item, words, ui }: { item: Item; words: PageWords['cl
           ))}
         </dl>
         <p className="rounded-md bg-surface-2 p-4 text-body [overflow-wrap:anywhere]">{message}</p>
+        {pictures
+          .filter((x) => urls[x.id] && !left.includes(x.id))
+          .map((x) => (
+            <img
+              key={x.id}
+              src={urls[x.id]}
+              alt={say(`docs.kind.${x.kind}`)}
+              className="mx-auto max-h-[1000px] max-w-full print:break-before-page"
+            />
+          ))}
       </article>
     </div>
   );

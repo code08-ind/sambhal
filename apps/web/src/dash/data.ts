@@ -49,6 +49,8 @@ export interface ItemRow {
   status: string;
   archived_at: string | null;
   created_at: string;
+  /** The document that is its photo */
+  cover_document_id: string | null;
 }
 interface CoverageRow {
   id: string;
@@ -63,6 +65,7 @@ export interface DocumentRow {
   item_id: string | null;
   kind: string;
   mime_type: string;
+  upload_state: string;
 }
 export interface ServiceRow {
   id: string;
@@ -121,10 +124,10 @@ export async function load(db: SupabaseClient, userId: string): Promise<Data> {
       all<ItemRow & { sealed: string | null }>(
         db,
         'items',
-        'id, vault_id, name, category, room, brand, model, serial_no, purchase_date, delivery_date, price_paise, store_name, status, archived_at, created_at, sealed',
+        'id, vault_id, name, category, room, brand, model, serial_no, purchase_date, delivery_date, price_paise, store_name, status, archived_at, created_at, cover_document_id, sealed',
       ),
       all<CoverageRow>(db, 'coverages', 'id, item_id, kind, part_name, starts_on, ends_on'),
-      all<DocumentRow>(db, 'documents', 'id, item_id, kind, mime_type'),
+      all<DocumentRow>(db, 'documents', 'id, item_id, kind, mime_type, upload_state'),
       all<ServiceRow>(
         db,
         'service_events',

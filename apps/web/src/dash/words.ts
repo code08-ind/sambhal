@@ -22,7 +22,7 @@ export type Words = Pick<Section, (typeof sections)[number]>;
 /** The page's language, and both languages for the message to the brand */
 export interface PageWords {
   page: Words;
-  claim: Record<Lang, Pick<Words, 'claim'>>;
+  claim: Record<Lang, Pick<Words, 'claim' | 'docs'>>;
 }
 
 /** Runs while the pages are built, so a page carries only the words it needs */
@@ -31,8 +31,8 @@ export function pickWords(lang: Lang): PageWords {
   return {
     page: Object.fromEntries(sections.map((s) => [s, all[s]])) as unknown as Words,
     claim: {
-      en: { claim: resources.en.translation.claim },
-      hi: { claim: resources.hi.translation.claim },
+      en: { claim: resources.en.translation.claim, docs: resources.en.translation.docs },
+      hi: { claim: resources.hi.translation.claim, docs: resources.hi.translation.docs },
     },
   };
 }

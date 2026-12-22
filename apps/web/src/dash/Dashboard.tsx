@@ -14,6 +14,7 @@ import { Stores } from '@/components/Stores';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
 import { ClaimKit } from './ClaimKit';
+import { filesOn, type FileProblem, sendBill } from './files';
 import { client, type Data, load, push, type SaveProblem, toItems } from './data';
 import { DRAFT, ItemForm } from './ItemForm';
 import { ItemPanel } from './ItemPanel';
@@ -140,6 +141,17 @@ function SignedIn({
     document.addEventListener('visibilitychange', seen);
     return () => document.removeEventListener('visibilitychange', seen);
   }, [refresh]);
+
+  const [withFiles, setWithFiles] = useState(false);
+  useEffect(() => void filesOn(db).then(setWithFiles), [db]);
+  // How sending a bill went, with the item it was for
+  const [sending, setSending] = useState<{ item: string; is: 'busy' | FileProblem } | null>(null);
+  const send = async (to: { id: string; vault_id: string }, file: File) => {
+    setSending({ item: to.id, is: 'busy' });
+    const problem = await sendBill(db, to, file);
+    setSending(problem && { item: to.id, is: problem });
+    await refresh();
+  };
 
   const items = useMemo(() => (data ? toItems(data, today) : []), [data, today]);
   const params = useSearchParams();
@@ -312,7 +324,11 @@ function SignedIn({
                   await refresh();
                   return problem;
                 }}
-                onDone={(id) => go('items', id)}
+                onDone={(id, bill, vault) => {
+                  go('items', id);
+                  if (bill) void send({ id, vault_id: vault }, bill);
+                }}
+                withFiles={withFiles}
                 onCancel={() => go('items', item?.id)}
                 onOpen={(id) => go('items', id)}
                 ui={ui}
@@ -320,7 +336,13 @@ function SignedIn({
             </div>
           ) : view === 'claim' && item ? (
             <div className="p-5 print:p-0">
-              <ClaimKit key={item.id} item={item} words={words.claim} ui={ui} />
+              <ClaimKit
+                key={item.id}
+                item={item}
+                words={words.claim}
+                db={withFiles ? db : null}
+                ui={ui}
+              />
             </div>
           ) : (
             <div className="flex flex-1 flex-col lg:flex-row">
@@ -351,8 +373,12 @@ function SignedIn({
               {item ? (
                 <div className="border-line bg-surface lg:w-[400px] lg:shrink-0 lg:border-l">
                   <ItemPanel
+                    key={item.id}
                     item={item}
                     ui={ui}
+                    db={withFiles ? db : null}
+                    sending={sending?.item === item.id ? sending.is : null}
+                    onSend={(file) => void send(item, file)}
                     onClose={() => go('items')}
                     onEdit={() => go('edit', item.id)}
                     onClaim={() => go('claim', item.id)}

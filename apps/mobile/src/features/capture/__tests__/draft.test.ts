@@ -1,3 +1,4 @@
+import { countPdfPages } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
 import { documents, local_files, outbox } from '@/db/schema';
 import { getItem, listItems } from '@/features/items/model';
@@ -5,7 +6,6 @@ import { memoryDb } from '@/test/memoryDb';
 import { documentsFor, findDocumentBySha } from '../documents';
 import { attachToItem, captureFile, captureScan, saveNewItem } from '../draft';
 import * as native from '../native';
-import { countPdfPages } from '../pdfPages';
 
 jest.mock('../native', () => ({
   ...jest.requireActual('../native'),

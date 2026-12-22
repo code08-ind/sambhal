@@ -1,6 +1,12 @@
 // The add-a-bill flow (06_DESIGN_DOC.md section 6.4): scan or pick (or receive) a file, read it on
 // the phone, check it isn't saved already, then save it with a new item or attach it to one.
-import { type BillFields, type Found, paperKind, readBillPages } from '@sambhal/shared';
+import {
+  type BillFields,
+  countPdfPages,
+  type Found,
+  paperKind,
+  readBillPages,
+} from '@sambhal/shared';
 import { create } from 'zustand';
 import { dataChanged } from '@/data/changes';
 import type { Db } from '@/db/types';
@@ -15,7 +21,6 @@ import {
   findDocumentBySha,
 } from './documents';
 import * as native from './native';
-import { countPdfPages } from './pdfPages';
 import { readPdfText } from './pdfText';
 
 export interface Duplicate {

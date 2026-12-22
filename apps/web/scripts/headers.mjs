@@ -1,17 +1,18 @@
-// Writes out/_headers (Cloudflare reads it): security headers, with the Supabase project as the only
-// other address the pages may talk to
+// Writes out/_headers (Cloudflare reads it): security headers, with the Supabase project and
+// the bill storage as the only other addresses the pages may talk to
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { settings } from './env.mjs';
 
-const api = settings().NEXT_PUBLIC_SUPABASE_URL;
+const { NEXT_PUBLIC_SUPABASE_URL: api, NEXT_PUBLIC_FILES_URL: files } = settings();
+const origins = (...urls) => urls.map((u) => (u ? ` ${new URL(u).origin}` : '')).join('');
 const policy = (scripts) => [
   "default-src 'self'",
   // Next puts its start-up data in inline scripts: only the ones this page was built with may run
   `script-src 'self' ${scripts.join(' ')}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  `connect-src 'self'${api ? ` ${new URL(api).origin}` : ''}`,
+  `img-src 'self' data:${origins(files)}`,
+  `connect-src 'self'${origins(api, files)}`,
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",

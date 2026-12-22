@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
     "deploy": "node scripts/check-settings.mjs && pnpm build && pnpm dlx wrangler deploy"
   },
   "dependencies": {
