@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Usual warranties (Dark) — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen w-full bg-dark-surface flex">
+
+    <!-- Left Sidebar (240px) -->
+    <aside class="w-[240px] shrink-0 bg-dark-card border-r border-dark-outline min-h-screen flex flex-col justify-between p-card-pad">
+      <div class="flex flex-col gap-section">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm">
+          <div class="w-8 h-8 rounded-DEFAULT bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center text-on-brand shrink-0">
+            <i data-lucide="shield-check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">Sambhal</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md bg-dark-tile text-dark-on-surface-variant px-gutter-sm py-0.5 rounded-full">Admin</span>
+        </div>
+
+        <nav aria-label="Admin navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../admin-overview-dark/AdminOverviewDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="layout-grid" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Overview</span>
+          </a>
+          <a href="../admin-feedback-dark/AdminFeedbackDark.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <span class="flex items-center gap-gutter-md">
+              <i data-lucide="message-square" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Feedback</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md bg-dark-covered-bg text-dark-on-covered-bg px-2 py-0.5 rounded-full tabular-nums">3</span>
+          </a>
+          <a href="../admin-waitlist-dark/AdminWaitlistDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Waitlist</span>
+          </a>
+          <a href="../admin-app-releases-dark/AdminAppReleasesDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="smartphone" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">App releases</span>
+          </a>
+          <a href="../admin-news-on-home-dark/AdminNewsOnHomeDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="megaphone" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">News on Home</span>
+          </a>
+          <a href="../admin-service-numbers-dark/AdminServiceNumbersDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="phone" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Service numbers</span>
+          </a>
+          <a href="../admin-usual-warranties-dark/AdminUsualWarrantiesDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT bg-dark-covered-bg text-dark-on-covered-bg">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Usual warranties</span>
+          </a>
+          <a href="../admin-activity-dark/AdminActivityDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="clock" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Activity</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-lg border-t border-dark-outline flex flex-col gap-gutter-sm px-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">owner@sambhal.in</span>
+        <a href="../admin-two-step-code-dark/AdminTwoStepCodeDark.html" class="flex items-center gap-gutter-sm text-dark-on-surface-variant">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 px-10 py-8">
+      <div class="max-w-[1120px] flex flex-col gap-section">
+
+        <!-- Header -->
+        <header class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Usual warranties</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+                Suggested when a bill doesn&#39;t say. People can always change it.
+              </p>
+            </div>
+            <button type="button" class="min-h-[44px] px-section rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Add</span>
+            </button>
+          </div>
+
+          <div class="w-72 relative">
+            <i data-lucide="search" class="w-4 h-4 text-dark-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2" stroke-width="1.75" aria-hidden="true"></i>
+            <input type="text" placeholder="Kind of thing or brand" aria-label="Kind of thing or brand" class="w-full rounded-full bg-dark-card border border-dark-outline pl-10 pr-gutter-md py-2 font-body text-body-sm text-dark-on-card placeholder:text-dark-on-surface-variant">
+          </div>
+        </header>
+
+        <!-- Table Card -->
+        <section class="bg-dark-card text-dark-on-card rounded-xl p-card-pad overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-dark-outline">
+                <th class="pb-gutter-md pr-gutter-lg"><span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Kind of thing</span></th>
+                <th class="pb-gutter-md pr-gutter-lg"><span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Brand</span></th>
+                <th class="pb-gutter-md pr-gutter-lg"><span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Part</span></th>
+                <th class="pb-gutter-md pr-gutter-lg"><span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Months</span></th>
+                <th class="pb-gutter-md pr-gutter-lg"><span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Where it&#39;s from</span></th>
+                <th class="pb-gutter-md text-right"><span class="sr-only">Edit</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-dark-outline">
+              <tr>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Washing machine</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Any</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Whole thing</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card tabular-nums">24</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Brand websites</span></td>
+                <td class="py-gutter-md text-right">
+                  <button type="button" aria-label="Edit Washing machine Any" class="p-1.5 text-dark-on-surface-variant">
+                    <i data-lucide="pencil" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Washing machine</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">LG</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Motor</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card tabular-nums">120</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">lg.com/in</span></td>
+                <td class="py-gutter-md text-right">
+                  <button type="button" aria-label="Edit Washing machine LG" class="p-1.5 text-dark-on-surface-variant">
+                    <i data-lucide="pencil" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Fridge</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Any</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Whole thing</span></td>
+                <td class="py-gutter-md pr-gutter-lg">
+                  <input type="text" value="12" aria-label="Months" class="w-20 rounded-DEFAULT bg-dark-tile border border-dark-brand-text px-gutter-sm py-1.5 font-body text-body-md text-dark-on-tile tabular-nums">
+                </td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Brand websites</span></td>
+                <td class="py-gutter-md text-right">
+                  <div class="inline-flex items-center gap-gutter-sm">
+                    <button type="button" class="px-gutter-md py-1.5 rounded-full bg-dark-primary text-dark-on-primary">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Save</span>
+                    </button>
+                    <button type="button" class="px-gutter-sm py-1.5 text-dark-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Cancel</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Fridge</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Samsung</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Compressor</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card tabular-nums">240</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">samsung.com/in</span></td>
+                <td class="py-gutter-md text-right">
+                  <button type="button" aria-label="Edit Fridge Samsung" class="p-1.5 text-dark-on-surface-variant">
+                    <i data-lucide="pencil" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">AC</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Any</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Whole thing</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card tabular-nums">12</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Brand websites</span></td>
+                <td class="py-gutter-md text-right">
+                  <button type="button" aria-label="Edit AC Any" class="p-1.5 text-dark-on-surface-variant">
+                    <i data-lucide="pencil" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">AC</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Voltas</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card">Compressor</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card tabular-nums">120</span></td>
+                <td class="py-gutter-md pr-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">voltas.com</span></td>
+                <td class="py-gutter-md text-right">
+                  <button type="button" aria-label="Edit AC Voltas" class="p-1.5 text-dark-on-surface-variant">
+                    <i data-lucide="pencil" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>

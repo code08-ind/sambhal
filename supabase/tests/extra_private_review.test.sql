@@ -176,7 +176,7 @@ reset role;
 select is((select schedule from cron.job where jobname = 'old-recovery-codes'), '40 22 * * *', 'and are deleted every night');
 delete from auth.identities where user_id = '00000000-0000-0000-0000-00000000000a';
 delete from public.private_keys where user_id = '00000000-0000-0000-0000-00000000000a';
-select is((select count(*)::int from public.private_keys_old), 0, 'they go with the account''s key');
+select is((select count(*)::int from public.private_keys_old where user_id = '00000000-0000-0000-0000-00000000000a'), 0, 'they go with the account''s key');
 
 select * from finish();
 rollback;

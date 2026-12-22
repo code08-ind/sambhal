@@ -515,3 +515,13 @@ Fixed from the review of the extra-private encryption, each with a test (how it 
 - New, without a design of their own (they reuse the code, log-in and question screens): "Make a new recovery code" in Privacy and consents, and the questions above.
 - For the phone test: that the iPhone's share sheet and Android's print and share take the recovery code PDF, that no copy of it stays in the app's cache, that a screenshot of the code is blocked (Android) or blank (iPhone), and that the app switcher shows no code. Whether to leave the database and bills out of iCloud backups needs native code; decide before the iPhone release.
 - Hindi written in development, for the native-speaker review: changed `private.heroBody`, `giveUp1`, `keepsDates`, `codeWarning`, `lockedNote`, `actionHint`, `approved` and `shareLink.notPrivate`; new `private.approveAsk*`, `approveNext`, `approveTooMany`, `approveDropped`, `same*`, `different`, `off*`, `notLocked_*`, `billWontOpen`, `unlink*`, `newCode*`; and "Extra-private things" in the website's privacy policy.
+
+## 22 Dec 2026: the admin panel
+
+- Built from the 9 Stitch screens (English, Hindi, dark). Where it differs from them: the numbers in the overview come once a day, so "Bills kept" and "Things kept" are last night's; a language switch above Log out; a set-up screen with a QR code for the first log-in (no design of its own); Save note appears when the note changed; a feedback picture is opened with a button, since it may show somebody's bill; in the list of news one that is on or waiting has "End it now"; a service number of a city has a name and an address; a warranty that is edited can be deleted.
+- Phones, not people, are counted when an older version is stopped.
+- Problems in the overview's amber card are the database's own words, in English.
+- Dates and times in the panel are India's, wherever the person is.
+- Service numbers are to be looked at again half a year after they were checked (the app still shows them).
+- The log keeps a feedback message's id, not its title as in the design: the log outlives the message.
+- Hindi in the panel is from the Stitch screens; the rest is written in development, for the native-speaker review (`apps/web/src/admin/text.ts`).

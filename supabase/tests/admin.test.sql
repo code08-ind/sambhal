@@ -90,7 +90,7 @@ select is(pg_temp.zz(), null, 'it can be deleted');
 select public.admin_warranty_save(null, 'zzkind', '', 'Motor', 120, 'zz.com');
 select is((select months::int from public.warranty_defaults where category = 'zzkind' and brand is null), 120, 'a usual warranty is saved');
 
-select results_eq('select action from public.admin_activity_list() order by id limit 5',
+select results_eq('select action from public.admin_activity_list() where email = ''boss@example.com'' order by id limit 5',
   array['log_in', 'feedback_done', 'waitlist_download', 'waitlist_remove', 'release'], 'all of it is written down');
 select ok(not exists (select 1 from public.admin_activity_list() where detail like '%secret%' or detail like '%w1@%'),
   'without people''s words or addresses');

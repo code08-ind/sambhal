@@ -1,13 +1,14 @@
 // POST /feedback-screenshot { feedback_id, mime_type, bytes, sha256 } (03_API_DESIGN.md section 5.5): a
 // signed address to put the picture that goes with a message to the team (FR-SET-6). The message is
 // saved first; only its writer can add one, and only once.
+// GET /feedback-screenshot?id= : a signed address to look at it, for the team's admin panel.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
 import { logProblem, serve } from '../_shared/log.ts';
 import { tooMany } from '../_shared/rate.ts';
 import { fieldErrors } from '../_shared/schemas.ts';
-import { type StorageConfig, storageConfig, uploadUrl } from '../_shared/storage.ts';
+import { downloadUrl, type StorageConfig, storageConfig, uploadUrl } from '../_shared/storage.ts';
 import { adminClient, callerId, userClient } from '../_shared/supabase.ts';
 
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as const;
@@ -27,6 +28,7 @@ export async function handle(
   admin: () => SupabaseClient = adminClient,
 ): Promise<Response> {
   const requestId = newRequestId();
+  if (req.method === 'GET') return look(req, config, requestId);
   if (req.method !== 'POST') return fail('method_not_allowed', requestId);
   const supabase = userClient(req);
   if (!supabase) return fail('unauthenticated', requestId);
@@ -62,6 +64,24 @@ export async function handle(
   }
   const { url, headers } = await uploadUrl(config, { ...file, file_key });
   return json({ upload_url: url, headers }, requestId);
+}
+
+/** The database says whether this is somebody on the team who typed their code (admin_check) */
+async function look(req: Request, config: StorageConfig | null, requestId: string) {
+  const supabase = userClient(req);
+  if (!supabase) return fail('unauthenticated', requestId);
+  const id = z.uuid().safeParse(new URL(req.url).searchParams.get('id'));
+  if (!id.success) return fail('invalid_request', requestId);
+  const { data: key, error } = await supabase.rpc('admin_screenshot', { id: id.data });
+  if (error) {
+    if (error.code === 'PGRST301') return fail('unauthenticated', requestId);
+    if (error.code === '42501') return fail('forbidden', requestId);
+    logProblem(requestId, `feedback-screenshot failed: ${error.code}`);
+    return fail('internal', requestId);
+  }
+  const mime = Object.entries(EXT).find(([, ext]) => String(key).endsWith(`.${ext}`))?.[0];
+  if (!config || !key || !mime) return fail('not_found', requestId);
+  return json({ url: await downloadUrl(config, key, mime, 'screenshot') }, requestId);
 }
 
 if (import.meta.main)

@@ -29,6 +29,8 @@ begin
     ('waitlist',            (select count(*) from public.waitlist)),
     ('family_vaults',       (select count(*) from public.vaults where kind = 'family' and deleted_at is null)),
     -- What they do
+    ('items',               (select count(*) from public.items where deleted_at is null)),
+    ('documents',           (select count(*) from public.documents where deleted_at is null)),
     ('items_new',           (select count(*) from public.items where created_at >= a and created_at < b)),
     ('items_from_bills_new',(select count(*) from public.items where created_at >= a and created_at < b and source <> 'manual')),
     ('documents_new',       (select count(*) from public.documents where created_at >= a and created_at < b)),

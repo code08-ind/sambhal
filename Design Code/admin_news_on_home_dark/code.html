@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - News on Home (Dark) — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen w-full bg-dark-surface flex">
+
+    <!-- Left Sidebar (240px) -->
+    <aside class="w-[240px] shrink-0 bg-dark-card border-r border-dark-outline min-h-screen flex flex-col justify-between p-card-pad">
+      <div class="flex flex-col gap-section">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm">
+          <div class="w-8 h-8 rounded-DEFAULT bg-gradient-to-br from-brand-start to-brand-end flex items-center justify-center text-on-brand shrink-0">
+            <i data-lucide="shield-check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">Sambhal</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md bg-dark-tile text-dark-on-surface-variant px-gutter-sm py-0.5 rounded-full">Admin</span>
+        </div>
+
+        <nav aria-label="Admin navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../admin-overview-dark/AdminOverviewDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="layout-grid" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Overview</span>
+          </a>
+          <a href="../admin-feedback-dark/AdminFeedbackDark.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <span class="flex items-center gap-gutter-md">
+              <i data-lucide="message-square" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Feedback</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md bg-dark-covered-bg text-dark-on-covered-bg px-2 py-0.5 rounded-full tabular-nums">3</span>
+          </a>
+          <a href="../admin-waitlist-dark/AdminWaitlistDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Waitlist</span>
+          </a>
+          <a href="../admin-app-releases-dark/AdminAppReleasesDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="smartphone" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">App releases</span>
+          </a>
+          <a href="../admin-news-on-home-dark/AdminNewsOnHomeDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT bg-dark-covered-bg text-dark-on-covered-bg">
+            <i data-lucide="megaphone" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">News on Home</span>
+          </a>
+          <a href="../admin-service-numbers-dark/AdminServiceNumbersDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="phone" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Service numbers</span>
+          </a>
+          <a href="../admin-usual-warranties-dark/AdminUsualWarrantiesDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Usual warranties</span>
+          </a>
+          <a href="../admin-activity-dark/AdminActivityDark.html" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-DEFAULT text-dark-on-surface-variant">
+            <i data-lucide="clock" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Activity</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-lg border-t border-dark-outline flex flex-col gap-gutter-sm px-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">owner@sambhal.in</span>
+        <a href="../admin-two-step-code-dark/AdminTwoStepCodeDark.html" class="flex items-center gap-gutter-sm text-dark-on-surface-variant">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 px-10 py-8">
+      <div class="max-w-[1120px] flex flex-col gap-section">
+
+        <!-- Header -->
+        <header class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">News on Home</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+            A card everyone sees on Home until it ends
+          </p>
+        </header>
+
+        <!-- Two Columns -->
+        <section class="grid grid-cols-[1.15fr_0.85fr] gap-gutter-lg items-start">
+
+          <!-- Left Column: Form Card -->
+          <div class="bg-dark-card text-dark-on-card rounded-xl p-section flex flex-col gap-gutter-lg">
+            <!-- Three choice pills -->
+            <div class="flex items-center gap-gutter-sm flex-wrap" role="group" aria-label="Kind of notice">
+              <button type="button" class="px-gutter-lg py-2 rounded-full bg-dark-primary text-dark-on-primary">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Problem</span>
+              </button>
+              <button type="button" class="px-gutter-lg py-2 rounded-full bg-dark-card text-dark-on-surface-variant border border-dark-outline">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Policy change</span>
+              </button>
+              <button type="button" class="px-gutter-lg py-2 rounded-full bg-dark-card text-dark-on-surface-variant border border-dark-outline">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">News</span>
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="news-title-en" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Title, English</label>
+              <input id="news-title-en" type="text" value="Backup is slow today" readonly class="w-full rounded-DEFAULT bg-dark-tile border-0 px-gutter-md py-2.5 font-body text-body-md text-dark-on-tile">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="news-title-hi" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Title, Hindi</label>
+              <input id="news-title-hi" type="text" value="आज बैकअप धीमा है" readonly class="w-full rounded-DEFAULT bg-dark-tile border-0 px-gutter-md py-2.5 font-body text-body-md text-dark-on-tile" style="font-family: &#39;Noto Sans Devanagari&#39;, &#39;Inter&#39;, sans-serif;">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="news-text-en" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Text, English</label>
+              <textarea id="news-text-en" rows="2" readonly class="w-full rounded-DEFAULT bg-dark-tile border-0 px-gutter-md py-2.5 font-body text-body-md text-dark-on-tile resize-none">Your things are safe on your phone. We&#39;re fixing it.</textarea>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="news-text-hi" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Text, Hindi</label>
+              <textarea id="news-text-hi" rows="2" readonly class="w-full rounded-DEFAULT bg-dark-tile border-0 px-gutter-md py-2.5 font-body text-body-md text-dark-on-tile resize-none" style="font-family: &#39;Noto Sans Devanagari&#39;, &#39;Inter&#39;, sans-serif;">आपकी चीज़ें फ़ोन पर सुरक्षित हैं। हम इसे ठीक कर रहे हैं।</textarea>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Link to</span>
+              <div class="flex items-center gap-gutter-sm flex-wrap">
+                <button type="button" class="px-gutter-lg py-2 rounded-full bg-dark-primary text-dark-on-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Nothing</span>
+                </button>
+                <button type="button" class="px-gutter-lg py-2 rounded-full bg-dark-card text-dark-on-surface-variant border border-dark-outline">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Privacy policy</span>
+                </button>
+                <button type="button" class="px-gutter-lg py-2 rounded-full bg-dark-card text-dark-on-surface-variant border border-dark-outline">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Terms</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="news-starts" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Starts</label>
+                <input id="news-starts" type="text" value="5 Dec 2026, 10:00 am" readonly class="w-full rounded-DEFAULT bg-dark-tile border-0 px-gutter-md py-2.5 font-body text-body-sm text-dark-on-tile tabular-nums">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="news-ends" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Ends</label>
+                <input id="news-ends" type="text" value="6 Dec 2026, 10:00 am" readonly class="w-full rounded-DEFAULT bg-dark-tile border-0 px-gutter-md py-2.5 font-body text-body-sm text-dark-on-tile tabular-nums">
+              </div>
+            </div>
+
+            <div class="flex items-center pt-gutter-xs">
+              <button type="button" class="min-h-[44px] px-section rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Show it</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: How it looks -->
+          <div class="bg-dark-card text-dark-on-card rounded-xl p-section flex flex-col gap-gutter-lg">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">How it looks</h2>
+
+            <!-- English Preview -->
+            <div class="bg-dark-expiring-bg text-dark-on-expiring-bg rounded-lg p-gutter-lg flex items-start gap-gutter-md">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-dark-on-expiring-bg shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-expiring-bg">Backup is slow today</span>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-expiring-bg text-pretty">
+                  Your things are safe on your phone. We&#39;re fixing it.
+                </p>
+                <div class="flex justify-end pt-gutter-xs">
+                  <button type="button" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-expiring-bg">OK</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hindi Preview -->
+            <div class="bg-dark-expiring-bg text-dark-on-expiring-bg rounded-lg p-gutter-lg flex items-start gap-gutter-md" style="font-family: &#39;Noto Sans Devanagari&#39;, &#39;Inter&#39;, sans-serif;">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-dark-on-expiring-bg shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="hi-title-md" class="font-title text-hi-title-md text-dark-on-expiring-bg">आज बैकअप धीमा है</span>
+                <p data-design-text-token="hi-body-sm" class="font-body text-hi-body-sm text-dark-on-expiring-bg text-pretty">
+                  आपकी चीज़ें फ़ोन पर सुरक्षित हैं। हम इसे ठीक कर रहे हैं।
+                </p>
+                <div class="flex justify-end pt-gutter-xs">
+                  <button type="button" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-expiring-bg">OK</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Earlier Card -->
+        <section class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">Earlier</h2>
+          <div class="divide-y divide-dark-outline">
+            <div class="py-gutter-md first:pt-0 flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card tabular-nums">
+                News · Family sharing is here · 20 to 27 Nov 2026
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-dark-tile text-dark-on-surface-variant px-2.5 py-0.5 rounded-full shrink-0">Ended</span>
+            </div>
+            <div class="py-gutter-md last:pb-0 flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-card tabular-nums">
+                Policy change · We changed our privacy policy · 1 to 30 Nov 2026
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-dark-tile text-dark-on-surface-variant px-2.5 py-0.5 rounded-full shrink-0">Ended</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>

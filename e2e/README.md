@@ -7,12 +7,14 @@ script is called `e2e`, not `test`: it never runs in the unit-test CI.
 
 - The web preview at <http://localhost:8082> (`E2E_BASE_URL` to change), started with
   `EXPO_PUBLIC_SITE_URL=http://localhost:3100 pnpm web` so that share links point at the website below
-- The website at <http://localhost:3100> (`E2E_SITE_URL` to change), for `site.spec.ts` and `dashboard.spec.ts`: in `apps/web`, copy
+- The website at <http://localhost:3100> (`E2E_SITE_URL` to change), for `site.spec.ts`, `dashboard.spec.ts` and `admin.spec.ts`: in `apps/web`, copy
   `.env.example` to `.env.local` with the local key, `pnpm build`, then
   `pnpm dlx wrangler dev --port 3100`
 - The local Supabase stack, with its API at <http://127.0.0.1:56321> and the database container
   `supabase_db_sambhal` (the tests use `docker exec ... psql` to seed and to check what reached the
   server; `E2E_DB_CONTAINER` to change)
+  `admin.spec.ts` needs authenticator codes on in it: a stack started before they were added to
+  `supabase/config.jsonc` must be restarted once (`pnpm db:stop`, `pnpm db:start`; the data stays)
 - The Edge Functions (`pnpm functions:serve`), with made-up values in `supabase/functions/.env` (see
   `.env.example`): anything for the five `WHATSAPP_*` settings except `WHATSAPP_NUMBER`, which needs some digits (like `919999999999`: the app reads only the digits, and with none it counts WhatsApp as off), and exactly
   `INBOUND_DOMAIN=bills.example.com`, `INBOUND_SECRET=made-up-inbound-secret` and

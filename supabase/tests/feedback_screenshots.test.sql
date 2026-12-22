@@ -1,5 +1,6 @@
 begin;
 select plan(4);
+delete from public.files_to_delete;  -- what other tests left in a local database
 
 insert into auth.users (id, email) values ('a0000000-0000-4000-8000-000000000001', 'shot@example.com');
 insert into public.feedback (id, user_id, kind, message) values

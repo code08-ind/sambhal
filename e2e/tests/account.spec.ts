@@ -34,7 +34,7 @@ test('delete account blocks logging in again', async ({ newApp, account, allowEr
   await box.fill(email);
   await box.press('Enter');
   await page.getByRole('textbox', { name: /6-digit/ }).fill(await latestCode(email));
-  await expect(text(page, /didn't work|no account|Couldn't/i)).toBeVisible();
+  await expect(text(page, /This account is being erased/)).toBeVisible();
   await expect(page.getByRole('tablist').and(live(page))).toHaveCount(0);
   await expect(page).not.toHaveURL(/home/);
 });

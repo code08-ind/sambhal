@@ -76,6 +76,18 @@ Deno.test('a picture with feedback', async (t) => {
     await t.step('but never a second one', async () => {
       assertEquals((await ask({ ...picture, sha256: 'a'.repeat(64) })).status, 403);
     });
+    await t.step('and only the team can ask to look at it, not even its writer', async () => {
+      const look = async (q: string, token?: string) => {
+        const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
+        const res = await handle(new Request(`http://x/${q}`, { headers }), config);
+        await res.body?.cancel();
+        return res.status;
+      };
+      assertEquals(await look(`?id=${id}`), 401);
+      assertEquals(await look('?id=1', me.token), 400);
+      assertEquals(await look(`?id=${id}`, me.token), 403);
+      assertEquals(await look(`?id=${id}`, other.token), 403);
+    });
   } finally {
     for (const p of [me, other]) {
       await admin.from('entitlements').delete().eq('user_id', p.id);
