@@ -212,7 +212,7 @@ describe('Export', () => {
     const [csv] = jest.mocked(exporting.shareCsv).mock.calls[0]!;
     expect(csv).toContain('Old Radio');
     expect(csv).not.toContain('Family TV');
-    expect(screen.getByRole('radio', { name: /^Full backup/ })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /^Full backup/ })).toBeEnabled(); // export.test.tsx
   });
 
   it('says when the file could not be made', async () => {

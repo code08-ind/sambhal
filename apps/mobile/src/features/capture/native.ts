@@ -276,7 +276,7 @@ export function deleteKeptFiles(): void {
     const bills = new Directory(Paths.document, 'bills');
     if (bills.exists) bills.delete();
     for (const f of new Directory(Paths.cache).list()) {
-      if (f instanceof File && /\.(pdf|csv|html|jpe?g|png|webp)$/i.test(f.name)) f.delete();
+      if (f instanceof File && /\.(pdf|csv|zip|html|jpe?g|png|webp)$/i.test(f.name)) f.delete();
     }
   } catch {
     // Nothing more can be done from here; the phone clears the rest with the app

@@ -1226,7 +1226,7 @@
     "csv": "CSV spreadsheet",
     "csvHint": "For Excel or Google Sheets",
     "zip": "Full backup (ZIP)",
-    "zipHint": "CSV plus every bill file. Coming with online backup of files.",
+    "zipHint": "The spreadsheet and every bill and photo",
     "archived": "Include archived items",
     "export": "Export",
     "failed": "Couldn't make the file. Try again.",
@@ -1235,7 +1235,9 @@
     "items": "Items ({{count}})",
     "coverage": "Coverage",
     "fileName": "Sambhal export",
-    "family": "Include family vault items"
+    "family": "Include family vault items",
+    "missing_one": "{{count}} file is not on this phone and is left out",
+    "missing_other": "{{count}} files are not on this phone and are left out"
   },
   "help": {
     "title": "Help",

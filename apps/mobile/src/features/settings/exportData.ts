@@ -1,6 +1,6 @@
 // Export my data (Designs/Export data; FR-SHR-1): a CSV for spreadsheets and a readable PDF summary
-// of items, coverages and renewals, made on the phone from its own copy. The full backup with bill
-// files (ZIP, emailed link) comes with file storage on the server.
+// of items, coverages and renewals, made on the phone from its own copy. The full backup with
+// bill files is exportBackup.ts.
 import { formatDate, formatMoney } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import type { TFunction } from 'i18next';
@@ -46,6 +46,7 @@ export function buildCsv(db: Db, today: string, o: ExportOptions): string {
     'provider',
     'reference_no',
     'repeats',
+    'store_gstin',
   ];
   const rows: (string | number | null)[][] = [];
   for (const i of listItems(db, today).filter((i) => i.vault_id !== o.withoutVault)) {
@@ -64,7 +65,7 @@ export function buildCsv(db: Db, today: string, o: ExportOptions): string {
       i.room,
       i.archived_at ? 'archived' : i.status,
     ];
-    if (!covs.length) rows.push([...base, '', '', '', '', '', '']);
+    if (!covs.length) rows.push([...base, '', '', '', '', '', '', i.store_gstin]);
     for (const c of covs)
       rows.push([
         ...base,
@@ -74,6 +75,7 @@ export function buildCsv(db: Db, today: string, o: ExportOptions): string {
         c.provider,
         c.policy_no,
         '',
+        i.store_gstin,
       ]);
     for (const s of serviceFor(db, i.id))
       rows.push([
@@ -92,6 +94,7 @@ export function buildCsv(db: Db, today: string, o: ExportOptions): string {
         '',
         '',
         s.provider,
+        '',
         '',
         '',
       ]);
@@ -115,6 +118,7 @@ export function buildCsv(db: Db, today: string, o: ExportOptions): string {
       r.provider,
       r.reference_no,
       r.repeat ? `${r.repeat.every} ${r.repeat.unit}` : 'once',
+      '',
     ]);
   }
   // A byte order mark so Excel opens Hindi text correctly
