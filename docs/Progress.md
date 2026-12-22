@@ -227,17 +227,17 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 - [x] Device database: `expo-sqlite` + Drizzle schema mirroring the server tables, with FTS5 for search (02_DB_DESIGN.md section 6). *(`apps/mobile/src/db`, migrations in `apps/mobile/drizzle`; English and Hindi prefix search tested.)*
 - [x] Sync engine: outbox, `POST /sync-push`, `GET /sync-pull` with the `server_seq` cursor (02_DB_DESIGN.md section 7, 03_API_DESIGN.md section 4). *(Server: 03_API_DESIGN.md section 4.3. Phone: `apps/mobile/src/sync`. Runs on sign-in, when the app comes to the foreground, and every 60 seconds while open.)*
 - [x] Files: `files-upload-url`, `files-complete`, `files-download-url` Edge Functions with R2 signed URLs; upload queue on the phone (20 Dec; off until the R2 settings exist).
-- [ ] UI kit in `apps/mobile/src/components`: buttons, cards, chips, list rows, coverage bar, bottom sheet, tab bar, toasts, empty states (06_DESIGN_DOC.md). *(In `apps/mobile/src/ui`: text (Inter / Noto Sans Devanagari, Hindi line height, Simple Mode sizes), buttons, icon button, card, status chip, Coverage Bars, segmented control, screen header, tab bar, empty state. Still to do: list rows, bottom sheet and toasts, built with the screens that first need them in MVP steps 2 and 3.)*
+- [x] UI kit in `apps/mobile/src/components`: buttons, cards, chips, list rows, coverage bar, bottom sheet, tab bar, toasts, empty states (06_DESIGN_DOC.md). *(In `apps/mobile/src/ui`: text (Inter / Noto Sans Devanagari, Hindi line height, Simple Mode sizes), buttons, icon button, card, status chip, Coverage Bars, segmented control, screen header, tab bar, empty state. Still to do: list rows, bottom sheet and toasts, built with the screens that first need them in MVP steps 2 and 3.)* *(22 Dec: list rows, bottom sheet and toasts are built too: `ui/BottomSheet.tsx`, `ui/Toast.tsx`, and rows such as `SettingsRow`.)*
 - [ ] App shell: tab bar (Home, Items, Calendar, Family), theme switching, language switching, Sentry. *(Done except Sentry, which needs the account. Theme, language and mode are in Settings, apply at once and are remembered on the phone.)*
 
 **Test**
 - [x] pgTAP tests for every table as non-member, viewer, member and owner (`supabase test db`). *(119 tests.)*
-- [ ] Deno tests for each sync and file function: happy path, auth failure, validation. *(All done.)*
-- [ ] Unit tests for the sync merge rules and the date and money helpers. *(Sync rules and date helper done; money helper comes with the item forms.)*
+- [x] Deno tests for each sync and file function: happy path, auth failure, validation. *(All done.)*
+- [x] Unit tests for the sync merge rules and the date and money helpers. *(Sync rules and date helper done; money helper comes with the item forms.)* *(22 Dec: money too, `packages/shared/src/format.test.ts`.)*
 - [x] Add pgTAP and function tests to `ci.yml` against a local Supabase.
 
 **Deploy**
-- [ ] `db-migrate.yml`: migrations to staging on tag, production after approval.
+- [ ] `db-migrate.yml`: migrations to staging on tag, production after approval. *(Written; it runs once the hosted Supabase projects and their secrets exist.)*
 - [ ] Edge Functions deployed to the staging project.
 
 **Exit:** a tester signs in on two phones, adds a test row on one, and sees it on the other within 60 seconds (NFR-3). *(Automated in CI with two simulated phones against the real functions: `twoPhones.integration.test.ts`. The check on real phones needs sign-in and a dev build.)*
@@ -311,8 +311,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 **Added 14 Dec 2026 (user request): Feedback and updates, built in step 6** (FR-SET-6, FR-SET-7):
 - [x] Designs for Settings - Feedback, Feedback sent, Settings - Update available, Update sheet, Please update, Update notification: made in Stitch (English, Hindi, Dark), exported to `Designs/` and `Design Code/` on 14 Dec.
-- [ ] Send feedback: type (Bug, Something's not right, Idea), message, optional screenshot and reply email; app version, phone, OS and language attached. New server table `feedback` (insert-only for the signed-in user, readable by the team only); on the phone a queue sends it when online. Screenshots wait for file storage (R2).
-- [ ] Update check: over-the-air updates with `expo-updates` (needs the EAS account) and store releases from a new server table `app_releases` (platform, latest version, minimum supported version, what's new in English and Hindi). Local notification once per new version, outside quiet hours; tapping it opens the Update sheet. Play's in-app update flow when the Play Console account exists.
+- [x] Send feedback: type (Bug, Something's not right, Idea), message, optional screenshot and reply email; app version, phone, OS and language attached. New server table `feedback` (insert-only for the signed-in user, readable by the team only); on the phone a queue sends it when online. Screenshots wait for file storage (R2). *(Built in step 6; screenshots wait for file storage, listed under Phase 4.)*
+- [ ] Update check: over-the-air updates with `expo-updates` (needs the EAS account) and store releases from a new server table `app_releases` (platform, latest version, minimum supported version, what's new in English and Hindi). Local notification once per new version, outside quiet hours; tapping it opens the Update sheet. Play's in-app update flow when the Play Console account exists. *(Built in step 6: `app_releases`, the local notification and the Update sheet (`features/update`). Over-the-air updates and Play's in-app update wait for the EAS and Play accounts.)*
 
 **Step 4 status (14 Dec 2026):**
 - [x] Rules in `packages/shared`: default reminder timing per group (warranty 30/7/1, return window 2/0, insurance and PUC 15/3/0, other renewals 7/1), the user's own defaults read from the profile, quiet hours, when each reminder fires (`reminders.ts`); repeat rules and next due date (`renewals.ts`). 16 tests.
@@ -329,9 +329,9 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 
 **Test**
-- [ ] Unit tests: coverage status and days-left maths, reminder scheduling and quiet hours, renewal repeat rules, OCR field rules, entitlements.
+- [x] Unit tests: coverage status and days-left maths, reminder scheduling and quiet hours, renewal repeat rules, OCR field rules, entitlements. *(22 Dec: `coverage.test.ts`, `reminders.test.ts` (quiet hours), `renewals.test.ts`, `billText.test.ts` (bill text rules) in `packages/shared`, `reminders/__tests__/plan.test.ts`; entitlements in the pgTAP tests.)*
 - [x] Component tests for every P0 screen in English and Hindi, Standard and Simple Mode (19 Dec 2026: `src/test/__tests__/everyScreen.test.tsx` opens 36 screens in all four; App lock, Privacy, Export, Sign out, Delete account, Feedback and Update have their own tests).
-- [ ] Maestro end-to-end flows: onboarding; scan to save; reminder opens item; claim kit share; offline add then sync.
+- [ ] Maestro end-to-end flows: onboarding; scan to save; reminder opens item; claim kit share; offline add then sync. *(Written so far: `apps/mobile/.maestro/sign-up.yaml` and `family-invite.yaml`; the rest, and running them, need a dev build on a phone.)*
 - [ ] Manual check of each P0 screen in the four combinations: light English, light Hindi, dark English, dark Hindi.
 - [ ] Device matrix: a 3 GB RAM Android phone and a mid-range Android. Cold start under 2.5 s; 500-item list at 60 fps; Android download under 40 MB (NFR-1, NFR-9).
 
@@ -368,7 +368,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 **Test**
 - [x] Maestro: family invite flow written (`apps/mobile/.maestro`), 19 Dec. Not run yet: it needs a phone or an emulator.
 - [x] pgTAP: family roles and vault moves (`supabase/tests/family.test.sql`), and an end-to-end test on two phones (`e2e/tests/family.spec.ts`), 18 Dec.
-- [ ] Function tests: inbound email (done 18 Dec), WhatsApp (signature, link code, unknown number, media download, quota), AI extract (quota, consent off).
+- [x] Function tests: inbound email (done 18 Dec), WhatsApp (signature, link code, unknown number, media download, quota), AI extract (quota, consent off). *(22 Dec: WhatsApp in `whatsapp_test.ts` (signature, link code, unknown sender, consent, file to its user only) and `whatsapp.test.sql` (quota); AI extract in `ai_test.ts` (off without a key, consent, counting).)*
 - [x] Restoring a backup: `scripts/restore.sh`, tried on 19 Dec with local data (every row and counter matched). `backup.yml` repeats it every Sunday.
 - [ ] Restore the first real backup into a scratch project once, by hand.
 - [ ] Native-speaker review of all Hindi strings starts.
