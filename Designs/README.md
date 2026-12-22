@@ -27,23 +27,23 @@ Exceptions:
 ## Image sizes
 
 - **Mobile screens:** iPhone width 390 pt. Most images are 2x (780 px wide). Screens taller than the phone (scrolling pages such as Home, Items, Calendar, Insights, Add renewal) were captured whole and scaled to fit 1860 px tall, so they are narrower (488 to 776 px wide). Measure spacing from the Design Doc, not from pixels.
-- **Web screens (`Web - ...`):** designed at 1440 x 1024; saved at 800 x 568 (scaled down by the capture tool). Open the screen in Stitch for full size. The `Admin - ...` images are full size, 1440 x 1024.
+- **Web screens (`Web - ...`):** designed at 1440 x 1024; saved at 800 x 568 (scaled down by the capture tool). Open the screen in Stitch for full size. The `Admin - ...`, `Web - Shared item` and `Web - Link ended` images are full size.
 - A small round link button in the bottom-right corner of every mobile image is a Stitch preview control, not part of the design.
 
 ## Screens by area
 
 | Area | Folders |
 | --- | --- |
-| Pre-login and onboarding | Launch, Welcome, Sign up, Log in, Verify email, Choose mode, What do you own, Allow notifications, App locked |
+| Pre-login and onboarding | Launch, Welcome, Sign up, Log in, Verify email, Choose mode, What do you own, Allow notifications, App locked, Sign up - Phone, Verify phone |
 | Main tabs | Home, Home - Empty, Home - High contrast, Offline, Items, Items - Empty, Filters, Calendar, Calendar - List view, Family, Family - No vault, Search, Search - No results, Notifications, Push notification |
 | Add a bill | Add Sheet, Scanner, Share to Sambhal, Review Details, Upload error, Duplicate warning, Duplicate warning - Same file, Manual entry, Saved toast, Saved - LG, Free limit reached, Email drafts, Voice add |
-| Items and coverage | Item Detail, Edit item, Item actions, Add coverage, Add coverage - Return window, Service history, Add service record, Resale handover, Item - Reminder recipients, Item - Move vault |
+| Items and coverage | Item Detail, Edit item, Item actions, Add coverage, Add coverage - Return window, Service history, Add service record, Resale handover, Item - Reminder recipients, Item - Move vault, Add warranty terms, Item Detail - Document states, Item Detail - Extra private, Ask - Start, Ask - Covered, Ask - Not covered, Ask - Can't tell, Share link - Create, Share link - Ready, Shared links |
 | Renewals and reminders | Renewals, Add renewal, Renewal Detail, Reminder timing, Reminder timing - LG, Settings - Reminders |
-| Claim Mode | Claim Step 1, Claim Step 2, Claim Success, Claim Tracking, Claim - Warranty expired |
+| Claim Mode | Claim Step 1, Claim Step 2, Claim Success, Claim Tracking, Claim - Warranty expired, Claim - Refused, Complaint - Details, Complaint - Letter, Service centres, Service centres - Not listed |
 | Family | Family - Invite, Family - Accept invite, Family - Member, Family - Leave vault |
-| Settings and account | Settings, Settings - App lock, Theme, Privacy and consents, Export data, Delete account dialog, Sign out, Paywall, Manage plan, Insights |
+| Settings and account | Settings, Settings - App lock, Theme, Privacy and consents, Export data, Delete account dialog, Sign out, Paywall, Manage plan, Insights, Settings - Backup, Storage full, Settings - Monthly summary, Email - Monthly summary, Settings - WhatsApp reminders, Settings - Sign-in methods, Extra private - What it means, Extra private - Recovery code, Extra private - Check the code, New phone - Open private things, New phone - Bringing back your bills |
 | Simple Mode | Simple Mode Home, Simple Mode - My things, Simple Mode - Help, Simple Mode - Help (no helper) |
-| Web dashboard | Web - Home page, Web - Log in, Web - Items, Web - Add item, Web - Get the app, Web - Privacy policy, Web - Delete account |
+| Web dashboard | Web - Home page, Web - Log in, Web - Items, Web - Add item, Web - Get the app, Web - Privacy policy, Web - Delete account, Web - Shared item, Web - Shared item (phone), Web - Link ended |
 | Admin panel (team only) | Admin - Two-step code, Overview, Feedback, Waitlist, Activity, App releases, News on Home, Service numbers, Usual warranties |
 
 ## Key flows (screen order)

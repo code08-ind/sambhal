@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storage full — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-dark-surface relative overflow-hidden flex flex-col justify-end">
+
+    <!-- Dimmed Home Screen Backdrop -->
+    <div aria-hidden="true" class="absolute inset-0 pointer-events-none select-none">
+      <div class="px-page-margin pt-section pb-gutter-lg flex items-center justify-between gap-gutter-md">
+        <span class="font-headline text-headline-lg-mobile text-dark-on-surface">Home</span>
+        <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-dark-card text-dark-on-card">
+          <i data-lucide="bell" class="w-5 h-5" stroke-width="1.75"></i>
+        </span>
+      </div>
+
+      <div class="px-page-margin flex flex-col gap-gutter-lg">
+        <div class="bg-gradient-to-br from-brand-start to-brand-end text-on-brand rounded-xl p-card-pad flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-md text-on-brand">Protected value</span>
+          <span class="font-display text-display-lg-mobile text-on-brand tabular-nums">₹4,82,300</span>
+          <span class="font-body text-body-sm text-on-brand">38 things covered</span>
+        </div>
+
+        <div class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-xl bg-dark-tile flex items-center justify-center shrink-0">
+            <i data-lucide="refrigerator" class="w-5 h-5 text-dark-brand-text" stroke-width="1.75"></i>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+            <span class="font-title text-title-md text-dark-on-card">Samsung 253L Fridge</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant">Warranty ends in 20 days</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dark Overlay Scrim -->
+    <div aria-hidden="true" class="absolute inset-0 bg-black/65 z-10"></div>
+
+    <!-- Dark Bottom Sheet -->
+    <section role="dialog" aria-modal="true" aria-labelledby="storage-full-title" class="relative z-20 bg-dark-card text-dark-on-card rounded-t-dock px-page-margin pt-gutter-md pb-section flex flex-col gap-gutter-lg">
+      <!-- Grab Handle + Close Button -->
+      <div class="relative flex items-center justify-center">
+        <div class="w-9 h-1 rounded-full bg-dark-outline" aria-hidden="true"></div>
+        <a href="../home-dark/HomeDark.html" aria-label="Close" class="absolute right-0 top-1 inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-tile text-dark-on-tile">
+          <i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <!-- Amber Circle + Title & Body -->
+      <div class="flex flex-col gap-gutter-md pt-gutter-xs">
+        <div class="w-12 h-12 rounded-full bg-dark-expiring-bg text-dark-on-expiring-bg flex items-center justify-center shrink-0">
+          <i data-lucide="cloud-alert" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 id="storage-full-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-card text-balance">
+            Backup storage is full
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">
+            New bills are saved on this phone only. If you lose it, they are lost too.
+          </p>
+        </div>
+      </div>
+
+      <!-- Full Amber Storage Bar -->
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="w-full h-2 rounded-full bg-dark-expiring-bg overflow-hidden" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+          <div class="h-full w-full rounded-full bg-dark-expiring-dot"></div>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-expiring-bg tabular-nums">
+          1 GB of 1 GB used
+        </p>
+      </div>
+
+      <!-- Action Rows -->
+      <div class="bg-dark-tile rounded-xl px-card-pad divide-y divide-dark-outline">
+        <a href="#largest-files" class="min-h-[52px] py-gutter-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <i data-lucide="folder-open" class="w-4 h-4 text-dark-on-tile shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-tile">
+              See the largest files
+            </span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-dark-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+
+        <a href="../paywall-dark/PaywallDark.html" class="min-h-[52px] py-gutter-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <i data-lucide="sparkles" class="w-4 h-4 text-dark-on-tile shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-tile">
+              See plans
+            </span>
+            <span class="inline-flex items-center rounded-full bg-plus-badge text-on-plus-badge px-gutter-sm py-0.5 font-label text-label-md shrink-0">
+              <span data-design-text-token="label-md">Plus</span>
+            </span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-dark-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex flex-col gap-gutter-sm">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[52px] rounded-full bg-dark-primary text-dark-on-primary font-title text-title-md flex items-center justify-center transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <span data-design-text-token="title-md">Make space</span>
+        </button>
+
+        <a href="../home-dark/HomeDark.html" class="w-full py-gutter-sm font-title text-title-md text-dark-on-surface-variant text-center transition-transform duration-tap ease-tap active:scale-[0.98]">
+          <span data-design-text-token="title-md">Not now</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

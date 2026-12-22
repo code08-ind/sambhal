@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shared links — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-dark-surface relative pb-section">
+
+    <!-- Header -->
+    <header class="px-page-margin pt-section pb-gutter-lg flex items-center gap-gutter-md">
+      <a data-component-id="button-icon" data-component-type="button" data-component-variant="icon" href="../settings-dark/SettingsDark.html" aria-label="Back" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-dark-card text-dark-on-card shrink-0 transition-transform duration-tap ease-tap active:scale-95">
+        <i data-lucide="arrow-left" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+      </a>
+
+      <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-dark-on-surface">Shared links</h1>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+      <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+        You can stop a link at any time.
+      </p>
+
+      <!-- Link Card 1: Active -->
+      <article class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-dark-tile flex items-center justify-center shrink-0">
+              <i data-lucide="tv" class="w-5 h-5 text-dark-brand-text" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+            <div class="flex flex-col gap-1 min-w-0">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">
+                Sony Bravia 55-inch TV
+              </h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">
+                Works until 12 Dec 2026 · opened 3 times
+              </p>
+            </div>
+          </div>
+
+          <span class="inline-flex items-center rounded-full bg-dark-covered-bg text-dark-on-covered-bg px-gutter-sm py-0.5 font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">On</span>
+          </span>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-dark-outline flex justify-end">
+          <button type="button" class="font-label text-label-md text-dark-on-expired-bg px-gutter-sm py-1">
+            <span data-design-text-token="label-md">Stop</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Link Card 2: Ended -->
+      <article class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-dark-tile flex items-center justify-center shrink-0">
+              <i data-lucide="bike" class="w-5 h-5 text-dark-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+            <div class="flex flex-col gap-1 min-w-0">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">
+                Honda Activa 6G
+              </h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">
+                Ended 20 Nov 2026
+              </p>
+            </div>
+          </div>
+
+          <span class="inline-flex items-center rounded-full bg-dark-tile text-dark-on-surface-variant px-gutter-sm py-0.5 font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">Ended</span>
+          </span>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-dark-outline flex justify-end">
+          <a href="../share-link-create-dark/ShareLinkCreateDark.html" class="font-label text-label-md text-dark-brand-text px-gutter-sm py-1">
+            <span data-design-text-token="label-md">Share again</span>
+          </a>
+        </div>
+      </article>
+
+    </main>
+
+  </div>
+
+
+</body></html>

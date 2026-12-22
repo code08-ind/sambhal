@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up - Phone — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-dark-surface flex flex-col justify-between pb-section">
+
+    <div>
+      <!-- Header -->
+      <header class="px-page-margin pt-section pb-gutter-lg flex items-center gap-gutter-md">
+        <a data-component-id="button-icon" data-component-type="button" data-component-variant="icon" href="../welcome-dark/WelcomeDark.html" aria-label="Back" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-dark-card text-dark-on-card shrink-0 transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="arrow-left" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+
+        <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">Create account</h1>
+      </header>
+
+      <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+        <!-- Two-part Pill Switch -->
+        <div class="bg-dark-card rounded-full p-1 grid grid-cols-2 gap-1" role="tablist" aria-label="Sign up method">
+          <a href="../signup-dark/SignUpDark.html" role="tab" aria-selected="false" class="min-h-[40px] rounded-full text-dark-on-surface-variant font-label text-label-md flex items-center justify-center">
+            <span data-design-text-token="label-md">Email</span>
+          </a>
+          <button type="button" role="tab" aria-selected="true" class="min-h-[40px] rounded-full bg-dark-primary text-dark-on-primary font-label text-label-md flex items-center justify-center">
+            <span data-design-text-token="label-md">Phone</span>
+          </button>
+        </div>
+
+        <!-- Mobile Number Input Card -->
+        <div class="bg-dark-card text-dark-on-card rounded-xl p-card-pad flex flex-col gap-gutter-sm">
+          <label for="mobile-number" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+            Mobile number
+          </label>
+          <div class="h-12 rounded-lg bg-dark-tile px-gutter-md flex items-center gap-gutter-sm">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-tile tabular-nums shrink-0">+91</span>
+            <span class="w-px h-5 bg-dark-outline shrink-0" aria-hidden="true"></span>
+            <input id="mobile-number" type="tel" value="98765 43210" class="flex-1 min-w-0 bg-transparent border-0 p-0 font-title text-title-md text-dark-on-tile tabular-nums focus:ring-0">
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-pretty pt-gutter-xs">
+            We&#39;ll send a 6-digit code by SMS. Your network&#39;s charges may apply.
+          </p>
+        </div>
+
+        <!-- Primary CTA -->
+        <a href="../verify-phone-dark/VerifyPhoneDark.html" class="w-full min-h-[48px] rounded-full bg-dark-primary text-dark-on-primary font-label text-title-md flex items-center justify-center transition-transform duration-tap ease-tap active:scale-95">
+          <span data-design-text-token="title-md">Send me a code</span>
+        </a>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-gutter-md">
+          <span class="flex-1 h-px bg-dark-outline" aria-hidden="true"></span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">or</span>
+          <span class="flex-1 h-px bg-dark-outline" aria-hidden="true"></span>
+        </div>
+
+        <!-- Google Button -->
+        <button type="button" class="w-full min-h-[48px] rounded-full border border-dark-outline bg-dark-card text-dark-on-card font-label text-title-md flex items-center justify-center gap-gutter-sm transition-transform duration-tap ease-tap active:scale-95">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M17.64 9.2045C17.64 8.5663 17.5827 7.9527 17.4764 7.3636H9V10.845H13.8436C13.635 11.97 13.0009 12.9231 12.0477 13.5613V15.8195H14.9564C16.6582 14.2527 17.64 11.9454 17.64 9.2045Z" fill="#4285F4"></path>
+            <path d="M9 18C11.43 18 13.4673 17.1941 14.9564 15.8195L12.0477 13.5613C11.2418 14.1013 10.2109 14.4204 9 14.4204C6.6559 14.4204 4.6718 12.8372 3.9641 10.71H0.9573V13.0418C2.4382 15.9831 5.4818 18 9 18Z" fill="#34A853"></path>
+            <path d="M3.9641 10.71C3.7841 10.17 3.6818 9.5931 3.6818 9C3.6818 8.4068 3.7841 7.83 3.9641 7.29V4.9581H0.9573C0.3477 6.1731 0 7.5477 0 9C0 10.4522 0.3477 11.8268 0.9573 13.0418L3.9641 10.71Z" fill="#FBBC05"></path>
+            <path d="M9 3.5795C10.3214 3.5795 11.5077 4.0336 12.4405 4.9254L15.0218 2.344C13.4632 0.8918 11.4259 0 9 0C5.4818 0 2.4382 2.0168 0.9573 4.9581L3.9641 7.29C4.6718 5.1627 6.6559 3.5795 9 3.5795Z" fill="#EA4335"></path>
+          </svg>
+          <span data-design-text-token="title-md">Continue with Google</span>
+        </button>
+
+      </main>
+    </div>
+
+    <!-- Footer Legal -->
+    <footer class="px-page-margin pt-gutter-lg text-center">
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-pretty">
+        By continuing, you agree to our
+        <a href="#terms" class="underline text-dark-on-surface">Terms</a>
+        and
+        <a href="#privacy" class="underline text-dark-on-surface">Privacy policy</a>.
+      </p>
+    </footer>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="hi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>लिंक से शेयर करें — संभाल</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased" style="font-family: &#39;Noto Sans Devanagari&#39;, &#39;Inter&#39;, sans-serif;">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface relative pb-section">
+
+    <!-- Header -->
+    <header class="px-page-margin pt-section pb-gutter-lg flex items-center gap-gutter-md">
+      <a data-component-id="button-icon" data-component-type="button" data-component-variant="icon" href="../item-detail-hindi/ItemDetailHindi.html" aria-label="पीछे जाएं" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-card text-on-card shrink-0 transition-transform duration-tap ease-tap active:scale-95">
+        <i data-lucide="arrow-left" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+      </a>
+
+      <div class="flex flex-col min-w-0">
+        <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="hi-headline-sm" class="font-headline text-hi-headline-sm text-on-surface">लिंक से शेयर करें</h1>
+        <p data-design-text-token="hi-body-sm" class="font-body text-hi-body-sm text-on-surface-variant">
+          Sony Bravia 55-inch TV
+        </p>
+      </div>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+      <!-- Item Preview Card -->
+      <section aria-label="चीज़ का प्रीव्यू" class="bg-card text-on-card rounded-xl p-card-pad flex items-start gap-gutter-md">
+        <div class="w-12 h-12 rounded-xl bg-tile flex items-center justify-center shrink-0">
+          <i data-lucide="tv" class="w-5 h-5 text-brand-end" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+          <h2 data-design-text-token="hi-title-md" class="font-title text-hi-title-md text-on-card">
+            Sony Bravia 55-inch TV
+          </h2>
+          <p data-design-text-token="hi-body-sm" class="font-body text-hi-body-sm text-on-surface-variant tabular-nums">
+            9 अग 2025 को खरीदा · Reliance Digital
+          </p>
+          <div>
+            <span class="inline-flex items-center rounded-full bg-covered-bg text-on-covered-bg px-gutter-sm py-1 font-label text-hi-label-md">
+              <span data-design-text-token="hi-label-md">8 महीने की वारंटी बाकी</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- What they can see -->
+      <section aria-label="वे क्या देख सकते हैं" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="hi-title-md" class="font-title text-hi-title-md text-on-card">
+          वे क्या देख सकते हैं
+        </h2>
+
+        <div class="divide-y divide-outline">
+          <!-- Price paid (off) -->
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="hi-body-md" class="font-body text-hi-body-md text-on-card">
+              दी गई कीमत
+            </span>
+            <button type="button" role="switch" aria-checked="false" aria-label="दी गई कीमत" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0">
+              <span class="w-5 h-5 rounded-full bg-card"></span>
+            </button>
+          </div>
+
+          <!-- Service history (on) -->
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="hi-body-md" class="font-body text-hi-body-md text-on-card">
+              सर्विस हिस्ट्री
+            </span>
+            <button type="button" role="switch" aria-checked="true" aria-label="सर्विस हिस्ट्री" class="w-11 h-6 rounded-full bg-brand-start p-0.5 flex items-center justify-end shrink-0">
+              <span class="w-5 h-5 rounded-full bg-card"></span>
+            </button>
+          </div>
+
+          <!-- Serial number (off) -->
+          <div class="pt-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="hi-body-md" class="font-body text-hi-body-md text-on-card">
+                सीरियल नंबर
+              </span>
+              <span data-design-text-token="hi-body-sm" class="font-body text-hi-body-sm text-on-surface-variant">
+                यह सिर्फ़ भरोसेमंद व्यक्ति के साथ शेयर करें
+              </span>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="सीरियल नंबर" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0">
+              <span class="w-5 h-5 rounded-full bg-card"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Link works for -->
+      <section aria-label="लिंक कितने दिन काम करेगा" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="hi-title-md" class="font-title text-hi-title-md text-on-card">
+          लिंक कितने दिन काम करेगा
+        </h2>
+
+        <div class="grid grid-cols-3 gap-gutter-sm" role="radiogroup" aria-label="लिंक अवधि">
+          <button type="button" role="radio" aria-checked="false" class="min-h-[44px] rounded-full bg-tile text-on-tile font-label text-hi-label-md px-gutter-sm py-1 flex items-center justify-center">
+            <span data-design-text-token="hi-label-md">1 दिन</span>
+          </button>
+          <button type="button" role="radio" aria-checked="true" class="min-h-[44px] rounded-full bg-primary text-on-primary font-label text-hi-label-md px-gutter-sm py-1 flex items-center justify-center">
+            <span data-design-text-token="hi-label-md">7 दिन</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="min-h-[44px] rounded-full bg-tile text-on-tile font-label text-hi-label-md px-gutter-sm py-1 flex items-center justify-center">
+            <span data-design-text-token="hi-label-md">30 दिन</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Privacy Info Tile -->
+      <div class="bg-tile text-on-tile rounded-xl p-card-pad flex items-start gap-gutter-md">
+        <i data-lucide="eye-off" class="w-5 h-5 text-on-surface-variant shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+        <p data-design-text-token="hi-body-sm" class="font-body text-hi-body-sm text-on-surface-variant text-pretty">
+          आपका नाम, पता और फ़ोन नंबर कभी नहीं दिखाया जाता। आपका बिल साथ नहीं जाता।
+        </p>
+      </div>
+
+      <!-- Make link Primary Pill -->
+      <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../share-link-ready-hindi/ShareLinkReadyHindi.html" class="w-full min-h-[52px] rounded-full bg-primary text-on-primary font-title text-hi-title-md px-card-pad py-gutter-sm flex items-center justify-center transition-transform duration-tap ease-tap active:scale-[0.98]">
+        <span data-design-text-token="hi-title-md">लिंक बनाएं</span>
+      </a>
+
+    </main>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email - Monthly summary — Sambhal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[600px] mx-auto bg-dark-surface py-section px-page-margin flex flex-col gap-gutter-lg">
+
+    <!-- Email Container -->
+    <main class="bg-dark-card text-dark-on-card rounded-xl p-section flex flex-col gap-section">
+
+      <!-- Brand Header -->
+      <header class="flex items-center gap-gutter-sm">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sambhal-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#23854A"></stop>
+              <stop offset="100%" stop-color="#0F6B3A"></stop>
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="10" fill="url(#sambhal-grad)"></rect>
+          <path d="M10.5 16.5L14.2 20.2L21.8 12.2" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">Sambhal</span>
+      </header>
+
+      <!-- Intro -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-dark-on-card">
+          December at a glance
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+          Namaste Amit, here&#39;s what needs you this month.
+        </p>
+      </section>
+
+      <!-- Three Number Tiles -->
+      <section aria-label="Summary counts" class="grid grid-cols-3 gap-gutter-sm">
+        <div class="bg-dark-tile text-dark-on-tile rounded-lg p-gutter-md flex flex-col gap-1">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-tile tabular-nums">29</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">covered</span>
+        </div>
+        <div class="bg-dark-tile text-dark-on-tile rounded-lg p-gutter-md flex flex-col gap-1">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-expiring-bg tabular-nums">3</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">ending soon</span>
+        </div>
+        <div class="bg-dark-tile text-dark-on-tile rounded-lg p-gutter-md flex flex-col gap-1">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-tile tabular-nums">2</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">renewals due</span>
+        </div>
+      </section>
+
+      <!-- Ending soon -->
+      <section aria-label="Ending soon" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">
+          Ending soon
+        </h2>
+        <div class="bg-dark-tile text-dark-on-tile rounded-lg p-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-tile tabular-nums">
+            Samsung 253L Fridge · warranty ends 25 Dec 2026 · 20 days left
+          </p>
+        </div>
+      </section>
+
+      <!-- Renewals due -->
+      <section aria-label="Renewals due" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">
+          Renewals due
+        </h2>
+        <div class="bg-dark-tile text-dark-on-tile rounded-lg px-gutter-md divide-y divide-dark-outline">
+          <p data-design-text-token="body-md" class="py-gutter-md font-body text-body-md text-dark-on-tile tabular-nums">
+            Car insurance · 16 Dec 2026
+          </p>
+          <p data-design-text-token="body-md" class="py-gutter-md font-body text-body-md text-dark-on-tile tabular-nums">
+            PUC certificate · 16 Dec 2026
+          </p>
+        </div>
+      </section>
+
+      <!-- Added in November -->
+      <section aria-label="Added in November" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-card">
+          Added in November
+        </h2>
+        <div class="bg-dark-tile text-dark-on-tile rounded-lg p-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-tile tabular-nums">
+            LG Washing Machine · covered until 27 Nov 2028
+          </p>
+        </div>
+      </section>
+
+      <!-- Primary CTA -->
+      <a href="../home-dark/HomeDark.html" class="w-full min-h-[48px] rounded-full bg-dark-primary text-dark-on-primary font-label text-title-md flex items-center justify-center transition-transform duration-tap ease-tap active:scale-95">
+        <span data-design-text-token="title-md">Open Sambhal</span>
+      </a>
+
+    </main>
+
+    <!-- Email Footer -->
+    <footer class="px-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+        You get this because you turned on the monthly summary.
+      </p>
+      <div class="flex items-center gap-gutter-md">
+        <a href="#stop-emails" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant underline">
+          Stop these emails
+        </a>
+        <a href="#privacy-policy" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant underline">
+          Privacy policy
+        </a>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="hi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>सर्विस सेंटर — संभाल</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e89fd2527b4ac955===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F3F3F1',
+        'on-surface': '#111214',
+        'on-surface-variant': '#5B5F66',
+        'card': '#FFFFFF',
+        'on-card': '#111214',
+        'tile': '#F7F7F5',
+        'on-tile': '#111214',
+        'primary': '#111214',
+        'on-primary': '#FFFFFF',
+        'brand-start': '#23854A',
+        'brand-end': '#0F6B3A',
+        'on-brand': '#FFFFFF',
+        'brand-text': '#0E7C6B',
+        'brand-tint': '#E3F4EF',
+        'on-brand-tint': '#0E7B6B',
+        'covered-bg': '#E3F5E8',
+        'on-covered-bg': '#1F7A43',
+        'covered-dot': '#2E9D57',
+        'expiring-bg': '#FFF1DA',
+        'on-expiring-bg': '#8A5300',
+        'expiring-dot': '#B87500',
+        'expired-bg': '#FDE7E5',
+        'on-expired-bg': '#B3261E',
+        'expired-dot': '#E5483B',
+        'plus-badge': '#F5B400',
+        'on-plus-badge': '#111214',
+        'outline': '#E2E2DE',
+        'dark-surface': '#0F1011',
+        'dark-on-surface': '#F2F2F0',
+        'dark-on-surface-variant': '#A3A6AB',
+        'dark-card': '#1A1B1D',
+        'dark-on-card': '#F2F2F0',
+        'dark-tile': '#232427',
+        'dark-on-tile': '#F2F2F0',
+        'dark-primary': '#F2F2F0',
+        'dark-on-primary': '#111214',
+        'dark-brand-text': '#3DD6AE',
+        'dark-covered-bg': '#24352C',
+        'dark-on-covered-bg': '#5CCB7E',
+        'dark-covered-dot': '#5CCB7E',
+        'dark-expiring-bg': '#3A3224',
+        'dark-on-expiring-bg': '#F2B24C',
+        'dark-expiring-dot': '#F2B24C',
+        'dark-expired-bg': '#3C2929',
+        'dark-on-expired-bg': '#FF7A6E',
+        'dark-expired-dot': '#FF7A6E',
+        'dark-outline': '#2E3033',
+        'dark-dock': '#000000',
+        'dark-on-dock': '#FFFFFF',
+        'dark-dock-active': '#FFFFFF',
+        'dark-on-dock-active': '#111214',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'dock': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'card-pad': '20px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-display-lg': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg': ['34px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-title-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'hi-body-md': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'hi-body-sm': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'hi-label-md': ['12px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+      }
+    });
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased" style="font-family: &#39;Noto Sans Devanagari&#39;, &#39;Inter&#39;, sans-serif;">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface flex flex-col justify-between pb-section">
+
+    <div>
+      <!-- Header -->
+      <header class="px-page-margin pt-section pb-gutter-md flex items-center gap-gutter-md">
+        <a data-component-id="button-icon" data-component-type="button" data-component-variant="icon" href="../home-hindi/HomeHindi.html" aria-label="पीछे जाएं" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-card text-on-card shrink-0 transition-transform duration-tap ease-tap active:scale-95">
+          <i data-lucide="arrow-left" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+
+        <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="hi-headline-sm" class="font-headline text-hi-headline-sm text-on-surface">सर्विस सेंटर</h1>
+      </header>
+
+      <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+        <!-- Pill Search Field -->
+        <div class="h-12 rounded-full bg-card px-gutter-lg flex items-center gap-gutter-sm">
+          <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <input type="search" placeholder="कोई ब्रांड खोजें" aria-label="कोई ब्रांड खोजें" class="flex-1 min-w-0 bg-transparent border-0 p-0 font-body text-hi-body-md text-on-card placeholder:text-on-surface-variant focus:ring-0">
+        </div>
+
+        <!-- Brand Chips Row -->
+        <div class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar" role="tablist" aria-label="ब्रांड">
+          <button type="button" role="tab" aria-selected="true" class="min-h-[36px] rounded-full bg-primary text-on-primary px-gutter-lg py-gutter-xs font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">LG</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-[36px] rounded-full bg-card text-on-card px-gutter-lg py-gutter-xs font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">Samsung</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-[36px] rounded-full bg-card text-on-card px-gutter-lg py-gutter-xs font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">Sony</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-[36px] rounded-full bg-card text-on-card px-gutter-lg py-gutter-xs font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">Voltas</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-[36px] rounded-full bg-card text-on-card px-gutter-lg py-gutter-xs font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">Havells</span>
+          </button>
+        </div>
+
+        <!-- Customer Care Card -->
+        <section aria-label="LG कस्टमर केयर" class="bg-card text-on-card rounded-xl p-card-pad flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-10 h-10 rounded-full bg-tile flex items-center justify-center shrink-0">
+              <i data-lucide="headset" class="w-5 h-5 text-on-tile" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <h2 data-design-text-token="hi-title-md" class="font-title text-hi-title-md text-on-card">
+                LG कस्टमर केयर
+              </h2>
+              <p data-design-text-token="hi-body-sm" class="font-body text-hi-body-sm text-on-surface-variant">
+                पूरा भारत · टोल फ्री
+              </p>
+            </div>
+          </div>
+
+          <p data-design-text-token="headline-sm" class="font-mono text-headline-sm text-on-card tabular-nums tracking-tight">
+            1800 000 0000
+          </p>
+
+          <span class="inline-flex items-center gap-gutter-xs rounded-full bg-covered-bg text-on-covered-bg px-gutter-sm py-gutter-xs font-label text-hi-label-md self-start tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-covered-dot shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="hi-label-md">2 दिसं 2026 को जाँचा गया</span>
+          </span>
+
+          <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+            <a href="tel:18000000000" class="min-h-[44px] rounded-full bg-primary text-on-primary font-label text-hi-label-md px-gutter-sm flex items-center justify-center gap-gutter-xs transition-transform duration-tap ease-tap active:scale-95">
+              <i data-lucide="phone" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="hi-label-md">कॉल करें</span>
+            </a>
+            <a href="#whatsapp" class="min-h-[44px] rounded-full border border-outline bg-card text-on-card font-label text-label-md px-gutter-sm flex items-center justify-center gap-gutter-xs transition-transform duration-tap ease-tap active:scale-95">
+              <i data-lucide="message-circle" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">WhatsApp</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Near you Section -->
+        <section aria-label="आपके पास" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="hi-title-md" class="font-title text-hi-title-md text-on-surface">
+              आपके पास
+            </h2>
+            <button type="button" class="inline-flex items-center gap-gutter-xs rounded-full bg-card text-on-card px-gutter-md py-gutter-xs font-label text-hi-label-md">
+              <span data-design-text-token="hi-label-md">दिल्ली</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- Centre 1 -->
+            <div class="bg-card text-on-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-1 min-w-0">
+                <h3 data-design-text-token="hi-title-md" class="font-title text-hi-title-md text-on-card text-balance">
+                  LG सर्विस सेंटर, लाजपत नगर
+                </h3>
+                <p data-design-text-token="hi-body-sm" class="font-body text-hi-body-sm text-on-surface-variant tabular-nums">
+                  2.4 km · शाम 7 बजे तक खुला
+                </p>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <a href="#call-lajpat" aria-label="LG सर्विस सेंटर, लाजपत नगर को कॉल करें" class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center transition-transform duration-tap ease-tap active:scale-95">
+                  <i data-lucide="phone" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </a>
+                <a href="#directions-lajpat" aria-label="LG सर्विस सेंटर, लाजपत नगर का रास्ता देखें" class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center transition-transform duration-tap ease-tap active:scale-95">
+                  <i data-lucide="navigation" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Centre 2 -->
+            <div class="bg-card text-on-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-1 min-w-0">
+                <h3 data-design-text-token="hi-title-md" class="font-title text-hi-title-md text-on-card text-balance">
+                  LG सर्विस सेंटर, करोल बाग
+                </h3>
+                <p data-design-text-token="hi-body-sm" class="font-body text-hi-body-sm text-on-surface-variant tabular-nums">
+                  6.1 km · शाम 6 बजे तक खुला
+                </p>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <a href="#call-karol" aria-label="LG सर्विस सेंटर, करोल बाग को कॉल करें" class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center transition-transform duration-tap ease-tap active:scale-95">
+                  <i data-lucide="phone" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </a>
+                <a href="#directions-karol" aria-label="LG सर्विस सेंटर, करोल बाग का रास्ता देखें" class="w-10 h-10 rounded-full bg-tile text-on-tile flex items-center justify-center transition-transform duration-tap ease-tap active:scale-95">
+                  <i data-lucide="navigation" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Bottom Report Link -->
+    <footer class="px-page-margin pt-gutter-lg flex justify-center">
+      <button type="button" data-design-text-token="hi-label-md" class="min-h-[44px] px-gutter-md font-label text-hi-label-md text-on-surface-variant">
+        यह नंबर गलत है
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>
