@@ -2,7 +2,7 @@
 
 An India-first app for bills, warranties and home admin (renewals, reminders, warranty claims), in English and Hindi. Android first, then iOS and a web dashboard.
 
-Phase 0 (setup) is in place: a pnpm and Turborepo monorepo laid out as in `docs/05_TECH_STACK.md`, with the design tokens, English and Hindi strings, an Expo app and a web shell. The product features come next (see `docs/Progress.md`).
+The features of versions 1 and 2 are written, except paid plans and what needs an account that doesn't exist yet: `docs/Coverage.md` lists every promise and where it stands. Nothing has run on a real phone yet. The repository is a pnpm and Turborepo monorepo laid out as in `docs/05_TECH_STACK.md`.
 
 ## Where things are
 
@@ -13,11 +13,11 @@ Phase 0 (setup) is in place: a pnpm and Turborepo monorepo laid out as in `docs/
 | `Design Code/` | HTML/Tailwind exported from Google Stitch, one folder per screen, plus the design system notes |
 | `prototype/` | Clickable prototype of the three key flows (read its README) |
 | `apps/mobile/` | Expo app (SDK 58, Expo Router, NativeWind) |
-| `apps/web/` | Next.js web app (a placeholder until Phase 4) |
+| `apps/web/` | Next.js website and web dashboard, exported as static pages |
 | `packages/tokens/` | Design tokens and the Tailwind preset shared by the app and the web |
 | `packages/shared/` | Code shared everywhere: `i18n/en.json` and `hi.json`, date helpers |
-| `supabase/` | Supabase project: migrations, functions, tests, seed (filled from Phase 1) |
-| `workers/email-inbound/` | Cloudflare Email Worker (Phase 3) |
+| `supabase/` | Supabase project: migrations, functions, tests, seed |
+| `workers/email-inbound/` | Cloudflare Email Worker for forwarded bills |
 
 ## Start here
 

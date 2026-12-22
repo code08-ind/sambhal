@@ -479,7 +479,7 @@ Streams the file of one of the caller's forwarded bills (RLS decides). Once the 
 | `/privacy`, `/terms`, `/support`, `/delete-account` | Static pages, English and Hindi |
 | `/app` (`/hi/app`) | One static page reading via supabase-js under RLS. What is open is in the address: `?item=<id>`, `?view=new`, `edit`, `claim` or `app` |
 | Saving an item | `rpc('sync_push')`, the function the phones' sync uses, so roles, the free limit and edits from two devices follow the same rules. An edit sends only the fields that changed, without `updated_at` (the server's clock decides) |
-| Bill files | Later, with R2: `/files-download-url` and `/files-upload-url` |
+| Bill files | `/files-download-url` and `/files-upload-url`, once `NEXT_PUBLIC_FILES_URL` and R2 are set |
 | `/s/TOKEN` (`/hi/s/TOKEN`) | One static page reading `rpc('shared_item')` without an account (section 7.2) |
 
 ## 13. Security checklist for every function
