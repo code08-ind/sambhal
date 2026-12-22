@@ -3,12 +3,13 @@ import { useSession } from '@/auth/session';
 import { vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { ItemFormScreen } from '@/features/items/ItemFormScreen';
-import { getItem, listItems } from '@/features/items/model';
+import { createItem, getItem, listItems } from '@/features/items/model';
 import { loadConsents, saveConsent } from '@/features/settings/account';
 import i18n from '@/lib/i18n';
 import { memoryDb } from '@/test/memoryDb';
 import { VAULT } from '@/test/renewalSeed';
 import { type BillReading, useAi } from '../ai';
+import { addDocument } from '../documents';
 import type { CaptureDraft } from '../draft';
 import { sendBill } from '../native';
 
@@ -163,6 +164,31 @@ describe('AI reading', () => {
     answer({ outcome: 'quota', usage: { used: 5, limit: 5 } });
     await fireEvent.press(again);
     expect(await screen.findByText(/used up/)).toBeOnTheScreen();
+  });
+
+  it('improves a saved item from its bill, only when asked, and keeps what was saved', async () => {
+    const id = createItem(mockDb, VAULT, { name: 'Our washing machine', category: 'appliance' });
+    addDocument(mockDb, {
+      vaultId: VAULT,
+      itemId: id,
+      sha: 'b'.repeat(64),
+      mime: 'application/pdf',
+      bytes: 10,
+      pages: 1,
+      source: 'upload',
+      localUri: 'file:///docs/bills/b.pdf',
+    });
+    answer(ok);
+    await render(<ItemFormScreen itemId={id} />);
+    expect(await screen.findByText('Improve with AI')).toBeOnTheScreen();
+    expect(sendBill).not.toHaveBeenCalled(); // though the consent is on
+    await fireEvent.press(screen.getByRole('button', { name: 'Read with AI' }));
+    expect(await screen.findByText(/AI filled this/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(getItem(mockDb, id, '2026-12-05')).toMatchObject({
+      item: { name: 'Our washing machine', brand: 'LG', store_name: 'Croma', price_paise: 3299000 },
+      coverages: [],
+    });
   });
 
   it('is nowhere to be seen until the server has an AI', async () => {

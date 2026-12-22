@@ -4,6 +4,7 @@
 // With a captured bill (Designs/Review Details, "Check details") the form starts from what was read
 // on the bill, marks each read value (sparkle when sure, amber "Please check" when not), shows the
 // bill at the top, and saves the bill with the new item.
+import { doneTap } from '@/lib/haptics';
 import { goBack } from '@/lib/nav';
 import {
   type BillFields,
@@ -31,7 +32,8 @@ import { type CaptureDraft, saveNewItem, useCapture } from '@/features/capture/d
 import { DuplicateSheet } from '@/features/capture/DuplicateSheet';
 import { SimilarSheet } from '@/features/capture/SimilarSheet';
 import { tellIfOverLimit } from '@/features/limits/FreeLimitSheet';
-import { findDocumentBySha } from '@/features/capture/documents';
+import { documentsFor, findDocumentBySha } from '@/features/capture/documents';
+import type { BillMime } from '@/features/capture/native';
 import { useFamily } from '@/features/family/useFamily';
 import { markForwarded } from '@/features/forwarding/model';
 import {
@@ -189,6 +191,17 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     latest.current = { name, brand, model, serial, store, purchaseDate, price };
   });
 
+  // A saved bill the AI can fill gaps from. Not an extra-private one: it never leaves the phone unlocked.
+  const [savedBill] = useState(() => {
+    if (!start || start.sealed) return null;
+    const full = [start.brand, start.model, start.serial_no, start.store_name, start.purchase_date];
+    if (full.every(Boolean) && start.price_paise !== null) return null;
+    const doc = documentsFor(db, { kind: 'item', id: start.id }).find(
+      (d) => d.kind === 'invoice' && d.localUri,
+    );
+    return doc ? { uri: doc.localUri!, mime: doc.mime_type as BillMime } : null;
+  });
+
   function fillFrom(reading: BillReading) {
     const thing = reading.items[0];
     const found: Hints = {};
@@ -200,6 +213,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
       set: (v: (typeof atStart)[K]) => void,
     ) => {
       if (!value || latest.current[field] !== atStart[field]) return;
+      if (editing && atStart[field]) return; // what was saved stays
       set(value);
       found[key] = (confidence ?? 0) >= SURE ? 'high' : 'low';
     };
@@ -211,11 +225,12 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     put('model', 'model', thing?.model, thing?.confidence, setModel);
     put('serial', 'serial', thing?.serial_no, thing?.confidence, setSerial);
     const { store_name: shop, purchase_date: day } = reading;
-    if (reading.store_gstin) setGstin(reading.store_gstin.value);
+    if (reading.store_gstin && !start?.store_gstin) setGstin(reading.store_gstin.value);
     put('store', 'store', shop?.value, shop?.confidence, setStore);
     put('purchaseDate', 'date', day?.value, day?.confidence, setPurchaseDate);
     put('price', 'total', total && rupeesText(total.value), total?.confidence, setPrice);
     setHints((h) => ({ ...h, ...found }));
+    if (editing) return; // its coverages are listed below, to change there
 
     const whole = reading.warranty.find((w) => !w.part_name);
     if (whole) {
@@ -264,9 +279,10 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
       price_paise: paise,
     };
     if (editing && start) {
-      updateItem(db, start.id, fields);
+      updateItem(db, start.id, gstin ? { ...fields, store_gstin: gstin } : fields);
       if (photo) saveItemPhoto(db, start, photo);
       else if (photo === null) removeItemPhoto(db, start);
+      doneTap();
       goBack();
       return;
     }
@@ -313,6 +329,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
         },
       );
     }
+    doneTap();
     if (!tellIfOverLimit(id, t('freeLimit.title'))) {
       savedToast(t, language, store, warrantyEnd, id);
     }
@@ -384,6 +401,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
           {draft?.fileUri && !draft.duplicate ? (
             <AiCard file={{ uri: draft.fileUri, mime: draft.mime }} onRead={fillFrom} />
           ) : null}
+
+          {savedBill ? <AiCard file={savedBill} saved onRead={fillFrom} /> : null}
 
           {draft ? null : (
             <PhotoField

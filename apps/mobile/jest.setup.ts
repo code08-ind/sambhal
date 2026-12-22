@@ -48,6 +48,12 @@ jest.mock('expo-screen-capture', () => ({
   allowScreenCaptureAsync: jest.fn(async () => undefined),
 }));
 
+// The vibration motor is native
+jest.mock('expo-haptics', () => ({
+  notificationAsync: jest.fn(async () => undefined),
+  NotificationFeedbackType: { Success: 'success' },
+}));
+
 // The connection and the speaking voice are native; tests are online unless they say otherwise
 jest.mock('expo-network', () => ({
   useNetworkState: jest.fn(() => ({ isConnected: true, isInternetReachable: true })),

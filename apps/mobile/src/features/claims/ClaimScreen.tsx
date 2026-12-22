@@ -1,6 +1,7 @@
 // Claim warranty (Designs/Claim Step 1, Claim Step 2, Claim Success, Claim - Warranty expired;
 // FR-CLM-1 to 4): what's wrong (with an optional photo), the kit to review (details, documents,
 // message in English or Hindi), then send it by WhatsApp, email, a call or a shared PDF.
+import { doneTap } from '@/lib/haptics';
 import { goBack } from '@/lib/nav';
 import { addDays, formatDate } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
@@ -329,6 +330,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
     if (claimId) return claimId;
     const id = openClaim(db, item, coverage?.id ?? null, faultLine(language), today);
     setClaimId(id);
+    doneTap();
     return id;
   };
   const sent = (channel: ClaimChannel) =>

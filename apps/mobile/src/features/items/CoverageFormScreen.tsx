@@ -1,6 +1,7 @@
 // Add coverage / Edit coverage (Designs/Add coverage, Add coverage - Return window; FR-ITEM-2, 3).
 // Warranty, extended warranty, part warranty (with the part's name) or return window. Length is a
 // preset (years, or days for a return window) or a custom last day, and its reminders (FR-REM-2).
+import { doneTap } from '@/lib/haptics';
 import { goBack } from '@/lib/nav';
 import {
   coverageEnd,
@@ -144,6 +145,7 @@ export function CoverageFormScreen({
     if (from === 'delivery' && delivery !== item.delivery_date) {
       updateItem(db, item.id, { ...item, delivery_date: delivery }); // remember the delivery date on the item
     }
+    doneTap();
     saveCoverage(
       db,
       item,
