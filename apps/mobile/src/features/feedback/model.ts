@@ -94,6 +94,9 @@ export async function tell(kind: FeedbackKind, message: string): Promise<void> {
 
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Not a no: the log-in was being renewed, or there were too many (a few pictures a day) */
+const later = (status: number) => status >= 500 || [401, 408, 429].includes(status);
+
 /** Puts the picture in the storage. False: try again later (offline). A refusal is the end of it. */
 async function sendPicture(e: FeedbackEntry): Promise<boolean> {
   const p = e.picture;
@@ -104,11 +107,11 @@ async function sendPicture(e: FeedbackEntry): Promise<boolean> {
     bytes: p.bytes,
     sha256: p.sha,
   });
-  if (!res || res.status >= 500) return false;
+  if (!res || later(res.status)) return false;
   if (!res.ok) return true;
   const place = (await res.json()) as { upload_url: string; headers: Record<string, string> };
   const status = await putFile(place.upload_url, place.headers, p.uri, () => undefined);
-  return status !== null && status < 500;
+  return status !== null && !later(status);
 }
 
 /** Sends every message not sent yet. Returns how many are still waiting. */

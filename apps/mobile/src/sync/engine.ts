@@ -62,6 +62,12 @@ export interface SyncEngine {
   sync(): Promise<SyncReport>;
 }
 
+/** A single row the server broke on while it took others, and one it was too broken to be asked about */
+const SERVER_ERROR = 'server_error';
+const NOT_SENT = 'not_sent';
+/** Syncs in which the server may break on a row before it is refused, so an outage never costs a change */
+const SERVER_TRIES = 10;
+
 export function createSyncEngine(options: {
   db: Db;
   api: SyncApi;
@@ -173,13 +179,19 @@ export function createSyncEngine(options: {
 
   /**
    * Sends a batch. One the server can't take at all (400: it can't read it; 500: it broke on it) is
-   * halved until the row at fault is alone: that one is refused, and the others aren't held up by it.
+   * halved until the row at fault is alone, and the others aren't held up by it. A row it can't read is
+   * refused; one it broke on may only have met a server going down, so that one waits (SERVER_TRIES).
    */
   async function pushAll(changes: PushChange[]): Promise<PushResult> {
     const all: PushResult = { applied: [], conflicts: [], rejected: [] };
     let failures = 0;
     let taken = false;
+    let broke: unknown;
+    const unsent = (part: PushChange[], code: string) =>
+      all.rejected.push(...part.map(({ table, row }) => ({ table, id: row.id, code })));
     const send = async (part: PushChange[]): Promise<void> => {
+      // It went down on the way. What it took is settled; the rest is for the next sync.
+      if (failures > 10) return void unsent(part, NOT_SENT);
       try {
         const r = await api.push({
           device_id: deviceId,
@@ -187,6 +199,7 @@ export function createSyncEngine(options: {
           changes: part,
         });
         taken = true;
+        failures = 0;
         all.applied.push(...r.applied);
         all.conflicts.push(...r.conflicts);
         all.rejected.push(...r.rejected);
@@ -194,22 +207,20 @@ export function createSyncEngine(options: {
         const status = e instanceof SyncHttpError ? e.status : 0;
         // Failing again and again without taking anything: the server is down, not one row wrong
         if ((status !== 400 && status !== 500) || (++failures > 10 && !taken)) throw e;
+        if (failures > 10) return void unsent(part, NOT_SENT);
         if (part.length > 1) {
           const half = Math.ceil(part.length / 2);
           await send(part.slice(0, half));
           await send(part.slice(half));
           return;
         }
-        if (status === 500 && !taken) throw e;
-        const { table, row } = part[0]!;
-        all.rejected.push({
-          table,
-          id: row.id,
-          code: status === 400 ? 'unreadable' : 'server_error',
-        });
+        broke = e;
+        unsent(part, status === 400 ? 'unreadable' : SERVER_ERROR);
       }
     };
     await send(changes);
+    // It took nothing at all: that is the server, and says nothing about these rows
+    if (!taken && broke && all.rejected.every((x) => x.code !== 'unreadable')) throw broke;
     return all;
   }
 
@@ -405,8 +416,17 @@ export function createSyncEngine(options: {
           keepToSeal(r.table as PushableTableName, r.id, stale, r.server_row);
           continue;
         }
+        const e = sent.get(`${r.table}:${r.id}`);
+        if (e && (r.code === NOT_SENT || (r.code === SERVER_ERROR && e.attempts < SERVER_TRIES))) {
+          waiting.add(e.id); // not again in this sync
+          if (r.code === SERVER_ERROR)
+            tx.update(outbox)
+              .set({ attempts: sql`${outbox.attempts} + 1` })
+              .where(eq(outbox.id, e.id))
+              .run();
+          continue;
+        }
         if (r.code === 'conflict') {
-          const e = sent.get(`${r.table}:${r.id}`);
           if (e)
             tx.update(outbox)
               .set({ attempts: sql`${outbox.attempts} + 1` })
@@ -424,7 +444,7 @@ export function createSyncEngine(options: {
           code: r.code,
           message: r.message,
           local,
-          base: sent.get(`${r.table}:${r.id}`)?.base,
+          base: e?.base,
         });
         if (isSyncedTable(r.table)) settle(r.table as PushableTableName, r.id, null);
         // A pull may have skipped the server's newer version while this change was waiting: look again

@@ -11,7 +11,7 @@ import { addDocument, extFor, findDocumentBySha } from '@/features/capture/docum
 import * as native from '@/features/capture/native';
 import { newId } from '@/sync/ids';
 import { saveRow } from '@/sync/local';
-import type { Item } from './model';
+import { handOverPhoto, type Item } from './model';
 
 /** Taken or picked, not saved yet */
 export interface NewPhoto {
@@ -54,7 +54,8 @@ export function photoUri(db: Db, coverId: string | null): string | null {
 /** Takes the item's photo away; the file goes with it unless it is another thing's too */
 export function removeItemPhoto(db: Db, item: Owner): void {
   const doc = item.cover_document_id ? coverRow(db, item.cover_document_id)?.doc : undefined;
-  if (doc?.kind === 'photo' && doc.item_id === item.id) deleteFile(db, { doc });
+  const only = doc?.kind === 'photo' && doc.item_id === item.id;
+  if (only && !handOverPhoto(db, doc.id, item.id)) deleteFile(db, { doc });
   else if (item.cover_document_id) {
     saveRow(db, 'items', { id: item.id, cover_document_id: null });
     dataChanged();

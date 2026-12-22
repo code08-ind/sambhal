@@ -76,6 +76,16 @@ Deno.test('a picture with feedback', async (t) => {
     await t.step('but never a second one', async () => {
       assertEquals((await ask({ ...picture, sha256: 'a'.repeat(64) })).status, 403);
     });
+    await t.step('and five a day', async () => {
+      const ids = Array.from({ length: 5 }, () => crypto.randomUUID());
+      for (const more of ids) {
+        const row = { id: more, user_id: me.id, kind: 'bug', message: 'Another' };
+        assertEquals((await me.client.from('feedback').insert(row)).error, null);
+      }
+      const got = [];
+      for (const more of ids) got.push((await ask({ ...picture, feedback_id: more })).status);
+      assertEquals(got, [200, 200, 200, 200, 429]);
+    });
     await t.step('and only the team can ask to look at it, not even its writer', async () => {
       const look = async (q: string, token?: string) => {
         const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};

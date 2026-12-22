@@ -9,7 +9,7 @@ import { useSession } from '@/auth/session';
 import { memoryDb } from '@/test/memoryDb';
 import { ItemDetailScreen } from '../ItemDetailScreen';
 import { ItemFormScreen } from '../ItemFormScreen';
-import { createItem, getItem, listItems } from '../model';
+import { createItem, deleteItem, getItem, listItems } from '../model';
 import { type NewPhoto, photoUri, removeItemPhoto, saveItemPhoto } from '../photo';
 
 let mockDb: Db;
@@ -94,6 +94,25 @@ describe('an item’s photo', () => {
     expect(photoUri(mockDb, item(one).cover_document_id)).not.toBeNull();
     expect(item(two).cover_document_id).toBeNull();
   });
+
+  it.each(['removed', 'changed', 'deleted'])(
+    'stays with the other thing when the first one’s is %s',
+    (how) => {
+      const [one, two] = [add('Fan 1'), add('Fan 2')];
+      saveItemPhoto(mockDb, item(one), photo('a'));
+      saveItemPhoto(mockDb, item(two), photo('a'));
+      if (how === 'removed') removeItemPhoto(mockDb, item(one));
+      else if (how === 'changed') saveItemPhoto(mockDb, item(one), photo('b'));
+      else deleteItem(mockDb, one);
+      const shared = item(two).cover_document_id;
+      expect(photoUri(mockDb, shared)).not.toBeNull();
+      expect(photosOf(two)).toMatchObject([{ id: shared }]);
+      expect(m.deleteKept).not.toHaveBeenCalled();
+      if (how === 'removed') expect(item(one).cover_document_id).toBeNull();
+      removeItemPhoto(mockDb, item(two)); // the last one takes the file with it
+      expect(photosOf(two)).toHaveLength(0);
+    },
+  );
 
   it('is taken on Add item and saved with it', async () => {
     m.pickPhoto.mockResolvedValue({ uri: 'file:///x.jpg', mime: 'image/jpeg', name: 'photo.jpg' });

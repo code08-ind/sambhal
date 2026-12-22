@@ -241,7 +241,7 @@ Every hour, with the cron secret (section 11): deletes the files in `files_to_de
 
 ### 5.5 `POST /feedback-screenshot` (22 December 2026)
 
-`POST { "feedback_id", "mime_type", "bytes", "sha256" }` (a JPEG, PNG or WebP up to 5 MB) after the message is saved. Returns `{ "upload_url", "headers" }` for a `PUT`, as in 5.1. Only the writer of the message, and one picture for each. The key is on the `feedback` row; a trigger lists it for deletion when the message goes with its account.
+`POST { "feedback_id", "mime_type", "bytes", "sha256" }` (a JPEG, PNG or WebP up to 5 MB) after the message is saved. Returns `{ "upload_url", "headers" }` for a `PUT`, as in 5.1. Only the writer of the message, one picture for each, and five a day (429). The key is on the `feedback` row; a trigger lists it for deletion when the message goes with its account.
 
 `GET ?id=<feedback_id>`, for the admin panel (04_SYSTEM_DESIGN.md section 7a): `{ "url" }`, an address that shows the picture for 10 minutes. 403 for anybody who isn't on the team with a fresh code, the writer included.
 

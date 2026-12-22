@@ -37,21 +37,54 @@ function server(bad: (c: PushChange) => boolean, status = 500) {
   return { api: { push, pull } as unknown as SyncApi, push, pull, taken };
 }
 
-it.each([400, 500])(
-  'a row the server breaks on (%i) does not hold up the others',
-  async (status) => {
-    const db = memoryDb();
-    for (const id of ['a', 'b', 'c', 'bad', 'd']) add(db, id);
-    const s = server((c) => c.row.id === 'bad', status);
-    await createSyncEngine({ db, api: s.api, deviceId: 'dev' }).sync();
-    expect(s.taken.sort()).toEqual(['a', 'b', 'c', 'd']);
-    expect(s.pull).toHaveBeenCalled();
-    expect(db.select().from(sync_issues).all()).toMatchObject([
-      { row_id: 'bad', kind: 'rejected' },
-    ]);
-    expect(db.select().from(outbox).all()).toHaveLength(0);
-  },
-);
+it('a row the server cannot read does not hold up the others', async () => {
+  const db = memoryDb();
+  for (const id of ['a', 'b', 'c', 'bad', 'd']) add(db, id);
+  const s = server((c) => c.row.id === 'bad', 400);
+  await createSyncEngine({ db, api: s.api, deviceId: 'dev' }).sync();
+  expect(s.taken.sort()).toEqual(['a', 'b', 'c', 'd']);
+  expect(s.pull).toHaveBeenCalled();
+  expect(db.select().from(sync_issues).all()).toMatchObject([{ row_id: 'bad', kind: 'rejected' }]);
+  expect(db.select().from(outbox).all()).toHaveLength(0);
+});
+
+it('a row the server breaks on waits for later syncs, and is refused only after many', async () => {
+  const db = memoryDb();
+  for (const id of ['a', 'bad', 'd']) add(db, id);
+  const s = server((c) => c.row.id === 'bad');
+  const engine = createSyncEngine({ db, api: s.api, deviceId: 'dev' });
+  await engine.sync();
+  expect(s.taken.sort()).toEqual(['a', 'd']);
+  expect(s.pull).toHaveBeenCalled();
+  for (let i = 1; i < 10; i++) {
+    add(db, `more${i}`);
+    await engine.sync();
+  }
+  expect(db.select().from(sync_issues).all()).toHaveLength(0);
+  expect(db.select().from(outbox).all()).toMatchObject([{ row_id: 'bad', attempts: 10 }]);
+  add(db, 'last');
+  await engine.sync();
+  expect(db.select().from(sync_issues).all()).toMatchObject([{ row_id: 'bad', kind: 'rejected' }]);
+  expect(db.select().from(outbox).all()).toHaveLength(0);
+});
+
+it('a server that goes down half way costs no change', async () => {
+  const db = memoryDb();
+  for (let i = 0; i < 40; i++) add(db, `i${i}`);
+  let down = true;
+  // It takes only the second call: the first half
+  const s = server(() => down && s.push.mock.calls.length !== 2);
+  const engine = createSyncEngine({ db, api: s.api, deviceId: 'dev' });
+  await engine.sync();
+  expect(s.taken).toHaveLength(20);
+  expect(s.push.mock.calls.length).toBeLessThan(20);
+  expect(db.select().from(sync_issues).all()).toHaveLength(0);
+  expect(db.select().from(outbox).all()).toHaveLength(20);
+  down = false;
+  await engine.sync();
+  expect(s.taken).toHaveLength(40);
+  expect(db.select().from(outbox).all()).toHaveLength(0);
+});
 
 it('a server that is down refuses nothing: everything waits, and it is not asked for each row', async () => {
   const db = memoryDb();

@@ -525,3 +525,9 @@ Fixed from the review of the extra-private encryption, each with a test (how it 
 - Service numbers are to be looked at again half a year after they were checked (the app still shows them).
 - The log keeps a feedback message's id, not its title as in the design: the log outlives the message.
 - Hindi in the panel is from the Stitch screens; the rest is written in development, for the native-speaker review (`apps/web/src/admin/text.ts`).
+
+## 22 Dec 2026: the last review (code)
+
+- A row the server breaks on (500) waits in the outbox and is refused only after breaking in 10 syncs in which others were taken. Before, a server that went down half way through a batch made the phone give up the rest of it. Such a row at the front of the queue doesn't hold up the others any more either.
+- Two things that use one picture share its file. When the first gives it up or is deleted, the file goes to the other instead of being deleted. Not between extra-private things.
+- A feedback picture that is refused for now (log-in being renewed, too many) is sent later; five pictures a day for each person.

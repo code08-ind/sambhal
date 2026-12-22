@@ -12,6 +12,7 @@ import { downloadUrl, type StorageConfig, storageConfig, uploadUrl } from '../_s
 import { adminClient, callerId, userClient } from '../_shared/supabase.ts';
 
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as const;
+const PICTURES_A_DAY = 5;
 const body = z.object({
   feedback_id: z.uuid(),
   mime_type: z.enum(['image/jpeg', 'image/png', 'image/webp']),
@@ -52,6 +53,14 @@ export async function handle(
   const file_key = `feedback/${callerId(req)}/${feedback_id}-${file.sha256.slice(0, 16)}.${EXT[file.mime_type]}`;
   if (data.screenshot_key && data.screenshot_key !== file_key) return fail('forbidden', requestId);
   if (!data.screenshot_key) {
+    // Each can be 5 MB, and they stay as long as the account does. The time is the server's own.
+    const { count } = await admin()
+      .from('feedback')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', callerId(req))
+      .not('screenshot_key', 'is', null)
+      .gt('created_at', new Date(Date.now() - 86_400_000).toISOString());
+    if ((count ?? 0) >= PICTURES_A_DAY) return fail('rate_limited', requestId);
     const saved = await admin()
       .from('feedback')
       .update({ screenshot_key: file_key })

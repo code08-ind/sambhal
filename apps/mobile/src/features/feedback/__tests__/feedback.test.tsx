@@ -95,9 +95,14 @@ it('sends a picture after the message, once there is file storage', async () => 
   const [entry] = useFeedback.getState().entries;
   expect(entry).toMatchObject({ sent: false, picture: { uri: 'file:///s.jpg', bytes: 9 } });
 
+  mockInsert.mockResolvedValue({ error: { code: '23505' } });
+  for (const status of [401, 429, 503]) {
+    ask.mockResolvedValue(new Response('{}', { status }));
+    await act(async () => expect(await flushFeedback()).toBe(1)); // later, not never
+  }
+
   const place = { upload_url: 'https://files.example/x', headers: { a: 'b' } };
   ask.mockResolvedValue(new Response(JSON.stringify(place), { status: 200 }));
-  mockInsert.mockResolvedValue({ error: { code: '23505' } });
   await act(async () => expect(await flushFeedback()).toBe(0));
   expect(ask).toHaveBeenLastCalledWith('feedback-screenshot', 'POST', {
     feedback_id: entry!.id,

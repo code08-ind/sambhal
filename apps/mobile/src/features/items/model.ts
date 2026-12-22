@@ -10,7 +10,7 @@ import {
   sortCoverages,
   type WithStatus,
 } from '@sambhal/shared';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, ne } from 'drizzle-orm';
 import { dataChanged } from '@/data/changes';
 import {
   claim_events,
@@ -266,6 +266,26 @@ export function setArchived(db: Db, id: string, archived: boolean, now = new Dat
 }
 
 /** Deletes the item with everything that belongs to it: a deleted car's insurance must not keep reminding */
+const isOpen = (i: Item) => !i.sealed && !i.locked && i.kept_private !== 1;
+
+/**
+ * Two things can share one picture: it is stored once in a vault, under the first (photo.ts). When the
+ * first gives it up, it goes to the other instead of being deleted. False when nothing else shows it.
+ * Extra-private things are left out: their files are locked with their own key.
+ */
+export function handOverPhoto(db: Db, docId: string, from: string): boolean {
+  const others = db
+    .select()
+    .from(items)
+    .where(and(eq(items.cover_document_id, docId), ne(items.id, from), isNull(items.deleted_at)))
+    .all();
+  const giver = db.select().from(items).where(eq(items.id, from)).get();
+  const next = others.find((i) => isOpen(i) && i.vault_id === giver?.vault_id);
+  if (!next || !giver || !isOpen(giver)) return false;
+  saveRow(db, 'documents', { id: docId, item_id: next.id });
+  return true;
+}
+
 export function deleteItem(db: Db, id: string): void {
   const own = db
     .select({ id: coverages.id })
@@ -278,7 +298,7 @@ export function deleteItem(db: Db, id: string): void {
     .from(documents)
     .where(and(eq(documents.item_id, id), isNull(documents.deleted_at)))
     .all();
-  for (const d of docs) deleteRow(db, 'documents', d.id);
+  for (const d of docs) if (!handOverPhoto(db, d.id, id)) deleteRow(db, 'documents', d.id);
   const linked = <T extends typeof renewals | typeof claims | typeof service_events>(t: T) =>
     db
       .select({ id: t.id })
