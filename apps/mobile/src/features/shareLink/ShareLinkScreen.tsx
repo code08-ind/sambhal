@@ -40,12 +40,13 @@ export function ShareLinkScreen({ itemId }: { itemId: string }) {
   const choose = (c: Partial<Choices>) => setChoices({ ...choices, ...c });
 
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
-  if (!detail) {
+  // An extra-private thing is never shared (the More sheet hides this; a typed address lands here)
+  if (!detail || detail.item.sealed) {
     return (
       <SafeAreaView className="flex-1 px-5">
         <View className="pt-4">{back}</View>
         <Text variant="bodyL" className="mt-8">
-          {t('itemDetail.notFound')}
+          {detail ? t('shareLink.notPrivate') : t('itemDetail.notFound')}
         </Text>
       </SafeAreaView>
     );

@@ -356,7 +356,9 @@ export function ItemDetailScreen({ id }: { id: string }) {
               />
               <Text variant="body" weight="500" className="flex-1">
                 {isOpen(c)
-                  ? t('claim.openClaim', { status: t(`claim.${c.status}`) })
+                  ? c.status === 'open'
+                    ? t('claim.openClaimNew') // not "Claim open · Open"
+                    : t('claim.openClaim', { status: t(`claim.${c.status}`) })
                   : t('claim.pastClaim', {
                       status: t(`claim.${c.status}`),
                       date: formatDate(c.closed_on ?? c.opened_on, language),

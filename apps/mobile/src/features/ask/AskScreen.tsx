@@ -1,5 +1,5 @@
 // "Is this covered?" (Designs/Ask - Start, Covered, Not covered, Can't tell; FR-CLM-6)
-import { brandOf } from '@sambhal/shared';
+import { makerOf } from '@/features/claims/kit';
 import { router } from 'expo-router';
 import { type ComponentRef, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -175,7 +175,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
   }
   const addTerms = () => router.push({ pathname: '/items/[id]/terms', params: { id: itemId } });
   const findCentre = () =>
-    router.push({ pathname: '/service-centres', params: { brand: brandOf(item) } });
+    router.push({ pathname: '/service-centres', params: { brand: makerOf(item) } });
   const again = () => setStep({ is: 'start' });
 
   const note = (text: string) => (

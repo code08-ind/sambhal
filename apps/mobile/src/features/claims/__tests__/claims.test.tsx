@@ -88,6 +88,21 @@ describe('claim rules', () => {
     expect(brandOf({ brand: null, name: 'Voltas 1.5T AC' })).toBe('Voltas');
   });
 
+  it('names no one when the brand is not known, rather than a word from the name', () => {
+    const facts = {
+      brand: brandOf({ brand: null, name: 'Study table' }),
+      name: 'Study table',
+      model: null,
+      serial: null,
+      boughtOn: null,
+      store: null,
+      coveredUntil: null,
+      fault: 'A leg broke',
+    };
+    expect(claimMessage(facts, 'en')).toMatch(/^Hello, my Study table /);
+    expect(claimMessage(facts, 'hi')).toMatch(/^नमस्ते, /);
+  });
+
   it('claims on the live warranty, or shows the expired one', () => {
     const ids = seedHome(mockDb, makeId);
     expect(claimCoverage(getItem(mockDb, ids.washer, TODAY)!)).toMatchObject({ live: true });
@@ -99,6 +114,32 @@ describe('claim rules', () => {
       coverage: null,
       live: false,
     });
+  });
+
+  it('a note on a refused claim keeps the refusal day, and the brand can still change its mind', () => {
+    const ids = seedHome(mockDb, makeId);
+    const item = getItem(mockDb, ids.washer, TODAY)!.item;
+    const id = openClaim(mockDb, item, null, 'Not starting', TODAY, makeId);
+    addClaimUpdate(
+      mockDb,
+      getClaim(mockDb, id)!.claim,
+      { status: 'rejected' },
+      '2026-12-01',
+      makeId,
+    );
+    addClaimUpdate(
+      mockDb,
+      getClaim(mockDb, id)!.claim,
+      { status: 'rejected', note: 'Sent the complaint letter.' },
+      TODAY,
+      makeId,
+    );
+    expect(getClaim(mockDb, id)!.claim).toMatchObject({
+      status: 'rejected',
+      closed_on: '2026-12-01',
+    });
+    addClaimUpdate(mockDb, getClaim(mockDb, id)!.claim, { status: 'resolved' }, TODAY, makeId);
+    expect(getClaim(mockDb, id)!.claim).toMatchObject({ status: 'resolved', closed_on: TODAY });
   });
 
   it('tracks a claim from kit sent to resolved', () => {

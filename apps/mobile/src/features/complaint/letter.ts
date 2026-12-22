@@ -1,7 +1,8 @@
 // The complaint letter (FR-CLM-7). The facts (product, numbers, dates) and the name are always put in
 // here, on the phone. The middle comes from the AI (ai-complaint-draft) or, without it, from the plain
 // letter below.
-import { brandOf, formatDate } from '@sambhal/shared';
+import { formatDate } from '@sambhal/shared';
+import { brandOf } from '@/features/claims/kit';
 import type { Language } from '@sambhal/shared/i18n';
 import { and, eq, isNull } from 'drizzle-orm';
 import { coverages, items } from '@/db/schema';

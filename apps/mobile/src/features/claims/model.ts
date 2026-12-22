@@ -93,7 +93,8 @@ export function addClaimUpdate(
   saveRow(db, 'claims', {
     id: claim.id,
     status: update.status,
-    closed_on: closed ? today : null,
+    // A note on a closed claim keeps the day it closed (the refusal date shows on "What you can do")
+    ...(closed && update.status === claim.status ? {} : { closed_on: closed ? today : null }),
     ...(update.ticket_no !== undefined ? { ticket_no: update.ticket_no?.trim() || null } : {}),
   });
   if (update.status !== claim.status || note) {

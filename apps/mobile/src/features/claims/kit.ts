@@ -1,10 +1,24 @@
 // The claim kit (FR-CLM-3): the message to the brand, in English or Hindi whatever the app's
 // language, and the cover page of the kit PDF.
-import { claimMessage as messageFor, type KitFacts, kitRows } from '@sambhal/shared';
+import {
+  brandOf as brandFrom,
+  claimMessage as messageFor,
+  type KitFacts,
+  kitRows,
+  makerOf as makerFrom,
+} from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import i18n from '@/lib/i18n';
 
-export { brandOf, type KitFacts } from '@sambhal/shared';
+import { knownBrands } from '@/features/serviceCentres/store';
+
+export { brandContext, type KitFacts } from '@sambhal/shared';
+
+type Named = { brand: string | null; name: string; store_name?: string | null };
+/** The maker, also knowing the brands we hold service numbers for */
+export const makerOf = (item: Named) => makerFrom(item, knownBrands());
+/** Whom to write to: the maker, else the shop, else '' */
+export const brandOf = (item: Named) => brandFrom(item, knownBrands());
 
 export const claimMessage = (f: KitFacts, language: Language): string =>
   messageFor(f, language, i18n.getFixedT(language));

@@ -1,6 +1,6 @@
 // The complaint letter in two steps (Designs/Complaint - Details, Complaint - Letter; FR-CLM-7): what
 // went wrong and what is wanted, then a letter to read, change and send. Sambhal never sends it.
-import { formatDate, localToday } from '@sambhal/shared';
+import { brandContext, formatDate, localToday } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import { eq } from 'drizzle-orm';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -92,13 +92,17 @@ function Complaint({ c }: { c: Case }) {
   });
   const choose = (change: Partial<Choices>) => setChoices({ ...choices, ...change });
   const [withName, setWithName] = useState(true);
-  const [name, setName] = useState(
-    () =>
-      (userId &&
-        db.select({ n: profiles.display_name }).from(profiles).where(eq(profiles.id, userId)).get()
-          ?.n) ||
-      '',
-  );
+  const [name, setName] = useState(() => {
+    const me = userId
+      ? db
+          .select({ n: profiles.display_name, email: profiles.email })
+          .from(profiles)
+          .where(eq(profiles.id, userId))
+          .get()
+      : undefined;
+    // A new account's name is the start of its email until the person sets one: don't sign with that
+    return me?.n && me.n !== me.email?.split('@')[0] ? me.n : '';
+  });
   const [phone, setPhone] = useState('');
   const ai = useAsk((s) => s.status);
   const consent = usePrefs((s) => s.consents.ai_processing === true);
@@ -142,7 +146,7 @@ function Complaint({ c }: { c: Case }) {
     setStep(2);
   }
 
-  const to = t('complaint.to', { brand: c.brand, lng: choices.language });
+  const to = t('complaint.to', { ...brandContext(c.brand), lng: choices.language });
   const whole = letter ? `${letter.subject}\n\n${letter.body}` : '';
   const sent = (channel: 'whatsapp' | 'email' | 'pdf') => {
     setSending(false);
@@ -173,7 +177,7 @@ function Complaint({ c }: { c: Case }) {
       const uri = await buildKitPdf(
         html,
         docs.filter((d) => !leftOut[d.id]).map((d) => ({ uri: d.localUri!, mime: d.mime_type })),
-        `${c.brand} complaint ${c.name}`,
+        [c.brand, 'complaint', c.name].filter(Boolean).join(' '),
       );
       await sharePdf(uri, t('claim.sharePdf'));
       sent('pdf');

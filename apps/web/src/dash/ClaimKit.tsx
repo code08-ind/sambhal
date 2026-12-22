@@ -104,7 +104,7 @@ export function ClaimKit({ item, words, ui }: { item: Item; words: PageWords['cl
         <div>
           <h2 className="text-title font-semibold">{say('claim.kitTitle')}</h2>
           <p className="text-body text-ink-600 [overflow-wrap:anywhere]">
-            {facts.brand} · {item.name}
+            {[facts.brand, item.name].filter(Boolean).join(' · ')}
           </p>
         </div>
         <dl>

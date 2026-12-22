@@ -50,7 +50,7 @@ import {
   ShieldAlert,
   Wrench,
 } from '@/ui/icons';
-import { brandOf, claimMessage, type KitFacts, kitCoverHtml } from './kit';
+import { brandContext, brandOf, claimMessage, type KitFacts, kitCoverHtml, makerOf } from './kit';
 import { claimCoverage, monthsBetween, openClaim, recordSent, type ClaimChannel } from './model';
 import { buildKitPdf, openUrl, sharePdf, takeFaultPhoto } from './native';
 
@@ -188,8 +188,10 @@ function Expired({
           />
           <LinkRow
             icon={Phone}
-            label={t('claim.callService', { brand })}
-            onPress={() => router.push({ pathname: '/service-centres', params: { brand } })}
+            label={t('claim.callService', brandContext(brand))}
+            onPress={() =>
+              router.push({ pathname: '/service-centres', params: { brand: makerOf(item) } })
+            }
           />
           <LinkRow
             icon={Wrench}
@@ -357,7 +359,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
     const date = addDays(today, 7);
     createRenewal(db, item.vault_id, {
       kind: 'other',
-      title: t('claim.followUpTitle', { brand }),
+      title: t('claim.followUpTitle', brandContext(brand)),
       item_id: item.id,
       due_on: date,
       repeat: null,
@@ -619,7 +621,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
             {t('claim.kitReady')}
           </Text>
           <Text variant="body" tone="ink-600" className="text-center">
-            {t('claim.kitReadyBody', { brand })}
+            {t('claim.kitReadyBody', brandContext(brand))}
           </Text>
         </View>
         <Pressable
@@ -659,9 +661,11 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
           />
           <SendTile
             icon={Phone}
-            label={t('claim.call', { brand })}
+            label={t('claim.call', brandContext(brand))}
             sub={care ?? t('claim.findNumber')}
-            onPress={() => void open(care ? telUrl(care) : webSearchUrl(brand), null, 'call')}
+            onPress={() =>
+              void open(care ? telUrl(care) : webSearchUrl(brand || item.name), null, 'call')
+            }
           />
           <SendTile icon={Share2} label={t('claim.sharePdf')} onPress={() => void share()} />
         </View>

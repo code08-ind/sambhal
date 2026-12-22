@@ -279,8 +279,19 @@ export function ClaimStatusScreen({ id }: { id: string }) {
       ) : null}
 
       {claim.status === 'rejected' && item ? (
-        <View className="px-5 pb-2 pt-3">
-          <Button label={t('complaint.whatNow')} block onPress={whatNow} />
+        // Add update too: a brand can change its mind after the complaint letter
+        <View className="flex-row gap-3 px-5 pb-2 pt-3">
+          <View className="flex-1">
+            <Button
+              label={t('claim.addUpdate')}
+              variant="tonal"
+              block
+              onPress={() => setSheet('update')}
+            />
+          </View>
+          <View className="flex-1">
+            <Button label={t('complaint.whatNow')} block onPress={whatNow} />
+          </View>
         </View>
       ) : null}
 
@@ -291,8 +302,9 @@ export function ClaimStatusScreen({ id }: { id: string }) {
           onSave={(status, note) => {
             addClaimUpdate(db, claim, { status: status ?? claim.status, note }, today);
             setSheet(null);
-            toast({ message: t('claim.updated') });
+            // A refusal opens "What you can do", which says it plainly: no toast over its header
             if (status === 'rejected') whatNow();
+            else toast({ message: t('claim.updated') });
           }}
         />
       ) : null}

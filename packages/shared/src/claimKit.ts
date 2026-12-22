@@ -2,7 +2,7 @@
 import { formatDate } from './format';
 import type { Language } from './i18n';
 import { BRANDS } from './billText';
-import { guessCategory, type Translate } from './items';
+import type { Translate } from './items';
 
 export interface KitFacts {
   brand: string;
@@ -15,30 +15,38 @@ export interface KitFacts {
   fault: string;
 }
 
-/** First words that can't be a brand: "Old mixer", "मेरा फ्रिज" */
-const NOT_BRAND =
-  /^(old|new|my|our|the|an?|no|big|small|double|single|kitchen|bedroom|home|पुराना|पुरानी|नया|नई|मेरा|मेरी|हमारा|हमारी|\d.*)$/i;
+/**
+ * The item's maker: its brand, else a brand we know in its name ("LG Washing Machine" -> "LG"), else
+ * '' (never a guess from the first word: "Study table" is not a brand). `known`: more brands, such as
+ * those we hold service numbers for.
+ */
+export function makerOf(
+  item: { brand: string | null; name: string },
+  known: readonly string[] = [],
+): string {
+  if (item.brand?.trim()) return item.brand.trim();
+  const padded = ` ${item.name.trim().toLowerCase()} `;
+  return (
+    [...BRANDS, ...known]
+      .filter((b) => padded.includes(` ${b.toLowerCase()} `))
+      .sort((a, b) => b.length - a.length)[0] ?? ''
+  );
+}
 
 /**
- * Whom to address: the item's brand, else a brand in its name ("LG Washing Machine" -> "LG"), else the
- * first word if it could be one, else the shop ("Old mixer" from Croma -> "Croma").
+ * Whom to address a claim or complaint to: the maker, else the shop ("Old mixer" from Croma ->
+ * "Croma"), else '' (the words then name no one: see `brandContext`).
  */
-export function brandOf(item: {
-  brand: string | null;
-  name: string;
-  store_name?: string | null;
-}): string {
-  const name = item.name.trim();
-  if (item.brand?.trim()) return item.brand.trim();
-  const padded = ` ${name.toLowerCase()} `;
-  const known = BRANDS.filter((b) => padded.includes(` ${b.toLowerCase()} `)).sort(
-    (a, b) => b.length - a.length,
-  )[0];
-  if (known) return known;
-  const first = name.split(/\s+/)[0] ?? '';
-  const couldBe = first && !NOT_BRAND.test(first) && guessCategory(first) === null;
-  return (couldBe ? first : item.store_name?.trim()) || first || name;
+export function brandOf(
+  item: { brand: string | null; name: string; store_name?: string | null },
+  known: readonly string[] = [],
+): string {
+  return makerOf(item, known) || item.store_name?.trim() || '';
 }
+
+/** Options for a string with {{brand}}: when there is none, i18next picks its `_none` form */
+export const brandContext = (brand: string) =>
+  brand ? { brand } : { brand: '', context: 'none' as const };
 
 /** `t` must look up strings in `language` */
 export function claimMessage(f: KitFacts, language: Language, t: Translate): string {
@@ -47,7 +55,7 @@ export function claimMessage(f: KitFacts, language: Language, t: Translate): str
     f.serial ? t('claim.msgSerial', { serial: f.serial }) : null,
   ].filter(Boolean);
   const parts = [
-    t('claim.msgHello', { brand: f.brand }),
+    t('claim.msgHello', brandContext(f.brand)),
     t('claim.msgItem', {
       name: f.name,
       ids: ids.length ? ` (${ids.join(', ')})` : '',

@@ -3,5 +3,5 @@ import { ServiceCentresScreen } from '@/features/serviceCentres/ServiceCentresSc
 
 export default function Screen() {
   const { brand } = useLocalSearchParams<{ brand?: string }>();
-  return <ServiceCentresScreen brand={brand} />;
+  return <ServiceCentresScreen brand={brand || undefined} />;
 }

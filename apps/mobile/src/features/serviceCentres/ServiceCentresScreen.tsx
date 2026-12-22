@@ -1,6 +1,6 @@
 // Service centres (Designs/Service centres, Service centres - Not listed): a brand's checked number,
 // its centres in the city if we have any, and the map for the rest.
-import { brandOf, formatDate, localToday } from '@sambhal/shared';
+import { formatDate, localToday, makerOf } from '@sambhal/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -44,9 +44,17 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
   const rows = useServiceCentres((s) => s.rows);
   const version = useDataVersion((s) => s.version);
   const owned = useMemo(
-    () => listItems(db, localToday()).map((i) => brandOf(i)),
+    () =>
+      listItems(db, localToday())
+        .map((i) =>
+          makerOf(
+            i,
+            rows.map((r) => r.brand),
+          ),
+        )
+        .filter(Boolean),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
-    [version],
+    [version, rows],
   );
   const brands = useMemo(() => brandsWithNumbers(rows, owned), [rows, owned]);
   const [typed, setTyped] = useState(first && !careOf(rows, first) ? first : '');

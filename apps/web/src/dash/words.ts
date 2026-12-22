@@ -72,7 +72,10 @@ export function translator(words: object, lang: Lang): Translate {
       .split('.')
       .reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], words);
   return (key: string, values: Record<string, unknown> = {}) => {
-    const exact = find(key);
+    // i18next's context: `{ context: 'none' }` picks `key_none` when there is one
+    const exact =
+      (typeof values.context === 'string' ? find(`${key}_${values.context}`) : undefined) ??
+      find(key);
     const found =
       typeof values.count === 'number'
         ? (find(`${key}_${plural.select(values.count)}`) ?? exact)

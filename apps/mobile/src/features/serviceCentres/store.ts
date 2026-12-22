@@ -63,6 +63,9 @@ export function brandsWithNumbers(
     .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
 
+/** Brands we hold a checked number for (read when called, not kept up to date) */
+export const knownBrands = () => useServiceCentres.getState().rows.map((r) => r.brand);
+
 export const isTollFree = (phone: string) => /^1800/.test(phone.replace(/\D/g, ''));
 export const telUrl = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 export const webSearchUrl = (brand: string) =>

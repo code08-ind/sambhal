@@ -1,5 +1,5 @@
 // After a brand refuses a claim (Designs/Claim - Refused): what can be done, in order
-import { formatDate } from '@sambhal/shared';
+import { brandContext, formatDate } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -56,7 +56,7 @@ export function RefusedScreen({ claimId }: { claimId: string }) {
   const steps: { icon: LucideIcon; title: string; body: string; go: () => void }[] = [
     {
       icon: FileText,
-      title: t('complaint.step1', { brand: c.brand }),
+      title: t('complaint.step1', brandContext(c.brand)),
       body: t('complaint.step1Body'),
       go: draft,
     },
@@ -87,7 +87,7 @@ export function RefusedScreen({ claimId }: { claimId: string }) {
           <View className="flex-1 gap-1">
             <Text variant="bodyL" weight="600" tone="expired-700">
               {t('complaint.refusedOn', {
-                brand: c.brand,
+                ...brandContext(c.brand),
                 date: formatDate(c.refusedOn, language),
               })}
             </Text>

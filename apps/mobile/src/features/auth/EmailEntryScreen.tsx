@@ -71,6 +71,8 @@ export function EmailEntryScreen({
     else router.push({ pathname: '/verify', params: { ...target, mode } });
   }
 
+  // Already signed in when adding one: don't suggest the other way (`_add` forms of the messages)
+  const shownError = error ? t(`auth.${error}`, adding ? { context: 'add' } : {}) : null;
   const title = adding
     ? changeFrom
       ? t(usePhone ? 'signIn.changePhoneTitle' : 'signIn.changeEmailTitle')
@@ -133,7 +135,7 @@ export function EmailEntryScreen({
                   setPhone(v);
                   if (error) setError(null);
                 }}
-                error={error ? t(`auth.${error}`) : null}
+                error={shownError}
                 keyboardType="phone-pad"
                 autoComplete="tel-national"
                 textContentType="telephoneNumber"
@@ -151,7 +153,7 @@ export function EmailEntryScreen({
                   setEmail(v);
                   if (error) setError(null);
                 }}
-                error={error ? t(`auth.${error}`) : null}
+                error={shownError}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}

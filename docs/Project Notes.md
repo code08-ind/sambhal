@@ -419,3 +419,17 @@ Left, knowingly:
 - Not built: a new recovery code, and a list of all private things in Settings.
 - Hindi: the design's words, except `private.keepsDates`, `makeIt`, `codeLabel`, `checkWrong`, `setUpElsewhere`, `offline`, `madePrivate`, `filesMissing`, `pdf*`, `turnOff*`, `turnedOff`, `action*`, `locked*`, `openBody_one`, `openBodySetUp`, `groupLabel`, `wrongCode`, `opened`, `waiting*`, `declined`, `expired`, `tryAgain`, `useCode`, `tooMany`, `approve*`, `approved`, `turnedDown`, `auth.privateWarning`, and the server's "अतिरिक्त निजी चीज़", written in development.
 
+
+## 22 Dec 2026: Phase 5 review
+
+Three agents checked Phase 5 (version 2): code, by hand, and end to end (83 tests, then 12 more in `e2e/tests/review5-*.spec.ts`). Fixed from the hand check:
+
+- The brand is no longer guessed from the first word of a name ("Study table" gave "Hello Study Support", and "Passport Amit" a complaint letter to "Passport"). It is the brand field, a brand in the name from a longer list (`BRANDS`) or one we hold a service number for, else the shop; with none, the words name no one ("Hello,", "To: Customer Care") through `_none` forms of the strings (i18next context; the web dashboard's translator learnt it too).
+- "Claim open · Open" is just "Claim open". A refused claim can take an update (a brand can change its mind), and a note on it keeps the refusal day.
+- The complaint letter isn't signed with the start of the email (a new account's name until one is set).
+- Adding a phone in Settings no longer says "or use email" when the SMS fails.
+- No "Claim updated" toast over the header of "What you can do".
+- Hindi says शेयर for share everywhere (it was both साझा and शेयर, both from the designs).
+- The share screen of an extra-private thing, reached by its address, says it can't be shared.
+- Local test numbers 919876500004 to 6 were added for the e2e phone tests.
+- Hindi written in development, for the native-speaker review: `claim.*_none`, `complaint.*_none`, `claim.openClaimNew`, `auth.errorSms_add`, `auth.errorPhoneOff_add`, `shareLink.notPrivate`, and the change from साझा to शेयर.

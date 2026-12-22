@@ -11,13 +11,15 @@ describe('brandOf', () => {
     expect(of('Old voltas AC')).toBe('Voltas');
     expect(of('New Maruti Suzuki Swift')).toBe('Maruti Suzuki');
   });
-  it('takes a first word that could be a brand it does not know', () => {
-    expect(of('Morphy Richards kettle')).toBe('Morphy');
+  it('never takes a first word it does not know as a brand', () => {
+    expect(of('Morphy Richards kettle')).toBe('Morphy Richards');
+    expect(of('Study table')).toBe('');
+    expect(of('Passport Amit')).toBe('');
   });
   it('writes to the shop when the name says nothing', () => {
     expect(of('Old Mixer', null, 'Croma')).toBe('Croma');
     expect(of('Fridge', null, 'Vijay Sales')).toBe('Vijay Sales');
     expect(of('No price no date', null, 'Croma')).toBe('Croma');
-    expect(of('Old Mixer')).toBe('Old'); // nothing better is known
+    expect(of('Old Mixer')).toBe(''); // nothing is known
   });
 });
