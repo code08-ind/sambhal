@@ -29,7 +29,7 @@ export function PleaseUpdateScreen() {
         label={t('update.now')}
         block
         onPress={async () => {
-          if (!(await openStore(release))) toast({ message: t('update.cantOpen') });
+          if (!(await openStore(release))) toast({ message: t('update.cantOpen'), problem: true });
         }}
       />
       <Text variant="caption" tone="ink-600" className="text-center">

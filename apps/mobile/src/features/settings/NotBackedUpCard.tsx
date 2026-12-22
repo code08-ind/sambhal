@@ -25,7 +25,7 @@ export function NotBackedUpCard() {
     await syncNow();
     dataChanged();
     setBusy(false);
-    if (rejectedRows(db).length) toast({ message: t('notBackedUp.still') });
+    if (rejectedRows(db).length) toast({ message: t('notBackedUp.still'), problem: true });
   }
 
   return (

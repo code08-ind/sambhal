@@ -95,7 +95,7 @@ function InfoRow({ label, value, last }: { label: string; value: string; last?: 
       <Text variant="body" tone="ink-600">
         {label}
       </Text>
-      <Text variant="body" className="flex-1 text-right" tabular>
+      <Text variant="body" className="min-w-0 flex-1 text-right" tabular>
         {value}
       </Text>
     </View>

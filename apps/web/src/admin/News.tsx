@@ -84,7 +84,7 @@ export function News() {
   return (
     <>
       <Heading title={t.views.news} about={n.about} />
-      <div className="grid items-start gap-4 xl:grid-cols-[1.15fr_0.85fr]">
+      <div className="grid items-start gap-4 grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <form
           noValidate
           onSubmit={(e) => {

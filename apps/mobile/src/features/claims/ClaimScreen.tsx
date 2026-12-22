@@ -337,7 +337,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
   const open = async (url: string, fallback: string | null, channel: ClaimChannel) => {
     const ok = (await openUrl(url)) || (fallback ? await openUrl(fallback) : false);
     if (ok) sent(channel);
-    else toast({ message: t('claim.cantOpen') });
+    else toast({ message: t('claim.cantOpen'), problem: true });
   };
   const share = async () => {
     setBusy(true);
@@ -348,7 +348,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
         [...chosenDocs.map((d) => ({ uri: d.localUri!, mime: d.mime_type }))],
         `${brand} claim ${item.name}`,
       );
-      if (skipped) toast({ message: t('claim.kitSkipped', { count: skipped }) });
+      if (skipped) toast({ message: t('claim.kitSkipped', { count: skipped }), problem: true });
       await sharePdf(uri, t('claim.sharePdf'));
       sent('pdf');
     } catch {

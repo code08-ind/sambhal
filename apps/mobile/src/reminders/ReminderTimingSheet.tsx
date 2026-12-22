@@ -96,7 +96,7 @@ function SheetBody({
           ...(forAll ? { offsets: { ...settings.offsets, [group]: offsets } } : {}),
         });
       if (!ok) {
-        toast({ message: t('reminders.notReady') });
+        toast({ message: t('reminders.notReady'), problem: true });
         return;
       }
     }

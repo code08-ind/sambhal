@@ -85,7 +85,7 @@ export function InviteSheet({ family, onClose }: { family: Family; onClose: () =
       await Linking.openURL(`https://wa.me/?text=${encodeURIComponent(text)}`);
       given();
     } catch {
-      toast({ message: t('claim.cantOpen') });
+      toast({ message: t('claim.cantOpen'), problem: true });
     }
   };
 

@@ -13,7 +13,7 @@ export function UpdateCard() {
   const notes = (language === 'hi' ? release.notesHi : release.notesEn) || release.notesEn;
   const update = async () => {
     setOpen(false);
-    if (!(await openStore(release))) toast({ message: t('update.cantOpen') });
+    if (!(await openStore(release))) toast({ message: t('update.cantOpen'), problem: true });
   };
   return (
     <>

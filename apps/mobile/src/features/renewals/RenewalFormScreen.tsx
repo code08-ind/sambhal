@@ -137,7 +137,7 @@ export function RenewalFormScreen({
     const here = await allHere(db, paperIds(db, existing.id), bringHere);
     setUnlinking(null);
     if (here) save(true);
-    else toast({ message: t('private.turnOffMissing') });
+    else toast({ message: t('private.turnOffMissing'), problem: true });
   }
 
   function save(sure = false) {
@@ -168,7 +168,7 @@ export function RenewalFormScreen({
     }
     const vault = item?.vault_id ?? (toFamily && writable ? writable.id : currentVault());
     if (!vault) {
-      toast({ message: t('capture.notReady') });
+      toast({ message: t('capture.notReady'), problem: true });
       return;
     }
     const newId = createRenewal(db, vault, fields);

@@ -76,7 +76,7 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
   const here = city && cities.includes(city) ? city : (cities[0] ?? null);
 
   const go = async (url: string) => {
-    if (!(await openUrl(url))) toast({ message: t('claim.cantOpen') });
+    if (!(await openUrl(url))) toast({ message: t('claim.cantOpen'), problem: true });
   };
   /** Goes to the team as feedback, with nothing about the person's things */
   const report = (kind: 'issue' | 'idea', message: string) => {

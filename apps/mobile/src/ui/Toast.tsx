@@ -3,12 +3,14 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { useTheme } from '@/theme/ThemeProvider';
-import { CircleCheck, X } from './icons';
+import { CircleCheck, TriangleAlert, X } from './icons';
 import { Text } from './Text';
 import { useUi } from './useUi';
 
 export interface ToastMessage {
   message: string;
+  /** Something didn't work: a warning sign, not the green check */
+  problem?: boolean;
   action?: { label: string; onPress: () => void };
 }
 
@@ -49,7 +51,11 @@ export function ToastHost() {
         className="flex-row items-center gap-3 rounded-lg bg-tabbar py-3 pl-4 pr-2"
         style={{ boxShadow: '0 8px 24px rgba(17,18,20,0.18)' }}
       >
-        <CircleCheck size={22} color={palette.coveredDot} />
+        {current.problem ? (
+          <TriangleAlert size={22} color={palette.expiringDot} />
+        ) : (
+          <CircleCheck size={22} color={palette.coveredDot} />
+        )}
         <Text variant="body" className="flex-1" style={{ color: palette.onTabbar }}>
           {current.message}
         </Text>

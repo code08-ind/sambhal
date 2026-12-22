@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from 'react';
 import { fill } from '@/text';
 import { dayOf, inIndia, timeOf } from './numbers';
+import type { AdminText } from './text';
 import { card, Heading, light, usePanel, Waiting } from './parts';
 
 interface Row {
@@ -34,6 +35,31 @@ const icons: [string, LucideIcon][] = [
   ['centre', Phone],
   ['warranty', ShieldCheck],
 ];
+
+/** What was changed, in the reader's language: the database writes it down in English */
+export function detailIn(t: AdminText, r: Pick<Row, 'action' | 'detail'>) {
+  if (r.action === 'release') {
+    const m = /^(android|ios): (\S+), oldest (\S+) \(was (\S+), oldest (\S+)\)$/.exec(r.detail);
+    if (!m) return r.detail;
+    const [, platform, latest, oldest, wasLatest, wasOldest] = m as unknown as string[];
+    return fill(wasLatest === '-' ? t.activity.releaseFirst : t.activity.releaseChange, {
+      platform: t.releases[platform as 'android' | 'ios'],
+      latest: latest!,
+      oldest: oldest!,
+      wasLatest: wasLatest!,
+      wasOldest: wasOldest!,
+    });
+  }
+  if (r.action.startsWith('warranty')) {
+    const [category, ...rest] = r.detail.split(', ');
+    return [t.warranties.kinds[category as keyof typeof t.warranties.kinds] ?? category, ...rest]
+      .join(', ')
+      .replace(/(\d+) months$/, (_, n: string) =>
+        fill(n === '1' ? t.activity.months.one : t.activity.months.other, { count: n }),
+      );
+  }
+  return r.detail;
+}
 
 export function Activity() {
   const { t, lang, call } = usePanel();
@@ -71,7 +97,7 @@ export function Activity() {
       ? ''
       : r.action === 'waitlist_download'
         ? fill(r.detail === '1' ? a.people.one : a.people.other, { count: r.detail })
-        : r.detail;
+        : detailIn(t, r);
     return [timeOf(r.at, lang), r.email, did, detail].filter(Boolean).join(' · ');
   };
   return (

@@ -55,7 +55,14 @@ export function ItemPanel({
   ].filter((f): f is [string, string] => !!f[1]);
 
   return (
-    <section aria-labelledby="item-title" className="flex flex-col gap-5 p-6">
+    <section
+      aria-labelledby="item-title"
+      className="flex flex-col gap-5 p-6"
+      onKeyDown={(e) => {
+        // Not when it closes a question on top of the panel
+        if (e.key === 'Escape' && !(e.target as Element).closest('dialog,[role=dialog]')) onClose();
+      }}
+    >
       <div className="flex items-start justify-between gap-3">
         <h2
           id="item-title"

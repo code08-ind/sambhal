@@ -75,7 +75,7 @@ export function WhatsAppRemindersScreen() {
                       onChange={(on) => {
                         const next = kinds.filter((x) => (x === k ? on : s.wa_kinds.includes(x)));
                         if (next.length) save({ wa_kinds: next });
-                        else toast({ message: t('messages.oneKind') });
+                        else toast({ message: t('messages.oneKind'), problem: true });
                       }}
                     />
                   ))}

@@ -164,7 +164,7 @@ async function download(who: string | null, files: readonly FileRow[]): Promise<
         if (!plain) {
           missing.add(id);
           report(new Error('a private bill did not open'), 'file backup');
-          toast({ message: i18n.t('private.billWontOpen') });
+          toast({ message: i18n.t('private.billWontOpen'), problem: true });
           continue;
         }
         uri = writeCache(`${id}.open`, plain);

@@ -158,7 +158,7 @@ export function SearchScreen() {
           </Text>
         ) : total === 0 ? (
           <View className="mt-10 items-center gap-3" accessibilityLiveRegion="polite">
-            <Text variant="headline" className="text-center">
+            <Text variant="headline" className="max-w-full text-center">
               {t('search.noResults', { q: query.trim() })}
             </Text>
             <Text variant="body" tone="ink-600" className="text-center">

@@ -45,7 +45,7 @@ export function OpenScreen({ then }: { then?: string }) {
     openLocked(db);
     if (then) {
       const done = await makePrivate(db, then);
-      if (done === 'files_missing') toast({ message: t('private.filesMissing') });
+      if (done === 'files_missing') toast({ message: t('private.filesMissing'), problem: true });
     } else {
       toast({ message: t('private.opened') });
     }

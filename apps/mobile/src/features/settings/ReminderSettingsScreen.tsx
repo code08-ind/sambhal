@@ -66,7 +66,7 @@ export function ReminderSettingsScreen() {
 
   const save = (change: Parameters<typeof saveReminderSettings>[2]) => {
     if (!userId || !saveReminderSettings(db, userId, change)) {
-      toast({ message: t('reminders.notReady') });
+      toast({ message: t('reminders.notReady'), problem: true });
     }
   };
 

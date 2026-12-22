@@ -160,7 +160,7 @@ function Complaint({ c }: { c: Case }) {
   };
   const open = async (urls: string[], channel: 'whatsapp' | 'email') => {
     for (const url of urls) if (await openUrl(url)) return sent(channel);
-    toast({ message: t('claim.cantOpen') });
+    toast({ message: t('claim.cantOpen'), problem: true });
   };
   const pdf = async () => {
     if (!letter) return;
@@ -176,11 +176,11 @@ function Complaint({ c }: { c: Case }) {
         docs.filter((d) => !leftOut[d.id]).map((d) => ({ uri: d.localUri!, mime: d.mime_type })),
         [c.brand, 'complaint', c.name].filter(Boolean).join(' '),
       );
-      if (skipped) toast({ message: t('claim.kitSkipped', { count: skipped }) });
+      if (skipped) toast({ message: t('claim.kitSkipped', { count: skipped }), problem: true });
       await sharePdf(uri, t('claim.sharePdf'));
       sent('pdf');
     } catch {
-      toast({ message: t('claim.kitFailed') });
+      toast({ message: t('claim.kitFailed'), problem: true });
     } finally {
       setBusy(false);
     }
@@ -315,7 +315,7 @@ function Complaint({ c }: { c: Case }) {
                     value={consent}
                     onChange={(on) =>
                       void saveConsent('ai_processing', on).then(
-                        (ok) => ok || toast({ message: t('ask.problem.offline') }),
+                        (ok) => ok || toast({ message: t('ask.problem.offline'), problem: true }),
                       )
                     }
                   />

@@ -43,7 +43,8 @@ export function PrivacyScreen() {
               hint={t(`privacy.${p}Hint`)}
               value={consents[p] === true}
               onChange={async (v) => {
-                if (!(await saveConsent(p, v))) toast({ message: t('privacy.offline') });
+                if (!(await saveConsent(p, v)))
+                  toast({ message: t('privacy.offline'), problem: true });
               }}
             />
           </Card>

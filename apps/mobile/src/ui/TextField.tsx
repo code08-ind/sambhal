@@ -78,7 +78,7 @@ export function TextField({
             setFocused(false);
             onBlur?.(e);
           }}
-          className={`flex-1 self-stretch text-ink-900 ${prefix ? 'pl-2 pr-4' : 'px-4'}`}
+          className={`min-w-0 flex-1 self-stretch text-ink-900 ${prefix ? 'pl-2 pr-4' : 'px-4'}`}
           // The box around it shows focus; the browser's own ring would draw a second one (web preview)
           style={[
             textStyle('body', language, mode),

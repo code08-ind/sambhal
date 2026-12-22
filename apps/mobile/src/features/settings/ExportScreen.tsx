@@ -40,11 +40,11 @@ export function ExportScreen() {
         const here = files.flatMap(({ path, uri }) => (uri ? [{ path, uri }] : []));
         await shareZip(buildCsv(db, today, options), here, name);
         const missing = files.length - here.length;
-        if (missing) toast({ message: t('exportData.missing', { count: missing }) });
+        if (missing) toast({ message: t('exportData.missing', { count: missing }), problem: true });
       } else if (format === 'csv') await shareCsv(buildCsv(db, today, options), name);
       else await sharePdfHtml(buildPdfHtml(db, today, options, t, language), name);
     } catch {
-      toast({ message: t('exportData.failed') });
+      toast({ message: t('exportData.failed'), problem: true });
     } finally {
       setBusy(false);
     }

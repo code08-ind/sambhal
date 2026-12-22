@@ -63,7 +63,7 @@ function ReadAloud() {
       onStopped: done,
       onError: () => {
         done();
-        toast({ message: t('help.cannotRead') });
+        toast({ message: t('help.cannotRead'), problem: true });
       },
     });
   }
@@ -133,7 +133,7 @@ export function HelpScreen({ tab = false }: { tab?: boolean }) {
           onPress={() =>
             helper
               ? void Share.share({ message: t('family.askHelperText', { name: helper }) }).catch(
-                  () => toast({ message: t('claim.cantOpen') }),
+                  () => toast({ message: t('claim.cantOpen'), problem: true }),
                 )
               : router.navigate('/family')
           }

@@ -53,7 +53,7 @@ export function ApproveHost() {
       setOffered(null);
       if (step.is === 'compare' && r)
         setShown({ request: r, number: step.number, exchange: step.exchange });
-      else toast({ message: t('private.approveDropped') });
+      else toast({ message: t('private.approveDropped'), problem: true });
     };
     void look();
     const id = setInterval(() => void look(), offered ? SOON_MS : EVERY_MS);
@@ -121,7 +121,7 @@ export function ApproveHost() {
         void approve(userId, request, exchange).then((ok) => {
           setBusy(false);
           setShown(null);
-          toast({ message: ok ? t('private.approved') : t('private.offline') });
+          toast({ message: ok ? t('private.approved') : t('private.offline'), problem: !ok });
         });
       }}
       onClose={() => {

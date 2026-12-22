@@ -95,7 +95,7 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
         files.map((d) => ({ uri: d.localUri!, mime: d.mime_type })),
         t('handover.fileName', { name: item.name }),
       );
-      if (skipped) toast({ message: t('claim.kitSkipped', { count: skipped }) });
+      if (skipped) toast({ message: t('claim.kitSkipped', { count: skipped }), problem: true });
       await sharePdf(uri, t('handover.title'));
       setShared(true);
     } catch {

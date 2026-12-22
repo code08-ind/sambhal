@@ -67,7 +67,7 @@ export function ForwardCard({
                 size="M"
                 onPress={() => {
                   Linking.openURL(`https://wa.me/${status.number}`).catch(() =>
-                    toast({ message: t('forwarding.connectFailed') }),
+                    toast({ message: t('forwarding.connectFailed'), problem: true }),
                   );
                 }}
               />

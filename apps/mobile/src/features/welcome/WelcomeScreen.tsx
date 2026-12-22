@@ -31,7 +31,8 @@ function IllustrationCard() {
         accessibilityIgnoresInvertColors
         source={require('../../../assets/onboarding/welcome.jpg')}
         resizeMode="cover"
-        className="h-52 w-full"
+        // Not classes: in the web preview the picture's own size would win over them
+        style={{ width: '100%', height: 208 }}
       />
       <View className="absolute bottom-3 left-3 right-3 flex-row items-center gap-3 rounded-pill bg-surface py-2.5 pl-4 pr-3">
         <View className="h-2.5 w-2.5 rounded-pill bg-covered-dot" />

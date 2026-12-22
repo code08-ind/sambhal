@@ -30,7 +30,9 @@ export function MessagePage({
     void load();
   }, []);
   const save = (c: Parameters<typeof changeMessages>[0]) =>
-    void changeMessages(c).then((ok) => ok || toast({ message: t('messages.offline') }));
+    void changeMessages(c).then(
+      (ok) => ok || toast({ message: t('messages.offline'), problem: true }),
+    );
 
   return (
     <SafeAreaView className="flex-1">

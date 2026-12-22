@@ -92,6 +92,7 @@ export function TermsScreen({ itemId }: { itemId: string }) {
     } catch (e) {
       toast({
         message: t(e instanceof FileTooLargeError ? 'capture.tooLarge' : 'ask.terms.failed'),
+        problem: true,
       });
     } finally {
       setBusy(false);

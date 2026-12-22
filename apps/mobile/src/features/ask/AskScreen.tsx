@@ -165,7 +165,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
     else if (res.outcome === 'no_papers') {
       setTyped(q);
       setStep({ is: 'start' });
-      toast({ message: t('ask.noPapers') });
+      toast({ message: t('ask.noPapers'), problem: true });
     } else setStep({ is: 'problem', question: q, why: res.outcome });
     scroll.current?.scrollTo({ y: 0 });
   }

@@ -137,7 +137,12 @@ export function ItemForm({
   const typedMonths = /^\d{1,3}$/.test(v.months.trim()) ? Number(v.months) : 0;
   const months = warranty === 'custom' ? typedMonths : (warranty ?? 0);
   const monthsOk = months > 0 && months <= 600;
-  const okDate = (s: string) => !s || (s >= '1950-01-01' && s <= today);
+  // A date the app once took (it has no oldest) must not stop other changes to the thing
+  const okDate = (s: string) =>
+    !s ||
+    s === start?.purchase_date ||
+    s === start?.delivery_date ||
+    (s >= '1900-01-01' && s <= today);
   const bought = v.purchase_date || (warranty ? today : ''); // a warranty needs a start
   const ends = warranty && monthsOk && okDate(bought) ? coverageEnd(bought, months) : null;
   const paise = v.price.trim() ? parseRupees(v.price) : null;

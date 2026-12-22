@@ -24,7 +24,7 @@ export function RefusedScreen({ claimId }: { claimId: string }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
   const c = useMemo(() => caseOf(db, claimId), [claimId, version]);
   const open = async (url: string) => {
-    if (!(await openUrl(url))) toast({ message: t('claim.cantOpen') });
+    if (!(await openUrl(url))) toast({ message: t('claim.cantOpen'), problem: true });
   };
   const draft = () => router.push({ pathname: '/claims/[id]/complaint', params: { id: claimId } });
 

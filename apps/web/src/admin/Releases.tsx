@@ -70,10 +70,13 @@ function Form({
     setV({ ...v, [k]: e.target.value });
   const clean = { ...v, latest: v.latest.trim(), oldest: v.oldest.trim() };
 
+  const id = (k: string) => `${platform}-${k}`;
   const save = async () => {
     await call('admin_release_save', { platform, ...clean });
     await onSaved();
     say(t.saved);
+    // The button was off while saving, which drops the focus to the page
+    setTimeout(() => document.getElementById(id('save'))?.focus());
   };
   const why = (e: unknown) =>
     e instanceof Refused && e.message === 'bad_version'
@@ -97,7 +100,6 @@ function Form({
     }
     setBusy(false);
   };
-  const id = (k: string) => `${platform}-${k}`;
   return (
     <form
       noValidate
@@ -163,7 +165,12 @@ function Form({
         <span className="text-label text-ink-600">
           {was ? fill(r.released, { date: dayOf(was.released_at, lang) }) : r.nothing}
         </span>
-        <button type="submit" disabled={busy || !clean.latest || !clean.oldest} className={dark}>
+        <button
+          id={id('save')}
+          type="submit"
+          disabled={busy || !clean.latest || !clean.oldest}
+          className={dark}
+        >
           {t.save}
         </button>
       </div>

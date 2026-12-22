@@ -18,13 +18,14 @@ export function documentLabel(d: ItemDocument, t: TFunction): string {
 export function openDocument(d: ItemDocument, t: TFunction): void {
   if (d.localUri && fileExists(d.localUri)) void openFile(d.localUri);
   else if (!useBackup.getState().status?.available) toast({ message: t('docs.elsewhere') });
-  else if (d.upload_state !== 'uploaded') toast({ message: t('docs.notYetBackedUp') });
+  else if (d.upload_state !== 'uploaded')
+    toast({ message: t('docs.notYetBackedUp'), problem: true });
   else
     void bringHere([d.id]).then((came) => {
       const uri =
         keptFile(`${d.id}.${extFor(d.mime_type)}`) ??
         db.select().from(local_files).where(eq(local_files.document_id, d.id)).get()?.local_path;
       if (came && uri) void openFile(uri);
-      else toast({ message: t('docs.notFetched') });
+      else toast({ message: t('docs.notFetched'), problem: true });
     });
 }

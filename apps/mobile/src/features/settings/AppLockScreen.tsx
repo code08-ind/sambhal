@@ -19,7 +19,7 @@ export function AppLockScreen() {
   const toggle = async (on: boolean) => {
     if (on) {
       if (!(await canLock())) {
-        toast({ message: t('appLock.noLock') });
+        toast({ message: t('appLock.noLock'), problem: true });
         return;
       }
       if (!(await unlock(t('appLock.prompt')))) return;

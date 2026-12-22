@@ -531,3 +531,13 @@ Fixed from the review of the extra-private encryption, each with a test (how it 
 - A row the server breaks on (500) waits in the outbox and is refused only after breaking in 10 syncs in which others were taken. Before, a server that went down half way through a batch made the phone give up the rest of it. Such a row at the front of the queue doesn't hold up the others any more either.
 - Two things that use one picture share its file. When the first gives it up or is deleted, the file goes to the other instead of being deleted. Not between extra-private things.
 - A feedback picture that is refused for now (log-in being renewed, too many) is sent later; five pictures a day for each person.
+
+## The last review: Manual QA (22 Dec 2026)
+
+No crash and no lost data. Fixed: the dashboard takes dates from 1900 and says so, and an older date the app once took no longer stops other changes; form fields, chips, long names and the first pictures stay inside a small screen (web preview); long news doesn't stretch the admin preview; Hindi says "गोपनीयता और सहमति" and "एक्सपोर्ट" everywhere; the admin's Activity is in Hindi too; a message about something that didn't work shows a warning sign, not the green check; Escape closes the dashboard's item panel; the web preview's date field keeps to its last day; the focus stays on Save after a release is saved. Left as it is: the 404 under /hi has the English header (one static page serves both languages, and its text is in both).
+
+- Sorted by price, Items is one list without rooms (the owner's choice).
+- Feedback is sent once even when two syncs come together.
+- Hindi written in development: `text.ts` `dateError`; `admin/text.ts` `activity.months`, `releaseFirst`, `releaseChange`
+
+Not tried by hand in this round, but covered by the end-to-end tests: documents, share links, handover, "Is this covered?", complaint letter, voice, joining a family, phone sign-in, WhatsApp.

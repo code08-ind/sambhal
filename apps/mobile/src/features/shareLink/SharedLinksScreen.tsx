@@ -41,7 +41,7 @@ export function SharedLinksScreen() {
     if (res.ok) {
       await load();
       toast({ message: t('shareLink.stopped') });
-    } else toast({ message: t(`shareLink.error.${res.reason}`) });
+    } else toast({ message: t(`shareLink.error.${res.reason}`), problem: true });
     setStopping(null);
   }
 

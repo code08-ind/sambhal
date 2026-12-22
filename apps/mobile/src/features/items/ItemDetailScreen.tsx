@@ -513,7 +513,8 @@ export function ItemDetailScreen({ id }: { id: string }) {
           onConfirm={() => {
             setTurningOff(false);
             void turnOffPrivate(db, item.id, bringHere).then((done) => {
-              if (done === 'files_missing') return toast({ message: t('private.turnOffMissing') });
+              if (done === 'files_missing')
+                return toast({ message: t('private.turnOffMissing'), problem: true });
               void syncNow();
               toast({ message: t('private.turnedOff', { name: item.name }) });
             });

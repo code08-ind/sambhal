@@ -194,6 +194,37 @@ test('a family viewer can look but not change; strangers see nothing', async ({
   );
 });
 
+test('an old date can be typed and kept, a wrong one is explained, Escape closes the panel', async ({
+  newApp,
+  account,
+}) => {
+  const email = account();
+  await makeAccount(email);
+  // The app takes any past date
+  const radio = seed(vaultId(email), 'Old Radio', 200, { purchase_date: '1880-05-01' });
+  const page = await newApp({ viewport: desktop });
+  await logIn(page, email);
+  await page.goto(`${SITE}/app?view=edit&item=${radio}`);
+  await page.getByLabel(/What is it/).fill('Older Radio');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  const panel = page.getByRole('region', { name: 'Older Radio' });
+  await expect(panel).toBeVisible();
+
+  await panel.getByRole('button', { name: 'Edit' }).click();
+  await page.getByLabel('Purchase date').fill('1850-06-01');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Enter a date from 1900 up to today.')).toBeVisible();
+  await page.getByLabel('Purchase date').fill('1949-06-01');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expectSql(
+    `select purchase_date::text from public.items where id = ${lit(radio)}`,
+    '1949-06-01',
+  );
+  await panel.getByRole('button', { name: 'Edit' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+});
+
 test('says so when the free plan is full', async ({ newApp, account }) => {
   const email = account();
   await makeAccount(email);

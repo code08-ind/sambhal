@@ -35,7 +35,8 @@ export function AllowNotificationsScreen() {
           source={require('../../../assets/onboarding/reminders.jpg')}
           accessibilityLabel={t('onboarding.notifyIllustration')}
           resizeMode="cover"
-          className="mt-4 h-44 w-full rounded-lg"
+          // Not classes: in the web preview the picture's own size would win over them
+          style={{ width: '100%', height: 176, marginTop: 16, borderRadius: 24 }}
         />
         <Text accessibilityRole="header" variant="display" className="mt-6">
           {t('onboarding.notifyTitle')}

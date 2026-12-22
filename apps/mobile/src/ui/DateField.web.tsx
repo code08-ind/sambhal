@@ -35,8 +35,11 @@ export function DateField({ label, value, onChange, max, labelAccessory, warn }:
         'aria-label': label,
         value: value ?? '',
         max,
-        onChange: (e: { target: { value: string } }) => e.target.value && onChange(e.target.value),
+        // Typing gets past `max`, which only limits the browser's own calendar
+        onChange: (e: { target: { value: string } }) =>
+          e.target.value && onChange(max && e.target.value > max ? max : e.target.value),
         style: {
+          minWidth: 0,
           minHeight: simple ? 64 : 56,
           borderRadius: 16,
           border: `2px solid ${warn ? palette.expiringDot : 'transparent'}`,

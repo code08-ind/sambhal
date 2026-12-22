@@ -73,7 +73,7 @@ test('Hindi: the main screens have no raw keys and no English sentences', async 
     ['रिमाइंडर और शांत समय', 'Reminder settings'],
     ['बिल फ़ॉरवर्डिंग', 'Forwarding settings'],
     ['गोपनीयता और सहमति', 'Privacy'],
-    ['मेरा डेटा निर्यात करें', 'Export'],
+    ['मेरा डेटा एक्सपोर्ट करें', 'Export'],
     ['इनसाइट्स', 'Insights'],
     ['मदद और सहायता', 'Help and support'],
     ['प्रतिक्रिया भेजें', 'Feedback'],

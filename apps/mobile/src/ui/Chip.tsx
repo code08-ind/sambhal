@@ -24,10 +24,16 @@ export function Chip({ label, selected, onPress, role = 'checkbox' }: ChipProps)
       accessibilityState={{ checked: selected }}
       onPress={onPress}
       style={{ minHeight: simple ? 56 : 44 }}
-      className={`flex-row items-center justify-center gap-1.5 rounded-pill px-4 ${selected ? 'bg-primary' : 'bg-surface-2'} active:opacity-80`}
+      className={`max-w-full flex-row items-center justify-center gap-1.5 rounded-pill px-4 ${selected ? 'bg-primary' : 'bg-surface-2'} active:opacity-80`}
     >
       {selected ? <Check size={16} color={palette.onPrimary} strokeWidth={2.5} /> : null}
-      <Text variant="label" weight="600" tone={selected ? 'on-primary' : 'ink-900'}>
+      <Text
+        variant="label"
+        weight="600"
+        numberOfLines={2}
+        className="min-w-0 shrink"
+        tone={selected ? 'on-primary' : 'ink-900'}
+      >
         {label}
       </Text>
     </Pressable>

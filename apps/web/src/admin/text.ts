@@ -233,6 +233,9 @@ const en = {
       warranty_delete: 'Deleted a usual warranty',
     },
     people: { one: '1 person', other: '{count} people' },
+    months: { one: '1 month', other: '{count} months' },
+    releaseFirst: '{platform}: {latest}, oldest {oldest}',
+    releaseChange: '{platform}: {latest}, oldest {oldest} (was {wasLatest}, oldest {wasOldest})',
   },
 };
 
@@ -474,6 +477,10 @@ const hi: AdminText = {
       warranty_delete: 'सामान्य वारंटी हटाई',
     },
     people: { one: '1 व्यक्ति', other: '{count} लोग' },
+    months: { one: '1 महीना', other: '{count} महीने' },
+    releaseFirst: '{platform}: {latest}, सबसे पुराना {oldest}',
+    releaseChange:
+      '{platform}: {latest}, सबसे पुराना {oldest} (पहले {wasLatest}, सबसे पुराना {wasOldest})',
   },
 };
 

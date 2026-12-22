@@ -28,7 +28,7 @@ export function NoticeCard() {
   const Icon = problem ? TriangleAlert : Info;
   const open = () =>
     void Linking.openURL(`${config.siteUrl}${hi ? '/hi' : ''}/${n.page}`).catch(() =>
-      toast({ message: t('notice.cantOpen') }),
+      toast({ message: t('notice.cantOpen'), problem: true }),
     );
   return (
     <View className={`gap-3 rounded-lg p-5 ${problem ? 'bg-expiring-50' : 'bg-surface'}`}>

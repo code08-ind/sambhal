@@ -220,7 +220,7 @@ export function CheckCodeScreen() {
         void syncNow();
         toast({ message: t('private.madePrivate', { name }) });
       } else if (done === 'files_missing') {
-        toast({ message: t('private.filesMissing') });
+        toast({ message: t('private.filesMissing'), problem: true });
       }
       router.dismissTo({ pathname: '/items/[id]', params: { id: itemId } });
     } finally {

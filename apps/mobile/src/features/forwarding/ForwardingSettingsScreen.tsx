@@ -27,7 +27,7 @@ export function ForwardingSettingsScreen() {
     setUnlinking(true);
     const ok = await unlinkWhatsApp().catch(() => false);
     setUnlinking(false);
-    toast({ message: ok ? t('forwarding.unlinked') : t('privacy.offline') });
+    toast({ message: ok ? t('forwarding.unlinked') : t('privacy.offline'), problem: !ok });
   }
 
   return (

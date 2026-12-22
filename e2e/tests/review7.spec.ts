@@ -1,6 +1,6 @@
 // Journeys asked for on 22 Dec 2026: an item's photo, the calendar's months, feedback written offline,
 // and news written in the admin panel that people then see on Home.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { setUpAndEnter } from '../admin';
 import {
   addDays,
@@ -19,6 +19,7 @@ import {
   longDate,
   newUser,
   radio,
+  signUp,
   sql,
   tab,
   test,
@@ -27,6 +28,8 @@ import {
   today,
   userId,
   vaultId,
+  waitForTabs,
+  ymd,
 } from '../helpers';
 
 /** A real picture of one colour, made by the browser so the test needs no fixture file */
@@ -253,4 +256,50 @@ test('news written in the admin panel shows on Home, until it is ended', async (
   } finally {
     sql(`delete from public.notices where title_en like ${lit(`%${mark}`)}`);
   }
+});
+
+test('nothing runs off a small phone: pictures, long words, dates to come', async ({
+  newApp,
+  account,
+}) => {
+  const page = await newApp({ viewport: { width: 360, height: 740 } });
+  await page.goto('/welcome');
+  const inside = async (what: Locator) => {
+    const box = (await what.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    return box;
+  };
+  const drawing = page.getByRole('img').first();
+  await expect(drawing).toBeVisible({ timeout: 60_000 });
+  expect((await inside(drawing)).height).toBeLessThan(260);
+
+  const email = account();
+  await signUp(page, email);
+  await button(page, 'Skip').click();
+  await expect(page).toHaveURL(/onboarding\/own/);
+  await button(page, 'Skip').click();
+  await expect(page).toHaveURL(/onboarding\/notifications/);
+  await expect(heading(page, /Get reminded/)).toBeInViewport();
+  await button(page, 'Not now').click();
+  await waitForTabs(page);
+
+  await addMenu(page, /^Type it in/);
+  await field(page, /What is it/).fill('Lamp');
+  const room = 'R'.repeat(60);
+  await field(page, /^Room/).fill(room);
+  for (const label of ['Brand', 'Store', 'Purchase date', /^Price/])
+    await inside(field(page, label));
+  await field(page, 'Purchase date').fill('2099-12-31');
+  await expect(field(page, 'Purchase date')).toHaveValue(ymd(today()));
+  await button(page, 'Save', true).click();
+  await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/);
+  await page.goto('/items');
+  await button(page, 'Filters', true).click();
+  await inside(page.getByRole('checkbox', { name: room }).and(live(page)));
+
+  // What didn't work doesn't get the green check
+  await page.goto('/settings/app-lock');
+  await page.getByRole('switch').first().and(live(page)).click();
+  await expect(page.getByRole('alert').and(live(page))).toContainText(/screen lock/);
 });

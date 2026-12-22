@@ -35,7 +35,7 @@ export function FeedbackScreen() {
   const pick = () =>
     void pickItemPhoto('library').then(
       (p) => p && setPicture(p),
-      () => toast({ message: t('feedback.pictureFailed') }),
+      () => toast({ message: t('feedback.pictureFailed'), problem: true }),
     );
   const info = deviceInfo();
   const infoLine = [
