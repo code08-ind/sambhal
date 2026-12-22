@@ -1,7 +1,7 @@
 -- Extra-private things (20261221120000_extra_private.sql)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(52);
+select plan(55);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'amit@example.com', '{"name":"Amit"}', 'authenticated', 'authenticated'),
@@ -130,10 +130,16 @@ select tests.as_user('00000000-0000-0000-0000-00000000000b');
 select throws_ok($$select public.retire_files('60000000-0000-0000-0000-000000000002', array['x'])$$,
   '42501', null, 'nobody else can queue its files');
 reset role;
-select is((select string_agg(file_key, ' ') from public.files_to_delete, ids
-           where file_key like '%/d/60000000-0000-0000-0000-00000000000%'),
-          (select format('v/%s/d/60000000-0000-0000-0000-000000000002.pdf', mine) from ids),
-          'the readable copy goes from storage at once');
+select is((select count(*)::int from public.files_to_delete where file_key like '%/d/60000000-%'), 0,
+          'the readable copy stays while the locked one is on its way, so the backup always has the bill');
+select is((select string_agg(file_key, ' ') from public.files_retiring),
+          (select format('v/%s/d/60000000-0000-0000-0000-000000000002.pdf', mine) from ids), 'it is retiring');
+select ok(public.file_upload_done('60000000-0000-0000-0000-000000000002',
+  (select file_key from public.documents where id = '60000000-0000-0000-0000-000000000002')), 'the locked one is in');
+select is((select string_agg(file_key, ' ') || ' ' || (select count(*) from public.files_retiring)
+           from public.files_to_delete where file_key like '%/d/60000000-%'),
+          (select format('v/%s/d/60000000-0000-0000-0000-000000000002.pdf 0', mine) from ids),
+          'and the readable copy goes at once');
 select is((select count(*)::int from public.files_to_delete where file_key = 'v/other/d/x.pdf'), 0,
           'and only a document''s own keys can be queued');
 select tests.as_user('00000000-0000-0000-0000-00000000000a');

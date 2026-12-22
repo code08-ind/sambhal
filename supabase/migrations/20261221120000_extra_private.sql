@@ -122,26 +122,74 @@ end $$;
 
 -- 3. Bills: a private bill is stored encrypted, so its size and fingerprint are the encrypted file's.
 -- They can change only when the bill becomes private or stops being so, and then the file must be sent
--- again, under a new key. The other form goes at once (cron-files deletes it within the hour): a readable
--- copy must not stay in storage once the bill is private, and an upload given up later (whose key
--- cron-files also deletes) can never take the only copy with it. The phone that makes a bill private or
--- turns it back has the file (makePrivate, turnOffPrivate) and sends it again.
+-- again, under a new key. The old file stays until the new one is uploaded, so the backup always has
+-- the bill, and is deleted as soon as it is (file_upload_done; cron-files within the hour): a readable
+-- copy never outlives the locked one. Its thumbnail and OCR text, readable side copies, go at once. An
+-- upload given up later (whose key cron-files deletes) can never take the only copy with it.
+create table public.files_retiring (
+  file_key    text primary key,
+  document_id uuid not null,  -- no foreign key: kept when the document row goes, to delete its file
+  created_at  timestamptz not null default now()
+);
+create index files_retiring_document on public.files_retiring(document_id);
+alter table public.files_retiring enable row level security;  -- server only
+revoke all on public.files_retiring from anon, authenticated;
+grant select, insert, delete on public.files_retiring to service_role;
+
 create function public.retire_files(doc uuid, keys text[]) returns void
 language plpgsql security definer set search_path = '' as $$
+declare d public.documents;
 begin
   -- Only the keys the document has now, in a vault the caller can change
-  if not exists (select 1 from public.documents d where d.id = doc and public.can_write(d.vault_id)) then
+  select * into d from public.documents x where x.id = doc;
+  if d.id is null or not coalesce(public.can_write(d.vault_id), false) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
   insert into public.files_to_delete (file_key)
-    select k from unnest(keys) k
-    where k is not null
-      and exists (select 1 from public.documents d where d.id = doc
-                  and k in (d.file_key, d.thumb_key, d.ocr_text_key))
+    select k from unnest(keys) k where k is not null and k in (d.thumb_key, d.ocr_text_key)
+  on conflict do nothing;
+  insert into public.files_retiring (file_key, document_id)
+    select k, doc from unnest(keys) k where k is not null and k = d.file_key
   on conflict do nothing;
 end $$;
 revoke all on function public.retire_files(uuid, text[]) from public, anon;
 grant execute on function public.retire_files(uuid, text[]) to authenticated;
+
+-- The new file is in: the old one goes
+create or replace function public.file_upload_done(doc uuid, key text) returns boolean
+language plpgsql security invoker set search_path = '' as $$
+begin
+  update public.documents d set upload_state = 'uploaded'
+    where d.id = doc and d.file_key = key and d.deleted_at is null and d.upload_state <> 'uploaded';
+  if not found and not exists (select 1 from public.documents d
+      where d.id = doc and d.file_key = key and d.deleted_at is null) then
+    return false;
+  end if;
+  delete from public.file_uploads u where u.document_id = doc and u.file_key = key;
+  with done as (
+    delete from public.files_retiring r where r.document_id = doc and r.file_key <> key returning r.file_key
+  ) insert into public.files_to_delete (file_key) select done.file_key from done on conflict do nothing;
+  return true;
+end $$;
+
+-- For cron-files: the next files to delete. Uploads given up a day ago join the list first, and old
+-- files of bills deleted (or erased) meanwhile. A key a living document uses is never on it.
+create or replace function public.files_to_remove(most int default 500) returns setof text
+language plpgsql security invoker set search_path = '' as $$
+begin
+  with stale as (
+    delete from public.file_uploads u where u.started_at < now() - interval '1 day' returning u.file_key
+  ) insert into public.files_to_delete (file_key) select s.file_key from stale s on conflict do nothing;
+  with gone as (
+    delete from public.files_retiring r
+    where not exists (select 1 from public.documents d where d.id = r.document_id and d.deleted_at is null)
+    returning r.file_key
+  ) insert into public.files_to_delete (file_key) select g.file_key from gone g on conflict do nothing;
+  delete from public.files_to_delete f
+    where exists (select 1 from public.documents d
+                  where d.file_key = f.file_key and d.upload_state = 'uploaded' and d.deleted_at is null);
+  return query select f.file_key from public.files_to_delete f order by f.created_at limit most;
+end $$;
 
 create or replace function public.guard_file_fields() returns trigger
 language plpgsql set search_path = '' as $$
