@@ -5,6 +5,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { CoverageBars, StatusChip, Text, useUi } from '@/ui';
 import { CloudOff, Lock } from '@/ui/icons';
 import { ItemIcon } from './ItemIcon';
+import { Photo } from './ItemPhoto';
+import { useItemPhoto } from './photo';
 import { inactiveLabel, leadLabel } from './look';
 import type { ItemSummary } from './model';
 
@@ -16,6 +18,7 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
   const { width, fontScale } = useWindowDimensions();
   const roomy = width >= 360 && fontScale <= 1.3 && !simple && !bigger;
   const { name, palette } = useTheme();
+  const photo = useItemPhoto(item.cover_document_id);
   // Extra private, and this phone has no key yet: no name to show (features/private)
   const title = item.locked ? t('private.lockedName') : item.name;
   const sub = [
@@ -46,12 +49,18 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
       className={`flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90 ${name === 'highContrast' ? 'border border-ink-900' : ''} ${item.inactive ? 'opacity-70' : ''}`}
     >
       <View className="h-14 w-14 items-center justify-center rounded-md bg-surface-2">
-        <ItemIcon
-          name={item.name}
-          category={item.category}
-          size={26}
-          color={name === 'dark' ? palette.brand600 : palette.brand700}
-        />
+        {photo ? (
+          <View className="h-14 w-14 overflow-hidden rounded-md">
+            <Photo uri={photo} />
+          </View>
+        ) : (
+          <ItemIcon
+            name={item.name}
+            category={item.category}
+            size={26}
+            color={name === 'dark' ? palette.brand600 : palette.brand700}
+          />
+        )}
         {item.sealed ? (
           <View className="absolute -bottom-1 -right-1 h-6 w-6 items-center justify-center rounded-pill bg-brand-600">
             <Lock size={12} color={palette.onPrimary} strokeWidth={2.25} />

@@ -1,6 +1,6 @@
 // The add-a-bill flow (06_DESIGN_DOC.md section 6.4): scan or pick (or receive) a file, read it on
 // the phone, check it isn't saved already, then save it with a new item or attach it to one.
-import { type BillFields, type Found, readBill } from '@sambhal/shared';
+import { type BillFields, type Found, paperKind, readBill } from '@sambhal/shared';
 import { create } from 'zustand';
 import { dataChanged } from '@/data/changes';
 import type { Db } from '@/db/types';
@@ -166,6 +166,7 @@ function keep(
 ) {
   const id = makeId();
   const localUri = native.keepFile(draft.fileUri, `${id}.${extFor(draft.mime)}`);
+  const kind = owner.kind ?? (owner.itemId && draft.text ? paperKind(draft.text) : null);
   const extracted: Record<string, unknown> = Object.fromEntries(
     Object.entries(draft.fields).map(([k, v]) => [k, v.value]),
   );
@@ -176,6 +177,7 @@ function keep(
     {
       vaultId,
       ...owner,
+      kind: kind ?? undefined,
       sha: draft.sha,
       mime: draft.mime,
       bytes: draft.bytes,

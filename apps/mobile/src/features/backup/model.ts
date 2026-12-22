@@ -5,7 +5,7 @@ import { documents, items, local_files, renewals, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { type DocumentRow, extFor } from '@/features/capture/documents';
 import { deleteKept, fileExists, keptFile } from '@/features/capture/native';
-import { deleteRow } from '@/sync/local';
+import { deleteRow, saveRow } from '@/sync/local';
 
 export interface FileRow {
   doc: DocumentRow;
@@ -124,9 +124,17 @@ export function formatBytes(n: number): string {
   return `${n > 0 ? Math.max(1, Math.round(n / 1024)) : 0} KB`;
 }
 
-/** Deletes one bill, here and from the backup. Its item stays. */
-export function deleteFile(db: Db, f: FileRow): void {
+/** Deletes one bill or photo, here and from the backup. Its item stays. */
+export function deleteFile(
+  db: Db,
+  f: { doc: Pick<DocumentRow, 'id' | 'mime_type' | 'item_id'> },
+): void {
   deleteRow(db, 'documents', f.doc.id);
+  const item = f.doc.item_id
+    ? db.select().from(items).where(eq(items.id, f.doc.item_id)).get()
+    : undefined;
+  if (item?.cover_document_id === f.doc.id)
+    saveRow(db, 'items', { id: item.id, cover_document_id: null });
   db.delete(local_files).where(eq(local_files.document_id, f.doc.id)).run();
   deleteKept(keptName(f.doc));
   dataChanged();

@@ -39,16 +39,20 @@ export const pagesToPdf = async (_pages: readonly string[]): Promise<string> => 
 
 const blobs = new Map<string, Blob>();
 
-export async function pickBillFile(): Promise<PickedFile | null> {
+export const pickPhoto = (_from: 'camera' | 'library'): Promise<PickedFile | null> =>
+  pick(billMimes.filter((m) => m.startsWith('image/')));
+export const pickBillFile = (): Promise<PickedFile | null> => pick(billMimes);
+
+async function pick(mimes: readonly BillMime[]): Promise<PickedFile | null> {
   return new Promise((resolve, reject) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = billMimes.join(',');
+    input.accept = mimes.join(',');
     input.onchange = () => {
       const f = input.files?.[0];
       const mime = f ? asBillMime(f.type, f.name) : null;
       if (!f) return resolve(null);
-      if (!mime) return reject(new Error('Not a PDF or photo'));
+      if (!mime || !mimes.includes(mime)) return reject(new Error('Not a PDF or photo'));
       const uri = URL.createObjectURL(f);
       blobs.set(uri, f);
       resolve({ uri, mime, name: f.name });

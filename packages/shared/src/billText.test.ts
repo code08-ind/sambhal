@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountsIn, datesIn, gstinValid, readBill } from './billText';
+import { amountsIn, datesIn, gstinValid, paperKind, readBill } from './billText';
 
 // What the phone's text recogniser returns for the Croma bill in the designs
 const CROMA = `croma
@@ -92,4 +92,15 @@ describe('field rules', () => {
     expect(gstinValid('27AAACI5524J1ZK')).toBe(true);
     expect(gstinValid('27AAACI5524J1ZG')).toBe(false);
   });
+});
+
+describe('paperKind', () => {
+  it.each([
+    ['Tax Invoice\nWarranty card inside the box\nGrand Total 32,990', 'invoice'],
+    ['LG Electronics\nWARRANTY CARD\nModel FHM1408BDL', 'warranty_card'],
+    ['वारंटी कार्ड', 'warranty_card'],
+    ["Owner's Manual\nWashing machine", 'manual'],
+    ['Certificate of insurance\nPolicy No. 123', 'policy'],
+    ['Hello', null],
+  ])('%s', (text, kind) => expect(paperKind(text)).toBe(kind));
 });

@@ -803,7 +803,13 @@
     },
     "elsewhere": "This file was added on another phone. It will open here once file backup is turned on.",
     "notYetBackedUp": "This file is still on the phone it was added with. It opens here once that phone has backed it up.",
-    "notFetched": "Couldn't get this file. Check your internet and try again."
+    "notFetched": "Couldn't get this file. Check your internet and try again.",
+    "edit": "Change or delete {{name}}",
+    "whatIsIt": "What is it?",
+    "delete": "Delete this file",
+    "deleteTitle": "Delete this file?",
+    "deleteBody": "It is deleted from every phone and from the backup. This can't be undone. {{name}} stays.",
+    "deleted": "File deleted"
   },
   "renewals": {
     "title": "Renewals",
@@ -1834,5 +1840,15 @@
     "approveNo": "No, it isn't me",
     "approved": "Your new phone can open your private things now.",
     "turnedDown": "Turned down. Nothing was sent."
+  },
+  "photo": {
+    "title": "Photo",
+    "add": "Add photo",
+    "change": "Change photo",
+    "hint": "A photo of the thing itself",
+    "take": "Take a photo",
+    "choose": "Choose from this phone",
+    "remove": "Remove photo",
+    "failed": "Couldn't get the photo. Check that Sambhal may use the camera, or choose one from this phone."
   }
 }

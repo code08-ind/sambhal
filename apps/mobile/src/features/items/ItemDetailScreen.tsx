@@ -1,5 +1,5 @@
-// Item Detail (Designs/Item Detail; 06_DESIGN_DOC.md section 6.3). The hero shows the item's icon until
-// items have photos.
+// Item Detail (Designs/Item Detail; 06_DESIGN_DOC.md section 6.3). The hero shows the item's photo, or
+// its icon until it has one.
 import { goBack } from '@/lib/nav';
 import {
   coverageGroup,
@@ -17,7 +17,7 @@ import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, CoverageBars, IconButton, StatusChip, Text, toast, useUi } from '@/ui';
-import { ArrowLeft, ChevronRight, Ellipsis, Lock, LockOpen, Sparkles } from '@/ui/icons';
+import { ArrowLeft, Camera, ChevronRight, Ellipsis, Lock, LockOpen, Sparkles } from '@/ui/icons';
 import { ConfirmDialog } from '@/features/family/ConfirmDialog';
 import { useFamily } from '@/features/family/useFamily';
 import { bringHere } from '@/features/backup/engine';
@@ -37,7 +37,9 @@ import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
 import { useReminderSettings } from '@/reminders/settings';
 import { ItemActionsSheet } from './ItemActionsSheet';
 import { ItemIcon } from './ItemIcon';
+import { Photo, PhotoSheet } from './ItemPhoto';
 import { type CoverageNow, getItem, setCoverageReminders } from './model';
+import { saveItemPhoto, useItemPhoto } from './photo';
 
 const barTone: Record<CoverageNow['status'], string> = {
   covered: 'bg-covered-dot',
@@ -164,6 +166,14 @@ export function ItemDetailScreen({ id }: { id: string }) {
     [id, today, version],
   );
 
+  const cover = detail?.item.cover_document_id ?? null;
+  const photo = useItemPhoto(cover);
+  const [photoSheet, setPhotoSheet] = useState(false);
+  // An older item's photo may be only in the backup
+  useEffect(() => {
+    if (cover && !photo) void bringHere([cover]);
+  }, [cover, photo]);
+
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!detail) {
     return (
@@ -252,25 +262,38 @@ export function ItemDetailScreen({ id }: { id: string }) {
           )}
         </View>
 
-        <View
-          className="h-44 items-center justify-center rounded-xl bg-surface"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <View>
-            <ItemIcon
-              name={item.name}
-              category={item.category}
-              size={72}
-              color={name === 'dark' ? palette.brand600 : palette.brand700}
-              strokeWidth={1.25}
-            />
+        <View className="h-44 overflow-hidden rounded-xl bg-surface">
+          <View
+            className="flex-1 items-center justify-center"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            {photo ? (
+              <Photo uri={photo} />
+            ) : (
+              <ItemIcon
+                name={item.name}
+                category={item.category}
+                size={72}
+                color={name === 'dark' ? palette.brand600 : palette.brand700}
+                strokeWidth={1.25}
+              />
+            )}
             {isPrivate ? (
-              <View className="absolute -bottom-1 -right-2 h-8 w-8 items-center justify-center rounded-pill bg-brand-600">
+              <View className="absolute bottom-3 left-3 h-8 w-8 items-center justify-center rounded-pill bg-brand-600">
                 <Lock size={16} color={palette.onPrimary} strokeWidth={2} />
               </View>
             ) : null}
           </View>
+          {canEdit && !cover ? (
+            <View className="absolute bottom-3 right-3">
+              <IconButton
+                icon={Camera}
+                label={t('photo.add')}
+                onPress={() => setPhotoSheet(true)}
+              />
+            </View>
+          ) : null}
         </View>
 
         {isPrivate ? (
@@ -410,6 +433,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
           owner={{ kind: 'item', id: item.id, name: item.name }}
           readOnly={!canEdit}
           locked={isPrivate}
+          coverId={photo ? cover : null}
         />
 
         {isPrivate ? (
@@ -501,6 +525,11 @@ export function ItemDetailScreen({ id }: { id: string }) {
         />
       ) : null}
 
+      <PhotoSheet
+        visible={photoSheet}
+        onClose={() => setPhotoSheet(false)}
+        onPick={(p) => saveItemPhoto(db, item, p)}
+      />
       <ItemActionsSheet
         item={item}
         visible={actions}

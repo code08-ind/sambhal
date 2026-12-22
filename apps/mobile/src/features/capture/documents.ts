@@ -99,6 +99,17 @@ export function addDocument(
   return id;
 }
 
+/** What someone may call a file of an item, and of a renewal (DocumentKindSheet) */
+export const documentKinds = {
+  item: ['invoice', 'warranty_card', 'manual', 'photo', 'certificate', 'other'],
+  renewal: ['policy', 'certificate', 'invoice', 'other'],
+} as const satisfies Record<DocumentOwner['kind'], readonly DocumentRow['kind'][]>;
+
+export function setDocumentKind(db: Db, id: string, kind: DocumentRow['kind']): void {
+  saveRow(db, 'documents', { id, kind });
+  dataChanged();
+}
+
 export interface ItemDocument extends DocumentRow {
   /** The file on this phone, or null when it was added on another phone and isn't downloaded */
   localUri: string | null;

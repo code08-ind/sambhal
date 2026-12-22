@@ -11,6 +11,7 @@ interface Found<T> {
 }
 export interface BillReading {
   store_name?: Found<string>;
+  store_gstin?: Found<string>;
   purchase_date?: Found<string>;
   total_paise?: Found<number>;
   items: {

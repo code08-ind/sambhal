@@ -2,6 +2,11 @@
 // and the app's own file store. Kept in one module so tests can replace it.
 import { recognizeText } from '@infinitered/react-native-mlkit-text-recognition';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import {
+  launchCameraAsync,
+  launchImageLibraryAsync,
+  requestCameraPermissionsAsync,
+} from 'expo-image-picker';
 import { Directory, File, Paths, UploadType } from 'expo-file-system';
 import { fetch as expoFetch } from 'expo/fetch';
 import { printToFileAsync } from 'expo-print';
@@ -60,6 +65,34 @@ export async function pickBillFile(): Promise<PickedFile | null> {
   const mime = asBillMime(file.type, file.name);
   if (!mime) throw new Error('Not a PDF or photo'); // says so on the Add sheet
   return { uri: file.uri, mime, name: file.name };
+}
+
+/** The long side of an item's photo: enough for the screen, small to back up */
+const PHOTO_SIZE = 1200;
+
+/**
+ * A photo of the thing itself, taken now or from the gallery. Null if cancelled. Always written again
+ * as a smaller JPEG, which also leaves out where it was taken (the camera's location data).
+ */
+export async function pickPhoto(from: 'camera' | 'library'): Promise<PickedFile | null> {
+  if (from === 'camera' && !(await requestCameraPermissionsAsync()).granted)
+    throw new Error('Camera not allowed');
+  const res =
+    from === 'camera'
+      ? await launchCameraAsync({ mediaTypes: ['images'] })
+      : await launchImageLibraryAsync({ mediaTypes: ['images'] });
+  const photo = res.canceled ? null : res.assets[0];
+  if (!photo) return null;
+  const work = ImageManipulator.manipulate(photo.uri);
+  if (Math.max(photo.width, photo.height) > PHOTO_SIZE)
+    work.resize(photo.width >= photo.height ? { width: PHOTO_SIZE } : { height: PHOTO_SIZE });
+  const out = await (
+    await work.renderAsync()
+  ).saveAsync({
+    compress: 0.7,
+    format: SaveFormat.JPEG,
+  });
+  return { uri: out.uri, mime: 'image/jpeg', name: 'photo.jpg' };
 }
 
 // A4 at 72 dpi, the size expo-print works in

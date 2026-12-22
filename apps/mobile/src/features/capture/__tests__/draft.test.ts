@@ -62,6 +62,23 @@ describe('capture', () => {
     });
   });
 
+  it('saves the shop’s GSTIN with the item, and calls a warranty card one', async () => {
+    const db = memoryDb();
+    m.readImageText.mockResolvedValue('LG Electronics\nWARRANTY CARD');
+    const file = { uri: 'file:///w.jpg', mime: 'image/jpeg' as const, name: 'w.jpg' };
+    const card = await captureFile(db, VAULT, file, 'upload');
+    const id = saveNewItem(
+      db,
+      card,
+      VAULT,
+      { name: 'Washer', category: 'appliance', store_gstin: ' 27AAACI5524J1ZK ' },
+      null,
+      makeId,
+    );
+    expect(getItem(db, id, TODAY)!.item.store_gstin).toBe('27AAACI5524J1ZK');
+    expect(documentsFor(db, { kind: 'item', id })[0]!.kind).toBe('warranty_card');
+  });
+
   it('returns nothing when the scan is cancelled', async () => {
     m.scanPages.mockResolvedValue(null);
     expect(await captureScan(memoryDb(), VAULT)).toBeNull();

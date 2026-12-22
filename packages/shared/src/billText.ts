@@ -307,3 +307,17 @@ const ONLINE =
 export function isOnlineStore(store: string | null | undefined): boolean {
   return !!store && ONLINE.test(store.trim());
 }
+
+/**
+ * What a paper seems to be, from its words, or null when they don't say. An invoice that mentions its
+ * warranty is still an invoice, so an amount to pay or a GSTIN settles it first.
+ */
+export function paperKind(text: string): 'invoice' | 'warranty_card' | 'manual' | 'policy' | null {
+  if (/tax\s*invoice|\binvoice\s*(no|date|number)|cash\s*memo|grand\s*total/i.test(text))
+    return 'invoice';
+  if (/policy\s*(no|number|schedule)|sum\s*(insured|assured)/i.test(text)) return 'policy';
+  if (/(warranty|guarantee)\s*(card|certificate|registration)|वारंटी\s*कार्ड/i.test(text))
+    return 'warranty_card';
+  if (/(user|owner|instruction|operating)(['’]?s)?\s*(manual|guide)/i.test(text)) return 'manual';
+  return null;
+}
