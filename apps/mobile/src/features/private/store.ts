@@ -251,6 +251,30 @@ export function turnOffPrivate(db: Db, itemId: string): void {
   for (const { table, row } of rowsOf(db, itemId)) saveRow(db, table, readable(table, row));
 }
 
+/** A renewal's papers, live ones */
+const papersOf = (db: Db, renewalId: string): Row[] =>
+  db
+    .select()
+    .from(documents)
+    .where(and(eq(documents.renewal_id, renewalId), isNull(documents.deleted_at)))
+    .all();
+export const paperIds = (db: Db, renewalId: string) =>
+  papersOf(db, renewalId).map((d) => String(d.id));
+
+/**
+ * Would this renewal stop being private by belonging to `itemId` (or to nothing) instead? True only for
+ * one that is private now: the form asks first.
+ */
+export function leavesPrivate(db: Db, renewalId: string, itemId: string | null): boolean {
+  const r = db.select().from(renewals).where(eq(renewals.id, renewalId)).get();
+  return !!r && r.item_id !== itemId && itemIsPrivate(db, r.item_id) && !itemIsPrivate(db, itemId);
+}
+
+/** After the person said so: its papers go back readable with it (renewals/model.ts updateRenewal) */
+export function papersReadable(db: Db, renewalId: string): void {
+  for (const d of papersOf(db, renewalId)) saveRow(db, 'documents', readable('documents', d));
+}
+
 /** Things the server says are no longer private, waiting for the person's answer on this phone */
 export function askedAbout(db: Db) {
   return db
@@ -381,6 +405,8 @@ export function openLockedWith(db: Db, codec: RowCodec): number {
     for (const row of db.select().from(t).where(eq(t.locked, 1)).all() as Row[]) {
       const out = codec.open(table, row);
       if (out.locked) continue;
+      // Still waiting for the person's answer, if it was
+      if (table === 'items') out.off_seq = row.off_seq;
       for (const k of changes.get(String(row.id)) ?? [])
         if (k in row && !LOCK_COLUMNS.has(k))
           out[k] = k === 'history' ? mergeHistory(row[k], out[k]) : row[k];

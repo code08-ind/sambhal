@@ -93,6 +93,11 @@ export function handleReminderResponse(
   }
   if (actionId === ACTION_RENEW && table === 'renewals' && id) {
     const r = getRenewal(db, id, localToday());
+    if (r?.locked) {
+      // Extra private, and this phone has no key yet: its past renewals can't be seen, so not changed
+      router.push('/private/open');
+      return;
+    }
     if (r && canEditVault(db, userId, r.vault_id)) {
       const next = markRenewed(db, r, localToday(), r.amount_paise);
       const lang = i18n.language === 'hi' ? 'hi' : 'en';

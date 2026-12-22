@@ -14,6 +14,8 @@ import {
   verifyAdded,
   verifyPhoneCode,
 } from '@/auth/phoneCode';
+import { renewDraft } from '@/features/private/server';
+import { useSetUp } from '@/features/private/setUpStore';
 import { recordSignUpNotice } from '@/features/settings/account';
 import { goBack, resetTo } from '@/lib/nav';
 import { router } from 'expo-router';
@@ -40,7 +42,8 @@ export function VerifyScreen({
   confirmFor,
 }: {
   target: CodeTarget;
-  mode: EntryMode;
+  /** 'renew': signed in already, and signing in afresh for a new recovery code (features/private) */
+  mode: EntryMode | 'renew';
   /** Changing (not adding): the email or number being replaced */
   changeFrom?: string;
   /**
@@ -103,6 +106,11 @@ export function VerifyScreen({
         ),
       });
       router.dismissTo('/settings/sign-in');
+      return;
+    }
+    if (mode === 'renew') {
+      useSetUp.setState({ draft: renewDraft(), itemId: null });
+      router.replace('/private/code');
       return;
     }
     const prefs = usePrefs.getState();
@@ -233,7 +241,7 @@ export function VerifyScreen({
           )}
         </View>
 
-        {phone && mode !== 'add' ? (
+        {phone && mode !== 'add' && mode !== 'renew' ? (
           <View className="mt-4">
             <Button
               label={t('auth.useEmail')}

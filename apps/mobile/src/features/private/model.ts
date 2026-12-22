@@ -22,7 +22,7 @@ import {
   turnOffPrivate as turnOff,
 } from './store';
 
-export { itemIsPrivate, rowIsPrivate, rowPrivacy } from './store';
+export { itemIsPrivate, leavesPrivate, paperIds, rowIsPrivate, rowPrivacy } from './store';
 
 type Row = Record<string, unknown>;
 
@@ -121,6 +121,20 @@ export async function prepareBills(db: Db): Promise<number> {
   return done;
 }
 
+/** Are these bills on this phone, once fetched if need be? */
+export async function allHere(
+  db: Db,
+  docIds: readonly string[],
+  bringHere: (ids: readonly string[]) => Promise<boolean>,
+): Promise<boolean> {
+  const missing = () => {
+    const here = new Set(listFiles(db).flatMap((f) => (f.localUri ? [f.doc.id] : [])));
+    return docIds.filter((id) => !here.has(id));
+  };
+  const away = missing();
+  return !away.length || ((await bringHere(away)) && !missing().length);
+}
+
 /**
  * Turns it off: everything goes back to the server readable, and the bills are sent again as they are.
  * Each bill must be on this phone first (brought from the backup if it can be): the backup holds only
@@ -132,16 +146,10 @@ export async function turnOffPrivate(
   /** Fetches bills from the backup (backup/engine.ts bringHere) */
   bringHere: (ids: readonly string[]) => Promise<boolean>,
 ): Promise<'done' | 'files_missing'> {
-  const docIds = () =>
-    rowsOf(db, itemId)
-      .filter((r) => r.table === 'documents')
-      .map((r) => String(r.row.id));
-  const missing = () => {
-    const here = new Set(listFiles(db).flatMap((f) => (f.localUri ? [f.doc.id] : [])));
-    return docIds().filter((id) => !here.has(id));
-  };
-  const away = missing();
-  if (away.length && (!(await bringHere(away)) || missing().length)) return 'files_missing';
+  const docIds = rowsOf(db, itemId)
+    .filter((r) => r.table === 'documents')
+    .map((r) => String(r.row.id));
+  if (!(await allHere(db, docIds, bringHere))) return 'files_missing';
   turnOff(db, itemId);
   dataChanged();
   return 'done';

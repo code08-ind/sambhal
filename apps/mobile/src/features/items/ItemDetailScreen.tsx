@@ -1,5 +1,7 @@
 // Item Detail (Designs/Item Detail; 06_DESIGN_DOC.md section 6.3). The hero shows the item's photo, or
 // its icon until it has one.
+import { filesOf, notLockedYet } from '@/features/backup/model';
+import { LockedScreen } from '@/features/private/LockGate';
 import { goBack } from '@/lib/nav';
 import {
   coverageGroup,
@@ -178,6 +180,13 @@ export function ItemDetailScreen({ id }: { id: string }) {
     if (cover && !photo) void bringHere([cover]);
   }, [cover, photo]);
 
+  /** Its bills that still have a readable copy in the backup */
+  const unlocked = useMemo(
+    () => (detail?.item.sealed ? notLockedYet(filesOf(db, id)) : 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
+    [id, detail, version],
+  );
+
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!detail) {
     return (
@@ -194,31 +203,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
   const isPrivate = !!item.sealed;
 
   // Extra private, and this phone doesn't have the key yet
-  if (item.locked) {
-    return (
-      <SafeAreaView className="flex-1">
-        <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
-          <View className="flex-row items-center gap-3 pt-4">
-            {back}
-            <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
-              {t('private.lockedName')}
-            </Text>
-            <View className="w-12" />
-          </View>
-          <View className="h-44 items-center justify-center rounded-xl bg-surface">
-            <Lock size={56} color={palette.brand700} strokeWidth={1.25} />
-          </View>
-          <Card className="gap-3">
-            <Text variant="title">{t('private.lockedTitle')}</Text>
-            <Text variant="body" tone="ink-600">
-              {t('private.lockedBody')}
-            </Text>
-            <Button label={t('private.open')} onPress={() => router.push('/private/open')} />
-          </Card>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
+  if (item.locked) return <LockedScreen />;
   const shared = family?.id === item.vault_id ? family : null;
   const canEdit = canEditVault(item.vault_id);
   const editCoverage = (coverageId?: string) =>
@@ -443,6 +428,13 @@ export function ItemDetailScreen({ id }: { id: string }) {
         {isPrivate ? (
           <Card className="bg-surface-2">
             <Text variant="body">{t('private.lockedNote')}</Text>
+          </Card>
+        ) : null}
+        {unlocked ? (
+          <Card className="bg-expiring-50">
+            <Text variant="body" tone="expiring-700" accessibilityLiveRegion="polite">
+              {t('private.notLocked', { count: unlocked })}
+            </Text>
           </Card>
         ) : null}
 

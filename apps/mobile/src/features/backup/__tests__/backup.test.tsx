@@ -17,7 +17,7 @@ import { useToast } from '@/ui';
 import { BackupHost } from '../BackupHost';
 import { LargestFilesScreen } from '../LargestFilesScreen';
 import { bringHere, retryUpload, runBackup } from '../engine';
-import { formatBytes, listFiles, notLockedYet } from '../model';
+import { deleteFile, formatBytes, listFiles, notLockedYet } from '../model';
 import { useBackup } from '../store';
 
 let mockDb: Db;
@@ -340,6 +340,14 @@ describe('bills of a private thing', () => {
     };
     await runBackup();
     expect(put).not.toHaveBeenCalled();
+  });
+
+  it('its photo can be deleted on a phone without the key', () => {
+    bill('photo', true, locked);
+    mockDb.update(items).set({ locked: 1, cover_document_id: 'photo' }).run();
+    deleteFile(mockDb, listFiles(mockDb)[0]!);
+    expect(listFiles(mockDb)).toEqual([]);
+    expect(mockDb.select().from(outbox).all()).toMatchObject([{ op: 'delete', row_id: 'photo' }]);
   });
 
   it('one that does not open is said once, and not fetched again and again', async () => {

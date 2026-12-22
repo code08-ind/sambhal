@@ -2,6 +2,9 @@
 // the item it's for, provider, policy or reference number, amount, next due date, how it repeats,
 // and its reminders. Documents are attached on the renewal once it's saved.
 import { doneTap } from '@/lib/haptics';
+import { bringHere } from '@/features/backup/engine';
+import { ConfirmDialog } from '@/features/family/ConfirmDialog';
+import { allHere, leavesPrivate, paperIds } from '@/features/private/model';
 import { goBack } from '@/lib/nav';
 import {
   defaultRepeat,
@@ -42,7 +45,7 @@ import {
   toast,
   useUi,
 } from '@/ui';
-import { ArrowLeft, Check, ChevronRight } from '@/ui/icons';
+import { ArrowLeft, Check, ChevronRight, LockOpen } from '@/ui/icons';
 import { kindIcon } from './look';
 import { createRenewal, getRenewal, renewalKinds, updateRenewal } from './model';
 
@@ -96,6 +99,7 @@ export function RenewalFormScreen({
   const [offsets, setOffsets] = useState<number[] | null>(existing?.reminder_offsets ?? null);
   const [timing, setTiming] = useState(false);
   const [picker, setPicker] = useState(false);
+  const [unlinking, setUnlinking] = useState<'ask' | 'busy' | null>(null);
   const [errors, setErrors] = useState<{ title?: string; amount?: string; due?: string }>({});
 
   if (id && !existing) {
@@ -126,7 +130,17 @@ export function RenewalFormScreen({
     }
   };
 
-  function save() {
+  /** Off an extra-private thing: its papers first come here, as the backup has only locked ones */
+  async function unlink() {
+    if (!existing) return;
+    setUnlinking('busy');
+    const here = await allHere(db, paperIds(db, existing.id), bringHere);
+    setUnlinking(null);
+    if (here) save(true);
+    else toast({ message: t('private.turnOffMissing') });
+  }
+
+  function save(sure = false) {
     const next: typeof errors = {};
     const name = title.trim() || t(`renewalTitle.${kind}`);
     const paise = amount.trim() ? parseRupees(amount) : null;
@@ -146,6 +160,7 @@ export function RenewalFormScreen({
       reminder_offsets: offsets,
     };
     if (existing) {
+      if (!sure && leavesPrivate(db, existing.id, itemId)) return setUnlinking('ask');
       updateRenewal(db, existing.id, fields);
       doneTap();
       goBack();
@@ -359,7 +374,7 @@ export function RenewalFormScreen({
             <Button label={t('common.cancel')} variant="secondary" block onPress={() => goBack()} />
           </View>
           <View className="flex-1">
-            <Button label={t('renewalForm.save')} block onPress={save} />
+            <Button label={t('renewalForm.save')} block onPress={() => save()} />
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -412,6 +427,17 @@ export function RenewalFormScreen({
           })}
         </View>
       </BottomSheet>
+      {unlinking ? (
+        <ConfirmDialog
+          icon={LockOpen}
+          title={t('private.unlinkTitle', { name: existing?.itemName ?? '' })}
+          body={t('private.unlinkBody', { name: existing?.itemName ?? '' })}
+          action={t('private.unlinkYes')}
+          busy={unlinking === 'busy'}
+          onConfirm={() => void unlink()}
+          onClose={() => setUnlinking(null)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

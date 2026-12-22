@@ -14,7 +14,7 @@ import {
   vaults,
 } from '@/db/schema';
 import { listFiles, toUpload } from '@/features/backup/model';
-import { getRenewal, markRenewed } from '@/features/renewals/model';
+import { getRenewal, markRenewed, updateRenewal } from '@/features/renewals/model';
 import { createSyncEngine } from '@/sync/engine';
 import { LockedRowError, saveRow } from '@/sync/local';
 import { memoryDb } from '@/test/memoryDb';
@@ -25,6 +25,7 @@ import {
   believeOff,
   dbCodec,
   keepPrivate,
+  leavesPrivate,
   markPrivate,
   openLockedWith,
   opensLocked,
@@ -378,6 +379,27 @@ describe('two phones', () => {
       sealed: null,
     });
     expect(b.car()).toMatchObject({ notes: 'From A', sealed: null, kept_private: 2 });
+  });
+
+  it('a renewal taken off it here is readable again, with its paper', async () => {
+    const server = syncServer();
+    const a = await privateCar(server);
+    expect(leavesPrivate(a.db, 'policy', null)).toBe(true);
+    const { kind, title, due_on } = a.policy();
+    updateRenewal(a.db, 'policy', {
+      kind,
+      title,
+      due_on,
+      item_id: null,
+      repeat: null,
+      reminder_offsets: null,
+    });
+    await a.sync();
+    expect(server.get('renewals', 'policy')).toMatchObject({ title: 'SECRET-2', sealed: null });
+    expect(server.get('documents', 'paper')).toMatchObject({ sha256: 'sha-paper', sealed: null });
+    expect(a.uploads()).toEqual(['paper']);
+    expect(server.get('documents', 'bill')!.sealed).toMatch(/^v1\./); // the thing's own stays
+    expect(leavesPrivate(a.db, 'policy', CAR)).toBe(false);
   });
 
   it('a record sealed on a phone that had not heard goes back readable once turned off', async () => {

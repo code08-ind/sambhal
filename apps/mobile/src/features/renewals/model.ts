@@ -16,6 +16,7 @@ import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { dataChanged } from '@/data/changes';
 import { documents, items, renewals } from '@/db/schema';
 import type { Db } from '@/db/types';
+import { leavesPrivate, papersReadable } from '@/features/private/store';
 import { newId } from '@/sync/ids';
 import { deleteRow, saveRow } from '@/sync/local';
 
@@ -247,8 +248,11 @@ export function createRenewal(
   return id;
 }
 
+/** One taken off an extra-private thing is readable again, with its papers (the form asks first) */
 export function updateRenewal(db: Db, id: string, fields: RenewalFields): void {
-  saveRow(db, 'renewals', { id, ...clean(fields) });
+  const readable = leavesPrivate(db, id, fields.item_id ?? null);
+  saveRow(db, 'renewals', { id, ...clean(fields), ...(readable && { sealed: null }) });
+  if (readable) papersReadable(db, id);
   dataChanged();
 }
 

@@ -13,6 +13,7 @@ import { useMemo } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ApproveHost } from '@/features/private/ApproveHost';
+import { OffHost } from '@/features/private/OffHost';
 import { claimPhone } from '@/auth/account';
 import { startSessionListener } from '@/auth/session';
 import { db } from '@/db/client';
@@ -86,6 +87,8 @@ export default function RootLayout() {
           <UpdateHost />
           {/* A new phone of the same person asking for the key to extra-private things */}
           <ApproveHost />
+          {/* A thing the server says is no longer private: did the person do that? */}
+          <OffHost />
           <AppLockGate />
         </DatabaseGate>
       </ThemeProvider>

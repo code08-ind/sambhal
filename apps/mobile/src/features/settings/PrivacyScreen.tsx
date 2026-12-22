@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LegalLinks } from '@/features/auth/LegalLinks';
+import { usePrivateKey } from '@/features/private/key';
 import { usePrefs } from '@/prefs/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card, IconButton, SwitchRow, Text, toast, useUi } from '@/ui';
@@ -17,6 +18,7 @@ export function PrivacyScreen() {
   const { t } = useUi();
   const { palette } = useTheme();
   const consents = usePrefs((s) => s.consents);
+  const hasKey = usePrivateKey((s) => s.key !== null);
   const [deleting, setDeleting] = useState(false);
   useEffect(() => {
     void loadConsents();
@@ -57,6 +59,23 @@ export function PrivacyScreen() {
           </Text>
           <ChevronRight size={20} color={palette.ink600} />
         </Pressable>
+        {hasKey ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/private/new-code')}
+            className="min-h-16 flex-row items-center rounded-lg bg-surface px-5 py-4"
+          >
+            <View className="flex-1 gap-1">
+              <Text variant="bodyL" weight="600">
+                {t('private.newCode')}
+              </Text>
+              <Text variant="body" tone="ink-600">
+                {t('private.newCodeHint')}
+              </Text>
+            </View>
+            <ChevronRight size={20} color={palette.ink600} />
+          </Pressable>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${t('privacy.delete')}. ${t('privacy.deleteHint')}`}

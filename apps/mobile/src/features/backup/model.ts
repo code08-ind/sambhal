@@ -186,7 +186,8 @@ export function deleteFile(
   const item = f.doc.item_id
     ? db.select().from(items).where(eq(items.id, f.doc.item_id)).get()
     : undefined;
-  if (item?.cover_document_id === f.doc.id)
+  // A locked thing can't be changed here (sync/local.ts): it then points to a photo that is gone
+  if (item?.cover_document_id === f.doc.id && !item.locked)
     saveRow(db, 'items', { id: item.id, cover_document_id: null });
   db.delete(local_files).where(eq(local_files.document_id, f.doc.id)).run();
   deleteKept(keptName(f.doc));
