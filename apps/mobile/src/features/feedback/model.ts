@@ -114,8 +114,17 @@ async function sendPicture(e: FeedbackEntry): Promise<boolean> {
   return status !== null && !later(status);
 }
 
+let last: Promise<unknown> = Promise.resolve();
+
 /** Sends every message not sent yet. Returns how many are still waiting. */
-export async function flushFeedback(): Promise<number> {
+export function flushFeedback(): Promise<number> {
+  // One after the other: two syncs in a row would both send the same message
+  const next = last.catch(() => undefined).then(flush);
+  last = next;
+  return next;
+}
+
+async function flush(): Promise<number> {
   const userId = useSession.getState().session?.user.id;
   const store = useFeedback.getState();
   const waiting = store.entries.filter((e) => !e.sent);

@@ -1,36 +1,11 @@
 // The team's panel (apps/web /admin; 04_SYSTEM_DESIGN.md section 7a). The auth server must have
 // authenticator codes on (supabase/config.jsonc): restart a local stack that is older than that.
-import { createHmac } from 'node:crypto';
 import type { Locator, Page } from '@playwright/test';
-import { expect, latestCode, lit, makeAccount, SITE, sql, test, userId } from '../helpers';
+import { code, digits, logIn } from '../admin';
+import { expect, lit, makeAccount, SITE, sql, test, userId } from '../helpers';
 
 const desktop = { width: 1440, height: 1024 };
 
-/** The six digits an authenticator app shows for this key now (RFC 6238) */
-function digits(key: string, at = Date.now()) {
-  const bits = [...key.replace(/=+$/, '')]
-    .map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0'))
-    .join('');
-  const secret = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
-  const count = Buffer.alloc(8);
-  count.writeBigUInt64BE(BigInt(Math.floor(at / 30_000)));
-  const mac = createHmac('sha1', secret).update(count).digest();
-  const n = (mac.readUInt32BE(mac[19]! & 15) & 0x7fffffff) % 1_000_000;
-  return String(n).padStart(6, '0');
-}
-
-/** `used`: every code sent to this address before */
-async function logIn(page: Page, email: string, used: string[] = []) {
-  if (!used.length) used.push(await latestCode(email)); // the one that made the account
-  await page.waitForTimeout(1100); // the auth server sends one code a second to an address
-  await page.goto(`${SITE}/admin`);
-  await page.locator('#email').fill(email);
-  await page.locator('#email').press('Enter');
-  used.push(await latestCode(email, used));
-  await page.locator('#code').fill(used.at(-1)!);
-  await page.locator('#code').press('Enter');
-}
-const code = (page: Page) => page.getByRole('textbox', { name: '6-digit code' });
 const go = (page: Page, name: string) =>
   page.getByRole('navigation').getByRole('link', { name }).click();
 // Next has an empty alert of its own on every page

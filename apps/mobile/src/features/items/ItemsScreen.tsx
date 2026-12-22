@@ -74,10 +74,16 @@ export function ItemsScreen() {
   const active = items.filter((i) => !i.inactive);
   const inactive = items.filter((i) => i.inactive);
   const shown = applyFilters(active, filters);
-  const rows = groupItems(shown).flatMap((group): Row[] => [
-    { key: `group:${group.key ?? ''}`, group },
-    ...group.items.map((item) => ({ key: item.id, item })),
-  ]);
+  const plain = (list: readonly ItemSummary[]): Row[] =>
+    list.map((item) => ({ key: item.id, item }));
+  // By price it is one list: in rooms, the dearest thing could be near the bottom
+  const rows =
+    filters.sort === 'price'
+      ? plain(shown)
+      : groupItems(shown).flatMap((group): Row[] => [
+          { key: `group:${group.key ?? ''}`, group },
+          ...plain(group.items),
+        ]);
   const filterCount = activeFilterCount(filters);
 
   const statusOptions: { value: StatusFilter; label: string }[] = [

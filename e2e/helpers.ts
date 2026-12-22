@@ -92,7 +92,8 @@ export const vaultRows = (email: string, table: string, column: string, where = 
 
 // Sign-in codes -----------------------------------------------------------------------------------
 
-async function codesFor(email: string): Promise<string[]> {
+/** Every sign-in code sent to an address, newest first */
+export async function codesFor(email: string): Promise<string[]> {
   const list = (await (
     await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
   ).json()) as { messages?: { ID: string }[] };
@@ -152,11 +153,16 @@ const ALLOWED_ERRORS: RegExp[] = [
   /status of 429/,
 ];
 
+/** In the title of news a test really puts on Home: it would show in every test running then */
+export const TEST_NEWS = 'e2e-news';
+
 export interface Fixtures {
   /** Opens a new isolated browser context (own storage, own local database) with error tracking. */
   newApp: (options?: {
     offlineOk?: boolean;
     viewport?: { width: number; height: number };
+    /** Shows this test's own news (a title with TEST_NEWS in it), which everybody else is spared */
+    testNews?: boolean;
   }) => Promise<Page>;
   /** Allows one more known console error in this test. State why next to the call. */
   allowError: (pattern: RegExp) => void;
@@ -193,6 +199,10 @@ export const test = base.extend<Fixtures & { allowed: RegExp[] }>({
         baseURL: testInfo.project.use.baseURL,
       });
       contexts.push(context);
+      if (!options?.testNews)
+        await context.route('**/rest/v1/notices?*', (route) =>
+          route.continue({ url: `${route.request().url()}&title_en=not.like.*${TEST_NEWS}*` }),
+        );
       const page = await context.newPage();
       page.on('pageerror', (e) => record(`pageerror: ${e.message}`));
       page.on('console', (m) => m.type() === 'error' && record(`console: ${m.text()}`));

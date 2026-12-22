@@ -15,7 +15,15 @@ import { CoverageFormScreen } from '../CoverageFormScreen';
 import { ItemDetailScreen } from '../ItemDetailScreen';
 import { ItemFormScreen } from '../ItemFormScreen';
 import { ItemsScreen } from '../ItemsScreen';
-import { createItem, deleteItem, getItem, listItems, saveCoverage, setArchived } from '../model';
+import {
+  createItem,
+  deleteItem,
+  getItem,
+  listItems,
+  noFilters,
+  saveCoverage,
+  setArchived,
+} from '../model';
 import { useItemFilters } from '../useItems';
 
 let mockDb: Db;
@@ -146,6 +154,17 @@ describe('Items list', () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: /LG Washing Machine.*Covered/ })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: /Voltas 1.5T AC.*Expired/ })).toBeOnTheScreen();
+  });
+
+  it('sorted by price is one list, without rooms', async () => {
+    seed();
+    useItemFilters.setState({ filters: { ...noFilters, sort: 'price' } });
+    await render(<ItemsScreen />);
+    expect(screen.queryByText('Kitchen')).toBeNull();
+    const names = screen
+      .getAllByRole('button', { name: /^(Sony|LG|Samsung) / })
+      .map((b) => String(b.props.accessibilityLabel).split(' ')[0]);
+    expect(names).toEqual(['Sony', 'LG', 'Samsung']);
   });
 
   it('filters by status from the bar', async () => {

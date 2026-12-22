@@ -391,7 +391,7 @@ Order: Launch → Welcome → Sign up or Log in → Verify email → Choose mode
 - Header "Items" with Search and Add.
 - Segmented control: All · Expiring · Covered · Expired.
 - Filter chips: Category, Room, Vault (Me / Family).
-- Item cards grouped by room or category; mini Coverage Bars on each.
+- Item cards grouped by room or category (sorted by price: one list, no groups); mini Coverage Bars on each.
 
 ### 6.3 Item detail
 

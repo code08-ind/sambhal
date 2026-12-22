@@ -303,13 +303,13 @@ test('filters: status, category, room and price order, and a way back when nothi
   await expect.poll(async () => (await listed(page, names)).length).toBe(3);
   await expect(button(page, 'Filters', true)).toBeVisible();
 
-  // Dearest first, within rooms: the groups keep the order of their first item
+  // Dearest first, in one list whatever the room
   await button(page, /^Filters/).click();
   await radio(page, 'Price', true).click();
   await button(page, 'Show 3 items').click();
   await expect
     .poll(() => listed(page, names))
-    .toEqual(['Godrej Fridge', 'Nokia Phone', 'Teak Sofa']); // the thing with no room is last
+    .toEqual(['Teak Sofa', 'Godrej Fridge', 'Nokia Phone']);
 
   // Reset inside the sheet clears the draft, and closing without "Show" changes nothing
   await button(page, /^Filters/).click();

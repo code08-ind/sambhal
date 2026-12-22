@@ -79,6 +79,19 @@ it('keeps a message written offline and sends it once later', async () => {
   expect(mockInsert).not.toHaveBeenCalled();
 });
 
+it('sends a message once when two syncs come together', async () => {
+  await render(<FeedbackScreen />);
+  mockInsert.mockResolvedValue({ error: { code: 'offline' } });
+  await write('Only once');
+  await send();
+  mockInsert.mockClear();
+  mockInsert.mockResolvedValue({ error: null });
+  await act(async () => {
+    expect(await Promise.all([flushFeedback(), flushFeedback()])).toEqual([0, 0]);
+  });
+  expect(mockInsert).toHaveBeenCalledTimes(1);
+});
+
 it('sends a picture after the message, once there is file storage', async () => {
   const ask = jest.mocked(callFunction);
   const { unmount } = await render(<FeedbackScreen />);
