@@ -241,61 +241,92 @@ export function openFile(
 export const sha256Hex = (bytes: Uint8Array) => bytesToHex(sha256(bytes));
 
 // --- Handing the key to a new phone -------------------------------------------------------------
+//
+// Commit, then reveal, as in Bluetooth's numeric comparison. 1. The new phone sends only a commitment:
+// a hash of its public key and a random value. 2. The phone with the key sends its own public key and
+// random value (the offer). 3. The new phone reveals its key and value; the other phone checks them
+// against the commitment. Both screens then show a number made from all four. Somebody in between
+// (the server too) must commit to a key of its own before it sees the other side's random value, so
+// it can't steer the two numbers to match: one chance in a million per try, and ten tries an hour.
 
-/** The new phone's half: its secret stays on it, the public half goes to the server */
-export function newPhoneKeys(random: RandomBytes): { secret: Uint8Array; publicKey: string } {
-  const secret = random(KEY);
-  return { secret, publicKey: toBase64(x25519.getPublicKey(secret)) };
+const NONCE_BYTES = 16;
+
+/** One phone's half of the exchange: its secret stays on it */
+export interface PhoneHalf {
+  secret: Uint8Array;
+  publicKey: string;
+  nonce: string;
 }
 
-/**
- * The number both phones show, from the new phone's public key. If they match, the key the other
- * phone is about to send to is really this new phone's, not one put in by somebody in between.
- */
-export function matchNumber(publicKey: string): string {
-  const n = sha256(utf8ToBytes(`sambhal match ${publicKey}`));
-  const value = ((n[0]! << 16) | (n[1]! << 8) | n[2]!) % 1_000_000;
+function half(random: RandomBytes): PhoneHalf {
+  const secret = random(KEY);
+  return {
+    secret,
+    publicKey: toBase64(x25519.getPublicKey(secret)),
+    nonce: toBase64(random(NONCE_BYTES)),
+  };
+}
+
+export const commitmentOf = (publicKey: string, nonce: string) =>
+  toBase64(sha256(utf8ToBytes(`sambhal commit ${VERSION}.${publicKey}.${nonce}`)));
+
+/** The new phone's half, and the commitment it sends first */
+export function newPhoneKeys(random: RandomBytes): PhoneHalf & { commitment: string } {
+  const h = half(random);
+  return { ...h, commitment: commitmentOf(h.publicKey, h.nonce) };
+}
+
+/** The half of the phone that has the key (the offer) */
+export const offerKeys = (random: RandomBytes): PhoneHalf => half(random);
+
+/** What both phones saw: the new phone's key and value, and the offer's */
+export interface Exchange {
+  newPublic: string;
+  newNonce: string;
+  oldPublic: string;
+  oldNonce: string;
+}
+
+const transcript = (x: Exchange) => `${x.newPublic}.${x.newNonce}.${x.oldPublic}.${x.oldNonce}`;
+
+/** The number both phones show, from all four parts. If they match, nobody is in between. */
+export function matchNumber(x: Exchange): string {
+  const n = sha256(utf8ToBytes(`sambhal match ${VERSION}.${transcript(x)}`));
+  // 32 bits, so the remainder is as good as even (the bias is under one in four thousand)
+  const value = (((n[0]! << 24) | (n[1]! << 16) | (n[2]! << 8) | n[3]!) >>> 0) % 1_000_000;
   const s = String(value).padStart(6, '0');
   return `${s.slice(0, 3)} ${s.slice(3)}`;
 }
 
-const transferKey = (shared: Uint8Array, newPhone: string, oldPhone: string) =>
-  hkdf(
-    sha256,
-    shared,
-    utf8ToBytes(`${newPhone}.${oldPhone}`),
-    utf8ToBytes(`sambhal transfer ${VERSION}`),
-    KEY,
-  );
+const transferKey = (shared: Uint8Array, x: Exchange) =>
+  hkdf(sha256, shared, utf8ToBytes(transcript(x)), utf8ToBytes(`sambhal transfer ${VERSION}`), KEY);
 
-/** On the phone that has the key: the key, for the new phone only */
+const isKey = (k: string) => fromBase64(k)?.length === KEY;
+
+/** On the phone that has the key, once the person said the numbers match: the key, for that phone only */
 export function sendKey(
   accountKey: Uint8Array,
-  newPhonePublic: string,
+  offer: PhoneHalf,
+  x: Exchange,
   userId: string,
   random: RandomBytes,
-): { publicKey: string; box: string } {
-  const theirs = fromBase64(newPhonePublic);
-  if (!theirs || theirs.length !== KEY) throw new Error('not a phone key');
-  const mine = random(KEY);
-  const publicKey = toBase64(x25519.getPublicKey(mine));
-  const key = transferKey(x25519.getSharedSecret(mine, theirs), newPhonePublic, publicKey);
-  return { publicKey, box: sealBytes(key, accountKey, `transfer:${userId}`, random) };
+): string {
+  if (!isKey(x.newPublic) || x.oldPublic !== offer.publicKey) throw new Error('not this exchange');
+  const shared = x25519.getSharedSecret(offer.secret, fromBase64(x.newPublic)!);
+  return sealBytes(transferKey(shared, x), accountKey, `transfer:${userId}`, random);
 }
 
-/** On the new phone: the account key from the other phone's answer, or null */
+/** On the new phone: the account key from the answer, or null */
 export function receiveKey(
-  secret: Uint8Array,
-  oldPhonePublic: string,
+  mine: PhoneHalf,
+  x: Exchange,
   box: string,
   userId: string,
 ): Uint8Array | null {
-  const theirs = fromBase64(oldPhonePublic);
-  if (!theirs || theirs.length !== KEY) return null;
+  if (!isKey(x.oldPublic) || x.newPublic !== mine.publicKey) return null;
   try {
-    const mine = toBase64(x25519.getPublicKey(secret));
-    const key = transferKey(x25519.getSharedSecret(secret, theirs), mine, oldPhonePublic);
-    const got = openBytes(key, box, `transfer:${userId}`);
+    const shared = x25519.getSharedSecret(mine.secret, fromBase64(x.oldPublic)!);
+    const got = openBytes(transferKey(shared, x), box, `transfer:${userId}`);
     return got?.length === KEY ? got : null;
   } catch {
     return null;

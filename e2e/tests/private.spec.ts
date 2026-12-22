@@ -108,9 +108,12 @@ test('set up, locked on the server, opened on a second phone, approved on a thir
   await logIn(c, email);
   await c.goto('/private/open');
   await button(c, 'Use my other phone instead', true).click();
-  const number = (await c.getByText(/^\d{3} \d{3}$/).textContent())!;
+  // Commit, then reveal: no number until the other phone has answered
+  await expect(text(c, 'The number shows here once your other phone answers.')).toBeVisible();
+  await expect(c.getByText(/^\d{3} \d{3}$/)).toHaveCount(0);
   await a.reload(); // the other phone looks for requests when it opens
   await expect(text(a, 'A new phone wants your private things')).toBeVisible({ timeout: 30_000 });
+  const number = (await c.getByText(/^\d{3} \d{3}$/).textContent())!;
   await expect(text(a, number, true)).toBeVisible();
   await button(a, "Yes, it's my phone", true).click();
   await expect(text(c, 'Your private things are open on this phone.')).toBeVisible({

@@ -1,7 +1,7 @@
 -- Extra-private things (20261221120000_extra_private.sql)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(52);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'amit@example.com', '{"name":"Amit"}', 'authenticated', 'authenticated'),
@@ -166,21 +166,36 @@ select is(public.private_key_save('v1.b3RoZXI', 'fedcba9876543210'),
 select is(public.private_key_get()->>'locked', 'v1.bG9ja2Vk', 'read back');
 select throws_ok('select * from public.private_keys', '42501', null, 'the table itself is closed');
 
--- A new phone asks; another phone answers
-create temp table req as select public.key_request_new('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA') as id;
+-- A new phone asks (a commitment only); another phone offers; the new phone reveals; it answers
+create temp table req as select public.key_request_new('CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC') as id;
+grant select on req to authenticated;
 select is(jsonb_array_length(public.key_requests_open()), 1, 'the other phone sees it');
 select is(public.key_request_get((select id from req))->>'state', 'waiting', 'waiting');
+select is(public.key_request_reveal((select id from req), 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+          'NNNNNNNNNNNNNNNNNNNNNN'), false, 'nothing is revealed before an offer');
+select is(public.key_request_answer((select id from req), 'v1.Ym94'), false, 'nor answered');
 select tests.as_user('00000000-0000-0000-0000-00000000000b');
-select is(public.key_request_answer((select id from req), 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB', 'v1.Ym94'),
-          false, 'nobody else can answer it');
+select is(public.key_request_offer((select id from req), 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+          'OOOOOOOOOOOOOOOOOOOOOO'), false, 'nobody else can offer');
 select is(public.key_request_get((select id from req))->>'state', 'expired', 'or read it');
-select throws_ok($$select public.key_request_new('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')$$,
+select throws_ok($$select public.key_request_new('CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC')$$,
   'P0001', 'not_set_up', 'only an account with a key can ask');
 select tests.as_user('00000000-0000-0000-0000-00000000000a');
-select is(public.key_request_answer((select id from req), 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB', 'v1.Ym94'),
-          true, 'the person''s other phone answers');
-select is(public.key_request_get((select id from req)) - 'answer_public',
-          '{"state":"answered","answer_box":"v1.Ym94"}'::jsonb, 'and the new phone gets the answer');
+select is(public.key_request_offer((select id from req), 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+          'OOOOOOOOOOOOOOOOOOOOOO'), true, 'the person''s other phone offers');
+select is(public.key_request_offer((select id from req), 'DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD',
+          'PPPPPPPPPPPPPPPPPPPPPP'), false, 'only once');
+select is(public.key_request_get((select id from req)) - 'answer_box',
+          '{"state":"offered","offer_public":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB","offer_nonce":"OOOOOOOOOOOOOOOOOOOOOO"}'::jsonb,
+          'the new phone gets the offer');
+select is(public.key_request_reveal((select id from req), 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+          'NNNNNNNNNNNNNNNNNNNNNN'), true, 'and reveals its key');
+select is((select r->>'public_key' || ' ' || (r->>'nonce') from jsonb_array_elements(public.key_requests_open()) r),
+          'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA NNNNNNNNNNNNNNNNNNNNNN', 'which the other phone sees');
+select is(public.key_request_answer((select id from req), 'v1.Ym94'), true, 'and answers');
+select is(public.key_request_get((select id from req))->>'state' || ' ' ||
+          (public.key_request_get((select id from req))->>'answer_box'),
+          'answered v1.Ym94', 'and the new phone gets the answer');
 
 select * from finish();
 rollback;

@@ -247,18 +247,27 @@ $$;
 create table public.key_requests (
   id            uuid primary key default gen_random_uuid(),
   user_id       uuid not null references auth.users(id) on delete cascade,
-  public_key    text not null check (public_key ~ '^[A-Za-z0-9_-]{43}$'),
-  answer_public text check (answer_public ~ '^[A-Za-z0-9_-]{43}$'),
+  -- Commit, then reveal (03_API_DESIGN.md section 14): the new phone first sends only a hash of its
+  -- public key and a random value; the phone with the key answers with its own (the offer); only then
+  -- does the new phone reveal its key and value. The number both screens show comes from all four,
+  -- so nobody in between, the server included, can make the two numbers match with keys of its own.
+  commitment    text not null check (commitment ~ '^[A-Za-z0-9_-]{43}$'),
+  offer_public  text check (offer_public ~ '^[A-Za-z0-9_-]{43}$'),
+  offer_nonce   text check (offer_nonce ~ '^[A-Za-z0-9_-]{22}$'),
+  public_key    text check (public_key ~ '^[A-Za-z0-9_-]{43}$'),
+  nonce         text check (nonce ~ '^[A-Za-z0-9_-]{22}$'),
   answer_box    text check (answer_box ~ '^v1\.[A-Za-z0-9_-]+$' and char_length(answer_box) <= 200),
   declined      boolean not null default false,
   created_at    timestamptz not null default now(),
-  expires_at    timestamptz not null default now() + interval '10 minutes'
+  expires_at    timestamptz not null default now() + interval '10 minutes',
+  check (public_key is null or offer_public is not null),
+  check (answer_box is null or public_key is not null)
 );
 create index key_requests_user on public.key_requests(user_id, expires_at);
 alter table public.key_requests enable row level security;
 revoke all on public.key_requests from anon, authenticated;
 
-create function public.key_request_new(public_key text) returns uuid
+create function public.key_request_new(commitment text) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
   uid constant uuid := auth.uid();
@@ -273,28 +282,51 @@ begin
       where r.user_id = uid and r.created_at > now() - interval '1 hour') >= 10 then
     raise exception 'too_many' using errcode = 'P0001';
   end if;
-  insert into public.key_requests (user_id, public_key) values (uid, key_request_new.public_key)
+  insert into public.key_requests (user_id, commitment) values (uid, key_request_new.commitment)
     returning id into made;
   return made;
 end $$;
 
--- For the phones that have the key: requests still waiting
+-- For the phones that have the key: requests still waiting, with what each step has brought
 create function public.key_requests_open() returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'public_key', r.public_key,
-                                               'created_at', r.created_at) order by r.created_at), '[]')
+  select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'commitment', r.commitment,
+                                               'offer_public', r.offer_public, 'public_key', r.public_key,
+                                               'nonce', r.nonce, 'created_at', r.created_at)
+                            order by r.created_at), '[]')
   from public.key_requests r
   where r.user_id = auth.uid() and r.expires_at > now() and r.answer_box is null and not r.declined
 $$;
 
-create function public.key_request_answer(request uuid, answer_public text, answer_box text)
+-- A phone with the key takes the request on: the first one only
+create function public.key_request_offer(request uuid, offer_public text, offer_nonce text)
 returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
   update public.key_requests r
-    set answer_public = key_request_answer.answer_public, answer_box = key_request_answer.answer_box
+    set offer_public = key_request_offer.offer_public, offer_nonce = key_request_offer.offer_nonce
     where r.id = request and r.user_id = auth.uid() and r.expires_at > now()
-      and r.answer_box is null and not r.declined;
+      and r.offer_public is null and not r.declined;
+  return found;
+end $$;
+
+-- The new phone reveals its key, once there is an offer
+create function public.key_request_reveal(request uuid, public_key text, nonce text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.key_requests r
+    set public_key = key_request_reveal.public_key, nonce = key_request_reveal.nonce
+    where r.id = request and r.user_id = auth.uid() and r.expires_at > now()
+      and r.offer_public is not null and r.public_key is null and not r.declined;
+  return found;
+end $$;
+
+create function public.key_request_answer(request uuid, answer_box text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.key_requests r set answer_box = key_request_answer.answer_box
+    where r.id = request and r.user_id = auth.uid() and r.expires_at > now()
+      and r.public_key is not null and r.answer_box is null and not r.declined;
   return found;
 end $$;
 
@@ -304,21 +336,25 @@ language sql security definer set search_path = '' as $$
   where r.id = request and r.user_id = auth.uid() and r.answer_box is null
 $$;
 
--- For the new phone: { state: 'waiting' | 'answered' | 'declined' | 'expired', answer_public, answer_box }
+-- For the new phone: { state: 'waiting' | 'offered' | 'revealed' | 'answered' | 'declined' | 'expired',
+-- offer_public, offer_nonce, answer_box }
 create function public.key_request_get(request uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce((
     select jsonb_build_object(
       'state', case when r.declined then 'declined' when r.answer_box is not null then 'answered'
-                    when r.expires_at <= now() then 'expired' else 'waiting' end,
-      'answer_public', r.answer_public, 'answer_box', r.answer_box)
+                    when r.expires_at <= now() then 'expired' when r.public_key is not null then 'revealed'
+                    when r.offer_public is not null then 'offered' else 'waiting' end,
+      'offer_public', r.offer_public, 'offer_nonce', r.offer_nonce, 'answer_box', r.answer_box)
     from public.key_requests r where r.id = request and r.user_id = auth.uid()),
     jsonb_build_object('state', 'expired'))
 $$;
 
 revoke all on function public.private_key_save(text, text), public.private_key_get(),
-  public.key_request_new(text), public.key_requests_open(), public.key_request_answer(uuid, text, text),
+  public.key_request_new(text), public.key_requests_open(), public.key_request_offer(uuid, text, text),
+  public.key_request_reveal(uuid, text, text), public.key_request_answer(uuid, text),
   public.key_request_decline(uuid), public.key_request_get(uuid) from public, anon;
 grant execute on function public.private_key_save(text, text), public.private_key_get(),
-  public.key_request_new(text), public.key_requests_open(), public.key_request_answer(uuid, text, text),
+  public.key_request_new(text), public.key_requests_open(), public.key_request_offer(uuid, text, text),
+  public.key_request_reveal(uuid, text, text), public.key_request_answer(uuid, text),
   public.key_request_decline(uuid), public.key_request_get(uuid) to authenticated;

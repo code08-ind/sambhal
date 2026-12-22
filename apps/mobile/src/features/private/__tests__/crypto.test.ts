@@ -1,6 +1,7 @@
 import { randomBytes as nodeRandom } from 'node:crypto';
 import {
   codeGroups,
+  commitmentOf,
   formatCode,
   fromBase64,
   isCompleteCode,
@@ -11,6 +12,7 @@ import {
   newPhoneKeys,
   newRecoveryCode,
   normaliseCode,
+  offerKeys,
   openFile,
   openRow,
   receiveKey,
@@ -108,21 +110,62 @@ describe('files', () => {
 });
 
 describe('handing the key to a new phone', () => {
-  it('only the new phone can open it, and both phones show the same number', () => {
-    const key = newAccountKey(random);
-    const phone = newPhoneKeys(random);
-    const sent = sendKey(key, phone.publicKey, USER, random);
-    expect(receiveKey(phone.secret, sent.publicKey, sent.box, USER)).toEqual(key);
-    expect(receiveKey(newPhoneKeys(random).secret, sent.publicKey, sent.box, USER)).toBeNull();
-    expect(receiveKey(phone.secret, sent.publicKey, sent.box, 'someone else')).toBeNull();
-    expect(matchNumber(phone.publicKey)).toMatch(/^\d{3} \d{3}$/);
-    expect(matchNumber(phone.publicKey)).toBe(matchNumber(phone.publicKey));
-    expect(matchNumber(newPhoneKeys(random).publicKey)).not.toBe(matchNumber(phone.publicKey));
+  const exchange = (
+    n: { publicKey: string; nonce: string },
+    o: { publicKey: string; nonce: string },
+  ) => ({
+    newPublic: n.publicKey,
+    newNonce: n.nonce,
+    oldPublic: o.publicKey,
+    oldNonce: o.nonce,
   });
 
-  it('refuses a public key that is not one', () => {
-    expect(() => sendKey(newAccountKey(random), 'abc', USER, random)).toThrow();
-    expect(receiveKey(newPhoneKeys(random).secret, 'abc', 'v1.x', USER)).toBeNull();
+  it('commit, offer, reveal: both phones show the same number, and only the new phone opens the key', () => {
+    const key = newAccountKey(random);
+    const phone = newPhoneKeys(random);
+    expect(phone.commitment).toBe(commitmentOf(phone.publicKey, phone.nonce));
+    expect(phone.commitment).not.toContain(phone.publicKey);
+    const offer = offerKeys(random);
+    const x = exchange(phone, offer);
+    expect(matchNumber(x)).toMatch(/^\d{3} \d{3}$/);
+    const box = sendKey(key, offer, x, USER, random);
+    expect(receiveKey(phone, x, box, USER)).toEqual(key);
+    const other = newPhoneKeys(random);
+    expect(receiveKey(other, exchange(other, offer), box, USER)).toBeNull();
+    expect(receiveKey(phone, x, box, 'someone else')).toBeNull();
+    // Bound to the whole exchange: another random value gives another number and no key
+    const moved = { ...x, oldNonce: offerKeys(random).nonce };
+    expect(matchNumber(moved)).not.toBe(matchNumber(x));
+    expect(receiveKey(phone, moved, box, USER)).toBeNull();
+  });
+
+  it('a server in the middle, with keys of its own, gets two numbers that do not match', () => {
+    // It must commit to its key for the old phone before it sees that phone's offer, and send the new
+    // phone an offer before that phone reveals: each number is out of its hands
+    let same = 0;
+    for (let i = 0; i < 200; i++) {
+      const phone = newPhoneKeys(random);
+      const fakeNew = newPhoneKeys(random); // committed to the old phone
+      const offer = offerKeys(random);
+      const fakeOld = offerKeys(random); // offered to the new phone
+      if (matchNumber(exchange(phone, fakeOld)) === matchNumber(exchange(fakeNew, offer))) same++;
+    }
+    expect(same).toBe(0);
+    // And a key it reveals that isn't the one it committed to is caught
+    const phone = newPhoneKeys(random);
+    expect(commitmentOf(newPhoneKeys(random).publicKey, phone.nonce)).not.toBe(phone.commitment);
+  });
+
+  it('refuses a public key that is not one, or an exchange that is not its own', () => {
+    const offer = offerKeys(random);
+    const phone = newPhoneKeys(random);
+    const x = exchange(phone, offer);
+    expect(() =>
+      sendKey(newAccountKey(random), offer, { ...x, newPublic: 'abc' }, USER, random),
+    ).toThrow();
+    expect(() => sendKey(newAccountKey(random), offerKeys(random), x, USER, random)).toThrow();
+    expect(receiveKey(phone, { ...x, oldPublic: 'abc' }, 'v1.x', USER)).toBeNull();
+    expect(receiveKey(newPhoneKeys(random), x, 'v1.x', USER)).toBeNull();
   });
 
   it('a key id tells keys apart without showing them', () => {

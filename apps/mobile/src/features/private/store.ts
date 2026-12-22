@@ -162,6 +162,16 @@ export function turnOffPrivate(db: Db, itemId: string): void {
   }
 }
 
+/** Does this codec's key open what this phone has locked? (True when nothing is locked.) */
+export function opensLocked(db: Db, codec: RowCodec): boolean {
+  for (const table of sealedTables) {
+    const t = tables[table];
+    const row = db.select().from(t).where(eq(t.locked, 1)).limit(1).get() as Row | undefined;
+    if (row) return !codec.open(table, row).locked;
+  }
+  return true;
+}
+
 /** Each waiting change of a table: the row's id and the fields changed on this phone */
 function waiting(db: Db, table: SealedTable): Map<string, string[]> {
   const out = new Map<string, string[]>();

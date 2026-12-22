@@ -1821,6 +1821,8 @@
     "waitingTitle": "Approve this phone",
     "waitingBody": "Open Sambhal on your other phone. When it asks, check that it shows this number:",
     "waiting": "Waiting for your other phone…",
+    "waitingOpen": "The number shows here once your other phone answers.",
+    "notYours": "That answer didn't come from your other phone, so nothing was kept. Try again, or use your recovery code.",
     "declined": "Your other phone said no.",
     "expired": "That took too long.",
     "tryAgain": "Try again",

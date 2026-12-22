@@ -1,5 +1,5 @@
 // Extra-private screens (Stitch Batch 8) with a memory database and the server calls stood in
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { randomBytes as nodeRandom } from 'node:crypto';
@@ -16,6 +16,7 @@ import { CheckCodeScreen, RecoveryCodeScreen } from '../CodeScreens';
 import {
   codeGroups,
   lockKey,
+  matchNumber,
   newAccountKey,
   newPhoneKeys,
   newRecoveryCode,
@@ -295,34 +296,62 @@ describe('a new phone', () => {
     expect(useToast.getState().toast?.message).toBe('Your private things are open on this phone.');
   });
 
-  it('or asks the other phone, showing the number to compare', async () => {
+  it('or asks the other phone, sending only a commitment, with no number until it answers', async () => {
     rpc.mockResolvedValue({ data: 'req-1', error: null });
     await show(<OpenScreen />);
     await press('Use my other phone instead');
     expect(rpc).toHaveBeenCalledWith('key_request_new', {
-      public_key: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/),
+      commitment: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/),
     });
     expect(screen.getByText('Approve this phone')).toBeOnTheScreen();
-    expect(screen.getByText(/^\d{3} \d{3}$/)).toBeOnTheScreen();
-    expect(screen.getByText('Waiting for your other phone…')).toBeOnTheScreen();
+    expect(screen.queryByText(/^\d{3} \d{3}$/)).toBeNull();
+    expect(
+      screen.getByText('The number shows here once your other phone answers.'),
+    ).toBeOnTheScreen();
   });
 });
 
 describe('the other phone', () => {
-  it('asks before sending the key, with the number to compare', async () => {
+  /** The server, as the other phone sees it: a request that a new phone reveals once offered */
+  function serverWith(phone: ReturnType<typeof newPhoneKeys>, revealed = phone) {
+    let offered: { offer_public: string; offer_nonce: string } | null = null;
+    rpc.mockImplementation(async (name: string, args: Record<string, string>) => {
+      if (name === 'key_requests_open')
+        return {
+          data: [
+            {
+              id: 'req-1',
+              commitment: phone.commitment,
+              offer_public: offered?.offer_public ?? null,
+              public_key: offered ? revealed.publicKey : null,
+              nonce: offered ? revealed.nonce : null,
+              created_at: 'x',
+            },
+          ],
+          error: null,
+        };
+      if (name === 'key_request_offer') offered = { ...args } as typeof offered;
+      return { data: true, error: null };
+    });
+    return () => offered!;
+  }
+
+  it('answers first, and asks before sending the key, with the number made from both phones', async () => {
     usePrivateKey.setState({ key: newAccountKey(random), userId: USER });
     const phone = newPhoneKeys(random);
-    rpc.mockImplementation(async (name: string) =>
-      name === 'key_requests_open'
-        ? { data: [{ id: 'req-1', public_key: phone.publicKey, created_at: 'x' }], error: null }
-        : { data: true, error: null },
-    );
+    const offer = serverWith(phone);
     await show(<ApproveHost />);
-    expect(screen.getByText('A new phone wants your private things')).toBeOnTheScreen();
+    expect(await screen.findByText('A new phone wants your private things')).toBeOnTheScreen();
+    const number = matchNumber({
+      newPublic: phone.publicKey,
+      newNonce: phone.nonce,
+      oldPublic: offer().offer_public,
+      oldNonce: offer().offer_nonce,
+    });
+    expect(screen.getByText(number)).toBeOnTheScreen();
     await press("Yes, it's my phone");
     expect(rpc).toHaveBeenCalledWith('key_request_answer', {
       request: 'req-1',
-      answer_public: expect.any(String),
       answer_box: expect.stringMatching(/^v1\./),
     });
     expect(useToast.getState().toast?.message).toBe(
@@ -330,17 +359,22 @@ describe('the other phone', () => {
     );
   });
 
+  it('a key that is not the one committed to is turned down, and nothing is asked', async () => {
+    usePrivateKey.setState({ key: newAccountKey(random), userId: USER });
+    serverWith(newPhoneKeys(random), newPhoneKeys(random));
+    await show(<ApproveHost />);
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('key_request_decline', { request: 'req-1' }),
+    );
+    expect(screen.queryByText('A new phone wants your private things')).toBeNull();
+    expect(rpc).not.toHaveBeenCalledWith('key_request_answer', expect.anything());
+  });
+
   it('“No” sends nothing', async () => {
     usePrivateKey.setState({ key: newAccountKey(random), userId: USER });
-    rpc.mockImplementation(async (name: string) =>
-      name === 'key_requests_open'
-        ? {
-            data: [{ id: 'req-1', public_key: newPhoneKeys(random).publicKey, created_at: 'x' }],
-            error: null,
-          }
-        : { data: null, error: null },
-    );
+    serverWith(newPhoneKeys(random));
     await show(<ApproveHost />);
+    await screen.findByText('A new phone wants your private things');
     await press("No, it isn't me");
     expect(rpc).toHaveBeenCalledWith('key_request_decline', { request: 'req-1' });
     expect(rpc).not.toHaveBeenCalledWith('key_request_answer', expect.anything());

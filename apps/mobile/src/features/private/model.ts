@@ -12,6 +12,7 @@ import { accountKey, randomBytes } from './key';
 import { createRowCodec, type RowCodec } from './rows';
 import {
   markPrivate,
+  opensLocked,
   openLockedWith,
   queueUnsealed,
   rowIsPrivate,
@@ -153,6 +154,18 @@ export async function turnOffPrivate(
 /** After a pull: rows of private things that came readable go out sealed. Only with the key. */
 export function sealLateRows(db: Db): number {
   return accountKey() ? queueUnsealed(db) : 0;
+}
+
+/** A key from another phone is the account's only if it opens what this phone has locked */
+export function keyFits(db: Db, key: Uint8Array): boolean {
+  return opensLocked(
+    db,
+    createRowCodec({
+      key: () => key,
+      random: randomBytes,
+      isPrivate: (table, row) => rowIsPrivate(db, table, row),
+    }),
+  );
 }
 
 /** Once this phone has the key: opens what arrived locked */

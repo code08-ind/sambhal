@@ -13,8 +13,8 @@ import { Button, IconButton, Text, toast, useUi } from '@/ui';
 import { textStyle } from '@/ui/typography';
 import { ArrowLeft, Lock } from '@/ui/icons';
 import { CODE_GROUPS, normaliseCode } from './crypto';
-import { lockedCount, makePrivate, openLocked } from './model';
-import { askOtherPhone, checkAnswer, openWithCode } from './server';
+import { keyFits, lockedCount, makePrivate, openLocked } from './model';
+import { type Asking, askOtherPhone, checkAnswer, openWithCode } from './server';
 
 const POLL_MS = 3000;
 
@@ -30,10 +30,10 @@ export function OpenScreen({ then }: { then?: string }) {
   const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [asking, setAsking] = useState<{ id: string; number: string; secret: Uint8Array } | null>(
-    null,
-  );
-  const [answer, setAnswer] = useState<'waiting' | 'declined' | 'expired'>('waiting');
+  const [asking, setAsking] = useState<Asking | null>(null);
+  const [answer, setAnswer] = useState<'waiting' | 'declined' | 'expired' | 'wrong'>('waiting');
+  /** Once the other phone has answered: the number to compare */
+  const [number, setNumber] = useState<string | null>(null);
 
   async function opened() {
     openLocked(db);
@@ -52,10 +52,11 @@ export function OpenScreen({ then }: { then?: string }) {
     if (!asking || !userId || answer !== 'waiting') return;
     let live = true;
     const id = setInterval(() => {
-      void checkAnswer(userId, asking).then((state) => {
-        if (!live || state === 'waiting' || state === 'offline') return;
-        if (state === 'opened') void opened();
-        else setAnswer(state);
+      void checkAnswer(userId, asking, (key) => keyFits(db, key)).then((state) => {
+        if (!live || state.is === 'waiting' || state.is === 'offline') return;
+        if (state.is === 'compare') setNumber(state.number);
+        else if (state.is === 'opened') void opened();
+        else setAnswer(state.is);
       });
     }, POLL_MS);
     return () => {
@@ -99,6 +100,7 @@ export function OpenScreen({ then }: { then?: string }) {
     if (r === 'offline') return setProblem(t('private.offline'));
     if (r === 'too_many') return setProblem(t('private.tooMany'));
     setAnswer('waiting');
+    setNumber(null);
     setAsking(r);
   }
 
@@ -124,14 +126,16 @@ export function OpenScreen({ then }: { then?: string }) {
           <Text variant="body" className="text-center">
             {t('private.waitingBody')}
           </Text>
-          <Text
-            variant="display"
-            tabular
-            className="text-center"
-            accessibilityLabel={asking.number.replace(/ /g, '').split('').join(' ')}
-          >
-            {asking.number}
-          </Text>
+          {number ? (
+            <Text
+              variant="display"
+              tabular
+              className="text-center"
+              accessibilityLabel={number.replace(/ /g, '').split('').join(' ')}
+            >
+              {number}
+            </Text>
+          ) : null}
           <Text
             variant="body"
             tone={answer === 'waiting' ? 'ink-600' : 'expired-700'}
@@ -139,8 +143,8 @@ export function OpenScreen({ then }: { then?: string }) {
             accessibilityLiveRegion="polite"
           >
             {answer === 'waiting'
-              ? t('private.waiting')
-              : t(answer === 'declined' ? 'private.declined' : 'private.expired')}
+              ? t(number ? 'private.waiting' : 'private.waitingOpen')
+              : t(`private.${answer === 'wrong' ? 'notYours' : answer}`)}
           </Text>
           {answer !== 'waiting' ? (
             <Button label={t('private.tryAgain')} block onPress={() => void ask()} />
