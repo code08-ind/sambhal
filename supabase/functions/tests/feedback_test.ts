@@ -77,6 +77,11 @@ Deno.test('a picture with feedback', async (t) => {
       assertEquals((await ask({ ...picture, sha256: 'a'.repeat(64) })).status, 403);
     });
   } finally {
-    for (const p of [me, other]) await admin.auth.admin.deleteUser(p.id);
+    for (const p of [me, other]) {
+      await admin.from('entitlements').delete().eq('user_id', p.id);
+      await admin.from('vault_members').delete().eq('user_id', p.id);
+      await admin.from('vaults').delete().eq('owner_id', p.id);
+      await admin.auth.admin.deleteUser(p.id);
+    }
   }
 });

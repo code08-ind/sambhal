@@ -83,6 +83,20 @@ export async function downloadUrl(c: StorageConfig, key: string, mime: string, n
   return (await aws(c).sign(url, { method: 'GET', aws: { signQuery: true } })).url;
 }
 
+/**
+ * Sends it, and once more if there was no answer: a kept connection can close just as it is used again.
+ * All of these can safely be done twice.
+ */
+async function send(req: Request, fetcher: typeof fetch): Promise<Response> {
+  const again = req.clone();
+  try {
+    return await fetcher(req, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (e) {
+    if (!(e instanceof TypeError)) throw e; // it took too long: not twice
+    return await fetcher(again, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  }
+}
+
 /** Is the whole file there? Throws when storage can't be asked. */
 export async function hasFile(
   c: StorageConfig,
@@ -93,7 +107,7 @@ export async function hasFile(
     method: 'HEAD',
     headers: { 'x-amz-checksum-mode': 'ENABLED' },
   });
-  const res = await fetcher(req, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await send(req, fetcher);
   if (res.status === 404) return false;
   if (!res.ok) throw new Error(`storage answered ${res.status}`);
   const sum = res.headers.get('x-amz-checksum-sha256');
@@ -110,13 +124,12 @@ export async function putFile(
   body: ArrayBuffer,
   fetcher: typeof fetch = fetch,
 ): Promise<void> {
-  const res = await fetcher(
-    await aws(c).sign(address(c, key), {
-      method: 'PUT',
-      headers: { 'Content-Type': mime },
-      body,
-    }),
-  );
+  const req = await aws(c).sign(address(c, key), {
+    method: 'PUT',
+    headers: { 'Content-Type': mime },
+    body,
+  });
+  const res = await send(req, fetcher);
   await res.body?.cancel();
   if (!res.ok) throw new Error(`storage answered ${res.status}`);
 }
@@ -127,7 +140,7 @@ export async function getFile(
   key: string,
   fetcher: typeof fetch = fetch,
 ): Promise<Response | 'gone'> {
-  const res = await fetcher(await aws(c).sign(address(c, key), { method: 'GET' }));
+  const res = await send(await aws(c).sign(address(c, key), { method: 'GET' }), fetcher);
   if (res.ok) return res;
   await res.body?.cancel();
   if (res.status === 404) return 'gone';
@@ -141,7 +154,7 @@ export async function removeFile(
   fetcher: typeof fetch = fetch,
 ): Promise<boolean> {
   const req = await aws(c).sign(address(c, key), { method: 'DELETE' });
-  const res = await fetcher(req, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await send(req, fetcher);
   await res.body?.cancel();
   return res.ok || res.status === 404;
 }

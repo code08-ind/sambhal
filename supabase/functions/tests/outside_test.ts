@@ -1,5 +1,5 @@
 // What other services send and how long we wait for them, with stand-ins for all of them
-import { assert, assertEquals } from '@std/assert';
+import { assert, assertEquals, assertRejects } from '@std/assert';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sign } from '../_shared/inbound.ts';
 import { hasFile, removeFile, type StorageConfig } from '../_shared/storage.ts';
@@ -43,6 +43,26 @@ Deno.test('nobody waits for ever for a file or for storage', async () => {
   assert(media instanceof Response);
   assertEquals(waits, [true, true, true, true, true]);
 });
+
+Deno.test(
+  'a connection that closed as it was used gets a second try, a storage that is down only one more',
+  async () => {
+    let calls = 0;
+    const flaky = (() =>
+      ++calls === 1
+        ? Promise.reject(new TypeError('connection closed'))
+        : Promise.resolve(new Response(null, { status: 404 }))) as typeof fetch;
+    assertEquals(await removeFile(storage, 'v/1.pdf', flaky), true);
+    assertEquals(calls, 2);
+    calls = 0;
+    const down = (() => {
+      calls++;
+      return Promise.reject(new TypeError('connection refused'));
+    }) as typeof fetch;
+    await assertRejects(() => removeFile(storage, 'v/1.pdf', down), TypeError);
+    assertEquals(calls, 2);
+  },
+);
 
 Deno.test('a forwarded email is as long as the Worker says, emoji and all', async () => {
   const config = { domain: 'b.example.com', secret: 'shh', filesUrl: 'https://f.example.com' };

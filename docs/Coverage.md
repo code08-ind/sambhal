@@ -151,7 +151,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | Free limit of 100 things | Done | `migrations/20261220100000_sync_merge.sql`, `features/limits` | |
 | Free limit of 10 renewals (`renewals.limit`) | Missing | Not enforced | See "Needs the owner" |
 | Proof of consent kept (Database section 9) | Partial | It is erased with the account | See "Needs the owner" |
-| `ai_jobs` deleted after 12 months (Database section 9) | Missing | `purge()` had no such step in the code read here | Belongs to the reliability work |
+| `ai_jobs` deleted after 12 months (Database section 9) | Done | `purge()` in `20261222121000_erasure.sql` | |
 | `/me`, `/account-export`, usage reset job | Changed | Read from the tables, made on the phone, and counted by month | |
 | Notifications inbox (bell on Home) | Changed | Project Notes, step 5 | |
 
