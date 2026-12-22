@@ -9,29 +9,25 @@ import { listFiles } from '@/features/backup/model';
 import { readBytes } from '@/features/capture/native';
 import { sealFile, sha256Hex } from './crypto';
 import { accountKey, randomBytes } from './key';
-import { createRowCodec, type RowCodec } from './rows';
+import type { RowCodec } from './rows';
 import {
+  dbCodec,
   markPrivate,
   opensLocked,
   openLockedWith,
+  queueReadable,
   queueUnsealed,
   rowIsPrivate,
   rowsOf,
   turnOffPrivate as turnOff,
 } from './store';
 
-export { itemIsPrivate, rowIsPrivate } from './store';
+export { itemIsPrivate, rowIsPrivate, rowPrivacy } from './store';
 
 type Row = Record<string, unknown>;
 
 /** For the sync engine */
-export function syncCodec(db: Db): RowCodec {
-  return createRowCodec({
-    key: accountKey,
-    random: randomBytes,
-    isPrivate: (table, row) => rowIsPrivate(db, table, row),
-  });
-}
+export const syncCodec = (db: Db): RowCodec => dbCodec(db, accountKey, randomBytes);
 
 /** Private things on this phone (live ones) */
 export function privateCount(db: Db): number {
@@ -151,22 +147,18 @@ export async function turnOffPrivate(
   return 'done';
 }
 
-/** After a pull: rows of private things that came readable go out sealed. Only with the key. */
+/**
+ * After a pull: rows of private things that came readable go out sealed, and rows still sealed of a
+ * thing turned off here go back readable. Only with the key.
+ */
 export function sealLateRows(db: Db): number {
-  return accountKey() ? queueUnsealed(db) : 0;
+  if (!accountKey()) return 0;
+  const here = new Set(listFiles(db).flatMap((f) => (f.localUri ? [f.doc.id] : [])));
+  return queueUnsealed(db) + queueReadable(db, (id) => here.has(id));
 }
 
-/** A key from another phone is the account's only if it opens what this phone has locked */
-export function keyFits(db: Db, key: Uint8Array): boolean {
-  return opensLocked(
-    db,
-    createRowCodec({
-      key: () => key,
-      random: randomBytes,
-      isPrivate: (table, row) => rowIsPrivate(db, table, row),
-    }),
-  );
-}
+/** A key from another phone is the account's only if it opens all this phone has locked */
+export const keyFits = (db: Db, key: Uint8Array): boolean => opensLocked(db, key);
 
 /** Once this phone has the key: opens what arrived locked */
 export function openLocked(db: Db): number {

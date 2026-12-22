@@ -26,11 +26,19 @@ const syncColumns = {
  * Extra-private things (src/features/private): `sealed` is the server's encrypted copy of the private
  * columns, or, on an item, 'pending' once it is made private here and not yet sealed. `locked` (this
  * phone only) is 1 while the row can't be opened because this phone doesn't have the key yet.
+ * `seal_n` (this phone only) is the newest count seen inside a sealed copy of the row: an older copy
+ * from the server isn't taken.
  */
 const privateColumns = {
   sealed: text('sealed'),
   locked: integer('locked').notNull().default(0),
+  seal_n: integer('seal_n').notNull().default(0),
 };
+/**
+ * This phone's own memory that a thing or a bill was private (never sent, and never cleared by what
+ * the server says): 1 private, 2 turned off by the person here, 0 neither (features/private/rows.ts).
+ */
+const keptPrivate = () => integer('kept_private').notNull().default(0);
 
 // Server tables ------------------------------------------------------------------------------------
 
@@ -116,6 +124,9 @@ export const items = sqliteTable(
     /** Who added it (set by the server) */
     created_by: text('created_by'),
     ...privateColumns,
+    kept_private: keptPrivate(),
+    /** The server says since this change that it isn't private; the person hasn't been asked yet */
+    off_seq: integer('off_seq'),
     ...syncColumns,
   },
   (t) => [index('items_vault').on(t.vault_id)],
@@ -155,6 +166,7 @@ export const documents = sqliteTable(
     /** A private bill's encrypted file, as the server and the backup have it (this phone only) */
     cipher_sha256: text('cipher_sha256'),
     cipher_bytes: integer('cipher_bytes'),
+    kept_private: keptPrivate(),
     ...syncColumns,
   },
   (t) => [index('documents_item').on(t.item_id)],

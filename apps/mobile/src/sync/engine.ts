@@ -1,8 +1,15 @@
 // Sync engine: push the outbox, then pull until up to date (02_DB_DESIGN.md section 7).
-import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, notInArray, sql } from 'drizzle-orm';
 import { outbox, sync_issues, sync_state } from '@/db/schema';
 import type { Db } from '@/db/types';
-import { itemsFirst, type RowCodec } from '@/features/private/rows';
+import {
+  itemsFirst,
+  LOCK_COLUMNS,
+  PARENTS,
+  PRIVATE_COLUMNS,
+  isSealedTable,
+  type RowCodec,
+} from '@/features/private/rows';
 import {
   type PullResult,
   type PushChange,
@@ -27,14 +34,13 @@ import {
  * Device database schema version, sent with every sync: the number of device migrations (a test checks
  * it). After an update that raises it everything is pulled again, to fill in the new columns.
  */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 const PUSH_BATCH = 200;
 const PULL_PAGE = 500;
 const ISSUE_DAYS = 7;
-/** Refused because it must be sealed: see keepToSeal */
+/** Refused because it must be sealed, or was sealed from an old copy: see keepToSeal */
 const MUST_BE_SEALED = 'must_be_sealed';
-/** Kept by the phone or the server about the lock itself, never "changed here" */
-const LOCK_COLUMNS = new Set(['sealed', 'locked', 'cipher_sha256', 'cipher_bytes']);
+const STALE_SEALED = 'stale_sealed';
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
@@ -67,8 +73,12 @@ export function createSyncEngine(options: {
   codec?: RowCodec;
 }): SyncEngine {
   const { db, api, deviceId } = options;
-  const open = (table: string, row: Record<string, unknown>) =>
-    options.codec ? options.codec.open(table, row) : row;
+  /** A server row as it is to be stored: opened, and checked against the phone's own copy */
+  const take = (
+    table: string,
+    row: Record<string, unknown>,
+    local: Record<string, unknown> | undefined,
+  ) => options.codec?.take(table, row, local) ?? { row, kept: false };
   const now = options.now ?? (() => new Date());
   let running: Promise<SyncReport> | null = null;
   let startedBy: string | null = null;
@@ -271,7 +281,7 @@ export function createSyncEngine(options: {
           }
           if (local?.deleted_at && !e?.row.deleted_at) mine.deleted_at = local.deleted_at;
           if (Object.keys(mine).length) mine.updated_at = local!.updated_at;
-          storeServerRow(tx, table, { ...open(table, serverRow), ...mine });
+          storeServerRow(tx, table, { ...take(table, serverRow, local).row, ...mine });
         }
         if (!e) return;
         const current = tx.select().from(outbox).where(eq(outbox.id, e.id)).get();
@@ -285,47 +295,66 @@ export function createSyncEngine(options: {
       };
 
       /**
-       * The row belongs to a thing another phone made extra private before this one heard. The change
-       * isn't lost: it stays in the outbox, and is sent again sealed once this phone knows (and has the
-       * key). The server's copy, when it sent one, comes in now under this phone's changes, so the
-       * next push seals both; otherwise the next pull brings the thing, which is what was missing.
+       * The row belongs to a thing another phone made extra private before this one heard, or its
+       * sealed copy was made from an older one than the server has. The change isn't lost: it stays in
+       * the outbox, and is sent again sealed (once this phone knows, and has the key). The server's
+       * copy, when it sent one, comes in now under this phone's changes, so the next push seals both;
+       * otherwise the next pull brings the thing, which is what was missing.
        */
       const keepToSeal = (
         table: PushableTableName,
         id: string,
+        stale: boolean,
         serverRow?: Record<string, unknown>,
       ) => {
         const e = sent.get(`${table}:${id}`);
         if (!e) return;
-        held.add(`${table}:${id}`);
         const local = localRow(tx, table, id);
         if (serverRow && local) {
-          const theirs = open(table, serverRow);
-          // What this phone changed: the base's fields (all of them for a whole row), and any since
-          const changed = Object.keys(
-            e.base ? { ...e.base, ...changedFrom(e.row, local) } : changedFrom(theirs, local),
-          ).filter((k) => !LOCK_COLUMNS.has(k));
+          const { row: theirs, kept } = take(table, serverRow, local);
+          if (theirs.off_seq != null) {
+            // "Not private any more", says the server: the change waits for the person's answer
+            storeServerRow(tx, table, theirs);
+            return;
+          }
+          // What this phone changed: the base's fields (all of them for a whole row), and any since.
+          // When the server's copy can't be taken, this phone's words are all sent again.
+          const changed = Object.keys({
+            ...(e.base ? { ...e.base, ...changedFrom(e.row, local) } : changedFrom(theirs, local)),
+            ...(kept &&
+              isSealedTable(table) &&
+              Object.fromEntries(
+                [...PRIVATE_COLUMNS[table], ...PARENTS[table]].map((k) => [k, 1]),
+              )),
+          }).filter((k) => !LOCK_COLUMNS.has(k));
           const mine: Record<string, unknown> = {};
           const base: Record<string, unknown> = {};
           for (const k of changed) {
             mine[k] = local[k];
-            base[k] = theirs[k] ?? null;
+            base[k] = (kept ? serverRow : theirs)[k] ?? null;
           }
+          // Made private or turned off here: that stands, whatever the server's copy says
+          const locking = stale && (local.sealed === 'pending' || (e.base && 'sealed' in e.base));
+          if (locking)
+            for (const k of ['sealed', 'kept_private']) if (k in local) mine[k] = local[k];
+          if (locking || kept) base.sealed = serverRow.sealed ?? null;
           storeServerRow(tx, table, { ...theirs, ...mine, updated_at: local.updated_at });
           tx.update(outbox)
             .set({ base_seq: Number(serverRow.server_seq ?? 0), base })
             .where(eq(outbox.id, e.id))
             .run();
         }
+        tx.update(outbox)
+          .set({ attempts: sql`${outbox.attempts} + 1` })
+          .where(eq(outbox.id, e.id))
+          .run();
+        if (stale) return; // sealed again from the server's copy, it can go at once
+        held.add(`${table}:${id}`);
         // The thing it belongs to may have come by while this row waited: pull it again
         const seq = Number(local?.server_seq ?? 0);
         tx.update(sync_state)
           .set({ last_pull_seq: sql`min(${sync_state.last_pull_seq}, ${seq})` })
           .where(eq(sync_state.id, 1))
-          .run();
-        tx.update(outbox)
-          .set({ attempts: sql`${outbox.attempts} + 1` })
-          .where(eq(outbox.id, e.id))
           .run();
       };
 
@@ -371,8 +400,9 @@ export function createSyncEngine(options: {
         report.conflictsLost++;
       }
       for (const r of result.rejected) {
-        if (r.code === MUST_BE_SEALED && isSyncedTable(r.table)) {
-          keepToSeal(r.table as PushableTableName, r.id, r.server_row);
+        if ((r.code === MUST_BE_SEALED || r.code === STALE_SEALED) && isSyncedTable(r.table)) {
+          const stale = r.code === STALE_SEALED;
+          keepToSeal(r.table as PushableTableName, r.id, stale, r.server_row);
           continue;
         }
         if (r.code === 'conflict') {
@@ -431,20 +461,32 @@ export function createSyncEngine(options: {
       for (const row of rows) {
         const id = String(row.id ?? '');
         if (id && pending.has(`${table}:${id}`)) continue; // a local edit is waiting; the push settles it
-        if (table !== 'vault_members' && id) {
-          const t = syncedTables[table as PushableTableName];
-          const have = tx.select({ s: t.server_seq }).from(t).where(eq(t.id, id)).get();
-          // The same version is stored again: the server may have filled in or corrected columns
-          // the phone didn't know when it pushed (created_by, the vault after a move)
-          if (have && have.s > Number(row.server_seq ?? 0)) continue;
-        }
-        storeServerRow(tx, table, open(table, row));
+        const have =
+          table !== 'vault_members' && id
+            ? localRow(tx, table as PushableTableName, id)
+            : undefined;
+        // The same version is stored again: the server may have filled in or corrected columns
+        // the phone didn't know when it pushed (created_by, the vault after a move)
+        if (have && Number(have.server_seq) > Number(row.server_seq ?? 0)) continue;
+        storeServerRow(tx, table, take(table, row, have).row);
         report.pulled++;
       }
     }
   }
 
   function removeVaults(tx: Tx, vaultIds: string[], report: SyncReport) {
+    // A vault with private things is the person's own: it is never taken away (removeRows too)
+    const kept = vaultIds.length
+      ? new Set(
+          tx
+            .select({ id: syncedTables.items.vault_id })
+            .from(syncedTables.items)
+            .where(eq(syncedTables.items.kept_private, 1))
+            .all()
+            .map((i) => i.id),
+        )
+      : new Set();
+    vaultIds = vaultIds.filter((v) => !kept.has(v));
     if (vaultIds.length === 0) return;
     for (const table of vaultScopedTables) {
       const t = syncedTables[table];
@@ -460,8 +502,16 @@ export function createSyncEngine(options: {
     const { items, renewals, documents, coverages, service_events, claims, claim_events } =
       syncedTables;
     const ids = (table: string) => rows.filter((r) => r.table === table).map((r) => r.id);
-    const itemIds = ids('items');
-    const renewalIds = ids('renewals');
+    // Private things can't move to another vault, so the server has no reason to take one away. Gone
+    // and sent again readable, this phone would have forgotten that it is private.
+    const kept = new Set(
+      [
+        tx.select({ id: items.id }).from(items).where(eq(items.kept_private, 1)).all(),
+        tx.select({ id: renewals.id }).from(renewals).where(isNotNull(renewals.sealed)).all(),
+      ].flatMap((r) => r.map((x) => x.id)),
+    );
+    const itemIds = ids('items').filter((id) => !kept.has(id));
+    const renewalIds = ids('renewals').filter((id) => !kept.has(id));
     if (itemIds.length) {
       renewalIds.push(
         ...tx
@@ -523,7 +573,11 @@ export function createSyncEngine(options: {
         ].filter((v) => !page.removed_vaults.includes(v));
         tx.update(sync_state)
           .set({
-            last_pull_seq: Math.max(s.last_pull_seq, page.next_since),
+            // Set back meanwhile (private/store.ts believeOff): from there again, not from this page on
+            last_pull_seq: Math.min(
+              Math.max(s.last_pull_seq, page.next_since),
+              state().last_pull_seq < s.last_pull_seq ? state().last_pull_seq : Infinity,
+            ),
             pending_vaults: pendingVaults,
             last_pull_at: now().toISOString(),
           })

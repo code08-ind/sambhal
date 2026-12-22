@@ -5,6 +5,7 @@ import { documents, items, local_files, renewals, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { type DocumentRow, extFor } from '@/features/capture/documents';
 import { deleteKept, fileExists, keptFile } from '@/features/capture/native';
+import { rowPrivacy } from '@/features/private/store';
 import { deleteRow, saveRow } from '@/sync/local';
 
 export interface FileRow {
@@ -16,6 +17,8 @@ export interface FileRow {
   /** This phone's own record of the upload */
   local: 'pending' | 'uploading' | 'uploaded' | 'failed' | null;
   triedAt: string | null;
+  /** Extra private: it must not go up now, as only its encrypted file may (or nobody knows yet) */
+  holds: boolean;
 }
 
 export const keptName = (d: Pick<DocumentRow, 'id' | 'mime_type'>) =>
@@ -40,7 +43,18 @@ export function listFiles(db: Db): FileRow[] {
       attempts: file?.attempts ?? 0,
       local: file?.upload_state ?? null,
       triedAt: file?.updated_at ?? null,
+      holds: holdsBack(db, doc),
     }));
+}
+
+/**
+ * A bill that belongs to a private thing here never goes up as it is, whatever the server says about
+ * it: it waits until its row is sealed (its encrypted file goes up then), or until the person has said
+ * that the thing was turned off.
+ */
+export function holdsBack(db: Db, doc: DocumentRow): boolean {
+  const state = rowPrivacy(db, 'documents', doc);
+  return state === 'held' || (state === 'private' && (!doc.sealed || doc.locked === 1));
 }
 
 /** Remembers how an upload or download went */
@@ -75,6 +89,7 @@ export function toUpload(files: readonly FileRow[], now = new Date(), again = fa
     (f) =>
       f.doc.upload_state !== 'uploaded' &&
       f.localUri !== null &&
+      !f.holds &&
       f.doc.server_seq > 0 &&
       (again || !hasFailed(f) || now.getTime() - new Date(f.triedAt ?? 0).getTime() > TRY_AGAIN_MS),
   );
