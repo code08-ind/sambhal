@@ -142,7 +142,7 @@ If the phone is offline, the item and reminders are saved locally at once. The f
 1. Once: Add sheet → "Connect WhatsApp" → the app gets a one-time code from `/whatsapp-link` and opens WhatsApp with "LINK K7X2Q9" typed to Sambhal's number; the user taps Send and the number is linked.
 2. Later the user sends or forwards a bill photo, PDF or order message to that chat.
 3. Meta calls `/webhook-whatsapp`; the function checks the signature, the linked sender, consent and quota, adds the bill to `forwarded_bills`, and replies in the chat.
-4. The app shows it on Home and under Forwarded bills. Review fetches the file through `/forwarded-file` (straight from WhatsApp until R2 exists; kept there for 7 days), reads it on the phone and opens Check details. Saving makes the item (`source = 'whatsapp'`).
+4. The app shows it on Home and under Forwarded bills. Review fetches the file through `/forwarded-file` (kept in R2 on arrival; until R2 exists, straight from WhatsApp, which has it for 7 days), reads it on the phone and opens Check details. Saving makes the item (`source = 'whatsapp'`).
 
 ### 3.3 Reminders
 

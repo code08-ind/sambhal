@@ -1,9 +1,11 @@
 // GET /forwarded-file?id=<forwarded bill> (03_API_DESIGN.md section 10.5): the bill's file, for the
-// user it was sent by. An emailed one was kept by the Email Worker (file_key). For WhatsApp, until file storage (R2) exists it comes straight from WhatsApp, which keeps
-// received files for 7 days; after that the answer is 404 and the app asks to send the bill again.
+// user it was sent by. An emailed one was kept by the Email Worker, a WhatsApp one by webhook-whatsapp
+// (file_key). One with no key comes straight from WhatsApp, which keeps received files for 7 days;
+// after that the answer is 404 and the app asks to send the bill again.
 import { z } from 'zod';
 import { fail, newRequestId } from '../_shared/http.ts';
 import { fetchKept, type InboundConfig, inboundConfig } from '../_shared/inbound.ts';
+import { getFile, type StorageConfig, storageConfig } from '../_shared/storage.ts';
 import { userClient } from '../_shared/supabase.ts';
 import {
   type Fetch,
@@ -17,6 +19,7 @@ export async function handle(
   config: WhatsAppConfig | null,
   fetcher: Fetch = fetch,
   email: InboundConfig | null = null,
+  storage: StorageConfig | null = null,
 ): Promise<Response> {
   const requestId = newRequestId();
   if (req.method !== 'GET') return fail('method_not_allowed', requestId);
@@ -28,7 +31,7 @@ export async function handle(
   // Read as the user, so row-level security decides whose bill it is
   const { data, error } = await supabase
     .from('forwarded_bills')
-    .select('media_id, file_key, mime_type')
+    .select('channel, media_id, file_key, mime_type')
     .eq('id', id.data)
     .maybeSingle();
   if (error) {
@@ -38,12 +41,15 @@ export async function handle(
   if (!data?.mime_type) return fail('not_found', requestId);
 
   try {
-    const file =
-      data.file_key && email
-        ? await fetchKept(email, data.file_key, fetcher as typeof fetch)
-        : data.media_id && config
-          ? await fetchMedia(config, data.media_id, fetcher)
-          : 'gone';
+    let file: Awaited<ReturnType<typeof fetchMedia>> = 'gone';
+    if (data.file_key && data.channel === 'whatsapp' && storage) {
+      file = await getFile(storage, data.file_key, fetcher as typeof fetch);
+    } else if (data.file_key && data.channel === 'email' && email) {
+      file = await fetchKept(email, data.file_key, fetcher as typeof fetch);
+    }
+    if (file === 'gone' && data.media_id && config) {
+      file = await fetchMedia(config, data.media_id, fetcher);
+    }
     if (file === 'gone') return fail('not_found', requestId);
     if (file === 'too_large') return fail('too_large', requestId);
     return new Response(file.body, {
@@ -60,4 +66,5 @@ export async function handle(
   }
 }
 
-if (import.meta.main) Deno.serve((req) => handle(req, whatsappConfig(), fetch, inboundConfig()));
+if (import.meta.main)
+  Deno.serve((req) => handle(req, whatsappConfig(), fetch, inboundConfig(), storageConfig()));

@@ -448,7 +448,7 @@ The app makes or replaces the address with the database function `forwarding_add
 
 ### 10.5 `GET /forwarded-file?id=` (app, signed in)
 
-Streams the file of one of the caller's forwarded bills (RLS decides). It comes straight from WhatsApp, which keeps received files for 7 days; then 404, and the app asks to send the bill again. Files over 20 MB: 413. When R2 exists, `webhook-whatsapp` should store the file on arrival (`file_key`) and this should serve it from there, which removes the 7-day limit.
+Streams the file of one of the caller's forwarded bills (RLS decides). Once the `R2_*` settings exist, `webhook-whatsapp` keeps the file on arrival in the `sambhal-inbound` bucket, beside the emailed ones (`file_key`; 22 December 2026), and it comes from there. Without a key it comes straight from WhatsApp, which keeps received files for 7 days; then 404, and the app asks to send the bill again. Files over 20 MB: 413.
 
 ### 10.6 Messages outside the app (built 20 December 2026)
 
