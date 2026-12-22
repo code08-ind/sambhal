@@ -3,7 +3,7 @@
 // opens it with the recovery code (the server's locked copy of the key); turned off, all comes back.
 import { eq } from 'drizzle-orm';
 import { randomBytes as nodeRandom, randomUUID } from 'node:crypto';
-import { coverages, documents, items } from '@/db/schema';
+import { coverages, documents, items, outbox, service_events } from '@/db/schema';
 import { createHttpSyncApi } from '@/sync/api';
 import { createSyncEngine } from '@/sync/engine';
 import { saveRow } from '@/sync/local';
@@ -11,7 +11,7 @@ import { localStack } from '@/test/localStack';
 import { memoryDb } from '@/test/memoryDb';
 import { keyId, lockKey, newAccountKey, newRecoveryCode, unlockKey } from '../crypto';
 import { createRowCodec } from '../rows';
-import { markPrivate, openLockedWith, rowIsPrivate, turnOffPrivate } from '../store';
+import { markPrivate, openLockedWith, queueUnsealed, rowIsPrivate, turnOffPrivate } from '../store';
 
 const { url, anonKey, serviceKey } = localStack();
 const random = (n: number) => new Uint8Array(nodeRandom(n));
@@ -67,6 +67,7 @@ beforeAll(async () => {
 afterAll(async () => {
   if (!userId) return;
   const del = (p: string) => rest(p, { method: 'DELETE', key: serviceKey });
+  await del(`/rest/v1/service_events?vault_id=eq.${vaultId}`);
   await del(`/rest/v1/documents?vault_id=eq.${vaultId}`);
   await del(`/rest/v1/coverages?vault_id=eq.${vaultId}`);
   await del(`/rest/v1/items?vault_id=eq.${vaultId}`);
@@ -234,5 +235,115 @@ describe('extra-private things on two phones', () => {
       sha256: plainSha,
       cipher_sha256: null,
     });
+  });
+});
+
+describe('a private thing changed on two phones', () => {
+  const key = newAccountKey(random);
+  const a = phone();
+  const b = phone();
+  a.setKey(key);
+  b.setKey(key);
+  const item = (db: ReturnType<typeof phone>['db'], id: string) =>
+    db.select().from(items).where(eq(items.id, id)).get()!;
+
+  it("a change to readable columns only does not undo another phone's private edit", async () => {
+    const tv = randomUUID();
+    saveRow(a.db, 'items', { id: tv, vault_id: vaultId, name: 'Sony TV', store_name: 'Croma' });
+    await a.engine.sync();
+    markPrivate(a.db, tv, new Map());
+    await a.engine.sync();
+    await b.engine.sync();
+    expect(item(b.db, tv)).toMatchObject({ name: 'Sony TV', locked: 0 });
+
+    saveRow(a.db, 'items', { id: tv, name: 'Sony Bravia 55' }); // A renames it
+    await a.engine.sync();
+    saveRow(b.db, 'items', { id: tv, status: 'sold' }); // B, with the old copy, marks it sold later
+    expect((await b.engine.sync()).rejected).toBe(0);
+    await a.engine.sync();
+    for (const p of [a, b])
+      expect(item(p.db, tv)).toMatchObject({ name: 'Sony Bravia 55', status: 'sold' });
+  });
+
+  it('a change made before the phone heard the thing was private is kept, and sent sealed', async () => {
+    const fridge = randomUUID();
+    const record = randomUUID();
+    saveRow(a.db, 'items', {
+      id: fridge,
+      vault_id: vaultId,
+      name: 'LG Fridge',
+      store_name: 'Croma',
+    });
+    await a.engine.sync();
+    await b.engine.sync();
+    b.setKey(null); // a phone that hasn't opened private things yet
+
+    markPrivate(a.db, fridge, new Map()); // A makes it private while B is offline
+    await a.engine.sync();
+    saveRow(b.db, 'items', { id: fridge, store_name: 'Vijay Sales' }); // B, offline
+    saveRow(b.db, 'service_events', {
+      id: record,
+      vault_id: vaultId,
+      item_id: fridge,
+      happened_on: '2026-12-20',
+      summary: 'Gas refilled',
+    });
+    const first = await b.engine.sync();
+    expect(first.rejected).toBe(0); // not a failure: kept to send sealed
+    expect(item(b.db, fridge)).toMatchObject({ locked: 1, store_name: 'Vijay Sales' });
+    expect(
+      b.db
+        .select()
+        .from(outbox)
+        .all()
+        .map((e) => e.row_id),
+    ).toEqual(expect.arrayContaining([fridge, record]));
+    const [onServer] = await asServer(`/rest/v1/items?id=eq.${fridge}&select=store_name,name`);
+    expect(onServer).toEqual({ store_name: null, name: 'Extra private' });
+    expect(await asServer(`/rest/v1/service_events?id=eq.${record}&select=id`)).toEqual([]);
+
+    // B opens its private things: its changes stay on top, and go out sealed
+    b.setKey(key);
+    openLockedWith(b.db, b.codec);
+    expect(item(b.db, fridge)).toMatchObject({ name: 'LG Fridge', store_name: 'Vijay Sales' });
+    expect((await b.engine.sync()).rejected).toBe(0);
+    expect(b.db.select().from(outbox).all()).toEqual([]);
+    const [rec] = await asServer(`/rest/v1/service_events?id=eq.${record}&select=summary,sealed`);
+    expect(rec.summary).toBe('Extra private');
+    expect(rec.sealed).toMatch(/^v1\./);
+
+    await a.engine.sync();
+    expect(item(a.db, fridge)).toMatchObject({ name: 'LG Fridge', store_name: 'Vijay Sales' });
+    expect(
+      a.db.select().from(service_events).where(eq(service_events.id, record)).get(),
+    ).toMatchObject({ summary: 'Gas refilled' });
+  });
+
+  it('what reached the server readable before the thing was made private is sealed after the pull', async () => {
+    const almirah = randomUUID();
+    const record = randomUUID();
+    saveRow(a.db, 'items', { id: almirah, vault_id: vaultId, name: 'Godrej Almirah' });
+    await a.engine.sync();
+    await b.engine.sync();
+    saveRow(b.db, 'service_events', {
+      id: record,
+      vault_id: vaultId,
+      item_id: almirah,
+      happened_on: '2026-12-21',
+      summary: 'Lock replaced',
+    });
+    await b.engine.sync(); // readable on the server; A hasn't pulled it
+
+    markPrivate(a.db, almirah, new Map());
+    await a.engine.sync(); // the pull brings B's record, still readable
+    const [before] = await asServer(`/rest/v1/service_events?id=eq.${record}&select=summary`);
+    expect(before.summary).toBe('Lock replaced');
+
+    expect(queueUnsealed(a.db)).toBe(1);
+    expect((await a.engine.sync()).rejected).toBe(0);
+    const [after] = await asServer(`/rest/v1/service_events?id=eq.${record}&select=summary,sealed`);
+    expect(after.summary).toBe('Extra private');
+    expect(after.sealed).toMatch(/^v1\./);
+    expect(queueUnsealed(a.db)).toBe(0);
   });
 });

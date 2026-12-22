@@ -7,6 +7,7 @@ import {
   coverages,
   documents,
   items,
+  outbox,
   renewals,
   service_events,
 } from '@/db/schema';
@@ -123,6 +124,36 @@ export function markPrivate(
   }
 }
 
+/**
+ * Rows of a private thing that are still readable on the server: added or changed on another phone that
+ * hadn't heard yet, and pulled here after the thing was made private. They go to the outbox, to be
+ * sealed. Bills only once their encrypted file is worked out (prepareBills). Needs the key.
+ */
+export function queueUnsealed(db: Db): number {
+  const pending = new Set(
+    db
+      .select({ t: outbox.table_name, id: outbox.row_id })
+      .from(outbox)
+      .all()
+      .map((e) => `${e.t}:${e.id}`),
+  );
+  let queued = 0;
+  const privateItems = db
+    .select({ id: items.id })
+    .from(items)
+    .where(and(sql`${items.sealed} is not null`, eq(items.locked, 0), isNull(items.deleted_at)))
+    .all();
+  for (const { id } of privateItems) {
+    for (const { table, row } of rowsOf(db, id)) {
+      if (row.sealed || row.locked || pending.has(`${table}:${String(row.id)}`)) continue;
+      if (table === 'documents' && !row.cipher_sha256) continue;
+      saveRow(db, table, { id: String(row.id) });
+      queued++;
+    }
+  }
+  return queued;
+}
+
 /** Turns it off: everything goes back to the server readable, and the bills are sent again as they are */
 export function turnOffPrivate(db: Db, itemId: string): void {
   saveRow(db, 'items', { id: itemId, sealed: null });
@@ -131,14 +162,31 @@ export function turnOffPrivate(db: Db, itemId: string): void {
   }
 }
 
-/** Once this phone has the key: opens what arrived locked */
+/** Each waiting change of a table: the row's id and the fields changed on this phone */
+function waiting(db: Db, table: SealedTable): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const e of db
+    .select({ id: outbox.row_id, base: outbox.base })
+    .from(outbox)
+    .where(eq(outbox.table_name, table))
+    .all())
+    out.set(e.id, Object.keys((e.base as Row | null) ?? {}));
+  return out;
+}
+
+/**
+ * Once this phone has the key: opens what arrived locked. A change made here before the phone heard
+ * the thing was private (engine.ts keepToSeal) stays on top of what is opened, to be sent sealed.
+ */
 export function openLockedWith(db: Db, codec: RowCodec): number {
   let opened = 0;
   for (const table of sealedTables) {
     const t = tables[table];
+    const changes = waiting(db, table);
     for (const row of db.select().from(t).where(eq(t.locked, 1)).all() as Row[]) {
       const out = codec.open(table, row);
       if (out.locked) continue;
+      for (const k of changes.get(String(row.id)) ?? []) if (k in row) out[k] = row[k];
       db.update(t)
         .set(out as never)
         .where(eq(t.id, String(row.id)))

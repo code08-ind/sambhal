@@ -19,7 +19,7 @@ import { flushFeedback } from '@/features/feedback/model';
 import { registerPhone } from '@/notifications/push';
 import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
-import { prepareBills, syncCodec } from '@/features/private/model';
+import { prepareBills, sealLateRows, syncCodec } from '@/features/private/model';
 import { AccountChangedError, createSyncEngine, type SyncEngine } from './engine';
 import { deviceId } from './device';
 import { useBackOnline } from './offline';
@@ -70,6 +70,9 @@ export async function syncNow(): Promise<void> {
     // Extra-private bills added here: their encrypted files first, or they wait (features/private)
     await prepareBills(db).catch(() => 0);
     await getEngine().sync();
+    // Rows of extra-private things that arrived readable (added on a phone that hadn't heard): sealed now
+    await prepareBills(db).catch(() => 0);
+    if (sealLateRows(db)) await getEngine().sync();
     // The profile may have just arrived: save or adopt display choices, and back them up at once
     if (applyProfileSync(db, session.user.id) === 'pushed') await getEngine().sync();
     // Tells the server how far this phone is, so it only pushes reminders the phone can't know (FR-REM-4)

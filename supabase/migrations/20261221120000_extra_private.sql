@@ -27,14 +27,30 @@ $$;
 revoke all on function public.item_is_private(uuid) from public, anon, authenticated;
 
 -- 2. The guard -----------------------------------------------------------------------------------
--- A private thing's words are only in `sealed`: whatever comes in the readable columns is replaced. A row
--- that belongs to a private thing must come sealed, or it is refused (an older app, or a phone that
--- hasn't heard yet: it tries again after its next sync, sealed). A private thing stays in its owner's own
--- vault: not in a family vault, and so never seen by anyone else.
+-- Words in the readable columns of a row that stays sealed (the same sealed copy): refused, when they
+-- come from the app. `came` is the row as it came, `kept` as it will be stored, with the placeholders.
+create function public.refuse_readable(op text, was text, now_sealed text, came jsonb, kept jsonb)
+returns void language plpgsql stable set search_path = '' as $$
+begin
+  if op = 'UPDATE' and was is not null and now_sealed is not distinct from was
+     and came is distinct from kept and auth.uid() is not null then  -- from the app, not a server job
+    raise exception 'must_be_sealed' using errcode = 'P0001',
+      hint = 'This belongs to an extra-private thing';
+  end if;
+end $$;
+revoke all on function public.refuse_readable(text, text, text, jsonb, jsonb) from public, anon, authenticated;
+
+-- A private thing's words are only in `sealed`: the readable columns keep placeholders. A row that
+-- belongs to a private thing must come sealed, or it is refused, and so is a change that brings words
+-- into the readable columns of a sealed row without a new sealed copy (an older app, or a phone that
+-- hadn't heard the thing was private: the phone keeps the change and sends it again sealed, so it isn't
+-- lost). A private thing stays in its owner's own vault: not in a family vault, and so never seen by
+-- anyone else.
 create function public.guard_sealed() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
   item uuid;
+  came jsonb := to_jsonb(new);
 begin
   if tg_table_name = 'items' then
     if new.sealed is not null then
@@ -45,6 +61,7 @@ begin
       new.room := null; new.brand := null; new.model := null; new.serial_no := null;
       new.purchase_date := null; new.delivery_date := null; new.price_paise := null;
       new.store_name := null; new.store_gstin := null; new.order_ref := null; new.notes := null;
+      perform public.refuse_readable(tg_op, old.sealed, new.sealed, came, to_jsonb(new));
       -- Links to it stop as it becomes private
       if tg_op = 'INSERT' or old.sealed is null then
         update public.share_links set revoked_at = now()
@@ -84,9 +101,10 @@ begin
       new.note := null;
     when 'renewals' then
       new.title := 'Extra private'; new.provider := null; new.reference_no := null;
-      new.notes := null; new.amount_paise := null;
+      new.notes := null; new.amount_paise := null; new.history := '[]'::jsonb;
     else null;
   end case;
+  perform public.refuse_readable(tg_op, old.sealed, new.sealed, came, to_jsonb(new));
   return new;
 end $$;
 revoke all on function public.guard_sealed() from public, anon, authenticated;
@@ -104,7 +122,27 @@ end $$;
 
 -- 3. Bills: a private bill is stored encrypted, so its size and fingerprint are the encrypted file's.
 -- They can change only when the bill becomes private or stops being so, and then the file must be sent
--- again: the new upload replaces the old one, under the same key.
+-- again, under a new key. The other form goes at once (cron-files deletes it within the hour): a readable
+-- copy must not stay in storage once the bill is private, and an upload given up later (whose key
+-- cron-files also deletes) can never take the only copy with it. The phone that makes a bill private or
+-- turns it back has the file (makePrivate, turnOffPrivate) and sends it again.
+create function public.retire_files(doc uuid, keys text[]) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  -- Only the keys the document has now, in a vault the caller can change
+  if not exists (select 1 from public.documents d where d.id = doc and public.can_write(d.vault_id)) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  insert into public.files_to_delete (file_key)
+    select k from unnest(keys) k
+    where k is not null
+      and exists (select 1 from public.documents d where d.id = doc
+                  and k in (d.file_key, d.thumb_key, d.ocr_text_key))
+  on conflict do nothing;
+end $$;
+revoke all on function public.retire_files(uuid, text[]) from public, anon;
+grant execute on function public.retire_files(uuid, text[]) to authenticated;
+
 create or replace function public.guard_file_fields() returns trigger
 language plpgsql set search_path = '' as $$
 begin
@@ -121,6 +159,9 @@ begin
     new.mime_type := old.mime_type;
     if new.e2e_encrypted is distinct from old.e2e_encrypted
        and (new.sha256, new.bytes) is distinct from (old.sha256, old.bytes) then
+      perform public.retire_files(old.id, array[old.file_key, old.thumb_key, old.ocr_text_key]);
+      new.file_key := format('v/%s/d/%s-%s.%s', old.vault_id, old.id,
+        left(replace(gen_random_uuid()::text, '-', ''), 12), substring(old.file_key from '\.([a-z]+)$'));
       new.upload_state := 'pending';
       new.thumb_key := null;
       new.ocr_text_key := null;

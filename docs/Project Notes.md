@@ -433,3 +433,12 @@ Three agents checked Phase 5 (version 2): code, by hand, and end to end (83 test
 - The share screen of an extra-private thing, reached by its address, says it can't be shared.
 - Local test numbers 919876500004 to 6 were added for the e2e phone tests.
 - Hindi written in development, for the native-speaker review: `claim.*_none`, `complaint.*_none`, `claim.openClaimNew`, `auth.errorSms_add`, `auth.errorPhoneOff_add`, `shareLink.notPrivate`, and the change from साझा to शेयर.
+
+Fixed from the code review (extra-private things), each with a test:
+
+- A phone that hadn't heard a thing was private lost its change silently: the server blanked the words and said "applied". Now it refuses (`must_be_sealed`, with its row), and the phone keeps the change and sends it sealed once it has the key. Rows that reached the server readable before the thing was made private are sealed after the next pull on a phone with the key.
+- Any push of a private row re-sealed it, so a phone marking a thing sold could undo another phone's private edit. A change to readable columns only now leaves the sealed copy alone.
+- A private renewal's past amounts (`history`) are sealed too.
+- When a bill becomes private (or stops), the new file goes under a new key and the old one is deleted within the hour, so no readable copy stays in storage. This trades a little safety for privacy: until the phone that did it uploads the new file, the backup has no copy (that phone has them all).
+- Turning extra private off first brings any bill that is only in the backup, or refuses: the backup holds only the encrypted file, and afterwards no phone could fetch it.
+- Hindi written in development: `private.turnOffMissing`.

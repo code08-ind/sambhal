@@ -1,7 +1,7 @@
 -- Extra-private things (20261221120000_extra_private.sql)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(45);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'amit@example.com', '{"name":"Amit"}', 'authenticated', 'authenticated'),
@@ -69,6 +69,11 @@ select throws_ok($$insert into public.claim_events (vault_id, claim_id, status, 
 select throws_ok($$insert into public.renewals (vault_id, item_id, kind, title, due_on)
   select mine, passport, 'other', 'Passport renewal', '2031-01-01' from ids$$,
   'P0001', 'must_be_sealed', 'and renewals of it');
+insert into public.renewals (vault_id, item_id, kind, title, due_on, amount_paise, history, sealed)
+  select mine, passport, 'other', 'Passport renewal', '2031-01-01', 150000,
+         '[{"done_on":"2021-03-15","due_on":"2021-03-15","amount_paise":150000}]', seal from ids;
+select is((select history::text || coalesce(amount_paise::text, '-') || title from public.renewals, ids
+           where item_id = passport), '[]-Extra private', 'a sealed renewal keeps no amounts, past ones neither');
 select lives_ok($$insert into public.renewals (vault_id, kind, title, due_on, sealed)
   select mine, 'other', 'Rent', '2031-01-01', null from ids$$, 'a renewal of nothing private is as before');
 
@@ -118,9 +123,40 @@ update public.documents set sha256 = repeat('b', 64), bytes = 116, sealed = (sel
 select is((select sha256 || ' ' || bytes || ' ' || upload_state || ' ' || e2e_encrypted
            from public.documents where id = '60000000-0000-0000-0000-000000000002'),
           repeat('b', 64) || ' 116 pending true', 'but can as the bill becomes encrypted, which must then be sent again');
+select matches((select file_key from public.documents where id = '60000000-0000-0000-0000-000000000002'),
+  '^v/[0-9a-f-]+/d/60000000-0000-0000-0000-000000000002-[0-9a-f]{12}\.pdf$', 'under a new key');
+select public.retire_files('60000000-0000-0000-0000-000000000001', array['v/other/d/x.pdf']);
+select tests.as_user('00000000-0000-0000-0000-00000000000b');
+select throws_ok($$select public.retire_files('60000000-0000-0000-0000-000000000002', array['x'])$$,
+  '42501', null, 'nobody else can queue its files');
+reset role;
+select is((select string_agg(file_key, ' ') from public.files_to_delete, ids
+           where file_key like '%/d/60000000-0000-0000-0000-00000000000%'),
+          (select format('v/%s/d/60000000-0000-0000-0000-000000000002.pdf', mine) from ids),
+          'the readable copy goes from storage at once');
+select is((select count(*)::int from public.files_to_delete where file_key = 'v/other/d/x.pdf'), 0,
+          'and only a document''s own keys can be queued');
+select tests.as_user('00000000-0000-0000-0000-00000000000a');
 -- And back
 update public.items set sealed = null, name = 'LG Fridge' from ids where id = fridge;
 select is((select name from public.items, ids where id = fridge), 'LG Fridge', 'turned off, the words are readable again');
+
+-- A sealed row takes no words without a new sealed copy: a phone that hadn't heard the thing was
+-- private is refused, so it keeps its change and sends it again sealed
+select throws_ok($$update public.items set store_name = 'Vijay Sales' from ids where id = passport$$,
+  'P0001', 'must_be_sealed', 'words into a sealed thing are refused, not dropped');
+select throws_ok($$update public.service_events set note = 'Changed'
+  where id = '40000000-0000-0000-0000-000000000001'$$,
+  'P0001', 'must_be_sealed', 'and into what belongs to it');
+update public.items set status = 'sold' from ids where id = passport;
+select is((select status || ' ' || name from public.items, ids where id = passport), 'sold Extra private',
+          'its readable columns can change as before');
+select is((select r->>'code' || ' ' || (r->'server_row'->>'name')
+           from ids, jsonb_array_elements(public.sync_push(jsonb_build_array(jsonb_build_object(
+             'table', 'items', 'op', 'upsert', 'base_seq', 0, 'base', jsonb_build_object('store_name', null),
+             'row', jsonb_build_object('id', passport, 'vault_id', mine, 'store_name', 'Vijay Sales',
+                                       'updated_at', now()))))->'rejected') r),
+          'must_be_sealed Extra private', 'sync_push says so, with its row to merge into');
 
 -- The server's copy of the key
 select is(public.private_key_get(), null, 'no key before it is set up');

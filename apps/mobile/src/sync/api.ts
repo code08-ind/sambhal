@@ -31,6 +31,8 @@ export interface PushResult {
     code: string;
     message?: string;
     details?: Record<string, unknown>;
+    /** With `must_be_sealed`, when the server has the row: its copy, to merge into */
+    server_row?: Record<string, unknown>;
   }[];
 }
 

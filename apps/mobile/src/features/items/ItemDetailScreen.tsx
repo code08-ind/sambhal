@@ -20,6 +20,7 @@ import { Button, Card, CoverageBars, IconButton, StatusChip, Text, toast, useUi 
 import { ArrowLeft, ChevronRight, Ellipsis, Lock, LockOpen, Sparkles } from '@/ui/icons';
 import { ConfirmDialog } from '@/features/family/ConfirmDialog';
 import { useFamily } from '@/features/family/useFamily';
+import { bringHere } from '@/features/backup/engine';
 import { turnOffPrivate } from '@/features/private/model';
 import { syncNow } from '@/sync/runner';
 import { MoveSheet } from '@/features/family/MoveSheet';
@@ -490,10 +491,12 @@ export function ItemDetailScreen({ id }: { id: string }) {
           action={t('private.turnOff')}
           onClose={() => setTurningOff(false)}
           onConfirm={() => {
-            turnOffPrivate(db, item.id);
             setTurningOff(false);
-            void syncNow();
-            toast({ message: t('private.turnedOff', { name: item.name }) });
+            void turnOffPrivate(db, item.id, bringHere).then((done) => {
+              if (done === 'files_missing') return toast({ message: t('private.turnOffMissing') });
+              void syncNow();
+              toast({ message: t('private.turnedOff', { name: item.name }) });
+            });
           }}
         />
       ) : null}

@@ -21,6 +21,10 @@ export const SCHEMA_VERSION = 1;
 const PUSH_BATCH = 200;
 const PULL_PAGE = 500;
 const ISSUE_DAYS = 7;
+/** Refused because it must be sealed: see keepToSeal */
+const MUST_BE_SEALED = 'must_be_sealed';
+/** Kept by the phone or the server about the lock itself, never "changed here" */
+const LOCK_COLUMNS = new Set(['sealed', 'locked', 'cipher_sha256', 'cipher_bytes']);
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
@@ -58,6 +62,8 @@ export function createSyncEngine(options: {
   const now = options.now ?? (() => new Date());
   let running: Promise<SyncReport> | null = null;
   let startedBy: string | null = null;
+  /** Refused as must_be_sealed in this run: not sent again before the pull */
+  let held = new Set<string>();
 
   /** After every answer, before writing it: is this still the account that asked? */
   function sameAccount<T>(answer: T): T {
@@ -154,6 +160,10 @@ export function createSyncEngine(options: {
         db.delete(outbox).where(eq(outbox.id, e.id)).run(); // the row is gone; nothing to send
         continue;
       }
+      if (held.has(`${table}:${e.row_id}`)) {
+        waited++;
+        continue;
+      }
       const { server_seq: _seq, updated_by: _by, ...local } = row;
       const out = options.codec
         ? options.codec.seal(table, local, (e.base as Record<string, unknown> | null) ?? null)
@@ -216,6 +226,51 @@ export function createSyncEngine(options: {
             .run();
       };
 
+      /**
+       * The row belongs to a thing another phone made extra private before this one heard. The change
+       * isn't lost: it stays in the outbox, and is sent again sealed once this phone knows (and has the
+       * key). The server's copy, when it sent one, comes in now under this phone's changes, so the
+       * next push seals both; otherwise the next pull brings the thing, which is what was missing.
+       */
+      const keepToSeal = (
+        table: PushableTableName,
+        id: string,
+        serverRow?: Record<string, unknown>,
+      ) => {
+        const e = sent.get(`${table}:${id}`);
+        if (!e) return;
+        held.add(`${table}:${id}`);
+        const local = localRow(tx, table, id);
+        if (serverRow && local) {
+          const theirs = open(table, serverRow);
+          // What this phone changed: the base's fields (all of them for a whole row), and any since
+          const changed = Object.keys(
+            e.base ? { ...e.base, ...changedFrom(e.row, local) } : changedFrom(theirs, local),
+          ).filter((k) => !LOCK_COLUMNS.has(k));
+          const mine: Record<string, unknown> = {};
+          const base: Record<string, unknown> = {};
+          for (const k of changed) {
+            mine[k] = local[k];
+            base[k] = theirs[k] ?? null;
+          }
+          storeServerRow(tx, table, { ...theirs, ...mine, updated_at: local.updated_at });
+          tx.update(outbox)
+            .set({ base_seq: Number(serverRow.server_seq ?? 0), base })
+            .where(eq(outbox.id, e.id))
+            .run();
+        }
+        // The thing it belongs to may have come by while this row waited: pull it again
+        const seq = Number(local?.server_seq ?? 0);
+        tx.update(sync_state)
+          .set({ last_pull_seq: sql`min(${sync_state.last_pull_seq}, ${seq})` })
+          .where(eq(sync_state.id, 1))
+          .run();
+        tx.update(outbox)
+          .set({ attempts: sql`${outbox.attempts} + 1` })
+          .where(eq(outbox.id, e.id))
+          .run();
+      };
+
       for (const a of result.applied) {
         if (!isSyncedTable(a.table)) continue;
         const table = a.table as PushableTableName;
@@ -258,6 +313,10 @@ export function createSyncEngine(options: {
         report.conflictsLost++;
       }
       for (const r of result.rejected) {
+        if (r.code === MUST_BE_SEALED && isSyncedTable(r.table)) {
+          keepToSeal(r.table as PushableTableName, r.id, r.server_row);
+          continue;
+        }
         if (r.code === 'conflict') {
           const e = sent.get(`${r.table}:${r.id}`);
           if (e)
@@ -448,6 +507,7 @@ export function createSyncEngine(options: {
       removedVaults: 0,
     };
     startedBy = options.account?.() ?? null;
+    held = new Set();
     state();
     requeueUnbacked(db, now);
     // Push until the outbox is empty (or 10 batches, to bound one run)

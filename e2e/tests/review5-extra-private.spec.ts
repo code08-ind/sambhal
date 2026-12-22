@@ -23,6 +23,13 @@ import type { Fixtures } from '../helpers';
 const OFFLINE = /ERR_INTERNET_DISCONNECTED|Failed to fetch/;
 
 /** Two phones showing the same thing; the second then goes offline and the first makes it private */
+/** Does any table of the database hold this text readable? */
+const tableHolds = (word: string) =>
+  sql(`select count(*) from information_schema.tables
+    where table_schema = 'public' and table_type = 'BASE TABLE'
+      and query_to_xml(format('select 1 as hit from public.%I t where t::text ilike %L limit 1',
+        table_name, ${lit(`%${word}%`)}), false, true, '')::text <> ''`) !== '0';
+
 async function goPrivateBehindItsBack(newApp: Fixtures['newApp'], email: string, name: string) {
   const a = await newApp();
   await newUser(a, email);
@@ -71,33 +78,35 @@ async function openWithCode(page: Page, code: string) {
 // App defect: the server's guard (guard_sealed) swaps the offline phone's words for placeholders but
 // answers "applied", with nothing in `lost`. The phone then shows the old sealed value: the edit is gone,
 // with no conflict record and nothing in Settings.
-test.fixme('an offline edit to a thing another phone then made private is kept, or said to be lost', async ({
+test('an offline edit to a thing another phone then made private is kept, and sent sealed', async ({
   newApp,
   account,
   allowError,
 }) => {
   allowError(OFFLINE);
   const email = account();
-  const { b, code } = await goPrivateBehindItsBack(newApp, email, 'Quietsafe');
+  const STORE = 'Quietstore Vijay'; // in no other test
+  const { a, b, code } = await goPrivateBehindItsBack(newApp, email, 'Quietsafe');
 
   await button(b, 'More').click();
   await button(b, /^Edit details/).click();
-  await field(b, 'Store').fill('Vijay Sales');
+  await field(b, 'Store').fill(STORE);
   await button(b, 'Save', true).click();
-  await expect(text(b, 'Vijay Sales')).toBeVisible();
+  await expect(text(b, STORE)).toBeVisible();
   await b.context().setOffline(false);
   await syncUntil(b, () => expect(text(b, 'Locked on this phone')).toBeVisible({ timeout: 3000 }));
 
+  expect(tableHolds(STORE)).toBe(false); // never stored readable
+
   await openWithCode(b, code);
   await expect(heading(b, 'Quietsafe')).toBeVisible();
-  const kept = await text(b, 'Vijay Sales')
-    .waitFor({ timeout: 10_000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!kept) {
-    await b.goto('/settings');
-    await expect(text(b, /couldn't be backed up/)).toBeVisible({ timeout: 5000 });
-  }
+  await expect(text(b, STORE)).toBeVisible();
+  // It goes out sealed, by itself, and the other phone reads it
+  await syncUntil(a, async () => {
+    await a.reload();
+    await expect(text(a, STORE)).toBeVisible({ timeout: 3000 });
+  });
+  expect(tableHolds(STORE)).toBe(false);
 });
 
 test('a service record added offline to a thing now private is never stored readable', async ({
@@ -121,22 +130,15 @@ test('a service record added offline to a thing now private is never stored read
      where vault_id = ${vault} and (sealed is null or summary <> 'Extra private')`;
   expect(sql(readable)).toBe('0');
 
-  // Once this phone can read its private things, the record is sent sealed: by itself, or (as it does
-  // today) after Settings says it wasn't saved and the person presses Try again
+  // Once this phone can read its private things, the record is sent sealed, by itself
   await openWithCode(b, code);
   await expect(heading(b, 'Hushbox')).toBeVisible();
   const saved = () =>
     sql(
       `select count(*) from public.service_events where vault_id = ${vault} and sealed like 'v1.%'`,
     );
-  const sent = await syncUntil(b, async () => expect(saved()).toBe('1'), 20_000)
-    .then(() => true)
-    .catch(() => false);
-  if (!sent) {
-    await b.goto('/settings');
-    await expect(text(b, /couldn't be backed up/)).toBeVisible();
-    await button(b, 'Try again').click();
-    await syncUntil(b, async () => expect(saved()).toBe('1'));
-  }
+  await syncUntil(b, async () => expect(saved()).toBe('1'), 20_000);
+  await b.goto('/settings');
+  await expect(text(b, /couldn't be backed up/)).toHaveCount(0);
   expect(sql(readable)).toBe('0');
 });

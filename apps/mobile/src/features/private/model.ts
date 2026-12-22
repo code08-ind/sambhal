@@ -13,6 +13,7 @@ import { createRowCodec, type RowCodec } from './rows';
 import {
   markPrivate,
   openLockedWith,
+  queueUnsealed,
   rowIsPrivate,
   rowsOf,
   turnOffPrivate as turnOff,
@@ -123,10 +124,35 @@ export async function prepareBills(db: Db): Promise<number> {
   return done;
 }
 
-/** Turns it off: everything goes back to the server readable, and the bills are sent again as they are */
-export function turnOffPrivate(db: Db, itemId: string): void {
+/**
+ * Turns it off: everything goes back to the server readable, and the bills are sent again as they are.
+ * Each bill must be on this phone first (brought from the backup if it can be): the backup holds only
+ * the encrypted file, and once the row says readable no phone could fetch it or send it again.
+ */
+export async function turnOffPrivate(
+  db: Db,
+  itemId: string,
+  /** Fetches bills from the backup (backup/engine.ts bringHere) */
+  bringHere: (ids: readonly string[]) => Promise<boolean>,
+): Promise<'done' | 'files_missing'> {
+  const docIds = () =>
+    rowsOf(db, itemId)
+      .filter((r) => r.table === 'documents')
+      .map((r) => String(r.row.id));
+  const missing = () => {
+    const here = new Set(listFiles(db).flatMap((f) => (f.localUri ? [f.doc.id] : [])));
+    return docIds().filter((id) => !here.has(id));
+  };
+  const away = missing();
+  if (away.length && (!(await bringHere(away)) || missing().length)) return 'files_missing';
   turnOff(db, itemId);
   dataChanged();
+  return 'done';
+}
+
+/** After a pull: rows of private things that came readable go out sealed. Only with the key. */
+export function sealLateRows(db: Db): number {
+  return accountKey() ? queueUnsealed(db) : 0;
 }
 
 /** Once this phone has the key: opens what arrived locked */

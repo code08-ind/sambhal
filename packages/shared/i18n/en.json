@@ -1801,6 +1801,7 @@
     "turnOffTitle": "Turn off extra private?",
     "turnOffBody": "Its details and bills will be backed up as usual again, where Sambhal can read them.",
     "turnedOff": "Extra private is off for {{name}}.",
+    "turnOffMissing": "Some of its bills aren't on this phone and couldn't be brought from your backup. Connect to the internet and try again.",
     "action": "Make extra private",
     "actionHint": "Locked so only your phones can read it",
     "lockedName": "Extra private thing",

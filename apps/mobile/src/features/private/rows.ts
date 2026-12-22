@@ -44,7 +44,8 @@ export const PRIVATE_COLUMNS: Record<SealedTable, readonly string[]> = {
   service_events: ['summary', 'provider', 'note', 'cost_paise'],
   claims: ['fault_text', 'ticket_no'],
   claim_events: ['note'],
-  renewals: ['title', 'provider', 'reference_no', 'notes', 'amount_paise'],
+  // history: past renewals with what was paid
+  renewals: ['title', 'provider', 'reference_no', 'notes', 'amount_paise', 'history'],
 };
 
 /** Only on this phone: never sent */
@@ -58,6 +59,7 @@ function placeholder(table: SealedTable, column: string, row: Row): unknown {
     if (column === 'sha256') return row.cipher_sha256 ?? null;
     if (column === 'bytes') return row.cipher_bytes ?? null;
   }
+  if (table === 'renewals' && column === 'history') return [];
   if (
     (table === 'items' && column === 'name') ||
     (table === 'service_events' && column === 'summary') ||
@@ -101,7 +103,20 @@ export function createRowCodec(options: {
     const cols = PRIVATE_COLUMNS[table];
 
     if (isPrivate(table, row)) {
-      if (row.locked) return { row: out, base: was }; // as the server has it: nothing changed here
+      // Changed here: private columns in the base (a whole row, with no base, is all of them)
+      const privateChange = !was || cols.some((c) => c in was);
+      if (row.locked) {
+        // Its words arrived locked. A change to them made before this phone heard the thing was
+        // private waits for the key (openLockedWith keeps it); other changes go as they are.
+        return was && privateChange ? 'wait' : { row: out, base: was };
+      }
+      if (was && hasSealed && !('sealed' in was) && !privateChange) {
+        // Only readable columns changed (sold, archived, a date): send the server's sealed copy back
+        // untouched and leave it out of the base, so another phone's newer private edits stay
+        out.sealed = serverSealed;
+        for (const c of cols) out[c] = placeholder(table, c, row);
+        return { row: out, base: was };
+      }
       const k = key();
       if (!k) return 'wait';
       if (table === 'documents' && !row.cipher_sha256) return 'wait';

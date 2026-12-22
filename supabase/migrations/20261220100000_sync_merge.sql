@@ -236,6 +236,12 @@ begin
           where d.vault_id = (r->>'vault_id')::uuid and d.sha256 = r->>'sha256' and d.deleted_at is null;
         rejected := rejected || jsonb_build_object('table', t, 'id', row_id, 'code', 'duplicate',
           'message', 'This file is already saved', 'details', jsonb_build_object('document_id', dup_id));
+      elsif err_state = 'P0001' and sqlerrm = 'must_be_sealed' then
+        -- It belongs to an extra-private thing (20261221120000_extra_private.sql): the device keeps
+        -- the change and sends it again sealed, with the server's row to merge into
+        rejected := rejected || (jsonb_build_object('table', t, 'id', row_id, 'code', 'must_be_sealed',
+          'message', 'This belongs to an extra-private thing')
+          || case when cur is null then '{}'::jsonb else jsonb_build_object('server_row', cur) end);
       elsif err_state = '42501' or err_state = '23505' then
         -- 23505 on a primary key: the id exists in a vault the caller can't see
         rejected := rejected || jsonb_build_object('table', t, 'id', row_id, 'code', 'forbidden',
