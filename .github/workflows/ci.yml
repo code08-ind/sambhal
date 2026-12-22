@@ -40,6 +40,8 @@ jobs:
         run: pnpm turbo run lint typecheck test
       - name: Website builds
         run: pnpm --filter @sambhal/web build
+      - name: The app starts
+        run: node apps/mobile/scripts/check-start.mjs
 
   database:
     name: Database and functions (migrations, RLS and sync tests, lint)

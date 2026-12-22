@@ -18,6 +18,15 @@ config.server.enhanceMiddleware = (middleware) => {
   };
 };
 
+// pdf-lib's helper library: on the web Metro picks its "import" entry, which reads a default export that
+// isn't there, and the app stops at a white screen when it starts. Its main file is right.
+// scripts/check-start.mjs watches for this.
+const { resolveRequest } = config.resolver;
+config.resolver.resolveRequest = (context, name, platform) => {
+  const plain = name === 'tslib' ? { ...context, unstable_enablePackageExports: false } : context;
+  return (resolveRequest ?? context.resolveRequest)(plain, name, platform);
+};
+
 module.exports = withNativeWind(config, {
   input: './global.css',
   // 1rem = 16 px, as on the web (NativeWind's default is 14)
