@@ -2,8 +2,9 @@
 // privacy, export, insights, plan, help, feedback, sign out and delete account. Update available on top.
 import { track } from '@/lib/track';
 import { goBack } from '@/lib/nav';
-import { formatTime } from '@sambhal/shared';
+import { formatDate, formatTime, localToday } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
+import { useBackedUp } from '@/sync/offline';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -107,6 +108,7 @@ export function SettingsScreen() {
   const signedIn = session !== null;
   const userId = session?.user.id ?? null;
   const version = useDataVersion((s) => s.version);
+  const { last } = useBackedUp();
   const { theme, uiMode, setTheme, setUiMode, appLock } = usePrefs();
   const reminders = useReminderSettings();
   const forwarding = useForwarding((s) => s.status);
@@ -322,6 +324,13 @@ export function SettingsScreen() {
               </Text>
             </Pressable>
           </>
+        ) : null}
+        {signedIn ? (
+          <Text variant="caption" tone="ink-600" className="text-center">
+            {last
+              ? t('offline.lastOn', { date: formatDate(localToday(new Date(last)), language) })
+              : t('offline.never')}
+          </Text>
         ) : null}
         <Text variant="caption" tone="ink-600" className="text-center">
           {t('settings.version', { version: config.appVersion })}

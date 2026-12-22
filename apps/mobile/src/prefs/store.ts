@@ -37,6 +37,8 @@ interface Prefs {
   /** The notification permission has been asked for once (FR-AUTH-5) */
   notificationsAsked: boolean;
   profileSync: ProfileSync;
+  /** The phone's time zone as last saved to the profile */
+  timeZone: string | null;
   appLock: AppLock;
   /** Consents as last saved (FR-SET-1), so the screen shows them offline */
   consents: Partial<Record<'ai_processing' | 'email_ingest' | 'analytics', boolean>>;
@@ -54,6 +56,7 @@ interface Prefs {
   setOwnedTypes: (types: OwnedType[]) => void;
   setNotificationsAsked: () => void;
   setProfileSync: (next: ProfileSync) => void;
+  setTimeZone: (zone: string) => void;
   /** On sign-out: forget what belongs to the account, keep the phone's display choices */
   resetAccount: () => void;
 }
@@ -70,6 +73,7 @@ export const usePrefs = create<Prefs>()(
       ownedTypes: [],
       notificationsAsked: false,
       profileSync: null,
+      timeZone: null,
       appLock: { enabled: false, after: 5, hideInRecents: true },
       consents: {},
       textBoost: 0,
@@ -85,8 +89,16 @@ export const usePrefs = create<Prefs>()(
       setOwnedTypes: (ownedTypes) => set({ ownedTypes }),
       setNotificationsAsked: () => set({ notificationsAsked: true }),
       setProfileSync: (profileSync) => set({ profileSync }),
+      setTimeZone: (timeZone) => set({ timeZone }),
       resetAccount: () =>
-        set({ accountId: null, setupDone: false, ownedTypes: [], profileSync: null, consents: {} }),
+        set({
+          accountId: null,
+          setupDone: false,
+          ownedTypes: [],
+          profileSync: null,
+          timeZone: null,
+          consents: {},
+        }),
     }),
     {
       name: 'sambhal-prefs',

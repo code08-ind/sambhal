@@ -1,4 +1,5 @@
 import type { ExpoConfig } from 'expo/config';
+import { version } from './package.json';
 
 // Android package and iOS bundle ID. They cannot change after the first store upload,
 // so confirm them together with the domain (docs/Progress.md, "Confirm the domain").
@@ -17,7 +18,7 @@ const config: ExpoConfig = {
   name: 'Sambhal',
   slug: 'sambhal',
   scheme: 'sambhal',
-  version: '0.1.0',
+  version,
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',

@@ -10,8 +10,8 @@ export interface KitFile {
   mime: string;
 }
 
-export async function buildKitPdf(coverHtml: string): Promise<string> {
-  return `data:text/html;charset=utf-8,${encodeURIComponent(coverHtml)}`;
+export async function buildKitPdf(coverHtml: string): Promise<{ uri: string; skipped: number }> {
+  return { uri: `data:text/html;charset=utf-8,${encodeURIComponent(coverHtml)}`, skipped: 0 };
 }
 
 export async function sharePdf(uri: string): Promise<void> {

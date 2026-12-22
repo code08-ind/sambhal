@@ -1,9 +1,12 @@
 // Public settings baked into the app at build time (EXPO_PUBLIC_*; see .env.example).
 
+import { version } from '../../package.json';
+
 export const config = {
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
   supabaseKey: process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '',
-  appVersion: '0.1.0',
+  /** From package.json, the one place it is written (app.config.ts reads it too) */
+  appVersion: version,
   /** Sambhal's website, e.g. https://example.com, once the domain is confirmed (docs/Progress.md) */
   siteUrl: process.env.EXPO_PUBLIC_SITE_URL ?? '',
   /** Error reports and usage counts, only with consent (monitoring.ts, track.ts); empty: off */

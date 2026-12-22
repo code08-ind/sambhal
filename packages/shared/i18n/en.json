@@ -482,7 +482,8 @@
     "errorSms_add": "Couldn't send the SMS. Check the number and try again.",
     "errorPhoneOff": "Signing in with a phone isn't available right now. Please use email.",
     "errorPhoneOff_add": "Adding a phone number isn't available right now.",
-    "privateWarning": "Your extra private things stay locked on this phone until you enter your recovery code again."
+    "privateWarning": "Your extra private things stay locked on this phone until you enter your recovery code again.",
+    "errorErased": "This account is being erased. You can use this email or number again 30 days after you deleted it."
   },
   "itemForm": {
     "addTitle": "Add item",
@@ -946,7 +947,6 @@
     "from": "from",
     "to": "to",
     "family": "Family reminders",
-    "familyHint": "Also notify family members who follow an item",
     "digest": "Monthly email digest",
     "plus": "Plus",
     "comingSoon": "Coming with Sambhal Plus.",
@@ -971,7 +971,8 @@
       "return_window": "return windows",
       "insurance": "insurance and PUC renewals",
       "other_renewal": "other renewals"
-    }
+    },
+    "familyWhere": "Set in Family"
   },
   "remind": {
     "coverage": {
@@ -1148,7 +1149,9 @@
     "years_one": "{{count}} year",
     "years_other": "{{count}} years",
     "months_one": "{{count}} month",
-    "months_other": "{{count}} months"
+    "months_other": "{{count}} months",
+    "kitSkipped_one": "{{count}} file couldn't be added. It may be damaged or have a password. Send it separately.",
+    "kitSkipped_other": "{{count}} files couldn't be added. They may be damaged or have a password. Send them separately."
   },
   "search": {
     "placeholder": "Search items, bills, renewals",
@@ -1314,7 +1317,13 @@
   "offline": {
     "banner": "You are offline. Changes will sync when you are back online.",
     "pending": "Pending {{count}}",
-    "notSynced": "Not synced"
+    "notSynced": "Not synced",
+    "stale_one": "{{count}} change isn't backed up yet. Tap to try now.",
+    "stale_other": "{{count}} changes aren't backed up yet. Tap to try now.",
+    "lastOn": "Last backed up {{date}}",
+    "never": "Not backed up yet",
+    "otherKept_one": "This was also changed on another phone. The newer change was kept.",
+    "otherKept_other": "{{count}} things were also changed on another phone. The newer changes were kept."
   },
   "freeLimit": {
     "title": "Saved on this phone only",

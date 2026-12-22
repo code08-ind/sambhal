@@ -4,7 +4,6 @@
 // outbox keeps every change until the server has it.
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
-import { create } from 'zustand';
 import { useSession } from '@/auth/session';
 import { dataChanged } from '@/data/changes';
 import { db } from '@/db/client';
@@ -24,23 +23,13 @@ import { prepareBills, sealLateRows, syncCodec } from '@/features/private/model'
 import { AccountChangedError, createSyncEngine, type SyncEngine } from './engine';
 import { deviceId } from './device';
 import { useBackOnline } from './offline';
+import { useSyncStatus } from './status';
+
+import { toast } from '@/ui';
+
+export { useSyncStatus } from './status';
 
 const INTERVAL_MS = 60_000;
-
-interface SyncStatus {
-  running: boolean;
-  lastSyncedAt: string | null;
-  /** The server needs a newer app (426) */
-  upgradeRequired: boolean;
-  lastError: string | null;
-}
-
-export const useSyncStatus = create<SyncStatus>(() => ({
-  running: false,
-  lastSyncedAt: null,
-  upgradeRequired: false,
-  lastError: null,
-}));
 
 let engine: SyncEngine | null = null;
 
@@ -70,7 +59,8 @@ export async function syncNow(): Promise<void> {
   try {
     // Extra-private bills added here: their encrypted files first, or they wait (features/private)
     await prepareBills(db).catch(() => 0);
-    await getEngine().sync();
+    const { conflictsLost } = await getEngine().sync();
+    if (conflictsLost) toast({ message: i18n.t('offline.otherKept', { count: conflictsLost }) });
     // Rows of extra-private things that arrived readable (added on a phone that hadn't heard): sealed now
     await prepareBills(db).catch(() => 0);
     if (sealLateRows(db)) await getEngine().sync();

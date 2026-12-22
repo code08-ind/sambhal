@@ -47,3 +47,7 @@ describe('email code sign-in', () => {
     expect(authErrorKey({ code: 'email_address_invalid' })).toBe('errorEmail');
   });
 });
+
+it('says when the account is being erased, not that the internet is off', () => {
+  expect(authErrorKey({ code: 'user_banned', status: 403 })).toBe('errorErased');
+});

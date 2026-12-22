@@ -26,7 +26,9 @@ function addProfile(db: Db, values: Partial<typeof profiles.$inferInsert> = {}) 
 const profile = (db: Db) => db.select().from(profiles).where(eq(profiles.id, USER)).get();
 const queued = (db: Db) => db.select().from(outbox).all();
 
-beforeEach(() => usePrefs.setState(initial, true));
+const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+// As if this phone's time zone was saved before
+beforeEach(() => usePrefs.setState({ ...initial, timeZone: ZONE }, true));
 afterEach(async () => {
   await act(async () => {
     await i18n.changeLanguage('en');
@@ -112,5 +114,15 @@ describe('profile push and pull', () => {
     expect(applyProfileSync(db, USER)).toBe('pushed');
     expect(profile(db)).toMatchObject({ language: 'hi', ui_mode: 'simple' });
     expect(usePrefs.getState().uiMode).toBe('simple');
+  });
+
+  it('saves the time zone when this phone has moved, and not again', () => {
+    const db = memoryDb();
+    addProfile(db, { time_zone: 'Pacific/Apia' });
+    expect(applyProfileSync(db, USER)).toBe('done'); // the other phone's: this one hasn't moved
+    usePrefs.setState({ timeZone: 'Europe/Paris' });
+    expect(applyProfileSync(db, USER)).toBe('pushed');
+    expect(profile(db)?.time_zone).toBe(ZONE);
+    expect(applyProfileSync(db, USER)).toBe('done');
   });
 });

@@ -342,11 +342,12 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
     setBusy(true);
     setError(null);
     try {
-      const uri = await buildKitPdf(
+      const { uri, skipped } = await buildKitPdf(
         kitCoverHtml(facts(msgLang), message, msgLang, withPhoto),
         [...chosenDocs.map((d) => ({ uri: d.localUri!, mime: d.mime_type }))],
         `${brand} claim ${item.name}`,
       );
+      if (skipped) toast({ message: t('claim.kitSkipped', { count: skipped }) });
       await sharePdf(uri, t('claim.sharePdf'));
       sent('pdf');
     } catch {

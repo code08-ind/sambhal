@@ -77,10 +77,7 @@ function Complaint({ c }: { c: Case }) {
   useBringHere(c.itemId);
   const { canEdit } = useFamily();
   const docs = useMemo(
-    () =>
-      documentsFor(db, { kind: 'item', id: c.itemId }).filter(
-        (d) => d.localUri && d.mime_type !== 'image/webp', // the PDF can't take WebP
-      ),
+    () => documentsFor(db, { kind: 'item', id: c.itemId }).filter((d) => d.localUri),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
     [c.itemId, version],
   );
@@ -174,11 +171,12 @@ function Complaint({ c }: { c: Case }) {
         leftOut.timeline ? [] : timelineRows(db, c, choices.language),
         choices.language,
       );
-      const uri = await buildKitPdf(
+      const { uri, skipped } = await buildKitPdf(
         html,
         docs.filter((d) => !leftOut[d.id]).map((d) => ({ uri: d.localUri!, mime: d.mime_type })),
         [c.brand, 'complaint', c.name].filter(Boolean).join(' '),
       );
+      if (skipped) toast({ message: t('claim.kitSkipped', { count: skipped }) });
       await sharePdf(uri, t('claim.sharePdf'));
       sent('pdf');
     } catch {

@@ -38,7 +38,7 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('../native', () => ({
   takeFaultPhoto: jest.fn(async () => 'file:///fault.jpg'),
-  buildKitPdf: jest.fn(async () => 'file:///cache/kit.pdf'),
+  buildKitPdf: jest.fn(async () => ({ uri: 'file:///cache/kit.pdf', skipped: 0 })),
   sharePdf: jest.fn(async () => undefined),
   openUrl: jest.fn(async () => true),
 }));

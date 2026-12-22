@@ -28,7 +28,7 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
 }));
 jest.mock('@/features/claims/native', () => ({
-  buildKitPdf: jest.fn(async () => 'file:///cache/handover.pdf'),
+  buildKitPdf: jest.fn(async () => ({ uri: 'file:///cache/handover.pdf', skipped: 0 })),
   sharePdf: jest.fn(async () => undefined),
 }));
 jest.mock('@/features/capture/native', () => ({

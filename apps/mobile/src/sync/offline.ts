@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
 import { outbox } from '@/db/schema';
+import { backedUp } from './backedUp';
+import { useSyncStatus } from './status';
 
 /** True only when the phone says so; unknown counts as online */
 export function useOffline(): boolean {
@@ -36,4 +38,15 @@ export function useBackOnline(fn: () => void): void {
     if (was.current && !offline) fn();
     was.current = offline;
   }, [offline, fn]);
+}
+
+/** When this phone last had a full sync, and whether changes have waited too long for one */
+export function useBackedUp(): { last: string | null; stale: boolean } {
+  const version = useDataVersion((s) => s.version);
+  const failing = useSyncStatus((s) => s.lastError !== null);
+  return useMemo(
+    () => backedUp(db, failing),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
+    [version, failing],
+  );
 }

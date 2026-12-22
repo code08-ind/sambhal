@@ -223,8 +223,10 @@ describe('Settings - Reminders', () => {
     const warranty = screen.getByRole('button', { name: 'Edit: Warranty' });
     expect(warranty).toBeOnTheScreen();
     expect(screen.getByText('2 days')).toBeOnTheScreen(); // return window
-    await fireEvent.press(screen.getByRole('switch', { name: 'Family reminders' }));
-    expect(getReminderSettings(mockDb, USER).family).toBe(false);
+    // Who in the family gets them is set there, for each person
+    expect(
+      screen.getByRole('button', { name: 'Family reminders, Set in Family' }),
+    ).toBeOnTheScreen();
     await fireEvent.press(warranty);
     await fireEvent.press(screen.getByRole('switch', { name: '15 days before' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));

@@ -1,4 +1,5 @@
 // HTTP client for sync-push and sync-pull (03_API_DESIGN.md section 4).
+import { fetchWithin, SYNC_MS } from '@/lib/limits';
 
 export interface PushChange {
   table: string;
@@ -87,7 +88,7 @@ export function createHttpSyncApi(options: {
   language: () => 'en' | 'hi';
   fetchImpl?: typeof fetch;
 }): SyncApi {
-  const doFetch = options.fetchImpl ?? fetch;
+  const doFetch = options.fetchImpl ?? fetchWithin(SYNC_MS);
 
   async function call<T>(path: string, init: RequestInit): Promise<T> {
     const token = await options.getAccessToken();

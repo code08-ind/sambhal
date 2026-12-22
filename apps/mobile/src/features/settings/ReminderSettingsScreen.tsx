@@ -16,7 +16,7 @@ import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
 import { loadMessages, useMessages } from '@/features/messages/model';
 import { saveReminderSettings, useReminderSettings } from '@/reminders/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, IconButton, SwitchRow, Text, TimeField, toast, useUi } from '@/ui';
+import { Button, Card, IconButton, Text, TimeField, toast, useUi } from '@/ui';
 import { ArrowLeft, ChevronRight } from '@/ui/icons';
 
 function LinkRow({
@@ -130,12 +130,11 @@ export function ReminderSettingsScreen() {
         </Card>
 
         <Card className="mt-2 py-2">
-          <SwitchRow
+          <LinkRow
             label={t('reminders.family')}
-            hint={t('reminders.familyHint')}
-            value={settings.family}
-            onChange={(family) => save({ family })}
+            value={t('reminders.familyWhere')}
             divider
+            onPress={() => router.push('/family')}
           />
           {messages?.email.available ? (
             <LinkRow

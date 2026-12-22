@@ -443,3 +443,20 @@ Fixed from the code review (extra-private things), each with a test:
 - Turning extra private off first brings any bill that is only in the backup, or refuses: the backup holds only the encrypted file, and afterwards no phone could fetch it.
 - Hindi written in development: `private.turnOffMissing`.
 - The six-digit number for approving a new phone came from the new phone's key alone, so a dishonest server could make fake keys until the number matched (about a minute) and be sent the account key. Now it is commit, then reveal (03_API_DESIGN.md section 14): the number comes from both phones' keys and random values, and the new phone keeps a key only if it opens what it already has locked. Hindi written in development: `private.waitingOpen`, `private.notYours`.
+
+
+## 22 Dec 2026: production check (monitoring, gaps, encryption, looks)
+
+Four agents and the main session checked everything before the accounts exist: monitoring, workflows and loopholes, the encryption of extra-private things, how every screen looks, and the docs against the code. From the main session:
+
+- **Monitoring** (04_SYSTEM_DESIGN.md section 7): there was none. Error reports and usage counts in the app need the "Usage analytics" consent, because the privacy policy ties both to it; so crashes before signing in, or of people who said no, are not seen (Play Console's own crash list has them). The website, functions and email Worker report errors with nothing about a person in them. The privacy policy names Sentry and PostHog.
+- Calls to the server have time limits (`lib/limits.ts`): React Native has none, so one lost request stopped sync until a restart.
+- A row the server can't take no longer holds up the others: the batch is halved until the row is alone, and that one is refused. Half emoji and NUL are cleaned on saving.
+- Home says when changes have waited over a day although the phone is online, and Settings says when the last backup was. A change that lost to a newer one on another phone is said in a toast.
+- After an app update with a device migration everything is pulled again, so new columns are filled. `SCHEMA_VERSION` must equal the number of device migrations (a test checks).
+- The app's version is written only in `apps/mobile/package.json`.
+- "Family reminders" in Settings did nothing: it now leads to the Family screen, where each person's reminders are set.
+- The phone's time zone is saved to the profile when the phone moves.
+- Logging in to an account that is being erased says so.
+- The claim kit, complaint letter and handover PDF take WebP photos, and say when a file couldn't go in (damaged, or a PDF with a password).
+- Hindi written in development, for the native-speaker review: `crash.*`, `offline.stale_*`, `offline.lastOn`, `offline.never`, `offline.otherKept_*`, `auth.errorErased`, `claim.kitSkipped_*`, `reminders.familyWhere`; on the website `crash.*`, `logIn.errors.erased` and the new lines of the privacy policy.

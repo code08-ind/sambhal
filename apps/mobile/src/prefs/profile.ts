@@ -14,6 +14,15 @@ import { setLanguage } from '@/lib/i18n';
 import { saveRow } from '@/sync/local';
 import { type ThemeChoice, usePrefs } from './store';
 
+/** This phone's time zone: reminders from the server and the monthly summary follow it */
+function phoneZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
+}
+
 type ProfileTheme = (typeof profiles.$inferSelect)['theme'];
 
 const toProfileTheme = (t: ThemeChoice): ProfileTheme =>
@@ -34,13 +43,20 @@ export function requestProfilePush(): void {
 export function applyProfileSync(db: Db, userId: string): 'pushed' | 'done' | 'waiting' {
   const prefs = usePrefs.getState();
   const row = db.select().from(profiles).where(eq(profiles.id, userId)).get();
+  // Only when this phone has moved: two phones in two countries would else take turns for ever
+  const zone = phoneZone();
+  const moved = !!zone && zone !== prefs.timeZone && !!row && row.server_seq > 0;
+  if (moved) prefs.setTimeZone(zone);
+  const newZone = moved && zone !== row.time_zone ? { time_zone: zone } : {};
   if (!prefs.profileSync) {
     // The family member who helps this person changed their language or mode (FR-FAM-5)
     if (row?.updated_by && row.updated_by !== userId) {
       if (row.ui_mode !== prefs.uiMode) prefs.setUiMode(row.ui_mode);
       if (row.language !== prefs.language) setLanguage(row.language);
     }
-    return 'done';
+    if (!newZone.time_zone) return 'done';
+    saveRow(db, 'profiles', { id: userId, ...newZone });
+    return 'pushed';
   }
   if (!row || row.server_seq === 0) return 'waiting';
 
@@ -58,8 +74,10 @@ export function applyProfileSync(db: Db, userId: string): 'pushed' | 'done' | 'w
     theme: toProfileTheme(now.theme),
     language: now.language ?? row.language,
     reminder_defaults: { ...row.reminder_defaults, owned_types: now.ownedTypes },
+    ...newZone,
   };
   const changed =
+    !!newZone.time_zone ||
     wanted.ui_mode !== row.ui_mode ||
     wanted.theme !== row.theme ||
     wanted.language !== row.language ||

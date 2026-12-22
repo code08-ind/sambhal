@@ -29,7 +29,7 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'What we keep',
         list: [
-          'Your account: email address, the name you choose, language and display settings.',
+          'Your account: email address, phone number if you sign in with one, the name you choose, language and display settings.',
           'What you add: bills and warranty cards, item details, prices, dates, renewals, claims and notes.',
           'Your family vault, if you join one: who is in it and what is shared there.',
           'Bills you forward by email or WhatsApp. For WhatsApp, also the number you link.',
@@ -229,7 +229,7 @@ const hi: Record<LegalPage, Doc> = {
       {
         title: 'हम क्या रखते हैं',
         list: [
-          'आपका अकाउंट: ईमेल पता, आपका चुना हुआ नाम, भाषा और डिस्प्ले सेटिंग्स।',
+          'आपका अकाउंट: ईमेल पता, फ़ोन नंबर अगर आप उससे लॉग इन करते हैं, आपका चुना हुआ नाम, भाषा और डिस्प्ले सेटिंग्स।',
           'जो आप जोड़ते हैं: बिल और वारंटी कार्ड, चीज़ों की जानकारी, कीमतें, तारीखें, रिन्यूअल, क्लेम और नोट।',
           'आपका परिवार वॉल्ट, अगर आप किसी में हैं: उसमें कौन है और क्या शेयर है।',
           'ईमेल या WhatsApp से फ़ॉरवर्ड किए गए बिल। WhatsApp के लिए, आपका जोड़ा हुआ नंबर भी।',

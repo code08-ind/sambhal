@@ -445,7 +445,9 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ### After launch (ongoing)
 
-- **Monitoring:** Sentry (crashes, errors), PostHog (opt-in product analytics, events in 01_PRD.md section 10), Supabase logs, `health.yml` uptime checks.
+- **Monitoring:** Sentry (crashes, errors), PostHog (opt-in product analytics, events in 01_PRD.md section 10), Supabase logs, `daily_metrics`, `health.yml`. All built 22 Dec 2026 (04_SYSTEM_DESIGN.md section 7).
+- [ ] Monitoring, once the accounts exist: Sentry projects (EU region) for the app, website and functions, and a PostHog project (EU); set `EXPO_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_DSN`, `EXPO_PUBLIC_POSTHOG_KEY`, and `SENTRY_ORG`, `SENTRY_PROJECT` and the secret `SENTRY_AUTH_TOKEN` in EAS for readable crash reports; turn off IP storage; alerts for new issues and crash-free sessions under 99.5%. Then break something on purpose in each and see it arrive.
+- [ ] When file backup is turned on: change the help text on the website that says bill files stay on the phone (`apps/web/src/legal.ts`, "I have a new phone").
 - **Targets:** crash-free sessions 99.5% (NFR-4); sync within 60 seconds (NFR-3).
 - **Incidents:** roll back JavaScript with EAS Update; pause a staged rollout in Play Console; follow the breach plan in 04_SYSTEM_DESIGN.md section 9 for any data incident.
 - **Release rhythm:** EAS Update for small fixes as needed; a store release every 2–4 weeks.

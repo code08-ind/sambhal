@@ -37,7 +37,7 @@ jest.mock('@/features/settings/account', () => ({
   saveConsent: jest.fn(async () => true),
 }));
 jest.mock('@/features/claims/native', () => ({
-  buildKitPdf: jest.fn(async () => 'file:///letter.pdf'),
+  buildKitPdf: jest.fn(async () => ({ uri: 'file:///letter.pdf', skipped: 0 })),
   sharePdf: jest.fn(async () => undefined),
   openUrl: jest.fn(async () => true),
 }));

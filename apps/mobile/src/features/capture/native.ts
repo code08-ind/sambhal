@@ -1,5 +1,6 @@
 // Everything capture asks of the phone: scanner, file picker, PDF building, text reading, hashing,
 // and the app's own file store. Kept in one module so tests can replace it.
+import { FILE_MS, within } from '@/lib/limits';
 import { recognizeText } from '@infinitered/react-native-mlkit-text-recognition';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Directory, File, Paths, UploadType } from 'expo-file-system';
@@ -100,11 +101,14 @@ export async function sendBill(
   file: Pick<PickedFile, 'uri' | 'mime'>,
 ): Promise<{ status: number; body: unknown }> {
   // React Native's own fetch turns bytes into text on the way; Expo's sends them as they are
-  const res = await expoFetch(url, {
-    method: 'POST',
-    headers: { ...headers, 'Content-Type': file.mime },
-    body: await new File(file.uri).bytes(),
-  });
+  const res = await within(
+    FILE_MS,
+    expoFetch(url, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': file.mime },
+      body: await new File(file.uri).bytes(),
+    }),
+  );
   return { status: res.status, body: await res.json().catch(() => null) };
 }
 
@@ -117,10 +121,13 @@ export async function downloadBill(
 ): Promise<PickedFile | 'gone' | 'offline'> {
   const name = `${id}.${mime === 'application/pdf' ? 'pdf' : mime.slice('image/'.length)}`;
   try {
-    const file = await File.downloadFileAsync(url, new File(Paths.cache, name), {
-      headers,
-      idempotent: true,
-    });
+    const file = await within(
+      FILE_MS,
+      File.downloadFileAsync(url, new File(Paths.cache, name), {
+        headers,
+        idempotent: true,
+      }),
+    );
     return { uri: file.uri, mime, name };
   } catch (e) {
     // The status is only in the message (expo-file-system, UnableToDownload)
@@ -139,12 +146,15 @@ export async function putFile(
   onPart: (part: number) => void,
 ): Promise<number | null> {
   try {
-    const res = await new File(uri).upload(url, {
-      httpMethod: 'PUT',
-      uploadType: UploadType.BINARY_CONTENT,
-      headers,
-      onProgress: ({ bytesSent, totalBytes }) => totalBytes > 0 && onPart(bytesSent / totalBytes),
-    });
+    const res = await within(
+      FILE_MS,
+      new File(uri).upload(url, {
+        httpMethod: 'PUT',
+        uploadType: UploadType.BINARY_CONTENT,
+        headers,
+        onProgress: ({ bytesSent, totalBytes }) => totalBytes > 0 && onPart(bytesSent / totalBytes),
+      }),
+    );
     return res.status;
   } catch {
     return null;
@@ -158,11 +168,14 @@ export async function fetchFile(
   onPart: (part: number) => void,
 ): Promise<{ uri: string } | 'gone' | 'offline'> {
   try {
-    const file = await File.downloadFileAsync(url, new File(Paths.cache, name), {
-      idempotent: true,
-      onProgress: ({ bytesWritten, totalBytes }) =>
-        totalBytes > 0 && onPart(bytesWritten / totalBytes),
-    });
+    const file = await within(
+      FILE_MS,
+      File.downloadFileAsync(url, new File(Paths.cache, name), {
+        idempotent: true,
+        onProgress: ({ bytesWritten, totalBytes }) =>
+          totalBytes > 0 && onPart(bytesWritten / totalBytes),
+      }),
+    );
     return { uri: file.uri };
   } catch (e) {
     // The status is only in the message, as in downloadBill

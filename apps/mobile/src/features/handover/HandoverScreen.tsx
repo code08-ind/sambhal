@@ -14,7 +14,17 @@ import { getItem, setItemStatus } from '@/features/items/model';
 import { serviceFor } from '@/features/service/model';
 import { goBack } from '@/lib/nav';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, Checkbox, IconButton, StatusChip, SwitchRow, Text, useUi } from '@/ui';
+import {
+  Button,
+  Card,
+  Checkbox,
+  IconButton,
+  StatusChip,
+  SwitchRow,
+  Text,
+  toast,
+  useUi,
+} from '@/ui';
 import { ArrowLeft, Share2, ShieldCheck } from '@/ui/icons';
 import { handoverHtml, handoverOf } from './handover';
 
@@ -47,9 +57,7 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
       detail: getItem(db, itemId, today),
       records: serviceFor(db, itemId),
       // The PDF can't take WebP, and a bill no phone has backed up isn't here
-      docs: documentsFor(db, { kind: 'item', id: itemId }).filter(
-        (d) => d.localUri && d.mime_type !== 'image/webp',
-      ),
+      docs: documentsFor(db, { kind: 'item', id: itemId }).filter((d) => d.localUri),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
     [itemId, today, version],
@@ -82,11 +90,12 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
     setFailed(false);
     try {
       const files = canAttach ? docs.filter((d) => picked.includes(d.id)) : [];
-      const uri = await buildKitPdf(
+      const { uri, skipped } = await buildKitPdf(
         handoverHtml(h, hideName, t),
         files.map((d) => ({ uri: d.localUri!, mime: d.mime_type })),
         t('handover.fileName', { name: item.name }),
       );
+      if (skipped) toast({ message: t('claim.kitSkipped', { count: skipped }) });
       await sharePdf(uri, t('handover.title'));
       setShared(true);
     } catch {

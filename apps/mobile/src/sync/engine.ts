@@ -1,11 +1,18 @@
 // Sync engine: push the outbox, then pull until up to date (02_DB_DESIGN.md section 7).
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { outbox, sync_issues, sync_state } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { itemsFirst, type RowCodec } from '@/features/private/rows';
-import type { PullResult, PushChange, PushResult, SyncApi } from './api';
+import {
+  type PullResult,
+  type PushChange,
+  type PushResult,
+  type SyncApi,
+  SyncHttpError,
+} from './api';
 import { changedFrom } from './base';
 import { requeueUnbacked } from './requeue';
+import { cleanText } from './text';
 import {
   isSyncedTable,
   pickColumns,
@@ -16,8 +23,11 @@ import {
   vaultScopedTables,
 } from './tables';
 
-/** Device database schema version, sent with every sync (bump with each device migration) */
-export const SCHEMA_VERSION = 1;
+/**
+ * Device database schema version, sent with every sync: the number of device migrations (a test checks
+ * it). After an update that raises it everything is pulled again, to fill in the new columns.
+ */
+export const SCHEMA_VERSION = 8;
 const PUSH_BATCH = 200;
 const PULL_PAGE = 500;
 const ISSUE_DAYS = 7;
@@ -64,6 +74,8 @@ export function createSyncEngine(options: {
   let startedBy: string | null = null;
   /** Refused as must_be_sealed in this run: not sent again before the pull */
   let held = new Set<string>();
+  /** Outbox entries that can't go in this run: left out, so they don't fill every batch */
+  let waiting = new Set<number>();
 
   /** After every answer, before writing it: is this still the account that asked? */
   function sameAccount<T>(answer: T): T {
@@ -73,8 +85,13 @@ export function createSyncEngine(options: {
 
   function state() {
     const s = db.select().from(sync_state).where(eq(sync_state.id, 1)).get();
-    if (s) return s;
-    db.insert(sync_state).values({ id: 1, schema_version: SCHEMA_VERSION }).run();
+    if (s && s.schema_version >= SCHEMA_VERSION) return s;
+    if (s)
+      db.update(sync_state)
+        .set({ schema_version: SCHEMA_VERSION, last_pull_seq: 0 })
+        .where(eq(sync_state.id, 1))
+        .run();
+    else db.insert(sync_state).values({ id: 1, schema_version: SCHEMA_VERSION }).run();
     return db.select().from(sync_state).where(eq(sync_state.id, 1)).get()!;
   }
 
@@ -144,12 +161,59 @@ export function createSyncEngine(options: {
 
   // Push -----------------------------------------------------------------------------------------------
 
+  /**
+   * Sends a batch. One the server can't take at all (400: it can't read it; 500: it broke on it) is
+   * halved until the row at fault is alone: that one is refused, and the others aren't held up by it.
+   */
+  async function pushAll(changes: PushChange[]): Promise<PushResult> {
+    const all: PushResult = { applied: [], conflicts: [], rejected: [] };
+    let failures = 0;
+    let taken = false;
+    const send = async (part: PushChange[]): Promise<void> => {
+      try {
+        const r = await api.push({
+          device_id: deviceId,
+          schema_version: SCHEMA_VERSION,
+          changes: part,
+        });
+        taken = true;
+        all.applied.push(...r.applied);
+        all.conflicts.push(...r.conflicts);
+        all.rejected.push(...r.rejected);
+      } catch (e) {
+        const status = e instanceof SyncHttpError ? e.status : 0;
+        // Failing again and again without taking anything: the server is down, not one row wrong
+        if ((status !== 400 && status !== 500) || (++failures > 10 && !taken)) throw e;
+        if (part.length > 1) {
+          const half = Math.ceil(part.length / 2);
+          await send(part.slice(0, half));
+          await send(part.slice(half));
+          return;
+        }
+        if (status === 500 && !taken) throw e;
+        const { table, row } = part[0]!;
+        all.rejected.push({
+          table,
+          id: row.id,
+          code: status === 400 ? 'unreadable' : 'server_error',
+        });
+      }
+    };
+    await send(changes);
+    return all;
+  }
+
   async function pushOnce(report: SyncReport): Promise<boolean> {
-    const entries = db.select().from(outbox).orderBy(outbox.id).limit(PUSH_BATCH).all();
+    const entries = db
+      .select()
+      .from(outbox)
+      .where(notInArray(outbox.id, [...waiting]))
+      .orderBy(outbox.id)
+      .limit(PUSH_BATCH)
+      .all();
     if (entries.length === 0) return false;
 
     const changes: PushChange[] = [];
-    let waited = 0;
     const sent = new Map<string, (typeof entries)[number] & { row: Record<string, unknown> }>();
     for (const e of entries) {
       const table = e.table_name as PushableTableName;
@@ -161,15 +225,15 @@ export function createSyncEngine(options: {
         continue;
       }
       if (held.has(`${table}:${e.row_id}`)) {
-        waited++;
+        waiting.add(e.id);
         continue;
       }
-      const { server_seq: _seq, updated_by: _by, ...local } = row;
+      const { server_seq: _seq, updated_by: _by, ...local } = cleanText(row);
       const out = options.codec
         ? options.codec.seal(table, local, (e.base as Record<string, unknown> | null) ?? null)
         : { row: local, base: e.base };
       if (out === 'wait') {
-        waited++; // an extra-private bill not ready yet: it stays for later
+        waiting.add(e.id); // an extra-private bill not ready yet: it stays for later
         continue;
       }
       changes.push({
@@ -181,16 +245,10 @@ export function createSyncEngine(options: {
       });
       sent.set(`${table}:${e.row_id}`, { ...e, row });
     }
-    // Only rows that were gone, or that wait: more to look at unless all of them wait
-    if (changes.length === 0) return waited < entries.length;
+    // Only rows that were gone, or that wait: look at the next ones
+    if (changes.length === 0) return true;
 
-    const result: PushResult = sameAccount(
-      await api.push({
-        device_id: deviceId,
-        schema_version: SCHEMA_VERSION,
-        changes: itemsFirst(changes),
-      }),
-    );
+    const result: PushResult = sameAccount(await pushAll(itemsFirst(changes)));
 
     db.transaction((tx) => {
       // Clears the outbox entry unless the row was edited again while the push was in flight;
@@ -508,10 +566,20 @@ export function createSyncEngine(options: {
     };
     startedBy = options.account?.() ?? null;
     held = new Set();
+    waiting = new Set();
     state();
     requeueUnbacked(db, now);
     // Push until the outbox is empty (or 10 batches, to bound one run)
-    for (let i = 0; i < 10 && (await pushOnce(report)); i++) {
+    let failed: unknown = null;
+    for (let i = 0; i < 10; i++) {
+      try {
+        if (!(await pushOnce(report))) break;
+      } catch (e) {
+        // What others changed still comes in; an old app, or nobody signed in, gets nothing more
+        if (!(e instanceof SyncHttpError) || e.status < 500) throw e;
+        failed = e;
+        break;
+      }
       if (
         db
           .select({ n: sql<number>`count(*)` })
@@ -522,6 +590,7 @@ export function createSyncEngine(options: {
         break;
     }
     await pull(report);
+    if (failed) throw failed;
     const cutoff = new Date(now().getTime() - ISSUE_DAYS * 86_400_000).toISOString();
     db.delete(sync_issues)
       .where(sql`${sync_issues.created_at} < ${cutoff} and ${sync_issues.kind} <> 'rejected'`)

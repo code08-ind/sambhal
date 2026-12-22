@@ -5,6 +5,7 @@ import { outbox } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { addToBase, type Base, changedFrom, refusedBase } from './base';
 import { type PushableTableName, syncedTables } from './tables';
+import { cleanText } from './text';
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 type Row = Record<string, unknown> & { id: string };
@@ -59,9 +60,10 @@ function findRow(tx: Tx | Db, table: PushableTableName, id: string): Row | undef
 export function saveRow(
   db: Db,
   table: PushableTableName,
-  values: Row,
+  given: Row,
   now: () => Date = () => new Date(),
 ): Row {
+  const values = cleanText(given);
   const at = nowIso(now);
   return db.transaction((tx) => {
     const existing = findRow(tx, table, values.id);

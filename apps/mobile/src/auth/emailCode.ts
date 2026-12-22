@@ -6,6 +6,7 @@ export type AuthErrorKey =
   | 'errorEmail'
   | 'errorNoAccount'
   | 'errorCode'
+  | 'errorErased'
   | 'errorTooMany'
   | 'errorNetwork'
   // Phone sign-in and adding a way to sign in (phoneCode.ts)
@@ -35,6 +36,7 @@ export function authErrorKey(
   const code = error?.code ?? '';
   if (error?.name === 'AuthRetryableFetchError' || error?.status === 0) return 'errorNetwork';
   if (code === 'otp_disabled' || code === 'user_not_found') return 'errorNoAccount';
+  if (code === 'user_banned') return 'errorErased';
   if (code === 'otp_expired' || code === 'invalid_credentials') return 'errorCode';
   if (code.startsWith('over_') || error?.status === 429) return 'errorTooMany';
   if (code === 'email_address_invalid' || code === 'validation_failed') return 'errorEmail';

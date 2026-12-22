@@ -1,5 +1,6 @@
 // Calls to the Edge Functions as the signed-in user.
 import { config, functionsUrl } from './config';
+import { CALL_MS, fetchWithin } from './limits';
 import { supabase } from './supabase';
 
 /** The address and headers for a function, or null when nobody is signed in */
@@ -21,7 +22,7 @@ export async function callFunction(
   const req = await functionRequest(path);
   if (!req) return null;
   try {
-    return await fetch(req.url, {
+    return await fetchWithin(CALL_MS)(req.url, {
       method,
       headers: body ? { ...req.headers, 'Content-Type': 'application/json' } : req.headers,
       ...(body ? { body: JSON.stringify(body) } : {}),
