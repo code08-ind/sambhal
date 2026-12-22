@@ -14,6 +14,7 @@
     "db:generate": "drizzle-kit generate",
     "test:integration": "jest -c jest.integration.config.js",
     "web": "expo start --web --port 8081",
+    "eas-build-pre-install": "node scripts/check-settings.mjs",
     "web:proxy": "node scripts/web-preview-proxy.mjs"
   },
   "dependencies": {

@@ -204,7 +204,7 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 
 **Deploy**
 - [x] `ci.yml` runs on every pull request (and push to `main`): install, i18n key check, formatting, lint, type-check, unit tests. First run green on GitHub on 13 Dec 2026.
-- [ ] `mobile-preview.yml`: merge to `main` makes an EAS internal build and an EAS Update to `staging`. *(Written; it stays off until the repository variable `EAS_PROJECT_ID` and the secret `EXPO_TOKEN` are set.)*
+- [ ] `mobile-preview.yml`: merge to `main` makes an EAS internal build (and an EAS Update to `staging` once the app has `expo-updates`). *(Written; it stays off until the repository variable `EAS_PROJECT_ID` and the secret `EXPO_TOKEN` are set.)*
 
 **Exit:** a pull request runs CI green, and an internal Android build installs from EAS.
 
@@ -345,7 +345,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 **Build and develop (P1 beta scope)**
 - [x] Email forwarding (FR-CAP-6), code and tests, 18 Dec 2026: the Email Worker (`workers/email-inbound`), `webhook-inbound`, the address in Settings - Bill forwarding and on the Add sheet, emailed bills in Forwarded bills. Hidden in the app until it is set up.
-- [ ] Email forwarding, once the domain's DNS is on Cloudflare: the six steps in `workers/email-inbound/README.md`, then forward real bills from Gmail and Outlook.
+- [ ] Email forwarding, once the domain's DNS is on Cloudflare: the steps in `workers/email-inbound/README.md`, then forward real bills from Gmail and Outlook.
 - [x] WhatsApp forwarding (FR-CAP-10), code and tests, 15 Dec 2026: `webhook-whatsapp`, `whatsapp-link`, `forwarded-file`, the tables in 02_DB_DESIGN.md 12.4, WhatsApp on the Add sheet, Connect WhatsApp, Forwarded bills, Settings - Bill forwarding, the "to review" card on Home. Hidden in the app until the number exists.
 - [ ] WhatsApp forwarding, once the Meta account and number exist: set the five secrets (`supabase/functions/.env.example`), point Meta's webhook at `webhook-whatsapp` (field `messages`), then try it from a real phone (photo, PDF, order message, a sender with a WhatsApp username).
 - [ ] WhatsApp forwarding, once R2 exists: store the file on arrival, so bills not reviewed within 7 days keep their file. Once server push exists: "New bill from WhatsApp. Review?".
@@ -355,7 +355,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Family vault, on a real phone: scan an invite's QR code.
 - [x] Your name (18 Dec): tap the account card in Settings. It starts as the first part of the email, and family members see it. Not in a design yet.
 - [x] Nightly purge (18 Dec): erases accounts 29 days after deletion, blanks things deleted over 30 days ago, clears old forwarded bills and messages (02_DB_DESIGN.md 12.8).
-- [ ] Purge, with the hosted accounts: check `pg_cron` runs it, watch `purge_runs` in `health.yml`, and check the backup bucket deletes after 5 days. Once R2 exists: delete the files in `files_to_delete`.
+- [ ] Purge, with the hosted accounts: check `pg_cron` runs it, watch `purge_runs` in `health.yml`, and check the backup bucket deletes after 5 days. Look in `auth.audit_log_entries`: if log-ins are written there, erasing an account must clear them (`purge_runs.problems` stays empty); or turn that log off in the project's auth settings. Once R2 exists: delete the files in `files_to_delete`.
 - [x] Server reminders (FR-REM-4), code and tests, 19 Dec: pushes to phones that haven't heard of a deadline, "new bill to review", delivery receipts. Off until the accounts exist.
 - [ ] Server reminders, once the Expo and Supabase accounts exist: `EAS_PROJECT_ID`, the FCM key in EAS, `CRON_SECRET`, and the two vault secrets (end of `20261219120000_push_reminders.sql`); then check on a real phone.
 - [x] AI bill reading (FR-CAP-7), code and tests, 19 Dec: offered on Check details, with its own consent and monthly quota. Off until the server has a key.
@@ -376,7 +376,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 **Deploy**
 - [ ] Production Supabase project, Worker and R2 bucket live; `production` update channel.
 - [x] Workflows written and linted, 19 Dec, each off until its accounts exist (the settings are at the top of each file): `mobile-release.yml`, `web-deploy.yml`, `db-migrate.yml`, `backup.yml`, `health.yml`.
-- [ ] Turn the workflows on and run each once.
+- [ ] Turn the workflows on and run each once. In EAS, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` for `preview` and `production`: a build stops without them.
 - [ ] Recruit at least 12 testers and keep them opted in for 14 days in a row (needed for a new personal Play account).
 
 **Exit (from 01_PRD.md section 11):** 12+ testers for 14 days; crash-free sessions above 99%; testers add 5+ items on average; all P0 flows pass end-to-end on a 3 GB RAM phone in English and Hindi, Standard and Simple Mode; privacy policy, terms and deletion pages live; nightly backup running and restore tested.
@@ -404,7 +404,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Playwright tests for the dashboard, 19 Dec 2026: `e2e/tests/dashboard.spec.ts` (log in, view, edit, add, roles, free limit, claim kit, Hindi at 320 px). Downloading bills is added with R2.
 - [ ] Device matrix adds an older iPhone.
 - [x] Security review of RLS, functions and secrets, and the DPDP checklist, 19 Dec 2026 (Project Notes, "Security and DPDP check").
-- [ ] Security, with the hosted accounts: "Confirm email" ON in both Supabase projects (`health.yml` checks it), GraphQL not exposed, limits on calls per minute, two-step log-in on every service, Dependabot alerts on in GitHub.
+- [ ] Security, with the hosted accounts: "Confirm email" ON in both Supabase projects (`health.yml` checks it), GraphQL not exposed, never `supabase config push` (it would bring the tests' phone numbers and codes; `health.yml` checks), 60 seconds between codes, two-step log-in on every service, Dependabot alerts on in GitHub.
 - [x] Security check again for file backup and share links, which open new ways in (20 Dec; Project Notes, "Share links").
 - [ ] Hindi review finished and applied.
 
@@ -412,6 +412,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Keep both changes when two people edit different fields of one item while one is offline (20 Dec; the same field: the later edit wins).
 - [x] File backup (20 Dec): server, phone and the four Batch 1 screens (Settings - Backup, Item Detail - Document states, New phone, Storage full), plus a list of the largest files where a bill can be deleted. Off until the R2 settings exist.
 - [ ] File backup, once the Cloudflare account exists: private bucket `sambhal-docs` with the CORS rule and token in `supabase/functions/.env.example`; the four `R2_*` secrets; then on real phones: upload and download on Wi-Fi and mobile data, a 20 MB file, the progress ring, and a new phone.
+- [ ] Second copy of the files, with the Cloudflare account: R2 keeps one copy and `backup.yml` covers only the database, so one wrong delete or a stolen token would lose bills for good. Every night, copy new files from `sambhal-docs` to a second private bucket, with a token the functions don't have and a bucket lock (R2: Settings, Bucket lock rules) of 5 days. Files gone from the first are deleted from the second 5 days later: an erased account's files must be gone from both within 35 days (privacy policy). No lock on `sambhal-docs` itself: an upload that is tried again writes the same key, which a lock refuses, and the readable copy of a bill made extra private must go at once. Not built: write it as a step in `backup.yml` when the buckets exist.
+- [ ] CAPTCHA at sign-in, with the Cloudflare account: a Turnstile key, then the app and website send its token (`options.captchaToken` in `signInWithOtp`), and only after that version is out turn it on in Supabase (Auth, Bot protection): on before that, nobody could sign in. The waitlist form needs it too. Nothing is built: until then Supabase's limits per address and per IP are the protection.
 - [ ] After file backup: bills in the web dashboard (view, upload, claim kit), "Full backup (ZIP)" in Export, feedback screenshots, and keeping WhatsApp files on arrival.
 
 **Deploy**

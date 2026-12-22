@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { type Digest, digestEmail, oneClickUrl } from '../_shared/digest.ts';
 import { type EmailConfig, emailConfig, sendEmail } from '../_shared/email.ts';
 import { fail, json, newRequestId } from '../_shared/http.ts';
+import { tooMany } from '../_shared/rate.ts';
 import { adminClient, userClient } from '../_shared/supabase.ts';
 import { whatsappRemindersOn } from '../_shared/whatsapp.ts';
 
@@ -38,6 +39,8 @@ export async function handle(
   }
 
   if (!email) return fail('not_found', requestId);
+  const over = await tooMany(supabase, 'message-settings', requestId);
+  if (over) return over;
   const body = z.object({ sample: z.literal(true) }).safeParse(await req.json().catch(() => null));
   if (!body.success) return fail('invalid_request', requestId);
   const { data: me, error: who } = await supabase.auth.getUser();

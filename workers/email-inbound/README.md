@@ -15,3 +15,5 @@ to the `forwarded-file` function.
 5. `supabase secrets set INBOUND_DOMAIN=... INBOUND_SECRET=... INBOUND_FILES_URL=...` (the same secret;
    the worker's own address), and deploy the functions. The app then shows email forwarding.
 6. Forward a real bill from Gmail and from Outlook.
+7. Set the repository variable `INBOUND_DEPLOY` to `on`. From then on `email-worker-deploy.yml` deploys the
+   worker with every release tag, with the address from the variable `SUPABASE_URL`; the secrets stay.

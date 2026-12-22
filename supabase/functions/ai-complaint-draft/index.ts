@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { type AiConfig, aiConfig, AiError } from '../_shared/ai.ts';
 import { fail, json, newRequestId } from '../_shared/http.ts';
 import { type LetterFacts, writeLetter } from '../_shared/letter.ts';
+import { tooMany } from '../_shared/rate.ts';
 import { fieldErrors } from '../_shared/schemas.ts';
 import { adminClient, userClient } from '../_shared/supabase.ts';
 
@@ -36,6 +37,8 @@ export async function handle(
   const supabase = userClient(req);
   if (!supabase) return fail('unauthenticated', requestId);
   if (!config) return fail('not_found', requestId);
+  const over = await tooMany(supabase, 'ai-complaint-draft', requestId);
+  if (over) return over;
   const { data: me, error: who } = await supabase.auth.getUser();
   if (who || !me.user) return fail('unauthenticated', requestId);
   const parsed = body.safeParse(await req.json().catch(() => null));

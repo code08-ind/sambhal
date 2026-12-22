@@ -56,7 +56,8 @@ const setProgress = (id: string, part: number | null) =>
 /** The server's answer. Throws Stop when there is none, or the account changed meanwhile. */
 async function ask<T>(who: string | null, path: string, method: 'GET' | 'POST', body?: unknown) {
   const res = await callFunction(path, method, body);
-  if (!res || account() !== who || res.status === 401 || res.status >= 500) throw new Stop();
+  if (!res || account() !== who || [401, 429].includes(res.status) || res.status >= 500)
+    throw new Stop();
   return { status: res.status, body: (await res.json().catch(() => null)) as T | null };
 }
 

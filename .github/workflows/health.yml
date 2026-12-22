@@ -44,6 +44,20 @@ jobs:
           # With "Confirm email" off, anybody can make an account with somebody else's address
           curl --fail --silent --max-time 20 --retry 3 -H "apikey: $SUPABASE_KEY" "$SUPABASE_URL/auth/v1/settings" \
             | jq --exit-status '.mailer_autoconfirm == false'
+      - name: The made-up phone numbers of the tests are not here
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_PUBLIC_KEY }}
+        run: |
+          # supabase/config.jsonc gives them fixed codes. In a hosted project anybody could log in as the
+          # person who has such a number. This only tries a code: it sends no SMS and makes no account.
+          for try in 919876543210:123456 919876500001:111111 919876500002:222222; do
+            code=$(curl --silent --max-time 20 --retry 3 --output /dev/null --write-out '%{http_code}' \
+              -H "apikey: $SUPABASE_KEY" -H 'Content-Type: application/json' \
+              -d "{\"type\":\"sms\",\"phone\":\"${try%:*}\",\"token\":\"${try#*:}\"}" "$SUPABASE_URL/auth/v1/verify")
+            echo "test number: $code"
+            case "$code" in 4??) ;; *) echo "A test number's code must be refused"; exit 1 ;; esac
+          done
       - name: The nightly jobs ran and there is room
         env:
           DB_URL: ${{ secrets.HEALTH_DB_URL }}
@@ -52,6 +66,15 @@ jobs:
           # What counts as a problem: supabase/migrations/20261222100000_monitoring.sql
           problems=$(ask 'select * from public.health_problems()')
           {
+            echo '## To read'
+            # Counts only: the messages are in the feedback table
+            ask "select '- ' || coalesce(sum(value) filter (where day = last), 0) || ' new feedback in the last day, '
+                   || coalesce(sum(value), 0) || ' in 7 days'
+                 from (select *, max(day) over () last from public.daily_metrics where name = 'feedback_new') m where day > last - 7"
+            ask "select '- ' || value || ' on the waitlist, ' || value - coalesce((select w.value from public.daily_metrics w
+                   where w.name = 'waitlist' and w.day <= m.day - 7 order by w.day desc limit 1), 0) || ' of them in the last week'
+                 from public.daily_metrics m where name = 'waitlist' order by day desc limit 1"
+            echo
             echo '## The last day in numbers'
             echo '| Day | What | Number |'
             echo '| --- | --- | --- |'

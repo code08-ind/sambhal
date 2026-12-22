@@ -13,6 +13,8 @@ export interface Push {
 }
 export interface PushResult {
   ok: boolean;
+  /** Expo answered, whatever it said; false when it couldn't be reached */
+  answered: boolean;
   /** To ask for the receipt with, later */
   ticket?: string;
   /** Expo no longer knows this phone */
@@ -53,10 +55,14 @@ export async function sendPushes(
   for (let i = 0; i < pushes.length; i += BATCH) {
     const batch = pushes.slice(i, i + BATCH);
     let tickets: Ticket[] = [];
+    let answered = false;
     try {
       const messages = batch.map((p) => ({ ...p, channelId: 'reminders', priority: 'high' }));
       const data = await call('send', messages, fetcher);
-      if (Array.isArray(data)) tickets = data;
+      if (Array.isArray(data)) {
+        tickets = data;
+        answered = true;
+      }
     } catch (e) {
       logProblem('', e instanceof Error ? e.message : 'push failed');
     }
@@ -64,6 +70,7 @@ export async function sendPushes(
       const t = tickets[n];
       out.push({
         ok: t?.status === 'ok',
+        answered,
         ticket: t?.id,
         dead: t?.details?.error === 'DeviceNotRegistered',
       });

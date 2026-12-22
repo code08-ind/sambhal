@@ -779,8 +779,10 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 | Forwarded bills | 30 days if saved or discarded, 90 if never reviewed |
 | `inbound_emails`, `whatsapp_messages`, ended invites, past reminders | 30 days |
 | `audit_log` | 1 year |
+| Supabase's own log of log-ins (`auth.audit_log_entries`, with emails and phone numbers) | With the account (a trigger on `auth.users`); 90 days for everyone else |
 
 - An account that can't be erased doesn't stop the others and is tried again the next night. `purge_runs` keeps the counts of each run (no personal data): no row for a day, or `failed` above 0, needs looking at (`health.yml`).
+- Each step of the purge stands alone (`20261222121000_erasure.sql`): one that fails is named in `purge_runs.problems` and in `health_problems()`, and doesn't undo the accounts already erased.
 - `files_to_delete` collects the keys of stored files whose document is gone. Nothing stores files yet; with R2, add the job that deletes them.
 - Not covered: the waitlist (delete it by hand once everyone has been written to), and backups: `backup.yml` keeps them 5 days at most (an R2 rule), because an account erased on day 30 must be gone from them by day 35.
 
@@ -794,6 +796,7 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 
 - Every phone makes its own reminders after each sync. A push goes only to a phone that can't know: `devices.last_pull_seq` is older than the deadline's last change (or than the person joining that vault), or the phone wasn't opened for 30 days. In that last case both can show; a double is better than a miss.
 - There is no nightly plan (04_SYSTEM_DESIGN.md 3.3 had one): `claim_due_reminders` works out what is due every 15 minutes, so a changed date needs no repair. It writes a `reminders` row to claim each one; a run that dies is taken up again after 10 minutes, three times at most, for up to 2 hours.
+- Each claim takes a part of what is waiting (`20261222120000_reminder_batches.sql`): about 400 phones, or 50 WhatsApp messages. The API gives 1,000 rows at most, so more would be marked as taken and lost. `cron-reminders` claims again until nothing is left, and calls `reminders_sent` after each batch it sends.
 - Who, which days and what time follow the same rules as the phone (`packages/shared/src/reminders.ts`, `remindsUser`): change both together.
 - `claim_new_bills`: one push when forwarded bills arrive, outside quiet hours (`forwarded_bills.notified_at`).
 - `register_device` and `forget_device` are for the app; a token belongs to one phone. `push_tickets` holds what Expo accepted until its receipt is read; a phone Expo no longer knows loses its token.
@@ -823,3 +826,6 @@ Only `sha256(token)` is kept. A link works while it isn't stopped or past its ti
 
 `20261221120000_extra_private.sql`; pgTAP: `supabase/tests/extra_private.test.sql`. A `sealed` column on `items`, `coverages`, `documents`, `service_events`, `claims`, `claim_events` and `renewals` holds the encrypted private columns; `guard_sealed` (a trigger on each) puts placeholders in the readable ones (a private renewal's `history` too), refuses an unsealed row that belongs to a private thing and, through `refuse_readable`, words sent into a sealed row without a new sealed copy (sync_push answers `must_be_sealed` with the server's row), and keeps private things in their owner's own vault. `guard_file_fields` lets a bill's size and fingerprint change only as `e2e_encrypted` does, and then gives it a new `file_key`: the old thumbnail and OCR text go on `files_to_delete` at once, and the old file waits in `files_retiring` until `file_upload_done` for the new one (or the bill is deleted) moves it there (`retire_files`). `private_keys` (the key locked with the recovery code) and `key_requests` (a new phone asking another) are closed tables, reached only through their functions. How it works: 03_API_DESIGN.md section 14. On the phone, the same tables have `sealed` and `locked` (and `cipher_sha256`, `cipher_bytes` on documents), migration `0007_extra_private.sql`, which also keeps private things out of the search index.
 
+### 12.17 Limits (22 December 2026)
+
+`20261222122000_limits.sql`; pgTAP: `supabase/tests/settings.test.sql` and `security.test.sql`. `rate_counts` (server only) holds the current minute's calls for each person and kind; a row is used again, so there is nothing to clean up. `guard_daily_rows` limits feedback and consents by the day and sets their `created_at`: a consent's time is proof, so it is the server's. The numbers are in 03_API_DESIGN.md section 2.4.

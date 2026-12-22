@@ -4,6 +4,7 @@
 import { logProblem, serve } from '../_shared/log.ts';
 import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
+import { secondsToWait } from '../_shared/rate.ts';
 import { fieldErrors } from '../_shared/schemas.ts';
 import { type StorageConfig, storageConfig, uploadUrl, URL_SECONDS } from '../_shared/storage.ts';
 import { PG_FORBIDDEN, userClient } from '../_shared/supabase.ts';
@@ -23,6 +24,10 @@ export async function handle(req: Request, config: StorageConfig | null): Promis
     return json({ available: true, ...data }, requestId);
   }
   if (!config) return fail('not_found', requestId);
+  // The app knows this answer: the bill stays in line for the next backup. An error would mark it as failed.
+  if (await secondsToWait(supabase, 'files-upload-url', requestId)) {
+    return json({ outcome: 'wait' }, requestId);
+  }
 
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail('invalid_request', requestId, fieldErrors(parsed.error));

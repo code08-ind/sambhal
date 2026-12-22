@@ -460,3 +460,15 @@ Four agents and the main session checked everything before the accounts exist: m
 - Logging in to an account that is being erased says so.
 - The claim kit, complaint letter and handover PDF take WebP photos, and say when a file couldn't go in (damaged, or a PDF with a password).
 - Hindi written in development, for the native-speaker review: `crash.*`, `offline.stale_*`, `offline.lastOn`, `offline.never`, `offline.otherKept_*`, `auth.errorErased`, `claim.kitSkipped_*`, `reminders.familyWhere`; on the website `crash.*`, `logIn.errors.erased` and the new lines of the privacy policy.
+## 22 Dec 2026: gaps on the server
+
+From a check of the whole server before launch. Fixed, each with a test:
+
+- Reminders: a busy morning lost everything after the API's 1,000 rows, and a run that was stopped sent its pushes and WhatsApp messages again. Now in batches, each written down before the next (02_DB_DESIGN.md 12.10). While Expo is down, "new bill" pushes wait instead of being lost.
+- WhatsApp's ten a day counted what had already gone twice, so somebody could get fewer.
+- An erased account's log-ins stayed in Supabase's own log, with the email or phone number.
+- One failing step of the nightly purge undid that night's erasures.
+- No time limit on files fetched from storage or WhatsApp.
+- No limits on calls per minute, feedback or consents (03_API_DESIGN.md section 2.4).
+- Workflows: actions pinned, a deploy for the email worker, builds that stop without their settings, no `eas update` until the app can take one, and a list of what to do by hand after a release.
+- Hindi written in development, for the native-speaker review: the `rate_limited` message in `_shared/http.ts`.

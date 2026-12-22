@@ -5,6 +5,7 @@ import { logProblem, serve } from '../_shared/log.ts';
 import { z } from 'zod';
 import { fail, newRequestId } from '../_shared/http.ts';
 import { fetchKept, type InboundConfig, inboundConfig } from '../_shared/inbound.ts';
+import { tooMany } from '../_shared/rate.ts';
 import { userClient } from '../_shared/supabase.ts';
 import {
   type Fetch,
@@ -23,6 +24,8 @@ export async function handle(
   if (req.method !== 'GET') return fail('method_not_allowed', requestId);
   const supabase = userClient(req);
   if (!supabase) return fail('unauthenticated', requestId);
+  const over = await tooMany(supabase, 'forwarded-file', requestId);
+  if (over) return over;
   const id = z.uuid().safeParse(new URL(req.url).searchParams.get('id'));
   if (!id.success) return fail('invalid_request', requestId, { fields: { id: 'Not an id' } });
 

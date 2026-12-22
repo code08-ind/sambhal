@@ -10,6 +10,7 @@ export type ErrorCode =
   | 'method_not_allowed'
   | 'too_large'
   | 'upgrade_required'
+  | 'rate_limited'
   | 'internal';
 
 const STATUS: Record<ErrorCode, number> = {
@@ -20,6 +21,7 @@ const STATUS: Record<ErrorCode, number> = {
   method_not_allowed: 405,
   too_large: 413,
   upgrade_required: 426,
+  rate_limited: 429,
   internal: 500,
 };
 
@@ -36,6 +38,10 @@ const MESSAGES: Record<ErrorCode, { en: string; hi: string }> = {
   upgrade_required: {
     en: 'Please update the app to keep syncing.',
     hi: 'सिंक जारी रखने के लिए ऐप अपडेट करें।',
+  },
+  rate_limited: {
+    en: 'Too many requests. Please wait a minute and try again.',
+    hi: 'बहुत ज़्यादा अनुरोध हुए। एक मिनट रुककर फिर से कोशिश करें।',
   },
   internal: {
     en: 'Something went wrong. Please try again.',
