@@ -37,7 +37,7 @@ declare
   done int := 0;
   failed int := 0;
   blanked int := 0;
-  problems text[] := '{}';
+  problems text[] := '{}'::text[];
 begin
   -- A day early: "within 30 days" holds whatever the hour, and sign-in is still blocked (account-delete)
   for uid in select p.id from public.profiles p where p.deleted_at < now() - interval '29 days' loop
@@ -89,7 +89,7 @@ end $$;
 
 -- As in 20261222100000_monitoring.sql, plus the steps of the purge that failed
 create or replace function public.health_problems() returns setof text
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 begin
   return query
   select 'The nightly purge has not run for a day' where not exists

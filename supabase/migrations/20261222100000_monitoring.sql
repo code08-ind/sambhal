@@ -56,7 +56,7 @@ end $$;
 -- What somebody should look at now, one line each; nothing when all is well (health.yml, every hour).
 -- cron and net keep their own records: a job that fails, or a function that answers an error, shows here.
 create or replace function public.health_problems() returns setof text
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 begin
   return query
   select 'The nightly purge has not run for a day' where not exists

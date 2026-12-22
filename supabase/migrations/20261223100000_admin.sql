@@ -70,7 +70,7 @@ end $$;
 -- Overview -----------------------------------------------------------------------------------------------
 
 create function public.admin_overview() returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 begin
   perform public.admin_check();
   return jsonb_build_object(
@@ -114,12 +114,10 @@ end $$;
 
 create function public.admin_feedback_save(id uuid, done boolean, note text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare
-  about text;
-  was boolean;
+declare was boolean;
 begin
   perform public.admin_check();
-  select left(f.message, 80), h.done_at is not null into about, was from public.feedback f
+  select h.done_at is not null into was from public.feedback f
     left join public.feedback_handling h on h.feedback_id = f.id where f.id = admin_feedback_save.id;
   if not found then raise exception 'not_found' using errcode = 'P0002'; end if;
   insert into public.feedback_handling as h (feedback_id, done_at, note)

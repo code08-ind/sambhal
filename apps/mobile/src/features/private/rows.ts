@@ -264,13 +264,15 @@ export function createRowCodec(options: {
       if (!moved && privacy(table, { ...local, sealed: null, kept_private: 0 }) !== 'open')
         return { row: local, kept: true };
     }
-    // The encrypted file worked out here is still right for the same readable file
-    if (table === 'documents' && local.sha256 === row.sha256) {
-      opened.cipher_sha256 = local.cipher_sha256;
-      opened.cipher_bytes = local.cipher_bytes;
+    // It stays a private bill, whatever thing the server puts it with (backup/model.ts)
+    if (table === 'documents' && privacy(table, local) !== 'open') {
+      opened.kept_private = 1;
+      // The encrypted file worked out here is still right for the same readable file
+      if (local.sha256 === row.sha256) {
+        opened.cipher_sha256 = local.cipher_sha256;
+        opened.cipher_bytes = local.cipher_bytes;
+      }
     }
-    // And it stays a private bill, whatever thing the server puts it with (backup/model.ts)
-    if (table === 'documents' && privacy(table, local) !== 'open') opened.kept_private = 1;
     return { row: opened, kept: false };
   }
 
