@@ -3,6 +3,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 
 select plan(30);
+-- What other tests left in this database is not counted (undone at the end)
+delete from public.files_to_delete;
+delete from public.files_retiring;
+delete from public.file_uploads;
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'owner@example.com',  '{"name":"Amit"}', 'authenticated', 'authenticated'),
