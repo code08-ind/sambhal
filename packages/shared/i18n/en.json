@@ -1850,5 +1850,10 @@
     "choose": "Choose from this phone",
     "remove": "Remove photo",
     "failed": "Couldn't get the photo. Check that Sambhal may use the camera, or choose one from this phone."
+  },
+  "notice": {
+    "ok": "OK",
+    "more": "Read more",
+    "cantOpen": "Couldn't open the page"
   }
 }

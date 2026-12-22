@@ -8,6 +8,7 @@ import { useAddSheet } from '@/features/capture/actions';
 import { ToReviewCard } from '@/features/forwarding/ForwardCard';
 import type { AgendaEntry } from '@/features/home/agenda';
 import { attentionTitle } from '@/features/home/entryText';
+import { NoticeCard } from '@/features/notices/NoticeCard';
 import { OfflineBanner } from '@/features/shell/OfflineBanner';
 import { useTheme } from '@/theme/ThemeProvider';
 import { StatusChip, Text, useUi } from '@/ui';
@@ -35,6 +36,7 @@ export function SimpleHomeScreen({
           {name ? t('simple.greeting', { name }) : t('home.hello')}
         </Text>
         <OfflineBanner />
+        <NoticeCard />
         <ToReviewCard />
         <BigButton
           brand
