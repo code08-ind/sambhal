@@ -1,6 +1,7 @@
 name: Mobile preview
 
-# On merge to main: an internal Android build on EAS, and an EAS Update to the staging channel.
+# On merge to main: an internal Android build on EAS. Updates without a new build (`eas update`) can be
+# added here once the app has expo-updates; until then nothing on a phone would receive them.
 # Turned off until the Expo account exists: set the repository variable EAS_PROJECT_ID
 # and the secret EXPO_TOKEN (see docs/Progress.md, Phase 0).
 
@@ -12,6 +13,9 @@ on:
       - packages/**
       - pnpm-lock.yaml
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: mobile-preview
@@ -28,21 +32,16 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: expo/expo-github-action@v9
+      - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - name: Internal Android build
         run: eas build --profile preview --platform android --non-interactive --no-wait
-      - name: Update the staging channel
-        env:
-          # Passed through the environment, never pasted into the script, so a commit message can't run commands
-          MESSAGE: ${{ github.event.head_commit.message || 'Manual run' }}
-        run: eas update --channel staging --message "$MESSAGE" --non-interactive

@@ -1,0 +1,47 @@
+name: Email worker deploy
+
+# A tag, or by hand: the worker that receives forwarded bills (workers/email-inbound), after approval
+# (the "production" environment). There is one, for the one forwarding domain.
+# Off until its README's steps are done by hand once: bucket, secret, email routing. Then set the repository
+# variable INBOUND_DEPLOY=on. Also uses the repository variable CLOUDFLARE_ACCOUNT_ID, and in the
+# "production" environment the variable SUPABASE_URL and the secret CLOUDFLARE_API_TOKEN.
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: email-worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.INBOUND_DEPLOY == 'on' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    defaults:
+      run:
+        working-directory: workers/email-inbound
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+        run: |
+          # Without its address every forwarded email would bounce
+          case "$SUPABASE_URL" in https://*) ;; *) echo 'Set SUPABASE_URL first'; exit 1 ;; esac
+          pnpm dlx wrangler@4.176.0 deploy --var "WEBHOOK_URL:$SUPABASE_URL/functions/v1/webhook-inbound"

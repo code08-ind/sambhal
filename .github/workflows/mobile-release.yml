@@ -27,9 +27,9 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -41,9 +41,29 @@ jobs:
             echo "The tag is $GITHUB_REF_NAME but apps/mobile/package.json says $version"
             exit 1
           fi
-      - uses: expo/expo-github-action@v9
+      - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - name: Build, then submit to the Play closed test
         run: eas build --profile production --platform android --non-interactive --no-wait --auto-submit
+      # The app reads app_releases to say "Update available" (FR-SET-7), so the row must not come first
+      - name: What is left to do by hand
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+          ## After $GITHUB_REF_NAME is in the Play Store
+          Not before: people would be sent to a version that isn't there.
+          1. Install it from the store on a real phone and open it.
+          2. Write what is new, in English and Hindi, and run this in the production project's SQL editor:
+          \`\`\`sql
+          insert into public.app_releases (platform, latest_version, min_supported_version, notes_en, notes_hi, store_url)
+            values ('android', '$version', '0.1.0', '<English>', '<Hindi>',
+                    'https://play.google.com/store/apps/details?id=in.sambhal.app')
+            on conflict (platform) do update set latest_version = excluded.latest_version,
+              notes_en = excluded.notes_en, notes_hi = excluded.notes_hi,
+              store_url = excluded.store_url, released_at = now();
+          \`\`\`
+          3. Raise \`min_supported_version\` only when an old version can't work any more: it stops people until they update.
+          4. Open the previous version: it says an update is available.
+          EOF

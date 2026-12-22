@@ -8,15 +8,18 @@
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development",
+      "environment": "development",
       "android": { "buildType": "apk" }
     },
     "preview": {
       "distribution": "internal",
       "channel": "staging",
+      "environment": "preview",
       "android": { "buildType": "apk" }
     },
     "production": {
       "channel": "production",
+      "environment": "production",
       "autoIncrement": true
     }
   },
