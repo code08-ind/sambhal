@@ -168,10 +168,10 @@ test('the calendar: months back and forth, over a new year, and the days in them
   await expect(entry).toBeVisible();
   // Another day of it has nothing; the first one again has it
   const other = new Date(y, m - 1, d === 1 ? 2 : 1);
-  await button(page, `${longDate(other)}, 0 due`).click();
+  await button(page, `${longDate(other)}, 0 due`, true).click();
   await expect(text(page, `Nothing due on ${longDate(other)}.`)).toBeVisible();
   await expect(entry).toHaveCount(0);
-  await button(page, `${day}, 1 due`).click();
+  await button(page, `${day}, 1 due`, true).click();
   await expect(entry).toBeVisible();
 
   // Straight back, then a whole year backwards
