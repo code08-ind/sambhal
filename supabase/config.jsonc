@@ -326,7 +326,10 @@
         "919876543210": "123456",
         "919876500001": "111111",
         "919876500002": "222222",
-        "919876500003": "333333"
+        "919876500003": "333333",
+        "919876500004": "444444",
+        "919876500005": "555555",
+        "919876500006": "666666"
       },
       // Something has to be named for the auth server to start the phone sign-in; these send nothing,
       // because only the numbers above are used here.

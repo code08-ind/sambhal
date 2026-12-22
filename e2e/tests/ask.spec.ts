@@ -63,6 +63,8 @@ test('paste the terms, agree, ask, and see the words behind the answer', async (
   await button(page, 'Add warranty terms').click();
   await field(page, 'Or paste the text').fill(TERMS);
   await button(page, 'Save', true).click();
+  await expect(text(page, 'Warranty terms you added')).toBeVisible();
+  await forceSync(page);
   await expectSql(
     `select terms_text from public.coverages where vault_id = ${lit(vaultId(email))}`,
     TERMS,

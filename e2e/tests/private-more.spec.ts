@@ -11,6 +11,7 @@ import {
   field,
   forceSync,
   heading,
+  lit,
   live,
   logIn,
   newUser,
@@ -19,6 +20,7 @@ import {
   tab,
   test,
   text,
+  vaultId,
 } from '../helpers';
 
 /** Every table of the database, searched for a word: the names of the tables that hold it */
@@ -111,9 +113,17 @@ test('what is added to a private thing later stays sealed, and search and sharin
   await forceSync(a);
 
   // The server: sealed rows only, none of the words anywhere in the database
-  await expectSql(`select count(*) from public.service_events where sealed like 'v1.%'`, '1');
-  await expectSql(`select count(*) from public.claims where sealed like 'v1.%'`, '1');
-  await expectSql(`select left(sealed, 3) from public.items where name = 'Extra private'`, 'v1.');
+  // Other tests run side by side: count only this account's rows
+  const mine = `vault_id = ${lit(vaultId(email))}`;
+  await expectSql(
+    `select count(*) from public.service_events where ${mine} and sealed like 'v1.%'`,
+    '1',
+  );
+  await expectSql(`select count(*) from public.claims where ${mine} and sealed like 'v1.%'`, '1');
+  await expectSql(
+    `select left(sealed, 3) from public.items where ${mine} and name = 'Extra private'`,
+    'v1.',
+  );
   for (const word of ['Zebrapass', 'Zebrastore', 'Zebraservice', 'Zebraclaim', '48210'])
     expect(tablesHolding(word), `a table holding "${word}"`).toBe('none');
 
