@@ -86,7 +86,7 @@ insert into out values ('delete', public.sync_push(tests.change('items', 'delete
 select is(jsonb_array_length((select res->'applied' from out where label = 'delete')), 1, 'a delete wins even when older');
 select isnt((select deleted_at from public.items where id = '20000000-0000-0000-0000-000000000001'), null, 'the row is soft-deleted');
 select is((select count(*)::int from public.items where id = '20000000-0000-0000-0000-000000000001'), 1, 'the row is kept for sync');
-insert into out values ('resurrect', public.sync_push(tests.change('items', 'upsert', 999999,
+insert into out values ('resurrect', public.sync_push(tests.change('items', 'upsert', 999999999999,
   '{"id":"20000000-0000-0000-0000-000000000001","name":"Back again","updated_at":"2026-12-05T12:00:00Z"}')));
 select is((select res->'conflicts'->0->>'resolution' from out where label = 'resurrect'), 'server_won', 'an edit cannot undo a delete');
 insert into out values ('delete2', public.sync_push(tests.change('items', 'delete', 0,
@@ -108,7 +108,7 @@ select is((select res->'applied'->0->>'id' from out where label = 'batch'), '200
 
 -- Viewer can't edit; nobody can push to a vault they aren't in
 select tests.as_user('00000000-0000-0000-0000-00000000000c');
-insert into out values ('viewer', public.sync_push(tests.change('items', 'upsert', 999999,
+insert into out values ('viewer', public.sync_push(tests.change('items', 'upsert', 999999999999,
   '{"id":"20000000-0000-0000-0000-000000000003","name":"Viewer edit","updated_at":"2026-12-05T13:00:00Z"}')));
 select is((select res->'rejected'->0->>'code' from out where label = 'viewer'), 'forbidden', 'a viewer''s edit is rejected');
 select tests.as_user('00000000-0000-0000-0000-00000000000b');
