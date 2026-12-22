@@ -1,6 +1,6 @@
 -- Server reminders: who gets a push, when, and only once.
 begin;
-select plan(37);
+select plan(43);
 insert into auth.users (id, email)
   select ('e1000000-0000-4000-8000-00000000000' || n)::uuid, 'push' || n || '@example.com' from generate_series(1, 3) n;
 create function pg_temp.u(n int) returns uuid language sql immutable as $$ select ('e1000000-0000-4000-8000-00000000000' || n)::uuid $$;
@@ -100,6 +100,31 @@ reset role;
 select is((select string_agg(push_token, ',') from public.devices where user_id in (pg_temp.u(2), pg_temp.u(3))), pg_temp.tok(1), 'signing out forgets the phone');
 select public.reminders_sent('{}', array[pg_temp.tok(1)]);
 select is((select count(*)::int from public.devices where push_token = pg_temp.tok(1)), 0, 'a dead token goes');
+
+-- A busy morning: more than the API's 1,000 rows, in parts, everything once
+insert into public.devices (id, user_id, platform, push_token) values ('d1000000-0000-4000-8000-000000000005', pg_temp.u(2), 'ios', pg_temp.tok(5));
+insert into public.renewals (vault_id, kind, title, due_on, reminder_offsets)
+  select v.id, 'puc', 'Many ' || n, '2027-05-10', array[0]
+  from public.vaults v, generate_series(1, 1100) n where v.owner_id = pg_temp.u(2) and v.kind = 'personal';
+create temp table got (part int, reminder uuid);
+do $$ begin for i in 1..5 loop
+  insert into got select i, reminder from public.claim_due_reminders('2027-05-10 03:35+00');
+end loop; end $$;
+select cmp_ok((select max(n) from (select count(*) n from got group by part) x), '<=', 1000::bigint, 'no part is cut by the API');
+select is((select count(distinct reminder)::int from got), 1100, 'and together they are everything');
+select is((select count(*)::int from got), 1100, 'once each');
+select is((select count(*)::int from got where part = 5), 0, 'then there is nothing left');
+insert into public.devices (id, user_id, platform, push_token)
+  select gen_random_uuid(), pg_temp.u(3), 'ios', 'ExponentPushToken[many' || n || ']' from generate_series(1, 450) n;
+insert into public.forwarded_bills (user_id, channel, title, body, received_at)
+  select pg_temp.u(n), 'email', 'Bill', 'x', '2027-05-10 03:30+00' from generate_series(2, 3) n;
+create temp table told (part int, token text);
+do $$ begin for i in 1..3 loop
+  insert into told select i, token from public.claim_new_bills('2027-05-10 03:35+00');
+end loop; end $$;
+select is((select count(distinct token)::int from told), (select count(*)::int from public.devices
+  where user_id in (pg_temp.u(2), pg_temp.u(3)) and push_token is not null), 'new bills reach every phone');
+select is((select count(*)::int from told where part = 3), 0, 'and end too');
 
 select lives_ok($$select public.call_cron('cron-reminders')$$, 'without its secrets the schedule does nothing');
 select pg_temp.as_user(1);

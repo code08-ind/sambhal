@@ -1,7 +1,7 @@
 -- The monthly summary and WhatsApp reminders (20261220200000_messages.sql)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(42);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'amit@example.com',  '{"name":"Amit"}', 'authenticated', 'authenticated'),
@@ -97,5 +97,23 @@ select is(public.whatsapp_receive('{"wamid":"m1","wa_user_id":"WA1","kind":"stop
 select is((select wa_on from public.message_prefs where user_id = '00000000-0000-0000-0000-00000000000a'), false, 'turns them off');
 select is((select count(*)::int from public.whatsapp_links where user_id = '00000000-0000-0000-0000-00000000000a'), 1, 'and leaves bill forwarding alone');
 select is(public.whatsapp_receive('{"wamid":"m2","wa_user_id":"WA2","kind":"stop"}')->>'outcome', 'not_linked', 'a stranger changes nothing');
+
+-- Many people at once: in parts of 50, still ten a day for each
+reset role;
+insert into auth.users (id, email, aud, role)
+  select ('00000000-0000-0000-0001-00000000000' || n)::uuid, 'wa' || n || '@example.com', 'authenticated', 'authenticated' from generate_series(1, 8) n;
+insert into public.whatsapp_links (user_id, wa_user_id) select id, 'WA-' || id from public.profiles where email like 'wa_@example.com';
+insert into public.message_prefs (user_id, wa_on) select id, true from public.profiles where email like 'wa_@example.com'
+  on conflict (user_id) do update set wa_on = true;
+insert into public.renewals (vault_id, kind, title, due_on, reminder_offsets)
+  select w.id, 'puc', 'Many', '2027-05-10', array[0] from public.vaults w join public.profiles p on p.id = w.owner_id, generate_series(1, 12)
+  where p.email like 'wa_@example.com';
+select pg_temp.as_server();
+create temp table parts (n int, person text);
+do $$ begin for i in 1..4 loop
+  insert into parts select i, wa_user_id from public.claim_due_whatsapp('2027-05-10 09:05+05:30');
+end loop; end $$;
+select is((select array_agg(c order by n) from (select n, count(*)::int c from parts group by n) x), array[50, 30], 'a part at a time, until none is left');
+select is((select array_agg(distinct c) from (select count(*)::int c from parts group by person) x), array[10], 'ten for each person');
 select * from finish();
 rollback;
