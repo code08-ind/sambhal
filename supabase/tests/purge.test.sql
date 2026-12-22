@@ -1,6 +1,6 @@
 -- The nightly purge: what goes, what stays, and that nothing can stop it.
 begin;
-select plan(30);
+select plan(39);
 
 insert into auth.users (id, email)
   select ('ee000000-0000-4000-8000-00000000000' || n)::uuid, 'purge' || n || '@example.com' from generate_series(1, 4) n;
@@ -61,6 +61,13 @@ do $$ declare t text; begin
 end $$;
 update public.profiles set deleted_at = now() - interval '29 days 1 hour' where id = pg_temp.u(1);
 update public.profiles set deleted_at = now() - interval '10 days' where id = pg_temp.u(2);
+insert into auth.audit_log_entries (id, payload, created_at)
+  select gen_random_uuid(), x.p::json, now() - x.age from (values
+    (format('{"actor_id":"%s","actor_username":"purge1@example.com","action":"login"}', pg_temp.u(1)), interval '1 day'),
+    (format('{"actor_id":"%s","actor_username":"service_role","traits":{"user_id":"%s","user_email":"purge1@example.com"}}',
+      '00000000-0000-0000-0000-000000000000', pg_temp.u(1)), interval '1 day'),
+    (format('{"actor_id":"%s","actor_username":"purge3@example.com","action":"login"}', pg_temp.u(3)), interval '89 days'),
+    (format('{"actor_id":"%s","actor_username":"purge3@example.com","action":"old"}', pg_temp.u(3)), interval '91 days')) x(p, age);
 create temp table seq as select max(server_seq) s from public.items;
 grant select on seq to authenticated;
 select set_config('request.jwt.claims', '', true);
@@ -74,6 +81,9 @@ select is((select count(*)::int from public.profiles where id = pg_temp.u(1)), 0
 select is((select count(*)::int from public.vaults where owner_id = pg_temp.u(1)), 0, 'and their vault');
 select is((select count(*)::int from public.items where name = 'secret1'), 0, 'and their things');
 select is((select count(*)::int from public.documents where file_key like '%secret1'), 0, 'and their bills');
+select is((select count(*)::int from auth.audit_log_entries where payload::text like '%purge1@example.com%'), 0, 'and their log-ins');
+select is((select string_agg(payload->>'action', ',') from auth.audit_log_entries where payload::text like '%purge3@example.com%'),
+  'login', 'other people''s stay for 90 days');
 select is((select count(*)::int from public.feedback where user_id = pg_temp.u(1)), 0, 'and their feedback');
 select is((select count(*)::int from public.forwarded_bills where title = 'erased'), 0, 'and forwarded bills');
 select is((select count(*)::int from public.audit_log where actor_id = pg_temp.u(1) or target_id = pg_temp.u(1)), 0, 'the log no longer points at them');
@@ -119,6 +129,24 @@ create function pg_temp.refuse() returns trigger language plpgsql as $$ begin
 create trigger purge_test before delete on public.profiles for each row execute function pg_temp.refuse();
 select public.purge();
 select is((select array[accounts, failed] from public.purge_runs order by id desc limit 1), array[1, 1], 'one problem, one erased');
+
+-- A step that fails is told of, and undoes nothing
+update public.profiles set deleted_at = now() - interval '40 days' where id = pg_temp.u(3);
+insert into public.whatsapp_messages (wamid, outcome, received_at) values ('purge-old2', 'x', now() - interval '31 days');
+insert into public.vault_invites (vault_id, created_by, token_hash, expires_at)
+  select pg_temp.home(2), pg_temp.u(2), 'x', now() - interval '31 days';
+create function pg_temp.stuck() returns trigger language plpgsql as $$ begin raise exception 'no'; end $$;
+create trigger purge_test before delete on public.whatsapp_messages for each row execute function pg_temp.stuck();
+create trigger purge_test before update on public.items for each row when (new.name = '-') execute function pg_temp.stuck();
+update public.items set deleted_at = now() - interval '31 days' where vault_id = pg_temp.home(2);
+select lives_ok('select public.purge()', 'a step that fails does not stop the purge');
+select is((select accounts from public.purge_runs order by id desc limit 1), 1, 'the account stays erased');
+select is((select count(*)::int from auth.users where id = pg_temp.u(3)), 0, 'really');
+select is((select problems from public.purge_runs order by id desc limit 1), array['whatsapp', 'deleted things'], 'what failed is kept');
+select is((select count(*)::int from public.vault_invites where expires_at < now() - interval '30 days'), 0, 'the steps after it are done');
+select ok('The last purge could not clear: whatsapp, deleted things' in (select public.health_problems()), 'and health.yml says so');
+select throws_ok($$set local role authenticated; select public.erase_login_history('ee000000-0000-4000-8000-000000000002')$$, '42501', null, 'nobody else''s log-ins can be cleared');
+reset role;
 
 select is((select schedule from cron.job where jobname = 'purge'), '0 22 * * *', 'it runs every night at 03:30 in India');
 set local role authenticated;
