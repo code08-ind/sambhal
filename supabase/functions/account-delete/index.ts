@@ -2,6 +2,7 @@
 // the account's deletion. The profile is marked deleted now (the app stops syncing it), the user
 // leaves family vaults, every session is signed out and sign-in is blocked. cron-purge erases the
 // data after 30 days (with the hosted accounts).
+import { logProblem, serve } from '../_shared/log.ts';
 import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
 import { adminClient, userClient } from '../_shared/supabase.ts';
@@ -46,7 +47,7 @@ export async function handler(req: Request): Promise<Response> {
   for (const step of steps) {
     const { error } = await step;
     if (error) {
-      console.error(`[${requestId}] account-delete failed: ${error.code}`);
+      logProblem(requestId, `account-delete failed: ${error.code}`);
       return fail('internal', requestId);
     }
   }
@@ -55,7 +56,7 @@ export async function handler(req: Request): Promise<Response> {
     ban_duration: `${ERASE_AFTER_DAYS * 24}h`,
   });
   if (ban.error) {
-    console.error(`[${requestId}] account-delete ban failed`);
+    logProblem(requestId, 'account-delete ban failed');
     return fail('internal', requestId);
   }
   const token = req.headers.get('Authorization')!.slice(7);
@@ -67,4 +68,4 @@ export async function handler(req: Request): Promise<Response> {
   return json({ scheduled: true, erase_by: eraseBy }, requestId);
 }
 
-if (import.meta.main) Deno.serve(withCors(handler));
+if (import.meta.main) serve('account-delete', withCors(handler));

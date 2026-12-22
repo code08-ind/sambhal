@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
 import { LanguageSwitch } from './LanguageSwitch';
+import { Monitoring } from './Monitoring';
 
 const inter = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter' });
 const noto = Noto_Sans_Devanagari({ subsets: ['devanagari'], variable: '--font-noto' });
@@ -27,6 +28,7 @@ export function Html({ lang, children }: { lang: Lang; children: ReactNode }) {
     <html lang={lang} className={`${inter.variable} ${noto.variable}`}>
       <body className="flex min-h-screen flex-col bg-canvas text-ink-900 antialiased">
         {children}
+        <Monitoring />
       </body>
     </html>
   );

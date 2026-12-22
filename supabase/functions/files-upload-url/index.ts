@@ -1,6 +1,7 @@
 // GET and POST /files-upload-url (03_API_DESIGN.md section 5.1). GET: is file backup on, and how much
 // storage is used. POST { document_id }: a signed address to put that document's file in storage.
 // The document's row must have synced first; type, size and fingerprint come from it.
+import { logProblem, serve } from '../_shared/log.ts';
 import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
 import { fieldErrors } from '../_shared/schemas.ts';
@@ -31,7 +32,7 @@ export async function handle(req: Request, config: StorageConfig | null): Promis
   if (error) {
     if (error.code === PG_FORBIDDEN || error.code === 'PGRST301')
       return fail('unauthenticated', requestId);
-    console.error(`[${requestId}] file_upload_start failed: ${error.code}`);
+    logProblem(requestId, `file_upload_start failed: ${error.code}`);
     return fail('internal', requestId);
   }
   if (data.outcome === 'not_found') return fail('not_found', requestId);
@@ -51,4 +52,8 @@ export async function handle(req: Request, config: StorageConfig | null): Promis
   );
 }
 
-if (import.meta.main) Deno.serve(withCors((req) => handle(req, storageConfig())));
+if (import.meta.main)
+  serve(
+    'files-upload-url',
+    withCors((req) => handle(req, storageConfig())),
+  );

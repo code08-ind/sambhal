@@ -228,6 +228,11 @@ const en = {
     appBody:
       'Use your phone to scan bills, get reminders, share with your family and manage your plan.',
   },
+  crash: {
+    title: 'This page stopped working',
+    body: 'Nothing you saved is lost. Try again, or reload the page.',
+    again: 'Try again',
+  },
   notFound: {
     title: 'Page not found',
     body: 'This page has moved or never existed.',
@@ -453,6 +458,11 @@ const hi: Text = {
       'इस चीज़ की कोई वारंटी चालू नहीं है, इसलिए संदेश में उसका ज़िक्र नहीं है। आप पैसे देकर मरम्मत के लिए कह सकते हैं।',
     appTitle: 'कुछ काम ऐप में होते हैं',
     appBody: 'बिल स्कैन करने, रिमाइंडर पाने, परिवार से शेयर करने और प्लान संभालने के लिए फ़ोन इस्तेमाल करें।',
+  },
+  crash: {
+    title: 'यह पेज रुक गया',
+    body: 'आपका सेव किया हुआ कुछ नहीं खोया। फिर से कोशिश करें, या पेज फिर से लोड करें।',
+    again: 'फिर से कोशिश करें',
   },
   notFound: {
     title: 'पेज नहीं मिला',

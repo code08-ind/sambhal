@@ -1,4 +1,5 @@
 // POST /sync-push: apply a device's local changes (03_API_DESIGN.md section 4.1).
+import { logProblem, serve } from '../_shared/log.ts';
 import { MIN_APP_VERSION, MIN_SCHEMA_VERSION } from '../_shared/config.ts';
 import { fail, json, newRequestId } from '../_shared/http.ts';
 import { fieldErrors, pushBody } from '../_shared/schemas.ts';
@@ -28,10 +29,10 @@ export async function handler(req: Request): Promise<Response> {
   if (error) {
     if (error.code === PG_FORBIDDEN || error.code === 'PGRST301')
       return fail('unauthenticated', requestId);
-    console.error(`[${requestId}] sync_push failed: ${error.code}`);
+    logProblem(requestId, `sync_push failed: ${error.code}`);
     return fail('internal', requestId);
   }
   return json(data, requestId);
 }
 
-if (import.meta.main) Deno.serve(handler);
+if (import.meta.main) serve('sync-push', handler);

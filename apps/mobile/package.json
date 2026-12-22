@@ -27,6 +27,7 @@
     "@react-native-community/datetimepicker": "9.2.1",
     "@sambhal/shared": "workspace:*",
     "@sambhal/tokens": "workspace:*",
+    "@sentry/react-native": "~8.28.1",
     "@supabase/supabase-js": "2.120.0",
     "drizzle-orm": "0.45.4",
     "expo": "~58.1.3",

@@ -1,5 +1,6 @@
 // Settings (Designs/Settings): account, display (language, mode, theme), reminders, app lock,
 // privacy, export, insights, plan, help, feedback, sign out and delete account. Update available on top.
+import { track } from '@/lib/track';
 import { goBack } from '@/lib/nav';
 import { formatTime } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
@@ -353,6 +354,7 @@ export function SettingsScreen() {
           value={uiMode}
           onChange={(m) => {
             andSave(setUiMode)(m);
+            track('simple_mode_toggled', { on: m === 'simple' });
             setSheet(null);
           }}
           options={[

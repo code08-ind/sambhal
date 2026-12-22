@@ -1,6 +1,7 @@
 // POST /cron-reminders (03_API_DESIGN.md section 11; FR-REM-4), called by the database every 15
 // minutes. The database decides what is due and for which phones (claim_due_reminders,
 // claim_new_bills, claim_due_whatsapp); this writes the words and hands them to Expo and WhatsApp.
+import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail, json, newRequestId, sameSecret } from '../_shared/http.ts';
 import { type Push, readReceipts, sendPushes } from '../_shared/push.ts';
@@ -52,13 +53,13 @@ export async function handle(
   for (const [id, problem] of receipts) {
     read.push(id);
     if (problem === 'DeviceNotRegistered') dead.push(tokens.get(id)!);
-    else if (problem) console.error(`[${requestId}] push receipt: ${problem}`);
+    else if (problem) logProblem(requestId, `push receipt: ${problem}`);
   }
 
   const due = await db.rpc('claim_due_reminders');
   const bills = await db.rpc('claim_new_bills');
   if (due.error || bills.error) {
-    console.error(`[${requestId}] claim failed: ${(due.error ?? bills.error)!.code}`);
+    logProblem(requestId, `claim failed: ${(due.error ?? bills.error)!.code}`);
   }
   const reminders = (due.data ?? []) as DueReminder[];
   const pushes: Push[] = reminders.map((r) => {
@@ -96,7 +97,7 @@ export async function handle(
   let onWhatsApp = 0;
   if (whatsapp) {
     const { data, error: failed } = await db.rpc('claim_due_whatsapp');
-    if (failed) console.error(`[${requestId}] claim_due_whatsapp failed: ${failed.code}`);
+    if (failed) logProblem(requestId, `claim_due_whatsapp failed: ${failed.code}`);
     for (const r of (data ?? []) as (Omit<DueReminder, 'token'> & {
       phone: string | null;
       wa_user_id: string;
@@ -122,7 +123,7 @@ export async function handle(
     tickets,
     read_tickets: read,
   });
-  if (error) console.error(`[${requestId}] reminders_sent failed: ${error.code}`);
+  if (error) logProblem(requestId, `reminders_sent failed: ${error.code}`);
   return due.error || bills.error || error
     ? fail('internal', requestId)
     : json(
@@ -132,7 +133,7 @@ export async function handle(
 }
 
 if (import.meta.main) {
-  Deno.serve((req) =>
+  serve('cron-reminders', (req) =>
     handle(
       req,
       Deno.env.get('CRON_SECRET')?.trim() || undefined,

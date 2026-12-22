@@ -1,6 +1,7 @@
 // GET and POST /ai-ask (03_API_DESIGN.md section 6.2; FR-CLM-6). GET: is it on, and how many questions
 // are left this month. POST { item_id, question, document_ids }: an answer from that item's own papers.
 // Files come from the backup storage. Neither the question nor the answer is kept.
+import { logProblem, serve } from '../_shared/log.ts';
 import { encodeBase64 } from '@std/encoding/base64';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -96,7 +97,7 @@ export async function handle(
   ]);
   const problem = item.error ?? covers.error ?? docs.error;
   if (problem) {
-    console.error(`[${requestId}] ai-ask read failed: ${problem.code}`);
+    logProblem(requestId, `ai-ask read failed: ${problem.code}`);
     return fail('internal', requestId);
   }
   // An extra-private thing's words and bills are locked on the person's phones: the AI can't read them
@@ -115,7 +116,7 @@ export async function handle(
     what: 'qa',
   });
   if (error) {
-    console.error(`[${requestId}] ai_start failed: ${error.code}`);
+    logProblem(requestId, `ai_start failed: ${error.code}`);
     return fail('internal', requestId);
   }
   if (start.outcome !== 'ok') {
@@ -140,10 +141,10 @@ export async function handle(
     );
   } catch (e) {
     const why = e instanceof AiError ? e.message : 'internal';
-    console.error(`[${requestId}] ai-ask: ${why}`);
+    logProblem(requestId, `ai-ask: ${why}`);
     await finish(why, null, null);
     return json({ outcome: 'failed', usage: await usage() }, requestId);
   }
 }
 
-if (import.meta.main) Deno.serve((req) => handle(req, aiConfig(), storageConfig()));
+if (import.meta.main) serve('ai-ask', (req) => handle(req, aiConfig(), storageConfig()));

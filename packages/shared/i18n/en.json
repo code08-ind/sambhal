@@ -1834,5 +1834,10 @@
     "approveNo": "No, it isn't me",
     "approved": "Your new phone can open your private things now.",
     "turnedDown": "Turned down. Nothing was sent."
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "body": "Your things are safe on this phone. Try again, or close Sambhal and open it again.",
+    "again": "Try again"
   }
 }

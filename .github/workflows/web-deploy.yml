@@ -34,6 +34,8 @@ jobs:
       NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+      # Optional: error reports
+      NEXT_PUBLIC_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
       NEXT_PUBLIC_PLAY_URL: ${{ vars.PLAY_URL }}
       NEXT_PUBLIC_APP_STORE_URL: ${{ vars.APP_STORE_URL }}
     defaults:

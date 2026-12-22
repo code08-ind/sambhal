@@ -1,5 +1,6 @@
 // Changes to the family vault: the server's functions (supabase/migrations/*_family.sql) decide, and
 // the result comes back with the next sync. So these need a connection.
+import { track } from '@/lib/track';
 import { eq } from 'drizzle-orm';
 import { items, renewals } from '@/db/schema';
 import type { Db } from '@/db/types';
@@ -110,8 +111,10 @@ export interface InvitePreview {
   state: 'open' | 'member' | 'other_family';
 }
 
-export const createInvite = (v: string, as_role: Role) =>
-  ask<Invite>('vault_invite', { v, as_role });
+export function createInvite(v: string, as_role: Role) {
+  track('family_invite_sent', { role: as_role });
+  return ask<Invite>('vault_invite', { v, as_role });
+}
 export const setInviteRole = (invite: string, as_role: Role) =>
   ask<null>('vault_invite_role', { invite, as_role });
 export const cancelInvite = (invite: string) => ask<null>('vault_invite_cancel', { invite });

@@ -1,5 +1,6 @@
 // Emails Sambhal sends by itself (the monthly summary). Log-in codes go out through Supabase's own
 // settings. Resend (resend.com/docs/api-reference/emails), in one place so it can change.
+import { logProblem } from './log.ts';
 
 export interface EmailConfig {
   key: string;
@@ -57,7 +58,7 @@ export async function sendEmail(
     });
     await res.body?.cancel();
     if (res.ok) return 'sent';
-    console.error(`email refused: ${res.status}`);
+    logProblem('', `email refused: ${res.status}`);
     // A bad address is final. A wrong key (401, 403), too many (429) or an outage is not the person's.
     return res.status === 422 ? 'refused' : 'retry';
   } catch {

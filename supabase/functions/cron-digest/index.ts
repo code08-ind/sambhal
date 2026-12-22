@@ -1,5 +1,6 @@
 // POST /cron-digest (03_API_DESIGN.md section 11; FR-REM-6), called by the database every hour of the
 // 1st and 2nd: sends the monthly summary to those who turned it on.
+import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { type Digest, digestEmail, isEmpty, oneClickUrl } from '../_shared/digest.ts';
 import { type EmailConfig, emailConfig, sendEmail } from '../_shared/email.ts';
@@ -29,7 +30,7 @@ export async function handle(
   while (Date.now() - started < MAX_MS) {
     const { data, error } = await db.rpc('claim_digests', { most: BATCH });
     if (error) {
-      console.error(`[${requestId}] claim_digests failed: ${error.code}`);
+      logProblem(requestId, `claim_digests failed: ${error.code}`);
       return fail('internal', requestId);
     }
     const people = data as Digest[];
@@ -52,7 +53,7 @@ export async function handle(
     if (done.length) {
       const marked = await db.rpc('digests_done', { people: done });
       if (marked.error) {
-        console.error(`[${requestId}] digests_done failed: ${marked.error.code}`);
+        logProblem(requestId, `digests_done failed: ${marked.error.code}`);
         return fail('internal', requestId);
       }
     }
@@ -62,4 +63,6 @@ export async function handle(
 }
 
 if (import.meta.main)
-  Deno.serve((req) => handle(req, Deno.env.get('CRON_SECRET')?.trim() || undefined, emailConfig()));
+  serve('cron-digest', (req) =>
+    handle(req, Deno.env.get('CRON_SECRET')?.trim() || undefined, emailConfig()),
+  );

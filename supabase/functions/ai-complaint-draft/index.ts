@@ -1,5 +1,6 @@
 // POST /ai-complaint-draft (03_API_DESIGN.md section 6.3; FR-CLM-7): the middle of a complaint letter
 // for a refused claim. Counted with the questions (GET /ai-ask says how many are left). Nothing is kept.
+import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { type AiConfig, aiConfig, AiError } from '../_shared/ai.ts';
@@ -51,7 +52,7 @@ export async function handle(
     .is('deleted_at', null)
     .maybeSingle();
   if (found.error) {
-    console.error(`[${requestId}] ai-complaint-draft read failed: ${found.error.code}`);
+    logProblem(requestId, `ai-complaint-draft read failed: ${found.error.code}`);
     return fail('internal', requestId);
   }
   if (!found.data) return fail('not_found', requestId);
@@ -84,7 +85,7 @@ export async function handle(
     what: 'complaint_draft',
   });
   if (error) {
-    console.error(`[${requestId}] ai_start failed: ${error.code}`);
+    logProblem(requestId, `ai_start failed: ${error.code}`);
     return fail('internal', requestId);
   }
   // Refusals the app words itself: 200 with an outcome
@@ -121,10 +122,10 @@ export async function handle(
     return json({ outcome: 'ok', letter: said.value, usage: await usage() }, requestId);
   } catch (e) {
     const why = e instanceof AiError ? e.message : 'internal';
-    console.error(`[${requestId}] ai-complaint-draft: ${why}`);
+    logProblem(requestId, `ai-complaint-draft: ${why}`);
     await finish(why, null, null);
     return json({ outcome: 'failed', usage: await usage() }, requestId);
   }
 }
 
-if (import.meta.main) Deno.serve((req) => handle(req, aiConfig()));
+if (import.meta.main) serve('ai-complaint-draft', (req) => handle(req, aiConfig()));

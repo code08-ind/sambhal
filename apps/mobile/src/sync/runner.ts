@@ -10,6 +10,7 @@ import { dataChanged } from '@/data/changes';
 import { db } from '@/db/client';
 import i18n from '@/lib/i18n';
 import { config, functionsUrl } from '@/lib/config';
+import { report } from '@/lib/monitoring';
 import { supabase } from '@/lib/supabase';
 import { runBackup } from '@/features/backup/engine';
 import { syncForwarded } from '@/features/forwarding/model';
@@ -76,7 +77,7 @@ export async function syncNow(): Promise<void> {
     // The profile may have just arrived: save or adopt display choices, and back them up at once
     if (applyProfileSync(db, session.user.id) === 'pushed') await getEngine().sync();
     // Tells the server how far this phone is, so it only pushes reminders the phone can't know (FR-REM-4)
-    void registerPhone(db).catch(() => undefined);
+    void registerPhone(db).catch((e) => report(e, 'register phone'));
     // Feedback written offline goes out with the next successful sync (FR-SET-6)
     void flushFeedback().catch(() => undefined);
     // Usual warranty periods, to suggest when a bill doesn't say (FR-ITEM-4)
@@ -84,9 +85,9 @@ export async function syncNow(): Promise<void> {
     // Brands' checked service numbers, to call them offline too
     void refreshServiceCentres().catch(() => undefined);
     // Bills forwarded on WhatsApp, waiting for review (FR-CAP-10)
-    void syncForwarded().catch(() => undefined);
+    void syncForwarded().catch((e) => report(e, 'forwarded bills'));
     // Bill files, up and down (file backup)
-    void runBackup().catch(() => undefined);
+    void runBackup().catch((e) => report(e, 'file backup'));
     dataChanged(); // pulled rows may have changed what screens show
     useSyncStatus.setState({
       running: false,
@@ -99,6 +100,7 @@ export async function syncNow(): Promise<void> {
       return syncNow(); // for whoever is signed in now, if anyone
     }
     const upgrade = e instanceof SyncHttpError && e.upgradeRequired;
+    if (!upgrade) report(e, 'sync');
     useSyncStatus.setState({
       running: false,
       upgradeRequired: upgrade,

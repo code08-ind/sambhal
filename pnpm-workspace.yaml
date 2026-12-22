@@ -7,6 +7,7 @@ packages:
 # Packages allowed to run install scripts (pnpm blocks the rest)
 allowBuilds:
   '@parcel/watcher': false # uses its prebuilt binary
+  '@sentry/cli': true # uploads source maps from release builds
   better-sqlite3: true # native SQLite for the app's Node tests
   esbuild: true
   lefthook: true

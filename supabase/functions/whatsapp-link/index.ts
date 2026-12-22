@@ -2,6 +2,7 @@
 // account is linked and how many forwarded bills it has used this month; POST makes a one-time code
 // and the link that opens WhatsApp with it typed in. GET also gives the account's email forwarding
 // address (FR-CAP-6), made with the database function forwarding_address. Unlinking is a delete on whatsapp_links (RLS).
+import { logProblem, serve } from '../_shared/log.ts';
 import { fail, json, newRequestId } from '../_shared/http.ts';
 import { type InboundConfig, inboundConfig } from '../_shared/inbound.ts';
 import { PG_FORBIDDEN, userClient } from '../_shared/supabase.ts';
@@ -25,7 +26,7 @@ export async function handle(
     if (error.code === PG_FORBIDDEN || error.code === 'PGRST301') {
       return fail('unauthenticated', requestId);
     }
-    console.error(`[${requestId}] whatsapp-link failed: ${error.code}`);
+    logProblem(requestId, `whatsapp-link failed: ${error.code}`);
     return fail('internal', requestId);
   }
   if (req.method === 'GET') {
@@ -47,4 +48,5 @@ export async function handle(
   return json({ ...data, open_url: `https://wa.me/${config!.number}?text=${text}` }, requestId);
 }
 
-if (import.meta.main) Deno.serve((req) => handle(req, whatsappConfig(), inboundConfig()));
+if (import.meta.main)
+  serve('whatsapp-link', (req) => handle(req, whatsappConfig(), inboundConfig()));

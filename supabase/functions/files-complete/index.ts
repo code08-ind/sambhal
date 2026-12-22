@@ -1,5 +1,6 @@
 // POST /files-complete { document_id } (03_API_DESIGN.md section 5.2): looks whether the whole file is
 // in storage, and only then says so on the document, which tells every other phone.
+import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
@@ -38,15 +39,19 @@ export async function handle(
   try {
     if (!(await hasFile(config, doc, fetcher))) return json({ uploaded: false }, requestId);
   } catch (e) {
-    console.error(`[${requestId}] ${e instanceof Error ? e.message : 'storage failed'}`);
+    logProblem(requestId, e instanceof Error ? e.message : 'storage failed');
     return fail('internal', requestId);
   }
   const done = await admin().rpc('file_upload_done', { doc: doc.id, key: doc.file_key });
   if (done.error) {
-    console.error(`[${requestId}] file_upload_done failed: ${done.error.code}`);
+    logProblem(requestId, `file_upload_done failed: ${done.error.code}`);
     return fail('internal', requestId);
   }
   return json({ uploaded: done.data === true }, requestId);
 }
 
-if (import.meta.main) Deno.serve(withCors((req) => handle(req, storageConfig())));
+if (import.meta.main)
+  serve(
+    'files-complete',
+    withCors((req) => handle(req, storageConfig())),
+  );

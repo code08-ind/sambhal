@@ -1,8 +1,9 @@
-const { getDefaultConfig } = require('expo/metro-config');
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativeWind } = require('nativewind/metro');
 
 // Expo sets up Metro for the pnpm monorepo on its own (watch folders and node_modules paths).
-const config = getDefaultConfig(__dirname);
+// Sentry's version of Expo's config also gives each bundle an id, to match crash reports to source maps.
+const config = getSentryExpoConfig(__dirname);
 // Device migrations (drizzle/*.sql) are bundled with the app
 config.resolver.sourceExts.push('sql');
 

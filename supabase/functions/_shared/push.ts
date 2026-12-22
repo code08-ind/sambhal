@@ -1,4 +1,5 @@
 // Expo's push service (docs.expo.dev/push-notifications/sending-notifications).
+import { logProblem } from './log.ts';
 const API = 'https://exp.host/--/api/v2/push';
 const BATCH = 100;
 const RECEIPTS = 1000;
@@ -57,7 +58,7 @@ export async function sendPushes(
       const data = await call('send', messages, fetcher);
       if (Array.isArray(data)) tickets = data;
     } catch (e) {
-      console.error(e instanceof Error ? e.message : 'push failed');
+      logProblem('', e instanceof Error ? e.message : 'push failed');
     }
     batch.forEach((_, n) => {
       const t = tickets[n];

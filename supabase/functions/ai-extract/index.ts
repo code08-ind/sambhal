@@ -1,6 +1,7 @@
 // GET and POST /ai-extract (03_API_DESIGN.md section 6.1; FR-CAP-7). GET: is AI reading on, and how
 // many readings are left this month. POST with a bill's file as the body: reads it. The file goes
 // straight to the AI and is not kept; nothing is saved to the user's items.
+import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { encodeBase64 } from '@std/encoding/base64';
 import { type AiConfig, aiConfig, AiError, extract } from '../_shared/ai.ts';
@@ -48,7 +49,7 @@ export async function handle(
     ai_model: config.model,
   });
   if (error) {
-    console.error(`[${requestId}] ai_start failed: ${error.code}`);
+    logProblem(requestId, `ai_start failed: ${error.code}`);
     return fail('internal', requestId);
   }
   // Refusals the app words itself: 200 with an outcome
@@ -75,10 +76,10 @@ export async function handle(
     return json({ outcome: 'ok', fields: reading, usage: await usage() }, requestId);
   } catch (e) {
     const problem = e instanceof AiError ? e.message : 'internal';
-    console.error(`[${requestId}] ai-extract: ${problem}`);
+    logProblem(requestId, `ai-extract: ${problem}`);
     await finish(problem, null, null);
     return json({ outcome: 'failed', usage: await usage() }, requestId);
   }
 }
 
-if (import.meta.main) Deno.serve((req) => handle(req, aiConfig()));
+if (import.meta.main) serve('ai-extract', (req) => handle(req, aiConfig()));

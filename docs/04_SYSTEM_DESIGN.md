@@ -252,14 +252,25 @@ These are planning numbers to check against real analytics after launch.
 
 ## 7. Observability
 
-| What | Tool |
-| --- | --- |
-| Crashes and errors (app, web, functions) | Sentry (free tier) |
-| Product analytics (opt-in only) | PostHog (free tier) |
-| Function logs | Supabase logs, with request IDs and no personal data |
-| Database size, MAU, egress | `cron-health` job, emails the owner when an upgrade trigger is near |
-| Uptime | External uptime monitor (free tier) on `/me` health endpoint and the website |
-| Reminder delivery | Daily count of sent, failed and skipped reminders in `cron-health` |
+Built 22 Dec 2026; everything that needs an account stays off until its key is set.
+
+| What | How | Turned on by |
+| --- | --- | --- |
+| Crashes and errors in the app | Sentry (`apps/mobile/src/lib/monitoring.ts`), only with the "Usage analytics" consent. Errors the app gets over by itself (sync, backup, reminders, the device database) are reported too, once each time it is opened | `EXPO_PUBLIC_SENTRY_DSN` |
+| Errors on the website and dashboard | Sentry (`apps/web/src/monitoring.ts`), without the address, since links can hold a code or token | `NEXT_PUBLIC_SENTRY_DSN` |
+| Errors in the functions and the email Worker | Sentry, through `sentry.ts` (no SDK) | `SENTRY_DSN` |
+| Function logs | One JSON line for each call (function, status, time taken, request id) and each problem (`_shared/log.ts`), in Supabase's logs. Every function starts with `serve(name, handler)`, never `Deno.serve` | Always on |
+| Metrics | `daily_metrics`: one row for each number each day (accounts, active people, items, reminders sent and missed, files, AI calls, sizes), written at 03:45 IST by `record_metrics()` | Always on |
+| Health | `health_problems()`: one line for each thing to look at (a job that failed or didn't run, functions answering errors, reminders not sent, files not deleted, the free plan's limits). `health.yml` asks every hour, puts the metrics in its summary, and a failed run emails the owner | `SITE_URL` and the variables in `health.yml` |
+| Product analytics | PostHog (`apps/mobile/src/lib/track.ts`), the events in 01_PRD.md section 10, only with the "Usage analytics" consent, under a made-up id | `EXPO_PUBLIC_POSTHOG_KEY` |
+
+Sentry and PostHog projects are made in the EU region (the privacy policy says so). Before anything is
+sent, `scrub()` takes out addresses, emails, phone and account numbers, tokens, quoted values and a
+query's values; user, request, breadcrumbs and the phone's name are dropped. In the Sentry project also
+turn on "Prevent storing of IP addresses", and set alerts: a new issue, and crash-free sessions under 99.5%.
+
+`select * from public.health_problems();` and `select * from public.daily_metrics order by day desc, name;`
+in the SQL editor show the same at any time.
 
 ## 8. Environments
 

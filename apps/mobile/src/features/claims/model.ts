@@ -1,6 +1,7 @@
 // Claims (MVP step 5; FR-CLM-1 to 5): open a claim on an item's warranty, record how the kit was
 // sent, and track it (open, technician visited, resolved, rejected). Each change is also a
 // claim event, so the timeline on Claim status can show when and how.
+import { track } from '@/lib/track';
 import { claimCoverageOf, daysBetween, localDay } from '@sambhal/shared';
 import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { dataChanged } from '@/data/changes';
@@ -55,6 +56,7 @@ export function openClaim(
     channel: null,
     note: null,
   });
+  track('claim_started', {});
   dataChanged();
   return id;
 }
@@ -77,6 +79,7 @@ export function recordSent(
     channel,
     note,
   });
+  track('claim_kit_shared', { channel });
   dataChanged();
 }
 

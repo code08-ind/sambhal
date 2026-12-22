@@ -1,4 +1,6 @@
+import i18n from '@/lib/i18n';
 import { resetTo } from '@/lib/nav';
+import { track } from '@/lib/track';
 import { requestProfilePush } from '@/prefs/profile';
 import { usePrefs } from '@/prefs/store';
 import { syncNow } from '@/sync/runner';
@@ -7,6 +9,12 @@ import { syncNow } from '@/sync/runner';
 export function finishSetup(): void {
   usePrefs.getState().setSetupDone(true);
   requestProfilePush();
+  const { uiMode, ownedTypes } = usePrefs.getState();
+  track('onboarding_completed', {
+    language: i18n.language,
+    mode: uiMode,
+    item_types_count: ownedTypes.length,
+  });
   void syncNow();
   resetTo('/home');
 }

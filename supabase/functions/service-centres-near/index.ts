@@ -1,6 +1,7 @@
 // GET and POST /service-centres-near (03_API_DESIGN.md section 10.7). GET: is it on. POST { brand,
 // language, lat, lng } or { brand, language, place }: that brand's centres there, from Google Maps.
 // The phone rounds the position to about a kilometre first. Nothing is kept but the count.
+import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { fail, json, newRequestId } from '../_shared/http.ts';
@@ -43,7 +44,7 @@ export async function handle(
     together: config.monthlyMax,
   });
   if (error) {
-    console.error(`[${requestId}] places_start failed: ${error.code}`);
+    logProblem(requestId, `places_start failed: ${error.code}`);
     return fail('internal', requestId);
   }
   // Refusals the app words itself: 200 with an outcome
@@ -54,9 +55,9 @@ export async function handle(
     return json({ outcome: 'ok', centres }, requestId);
   } catch (e) {
     // Never the place asked about
-    console.error(`[${requestId}] ${e instanceof Error ? e.message : 'search failed'}`);
+    logProblem(requestId, e instanceof Error ? e.message : 'search failed');
     return json({ outcome: 'failed' }, requestId);
   }
 }
 
-if (import.meta.main) Deno.serve((req) => handle(req, placesConfig()));
+if (import.meta.main) serve('service-centres-near', (req) => handle(req, placesConfig()));

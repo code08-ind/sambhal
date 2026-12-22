@@ -2,6 +2,7 @@
 // email for the forwarding domain. Its files go to R2, then the webhook decides whose it is. Unless
 // the answer is "saved", the files are deleted again and the sender's mail server is told why.
 // Never log addresses, subjects or text.
+import { scrub, sendProblem } from '@sambhal/shared/sentry';
 import PostalMime from 'postal-mime';
 import { billFiles, billText, billTitle, senderIsReal } from './read';
 import { sign, signed } from './sign';
@@ -10,6 +11,8 @@ export interface Env {
   FILES: R2Bucket;
   WEBHOOK_URL: string;
   INBOUND_SECRET: string;
+  /** Where failures are reported; nowhere when empty */
+  SENTRY_DSN?: string;
 }
 
 type Outcome = 'saved' | 'repeat' | 'refused' | 'consent_off' | 'quota' | 'empty';
@@ -100,7 +103,27 @@ export async function serveFile(req: Request, env: Env): Promise<Response> {
   });
 }
 
+/** Writes down a failure and reports it; then it goes on as before (a failed email is sent again) */
+export async function watched<T>(
+  env: Env,
+  ctx: Pick<ExecutionContext, 'waitUntil'>,
+  what: string,
+  work: () => Promise<T>,
+  fetcher: typeof fetch = fetch,
+): Promise<T> {
+  try {
+    return await work();
+  } catch (e) {
+    const kind = e instanceof Error ? `${e.name}: ${e.message}` : 'unknown';
+    console.error(JSON.stringify({ level: 'error', what, kind: scrub(kind) }));
+    ctx.waitUntil(
+      sendProblem(env.SENTRY_DSN, { where: 'email-inbound', what: `${what}: ${kind}` }, fetcher),
+    );
+    throw e;
+  }
+}
+
 export default {
-  email: (message, env) => receive(message, env),
-  fetch: (req, env) => serveFile(req, env),
+  email: (message, env, ctx) => watched(env, ctx, 'email', () => receive(message, env)),
+  fetch: (req, env, ctx) => watched(env, ctx, 'file', () => serveFile(req, env)),
 } satisfies ExportedHandler<Env>;

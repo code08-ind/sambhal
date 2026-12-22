@@ -1,6 +1,6 @@
 import PostalMime from 'postal-mime';
 import { describe, expect, it, vi } from 'vitest';
-import { type Env, receive, serveFile } from './index';
+import { type Env, receive, serveFile, watched } from './index';
 import { billFiles, billText, billTitle, senderIsReal } from './read';
 import { sign, signed } from './sign';
 
@@ -194,5 +194,25 @@ describe('files', () => {
     expect(await ask(path, 'guess')).toBe(401);
     expect(await ask(path.replace('/0.pdf', '/1.pdf'), 'shh')).toBe(404);
     expect(await ask('/files/../other', 'shh')).toBe(404);
+  });
+});
+
+describe('failures', () => {
+  it('are reported without addresses, and still fail', async () => {
+    const said = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const fetcher = vi.fn(async () => new Response('{}'));
+    const work: Promise<unknown>[] = [];
+    const env = { SENTRY_DSN: 'https://abc@o1.ingest.de.sentry.io/42' } as Env;
+    const ctx = { waitUntil: (w: Promise<unknown>) => void work.push(w) };
+    await expect(
+      watched(env, ctx, 'email', () => Promise.reject(new Error('no amit@gmail.com')), fetcher),
+    ).rejects.toThrow('no amit@gmail.com');
+    await Promise.all(work);
+    const sent = String((fetcher.mock.calls as unknown as [string, RequestInit][])[0]![1].body);
+    for (const text of [sent, String(said.mock.calls[0]![0])]) {
+      expect(text).toContain('[email]');
+      expect(text).not.toContain('amit');
+    }
+    said.mockRestore();
   });
 });

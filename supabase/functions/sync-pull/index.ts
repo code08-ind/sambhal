@@ -1,6 +1,7 @@
 // GET /sync-pull?since=<seq>&limit=500[&vault_id=<uuid>]: rows changed after `since`
 // (03_API_DESIGN.md section 4.2). With vault_id, returns that vault from the start: the device
 // calls this for each vault listed in `joined_vaults`.
+import { logProblem, serve } from '../_shared/log.ts';
 import { MIN_APP_VERSION, MIN_SCHEMA_VERSION } from '../_shared/config.ts';
 import { fail, json, newRequestId } from '../_shared/http.ts';
 import { fieldErrors, pullQuery } from '../_shared/schemas.ts';
@@ -33,10 +34,10 @@ export async function handler(req: Request): Promise<Response> {
       return vault_id ? fail('forbidden', requestId) : fail('unauthenticated', requestId);
     }
     if (error.code === 'PGRST301') return fail('unauthenticated', requestId);
-    console.error(`[${requestId}] sync_pull failed: ${error.code}`);
+    logProblem(requestId, `sync_pull failed: ${error.code}`);
     return fail('internal', requestId);
   }
   return json(data, requestId);
 }
 
-if (import.meta.main) Deno.serve(handler);
+if (import.meta.main) serve('sync-pull', handler);

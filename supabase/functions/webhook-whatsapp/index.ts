@@ -1,6 +1,7 @@
 // GET and POST /webhook-whatsapp, called by Meta (03_API_DESIGN.md section 10.3; FR-CAP-10).
 // No user token here (verify_jwt is off in config.jsonc): the signature is the check.
 // Files aren't downloaded now, so the answer is quick; forwarded-file fetches them on Review.
+import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail, json, newRequestId } from '../_shared/http.ts';
 import { adminClient } from '../_shared/supabase.ts';
@@ -76,7 +77,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     for (const msg of messages) {
       const { data, error } = await admin.rpc('whatsapp_receive', { msg });
       if (error) {
-        console.error(`[${requestId}] whatsapp_receive failed: ${error.code}`);
+        logProblem(requestId, `whatsapp_receive failed: ${error.code}`);
         failed = true; // the others still count; Meta sends all again and those are skipped as repeats
         continue;
       }
@@ -84,7 +85,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if (text) {
         deps.background(
           sendReply(config, msg, text, deps.fetcher).catch((e) =>
-            console.error(`[${requestId}] ${e instanceof Error ? e.message : 'reply failed'}`),
+            logProblem(requestId, e instanceof Error ? e.message : 'reply failed'),
           ),
         );
       }
@@ -96,7 +97,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void };
 
 if (import.meta.main) {
-  Deno.serve((req) =>
+  serve('webhook-whatsapp', (req) =>
     handle(req, {
       config: whatsappConfig(),
       admin: adminClient,

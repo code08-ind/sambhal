@@ -4,6 +4,7 @@
 // With a captured bill (Designs/Review Details, "Check details") the form starts from what was read
 // on the bill, marks each read value (sparkle when sure, amber "Please check" when not), shows the
 // bill at the top, and saves the bill with the new item.
+import { track } from '@/lib/track';
 import { goBack } from '@/lib/nav';
 import {
   type BillFields,
@@ -122,6 +123,18 @@ export function savedToast(
   } else toast({ message: t('toast.saved') });
 }
 
+/** How many things the phone read on the bill were changed before saving (for the usage counts) */
+const corrected = (
+  { fields }: CaptureDraft,
+  saved: Pick<ItemFields, 'store_name' | 'purchase_date' | 'price_paise' | 'brand'>,
+) =>
+  [
+    [fields.store, saved.store_name],
+    [fields.date, saved.purchase_date],
+    [fields.total, saved.price_paise],
+    [fields.brand, saved.brand],
+  ].filter(([read, kept]) => read && (read as { value: unknown }).value !== kept).length;
+
 export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: CaptureDraft }) {
   const { t, language } = useUi();
   const { palette } = useTheme();
@@ -182,7 +195,9 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     latest.current = { name, brand, model, serial, store, purchaseDate, price };
   });
 
+  const aiRead = useRef(false);
   function fillFrom(reading: BillReading) {
+    aiRead.current = true;
     const thing = reading.items[0];
     const found: Hints = {};
     const put = <K extends keyof typeof atStart>(
@@ -290,6 +305,16 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
         );
       }
     }
+    track('item_created', {
+      source: draft?.source ?? 'manual',
+      has_document: Boolean(draft?.fileUri),
+      category,
+    });
+    if (draft?.fileUri)
+      track('extraction_reviewed', {
+        engine: aiRead.current ? 'ai' : 'device',
+        fields_corrected_count: corrected(draft, fields),
+      });
     for (const p of extra) {
       saveCoverage(
         db,

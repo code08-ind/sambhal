@@ -1,6 +1,8 @@
 // Lives at the root of the app: keeps the phone's reminders in step with the data (after every
 // change, sync, language change and return to the app), and handles taps on reminders: opening the
 // right item or renewal, Mark renewed and Remind tomorrow.
+import { report } from '@/lib/monitoring';
+import { track } from '@/lib/track';
 import type { Language } from '@sambhal/shared/i18n';
 import { formatDate, localStamp, localToday } from '@sambhal/shared';
 import {
@@ -60,8 +62,9 @@ export async function rescheduleReminders(): Promise<void> {
         });
         await reconcile(db, wanted, nativeNotifications);
       } while (again);
-    } catch {
+    } catch (e) {
       // Never break the app over reminders; the next change or foreground tries again
+      report(e, 'reminders');
     } finally {
       running = null;
     }
@@ -76,6 +79,8 @@ export function handleReminderResponse(
   userId: string | null,
 ): void {
   const t = i18n.t.bind(i18n);
+  if (data.table === 'renewals' || data.table === 'coverages')
+    track('reminder_opened', { kind: data.table === 'renewals' ? 'renewal' : 'coverage' });
   const url = typeof data.url === 'string' ? data.url : null;
   const table =
     data.table === 'renewals' || data.table === 'coverages' ? (data.table as SourceTable) : null;

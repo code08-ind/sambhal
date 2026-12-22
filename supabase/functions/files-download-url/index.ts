@@ -1,5 +1,6 @@
 // POST /files-download-url { document_ids } (03_API_DESIGN.md section 5.3): signed addresses for files
 // the caller may see. Ones that are missing from the answer are deleted, not backed up or not theirs.
+import { logProblem, serve } from '../_shared/log.ts';
 import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
 import { fieldErrors } from '../_shared/schemas.ts';
@@ -25,7 +26,7 @@ export async function handle(req: Request, config: StorageConfig | null): Promis
     .is('deleted_at', null);
   if (error) {
     if (error.code === 'PGRST301') return fail('unauthenticated', requestId);
-    console.error(`[${requestId}] files-download-url failed: ${error.code}`);
+    logProblem(requestId, `files-download-url failed: ${error.code}`);
     return fail('internal', requestId);
   }
   const files = await Promise.all(
@@ -48,4 +49,8 @@ export async function handle(req: Request, config: StorageConfig | null): Promis
   );
 }
 
-if (import.meta.main) Deno.serve(withCors((req) => handle(req, storageConfig())));
+if (import.meta.main)
+  serve(
+    'files-download-url',
+    withCors((req) => handle(req, storageConfig())),
+  );

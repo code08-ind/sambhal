@@ -98,6 +98,15 @@ const config: ExpoConfig = {
         speechRecognitionPermission: 'Sambhal turns what you say into the details of your bill.',
       },
     ],
+    // Readable crash reports: release builds upload their source maps. Needs the secret SENTRY_AUTH_TOKEN.
+    ...(process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
+      ? [
+          [
+            '@sentry/react-native/expo',
+            { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT },
+          ] as [string, object],
+        ]
+      : []),
     // Share a bill into Sambhal from other apps (FR-CAP-3). The iOS share extension comes with iOS (phase 4).
     [
       'expo-sharing',

@@ -25,6 +25,13 @@ jest.mock(
   () => require('./src/test/reanimatedStub'),
 );
 
+// Crash reports are native; tests look at what is handed over (lib/monitoring.ts)
+jest.mock('@sentry/react-native', () => ({
+  init: jest.fn(),
+  close: jest.fn(async () => undefined),
+  captureException: jest.fn(),
+}));
+
 // Native-only capture libraries: tests replace the calls they need (features/capture/native.ts)
 jest.mock('react-native-document-scanner-plugin', () => ({
   __esModule: true,

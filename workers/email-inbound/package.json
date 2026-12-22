@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@sambhal/shared": "workspace:*",
     "postal-mime": "4.2.1"
   },
   "devDependencies": {

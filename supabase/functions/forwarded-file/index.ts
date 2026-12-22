@@ -1,6 +1,7 @@
 // GET /forwarded-file?id=<forwarded bill> (03_API_DESIGN.md section 10.5): the bill's file, for the
 // user it was sent by. An emailed one was kept by the Email Worker (file_key). For WhatsApp, until file storage (R2) exists it comes straight from WhatsApp, which keeps
 // received files for 7 days; after that the answer is 404 and the app asks to send the bill again.
+import { logProblem, serve } from '../_shared/log.ts';
 import { z } from 'zod';
 import { fail, newRequestId } from '../_shared/http.ts';
 import { fetchKept, type InboundConfig, inboundConfig } from '../_shared/inbound.ts';
@@ -32,7 +33,7 @@ export async function handle(
     .eq('id', id.data)
     .maybeSingle();
   if (error) {
-    console.error(`[${requestId}] forwarded-file failed: ${error.code}`);
+    logProblem(requestId, `forwarded-file failed: ${error.code}`);
     return fail('internal', requestId);
   }
   if (!data?.mime_type) return fail('not_found', requestId);
@@ -55,9 +56,10 @@ export async function handle(
       },
     });
   } catch (e) {
-    console.error(`[${requestId}] ${e instanceof Error ? e.message : 'download failed'}`);
+    logProblem(requestId, e instanceof Error ? e.message : 'download failed');
     return fail('internal', requestId);
   }
 }
 
-if (import.meta.main) Deno.serve((req) => handle(req, whatsappConfig(), fetch, inboundConfig()));
+if (import.meta.main)
+  serve('forwarded-file', (req) => handle(req, whatsappConfig(), fetch, inboundConfig()));

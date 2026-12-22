@@ -1,6 +1,7 @@
 // The signed-in session, for routing and sync.
 import type { Session } from '@supabase/supabase-js';
 import { create } from 'zustand';
+import { report } from '@/lib/monitoring';
 import { supabase } from '@/lib/supabase';
 
 interface SessionState {
@@ -26,7 +27,8 @@ export function startSessionListener(claim: (userId: string) => Promise<void>): 
       if (id && id !== useSession.getState().session?.user.id) {
         try {
           await claim(id);
-        } catch {
+        } catch (e) {
+          report(e, 'changing account');
           // Better signed out than one account inside another's data
           useSession.setState({ session: null, ready: true });
           return;

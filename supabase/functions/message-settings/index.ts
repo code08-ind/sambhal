@@ -1,6 +1,7 @@
 // GET and POST /message-settings (03_API_DESIGN.md section 10.6). GET: what can be sent at all yet, and
 // the caller's choices. POST { sample: true }: their own monthly summary now, to their own address.
 // Choices are changed with rpc('message_prefs_set').
+import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { type Digest, digestEmail, oneClickUrl } from '../_shared/digest.ts';
@@ -43,7 +44,7 @@ export async function handle(
   if (who || !me.user) return fail('unauthenticated', requestId);
   const { data, error } = await admin().rpc('digest_sample', { uid: me.user.id });
   if (error) {
-    console.error(`[${requestId}] digest_sample failed: ${error.code}`);
+    logProblem(requestId, `digest_sample failed: ${error.code}`);
     return fail('internal', requestId);
   }
   const d = (data as Digest[])[0];
@@ -58,4 +59,4 @@ export async function handle(
 }
 
 if (import.meta.main)
-  Deno.serve((req) => handle(req, emailConfig(), whatsappRemindersOn() !== null));
+  serve('message-settings', (req) => handle(req, emailConfig(), whatsappRemindersOn() !== null));

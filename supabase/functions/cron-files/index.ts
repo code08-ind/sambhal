@@ -1,5 +1,6 @@
 // POST /cron-files, called by the database every hour: deletes the files in files_to_delete from
 // storage (purged bills, deleted accounts, uploads nobody finished). One that fails stays on the list.
+import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail, json, newRequestId, sameSecret } from '../_shared/http.ts';
 import { removeFile, type StorageConfig, storageConfig } from '../_shared/storage.ts';
@@ -23,7 +24,7 @@ export async function handle(
   const db = admin();
   const { data, error } = await db.rpc('files_to_remove');
   if (error) {
-    console.error(`[${requestId}] files_to_remove failed: ${error.code}`);
+    logProblem(requestId, `files_to_remove failed: ${error.code}`);
     return fail('internal', requestId);
   }
   const keys = data as string[];
@@ -37,14 +38,14 @@ export async function handle(
     if (!gone.length) break; // storage is down: the next run tries again
     const marked = await db.rpc('files_removed', { keys: gone });
     if (marked.error) {
-      console.error(`[${requestId}] files_removed failed: ${marked.error.code}`);
+      logProblem(requestId, `files_removed failed: ${marked.error.code}`);
       return fail('internal', requestId);
     }
     removed += gone.length;
   }
-  if (removed < keys.length) console.error(`[${requestId}] ${keys.length - removed} files stay`);
+  if (removed < keys.length) logProblem(requestId, `${keys.length - removed} files stay`);
   return json({ removed, left: keys.length - removed }, requestId);
 }
 
 if (import.meta.main)
-  Deno.serve((req) => handle(req, Deno.env.get('CRON_SECRET'), storageConfig()));
+  serve('cron-files', (req) => handle(req, Deno.env.get('CRON_SECRET'), storageConfig()));

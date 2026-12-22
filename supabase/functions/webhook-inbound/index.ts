@@ -1,6 +1,7 @@
 // POST /webhook-inbound, called by our Cloudflare Email Worker (03_API_DESIGN.md section 10.2;
 // FR-CAP-6). No user token here (verify_jwt is off in config.jsonc): the signature is the check.
 // Answers { outcome }; the Worker drops the files and refuses the mail unless it is 'saved'.
+import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { fail, json, newRequestId } from '../_shared/http.ts';
@@ -58,10 +59,10 @@ export async function handle(
     msg: { ...parsed.data, to: parsed.data.to.slice(0, at) },
   });
   if (error) {
-    console.error(`[${requestId}] email_receive failed: ${error.code}`);
+    logProblem(requestId, `email_receive failed: ${error.code}`);
     return fail('internal', requestId); // the Worker throws, and the mail server tries again later
   }
   return json({ outcome: data }, requestId);
 }
 
-if (import.meta.main) Deno.serve((req) => handle(req, inboundConfig(), adminClient));
+if (import.meta.main) serve('webhook-inbound', (req) => handle(req, inboundConfig(), adminClient));

@@ -1,4 +1,5 @@
 // You've been invited (Designs/Family - Accept invite): who invited you, to what, as what; then join
+import { track } from '@/lib/track';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
@@ -115,6 +116,7 @@ export function JoinScreen({ code }: { code: string }) {
               void act(
                 () => joinFamily(code),
                 () => {
+                  track('family_joined', {});
                   toast({ message: t('family.joined', { name: invite.vault_name }) });
                   openFamily();
                 },

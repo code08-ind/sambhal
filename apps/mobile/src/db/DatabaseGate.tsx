@@ -1,10 +1,14 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
+import { report } from '@/lib/monitoring';
 import { useDeviceMigrations } from './client';
 
 /** Waits for the device database to be ready (migrations applied) before showing the app */
 export function DatabaseGate({ children }: { children: ReactNode }) {
   const { success, error } = useDeviceMigrations();
+  useEffect(() => {
+    if (error) report(error, 'device database');
+  }, [error]);
   if (error) {
     // Shown only if a migration fails, which would be a bug: keep it plain and readable in both languages
     return (

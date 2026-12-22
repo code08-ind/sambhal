@@ -1,5 +1,6 @@
 // Meta's WhatsApp Cloud API: settings, what its webhook sends, and the two calls we make (reply,
 // fetch a file). Docs: developers.facebook.com/documentation/business-messaging/whatsapp
+import { logProblem } from './log.ts';
 
 export interface WhatsAppConfig {
   /** Signs every webhook (App settings > Basic > App secret) */
@@ -320,7 +321,7 @@ export async function sendReminder(
     }
     const code = ((await res.json().catch(() => null)) as { error?: { code?: number } } | null)
       ?.error?.code;
-    console.error(`WhatsApp reminder refused: ${res.status} ${code ?? ''}`);
+    logProblem('', `WhatsApp reminder refused: ${res.status} ${code ?? ''}`);
     // 131026: can't be delivered; 131047, 131050: the person doesn't want these
     return [131026, 131047, 131050].includes(code ?? 0) ? 'refused' : 'retry';
   } catch {
