@@ -309,6 +309,20 @@ export function isOnlineStore(store: string | null | undefined): boolean {
 }
 
 /**
+ * Reads a bill of several pages. The first page counts most (the shop's name is there); a later one
+ * fills in what it didn't have or wasn't sure of, such as the total of a long bill.
+ */
+export function readBillPages(pages: readonly string[]): BillFields {
+  const out: Record<string, Found<unknown>> = {};
+  for (const page of pages)
+    for (const [key, found] of Object.entries(readBill(page)) as [string, Found<unknown>][]) {
+      const has = out[key];
+      if (!has || (has.confidence === 'low' && found.confidence === 'high')) out[key] = found;
+    }
+  return out as BillFields;
+}
+
+/**
  * What a paper seems to be, from its words, or null when they don't say. An invoice that mentions its
  * warranty is still an invoice, so an amount to pay or a GSTIN settles it first.
  */

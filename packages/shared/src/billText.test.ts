@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountsIn, datesIn, gstinValid, paperKind, readBill } from './billText';
+import { amountsIn, datesIn, gstinValid, paperKind, readBill, readBillPages } from './billText';
 
 // What the phone's text recogniser returns for the Croma bill in the designs
 const CROMA = `croma
@@ -103,4 +103,19 @@ describe('paperKind', () => {
     ['Certificate of insurance\nPolicy No. 123', 'policy'],
     ['Hello', null],
   ])('%s', (text, kind) => expect(paperKind(text)).toBe(kind));
+});
+
+describe('readBillPages', () => {
+  it('takes the shop from the first page and the total from the last', () => {
+    const pages = [
+      'Croma\nInvoice Date: 28 Nov 2026\nLG Washing Machine 27,957.62',
+      'Amazon delivery terms\nGrand Total: Rs. 32,990.00',
+    ];
+    expect(readBillPages(pages)).toMatchObject({
+      store: { value: 'Croma' },
+      date: { value: '2026-11-28' },
+      total: { value: 3299000, confidence: 'high' },
+    });
+    expect(readBillPages([])).toEqual({});
+  });
 });

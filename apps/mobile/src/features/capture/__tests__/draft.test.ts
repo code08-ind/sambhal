@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 
 describe('capture', () => {
-  it('scans pages into one PDF and reads the first page', async () => {
+  it('scans pages into one PDF and reads them', async () => {
     const db = memoryDb();
     m.scanPages.mockResolvedValue(['file:///p1.jpg', 'file:///p2.jpg']);
     m.readImageText.mockResolvedValue(CROMA);
@@ -84,7 +84,7 @@ describe('capture', () => {
     expect(await captureScan(memoryDb(), VAULT)).toBeNull();
   });
 
-  it('marks a photo with no readable text, and does not read PDFs', async () => {
+  it('marks a photo with no readable text, and a PDF without words', async () => {
     const db = memoryDb();
     const photo = await captureFile(
       db,

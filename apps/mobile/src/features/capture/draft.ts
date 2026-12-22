@@ -1,6 +1,6 @@
 // The add-a-bill flow (06_DESIGN_DOC.md section 6.4): scan or pick (or receive) a file, read it on
 // the phone, check it isn't saved already, then save it with a new item or attach it to one.
-import { type BillFields, type Found, paperKind, readBill } from '@sambhal/shared';
+import { type BillFields, type Found, paperKind, readBillPages } from '@sambhal/shared';
 import { create } from 'zustand';
 import { dataChanged } from '@/data/changes';
 import type { Db } from '@/db/types';
@@ -16,6 +16,7 @@ import {
 } from './documents';
 import * as native from './native';
 import { countPdfPages } from './pdfPages';
+import { readPdfText } from './pdfText';
 
 export interface Duplicate {
   documentId: string;
@@ -41,7 +42,7 @@ export interface CaptureDraft {
   fields: BillFields;
   /** Text read from the bill on the phone (kept for Search), or null when not read */
   text: string | null;
-  /** 'nothing': an image with no readable text (Upload error); 'skipped': a PDF, not read on the phone */
+  /** 'nothing': an image with no readable text (Upload error); 'skipped': a PDF without words, a picture of a bill */
   read: 'read' | 'nothing' | 'skipped';
   duplicate: Duplicate | null;
   /** Added by voice: what `fields` has no place for */
@@ -63,14 +64,18 @@ async function finish(
   db: Db,
   vaultId: string,
   base: Pick<CaptureDraft, 'source' | 'mime' | 'name' | 'previewUri'> & { fileUri: string },
-  textFrom: string | null,
+  /** Pictures of its pages. None: a PDF, whose own words are read if it has them. */
+  pictures: readonly string[],
 ): Promise<CaptureDraft> {
   const { bytes, data } = native.fileInfo(base.fileUri);
   if (bytes > MAX_BILL_BYTES) throw new FileTooLargeError();
   const sha = await native.sha256(base.fileUri);
   const pages = base.mime === 'application/pdf' ? countPdfPages(data) : 1;
-  const text = textFrom ? await native.readImageText(textFrom) : null;
-  const fields = text ? readBill(text) : {};
+  const texts: string[] = [];
+  if (pictures.length) for (const p of pictures) texts.push(await native.readImageText(p));
+  else texts.push(await readPdfText(data));
+  const text = texts.join('\n').trim();
+  const fields = readBillPages(texts);
   const hit = findDocumentBySha(db, vaultId, sha);
   return {
     ...base,
@@ -78,8 +83,8 @@ async function finish(
     bytes,
     pages,
     fields,
-    text: text?.trim() ? text.trim() : null,
-    read: text === null ? 'skipped' : Object.keys(fields).length ? 'read' : 'nothing',
+    text: text || null,
+    read: Object.keys(fields).length ? 'read' : pictures.length ? 'nothing' : 'skipped',
     duplicate: hit
       ? {
           documentId: hit.doc.id,
@@ -94,7 +99,7 @@ async function finish(
   };
 }
 
-/** Scan with the camera into one PDF, and read the first page. Null if the scan was cancelled. */
+/** Scan with the camera into one PDF, and read its pages. Null if the scan was cancelled. */
 export async function captureScan(db: Db, vaultId: string): Promise<CaptureDraft | null> {
   const pages = await native.scanPages();
   if (!pages?.length) return null;
@@ -109,11 +114,11 @@ export async function captureScan(db: Db, vaultId: string): Promise<CaptureDraft
       name: 'Scan.pdf',
       previewUri: pages[0] ?? null,
     },
-    pages[0] ?? null,
+    pages,
   );
 }
 
-/** A picked or shared file. Photos are read on the phone; PDFs are kept as they are. */
+/** A picked or shared file. Read on the phone: photos, and PDFs that have words in them. */
 export async function captureFile(
   db: Db,
   vaultId: string,
@@ -131,7 +136,7 @@ export async function captureFile(
       name: file.name,
       previewUri: image ? file.uri : null,
     },
-    image ? file.uri : null,
+    image ? [file.uri] : [],
   );
 }
 
