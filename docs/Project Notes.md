@@ -443,3 +443,16 @@ Fixed from the code review (extra-private things), each with a test:
 - Turning extra private off first brings any bill that is only in the backup, or refuses: the backup holds only the encrypted file, and afterwards no phone could fetch it.
 - Hindi written in development: `private.turnOffMissing`.
 - The six-digit number for approving a new phone came from the new phone's key alone, so a dishonest server could make fake keys until the number matched (about a minute) and be sent the account key. Now it is commit, then reveal (03_API_DESIGN.md section 14): the number comes from both phones' keys and random values, and the new phone keeps a key only if it opens what it already has locked. Hindi written in development: `private.waitingOpen`, `private.notYours`.
+
+## 22 Dec 2026: gaps on the server
+
+From a check of the whole server before launch. Fixed, each with a test:
+
+- Reminders: a busy morning lost everything after the API's 1,000 rows, and a run that was stopped sent its pushes and WhatsApp messages again. Now in batches, each written down before the next (02_DB_DESIGN.md 12.10). While Expo is down, "new bill" pushes wait instead of being lost.
+- WhatsApp's ten a day counted what had already gone twice, so somebody could get fewer.
+- An erased account's log-ins stayed in Supabase's own log, with the email or phone number.
+- One failing step of the nightly purge undid that night's erasures.
+- No time limit on files fetched from storage or WhatsApp.
+- No limits on calls per minute, feedback or consents (03_API_DESIGN.md section 2.4).
+- Workflows: actions pinned, a deploy for the email worker, builds that stop without their settings, no `eas update` until the app can take one, and a list of what to do by hand after a release.
+- Hindi written in development, for the native-speaker review: the `rate_limited` message in `_shared/http.ts`.

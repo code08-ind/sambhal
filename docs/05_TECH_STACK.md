@@ -161,14 +161,17 @@ sambhal/
 | Workflow | Trigger | Steps |
 | --- | --- | --- |
 | `ci.yml` | Every pull request | Install, lint, type-check, unit tests, pgTAP against local Supabase, function tests, i18n key check |
-| `mobile-preview.yml` | Merge to `main` | EAS Build (internal), EAS Update to `staging` channel |
-| `mobile-release.yml` | Tag `v*` | EAS Build (production), EAS Submit to Play closed test / TestFlight |
+| `mobile-preview.yml` | Merge to `main` | EAS Build (internal). EAS Update to the `staging` channel once the app has `expo-updates` |
+| `mobile-release.yml` | Tag `v*` | EAS Build (production), EAS Submit to Play closed test / TestFlight; its summary lists what is left by hand (the `app_releases` row) |
+| `email-worker-deploy.yml` | Tag | The email worker to Cloudflare, after approval |
 | `web-deploy.yml` | Merge to `main` (staging), tag (production) | Build, deploy to Cloudflare Workers with Wrangler |
 | `db-migrate.yml` | Tag | `supabase db push` and the functions to staging, then production after manual approval |
 | `backup.yml` | Nightly 02:00 IST | `pg_dump`, encrypt with `age`, upload to the backup bucket (kept 5 days); on Sundays also a trial restore |
-| `health.yml` | Hourly | The website and backend answer, the purge ran, reminders went out, database size |
+| `health.yml` | Hourly | The website and backend answer, the purge ran, reminders went out, database size, the tests' phone numbers don't work; its summary counts new feedback and the waitlist |
 
-Hotfixes to JavaScript ship through EAS Update; native changes need a store release.
+Hotfixes to JavaScript will ship through EAS Update, once the app has `expo-updates`; until then, and always for native changes, a fix needs a store release.
+
+Actions are pinned to a commit, and `scripts/workflows.test.mjs` checks it in CI, with the workflows' permissions and the app's build settings. An app build needs `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` in EAS's `preview` and `production` environments, and stops without them.
 
 ## 10. Accounts and secrets
 

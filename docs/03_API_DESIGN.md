@@ -65,7 +65,7 @@ All errors use one shape:
 | 413 | `too_large` | File over 20 MB |
 | 422 | `unprocessable` | Valid shape, impossible request (for example `ends_on` before `starts_on`) |
 | 426 | `upgrade_required` | App version below the minimum |
-| 429 | `rate_limited` / `quota_exceeded` | Too many requests, or a monthly plan limit reached |
+| 429 | `rate_limited` / `quota_exceeded` | Too many requests (`details.retry_after`, in seconds), or a monthly plan limit reached |
 | 500 | `internal` | Unexpected server error; safe to retry with the same idempotency key |
 | 503 | `unavailable` | Upstream (AI, R2) down; retry with backoff |
 
@@ -75,14 +75,20 @@ Validation uses shared Zod schemas from `packages/shared`, so the app, web and f
 
 | Scope | Limit |
 | --- | --- |
-| Per user, all functions | 120 requests per minute |
-| `sync-push` | 30 per minute |
-| `files-upload-url` | 60 per minute |
+| Per user, the calls below together | 300 per minute |
+| `sync-push` | 60 per minute (one sync sends up to 10 batches) |
+| `sync-pull`, `files-download-url` | 300 per minute |
+| `files-upload-url` (`POST`) | 120 per minute |
+| `forwarded-file` | 60 per minute |
 | `ai-extract` | 10 per minute, plus monthly quota |
+| `ai-ask`, `ai-complaint-draft`, `service-centres-near` (`POST`) | 20 per minute, plus monthly quota |
+| `whatsapp-link`, `message-settings` (`POST`) | 10 per minute |
 | `vault-invite` | 20 per day |
+| Feedback; consent choices | 50; 100 per day (a trigger on each table) |
+| Rows in a vault | 10,000 of each kind; 3,000 bills |
 | Auth (email code) | 5 codes per hour per email (Supabase setting) |
 
-Limits are counted in Postgres (`usage_counters`, plus a short-window counter table). Responses include `RateLimit-Remaining` and `RateLimit-Reset` headers.
+Built 22 December 2026 (`20261222122000_limits.sql`, `_shared/rate.ts`): `rate_take` counts a call in `rate_counts`, one row for each person and kind of call, and the function answers 429 `rate_limited` with `Retry-After` (seconds) before it does anything else. `files-upload-url` answers 200 `{ "outcome": "wait" }` instead, which the app takes as "next time", not as a failed backup. If the count itself fails, the call goes on. `files-complete` and `account-delete` are never refused. Calls made straight to the database (the web dashboard's reads, `rpc`) are not counted; the hosted project's own limits stand in front of those.
 
 ## 3. Authentication
 
@@ -192,7 +198,7 @@ Returns rows in all the caller's vaults with `server_seq > since`, ordered by `s
 - **Joining a vault.** Pull returns `joined_vaults`: vaults the caller joined (or rejoined) after `since`. For each, the device calls `GET /sync-pull?since=0&vault_id=<id>` until `has_more` is false, then carries on with its normal cursor. (Treating `since` as 0 inside one cursor can't be paged correctly.) The vault pull includes its members' profiles.
 - **Rejection codes** in `rejected`: `invalid_request` (with `details.sqlstate`), `forbidden` (viewer, or not a member), `not_found` (deleting a row the server never had), `plan_required` (the free plan's 100 backed-up items, `details.limit`), `duplicate` (same file already in the vault, `details.document_id`), `conflict` (the row kept changing; try again).
 - **Commit order.** `touch_row` takes a transaction lock before giving out `server_seq`, so sequence numbers follow commit order and a pulling device can't skip a row that commits late. It serialises synced writes; revisit if write volume grows.
-- **Not yet:** rate limits (section 2.4), `Idempotency-Key` (a repeated push is safe anyway: it re-applies or reports a conflict), `X-App-Version` checks (only `schema_version` is checked), and updating `devices.last_pull_seq`.
+- **Not yet:** `Idempotency-Key` (a repeated push is safe anyway: it re-applies or reports a conflict), `X-App-Version` checks (only `schema_version` is checked), and updating `devices.last_pull_seq`.
 
 Tests: `supabase/tests/sync.test.sql` (merge rules) and `supabase/functions/tests/sync_test.ts` (HTTP). Run with `pnpm db:start`, `pnpm functions:serve`, then `pnpm db:test` and `pnpm functions:test`.
 
@@ -462,7 +468,7 @@ Streams the file of one of the caller's forwarded bills (RLS decides). It comes 
 
 | Job | Schedule (IST) | Work |
 | --- | --- | --- |
-| `cron-reminders` | Every 15 minutes | Built 19 Dec 2026: pushes reminders to phones that haven't synced them, and "new bill to review" (02_DB_DESIGN.md 12.10). There is no separate planning job |
+| `cron-reminders` | Every 15 minutes | Built 19 Dec 2026: pushes reminders to phones that haven't synced them, and "new bill to review" (02_DB_DESIGN.md 12.10). In batches, each written down before the next, for 40 seconds at most; the rest goes with a later run. There is no separate planning job |
 | `cron-purge` | Daily 03:30 | Built 18 Dec 2026 as the database function `purge()`, run by `pg_cron` (02_DB_DESIGN.md 12.8): erases deleted accounts, blanks rows deleted over 30 days ago, deletes old reminders, forwarded bills and messages |
 | `cron-usage-reset` | 1st of month 00:05 | Start new monthly usage counters |
 | `cron-health` | Hourly | Check database size, MAU and egress against upgrade triggers; alert by email |
@@ -486,7 +492,8 @@ Checked for all ten on 19 December 2026 (Project Notes, "Security and DPDP check
 - [x] Validate input with the shared Zod schema
 - [x] Check vault access with `can_read` / `can_write` before using the service role
 - [x] Check consent and plan entitlements
-- [ ] Apply rate limits and idempotency keys. *(Monthly limits for AI and forwarding, daily for invites, repeats ignored for webhooks; rows per vault and text sizes have an end. Calls per minute: set when the project is hosted, at Cloudflare or Supabase.)*
+- [x] Apply rate limits (section 2.4): `tooMany` for a function a person calls, with its number in `rate_take`. Repeats are ignored for webhooks; there are no idempotency keys
+- [x] Give every call to another service a time limit (`AbortSignal.timeout`)
 - [x] Never log document content, OCR text, names, phone numbers or emails
 - [x] Return the standard error shape with a `request_id`
 
