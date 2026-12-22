@@ -52,6 +52,20 @@ jobs:
       - name: Settings are real
         run: node scripts/check-settings.mjs
       - run: pnpm build
+        env:
+          SOURCE_MAPS: ${{ vars.SENTRY_ORG != '' }}
+      # Readable error reports: needs the variables SENTRY_ORG and SENTRY_WEB_PROJECT and the secret
+      # SENTRY_AUTH_TOKEN. The maps are deleted, so they are never on the website.
+      - name: Source maps to Sentry
+        if: ${{ vars.SENTRY_ORG != '' }}
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_WEB_PROJECT }}
+        run: |
+          pnpm dlx @sentry/cli@3.8.0 sourcemaps inject out
+          pnpm dlx @sentry/cli@3.8.0 sourcemaps upload out
+          find out -name '*.map' -delete
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
