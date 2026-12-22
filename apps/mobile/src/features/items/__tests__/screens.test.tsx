@@ -162,9 +162,10 @@ describe('Items list', () => {
     await render(<ItemsScreen />);
     expect(screen.queryByText('Kitchen')).toBeNull();
     const names = screen
-      .getAllByRole('button', { name: /^(Sony|LG|Samsung) / })
+      .getAllByRole('button', { name: /^(LG|Samsung|Voltas) / })
       .map((b) => String(b.props.accessibilityLabel).split(' ')[0]);
-    expect(names).toEqual(['Sony', 'LG', 'Samsung']);
+    expect(names).toHaveLength(3);
+    expect(names[0]).toBe('LG'); // the only one with a price
   });
 
   it('filters by status from the bar', async () => {

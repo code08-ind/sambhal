@@ -162,7 +162,8 @@ test('the calendar: months back and forth, over a new year, and the days in them
   }
   // The month opens on the first day with something due
   const day = longDate(endDay);
-  await expect(button(page, `${day}, 1 due`)).toHaveAttribute('aria-selected', 'true');
+  const dueOn = (d: Date) => `Due on ${longDate(d).split(' ').slice(0, 2).join(' ')}`;
+  await expect(heading(page, dueOn(endDay))).toBeVisible();
   const entry = button(page, /^Mixer warranty ends/);
   await expect(entry).toBeVisible();
   // Another day of it has nothing; the first one again has it
@@ -176,10 +177,7 @@ test('the calendar: months back and forth, over a new year, and the days in them
   // Straight back, then a whole year backwards
   await button(page, 'This month').click();
   await expect(heading(page, name(month(0)))).toBeVisible();
-  await expect(button(page, new RegExp(`^${longDate(today())}, `))).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(heading(page, dueOn(today()))).toBeVisible();
   for (let i = 1; i <= 12; i++) await button(page, 'Previous month').click();
   await expect(heading(page, name(month(-12)))).toBeVisible();
   const days = new Date(month(-12).getFullYear(), month(-12).getMonth() + 1, 0).getDate();
