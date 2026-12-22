@@ -9,29 +9,25 @@ import { listFiles } from '@/features/backup/model';
 import { readBytes } from '@/features/capture/native';
 import { sealFile, sha256Hex } from './crypto';
 import { accountKey, randomBytes } from './key';
-import { createRowCodec, type RowCodec } from './rows';
+import type { RowCodec } from './rows';
 import {
+  dbCodec,
   markPrivate,
   opensLocked,
   openLockedWith,
+  queueReadable,
   queueUnsealed,
   rowIsPrivate,
   rowsOf,
   turnOffPrivate as turnOff,
 } from './store';
 
-export { itemIsPrivate, rowIsPrivate } from './store';
+export { itemIsPrivate, leavesPrivate, paperIds, rowIsPrivate, rowPrivacy } from './store';
 
 type Row = Record<string, unknown>;
 
 /** For the sync engine */
-export function syncCodec(db: Db): RowCodec {
-  return createRowCodec({
-    key: accountKey,
-    random: randomBytes,
-    isPrivate: (table, row) => rowIsPrivate(db, table, row),
-  });
-}
+export const syncCodec = (db: Db): RowCodec => dbCodec(db, accountKey, randomBytes);
 
 /** Private things on this phone (live ones) */
 export function privateCount(db: Db): number {
@@ -125,6 +121,20 @@ export async function prepareBills(db: Db): Promise<number> {
   return done;
 }
 
+/** Are these bills on this phone, once fetched if need be? */
+export async function allHere(
+  db: Db,
+  docIds: readonly string[],
+  bringHere: (ids: readonly string[]) => Promise<boolean>,
+): Promise<boolean> {
+  const missing = () => {
+    const here = new Set(listFiles(db).flatMap((f) => (f.localUri ? [f.doc.id] : [])));
+    return docIds.filter((id) => !here.has(id));
+  };
+  const away = missing();
+  return !away.length || ((await bringHere(away)) && !missing().length);
+}
+
 /**
  * Turns it off: everything goes back to the server readable, and the bills are sent again as they are.
  * Each bill must be on this phone first (brought from the backup if it can be): the backup holds only
@@ -136,37 +146,27 @@ export async function turnOffPrivate(
   /** Fetches bills from the backup (backup/engine.ts bringHere) */
   bringHere: (ids: readonly string[]) => Promise<boolean>,
 ): Promise<'done' | 'files_missing'> {
-  const docIds = () =>
-    rowsOf(db, itemId)
-      .filter((r) => r.table === 'documents')
-      .map((r) => String(r.row.id));
-  const missing = () => {
-    const here = new Set(listFiles(db).flatMap((f) => (f.localUri ? [f.doc.id] : [])));
-    return docIds().filter((id) => !here.has(id));
-  };
-  const away = missing();
-  if (away.length && (!(await bringHere(away)) || missing().length)) return 'files_missing';
+  const docIds = rowsOf(db, itemId)
+    .filter((r) => r.table === 'documents')
+    .map((r) => String(r.row.id));
+  if (!(await allHere(db, docIds, bringHere))) return 'files_missing';
   turnOff(db, itemId);
   dataChanged();
   return 'done';
 }
 
-/** After a pull: rows of private things that came readable go out sealed. Only with the key. */
+/**
+ * After a pull: rows of private things that came readable go out sealed, and rows still sealed of a
+ * thing turned off here go back readable. Only with the key.
+ */
 export function sealLateRows(db: Db): number {
-  return accountKey() ? queueUnsealed(db) : 0;
+  if (!accountKey()) return 0;
+  const here = new Set(listFiles(db).flatMap((f) => (f.localUri ? [f.doc.id] : [])));
+  return queueUnsealed(db) + queueReadable(db, (id) => here.has(id));
 }
 
-/** A key from another phone is the account's only if it opens what this phone has locked */
-export function keyFits(db: Db, key: Uint8Array): boolean {
-  return opensLocked(
-    db,
-    createRowCodec({
-      key: () => key,
-      random: randomBytes,
-      isPrivate: (table, row) => rowIsPrivate(db, table, row),
-    }),
-  );
-}
+/** A key from another phone is the account's only if it opens all this phone has locked */
+export const keyFits = (db: Db, key: Uint8Array): boolean => opensLocked(db, key);
 
 /** Once this phone has the key: opens what arrived locked */
 export function openLocked(db: Db): number {

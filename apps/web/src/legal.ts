@@ -66,6 +66,14 @@ const en: Record<LegalPage, Doc> = {
         ],
       },
       {
+        title: 'Extra-private things',
+        text: [
+          'If you make something extra private, its name, details, notes, prices and bills are locked on your phones before they are backed up. Only your phones, or your recovery code together with your account, can open them. We can’t read them, or get them back for you if you lose both.',
+          'We can still see what kind of thing it is, its warranty, renewal, repair and claim dates, whether it is sold, given away or archived, how many bills, repairs and claims it has, how its claims are going, and each bill’s type, number of pages and size.',
+          'Copies we could read, from before you made it private, are replaced once your phone has sent the locked ones, and are gone from our database backups within 35 days. A backup of your phone itself, such as iCloud, follows that company’s rules.',
+        ],
+      },
+      {
         title: 'How long we keep it',
         list: [
           'Your account and things: until you delete them.',
@@ -263,6 +271,14 @@ const hi: Record<LegalPage, Doc> = {
           'जिसे आप किसी चीज़ का लिंक भेजते हैं, वह सिर्फ़ उसी चीज़ को देख सकता है, जब तक लिंक चले या आप उसे बंद न करें। उस पेज पर आपका नाम, पता, फ़ोन नंबर या बिल कभी नहीं दिखता।',
           'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), Meta, अगर आप WhatsApp पर बिल भेजते हैं या रिमाइंडर पाते हैं, Resend, अगर आप मासिक ईमेल चालू करते हैं, Google, अगर आप AI रीडिंग चालू करते हैं, और Sentry और PostHog (दोनों यूरोपीय संघ में), अगर आप इस्तेमाल के आँकड़े चालू करते हैं। अगर इस वेबसाइट का कोई पेज या हमारा कोई सर्वर रुक जाए, तो Sentry को गड़बड़ी की तकनीकी रिपोर्ट भी जाती है, आपके नाम, ईमेल या चीज़ों के बिना। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।',
           'सरकारी अधिकारी, जब कानून के अनुसार ज़रूरी हो।',
+        ],
+      },
+      {
+        title: 'अतिरिक्त निजी चीज़ें',
+        text: [
+          'जब आप किसी चीज़ को अतिरिक्त निजी बनाते हैं, तो उसका नाम, जानकारी, नोट, कीमत और बिल बैकअप से पहले आपके फ़ोन पर ही लॉक हो जाते हैं। उन्हें सिर्फ़ आपके फ़ोन खोल सकते हैं, या आपके अकाउंट के साथ आपका रिकवरी कोड। हम उन्हें नहीं पढ़ सकते, और दोनों खो जाएँ तो वापस भी नहीं ला सकते।',
+          'हमें अब भी दिखता है कि यह किस तरह की चीज़ है, इसकी वारंटी, रिन्यूअल, मरम्मत और क्लेम की तारीखें, यह बिक गई, दे दी गई या आर्काइव है या नहीं, इसके कितने बिल, मरम्मत और क्लेम हैं, क्लेम कहाँ तक पहुँचे हैं, और हर बिल का प्रकार, पन्नों की संख्या और साइज़।',
+          'निजी बनाने से पहले की जो कॉपियाँ हम पढ़ सकते थे, वे आपके फ़ोन से लॉक की हुई कॉपियाँ आते ही बदल दी जाती हैं, और हमारे डेटाबेस के बैकअप से 35 दिनों में हट जाती हैं। आपके फ़ोन के अपने बैकअप, जैसे iCloud, पर उस कंपनी के नियम लागू होते हैं।',
         ],
       },
       {

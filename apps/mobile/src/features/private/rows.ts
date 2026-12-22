@@ -4,7 +4,15 @@
 //
 // A thing is private when its item's `sealed` is set ('pending' until the server has the first sealed
 // copy). Everything that belongs to it (coverages, bills, service records, claims and their events,
-// renewals) is private with it. No app imports: the sync engine and the local-stack tests use this.
+// renewals) is private with it.
+//
+// The server isn't believed about privacy, only about what it can't make up:
+// - It can't say a thing stopped being private: the thing waits (`off_seq`) until the person has
+//   answered on this phone, and nothing readable leaves the phone meanwhile (take, seal).
+// - A sealed copy holds what the row belongs to and a count ('$'), so it can't be moved to another
+//   thing, and a copy older than one this phone has seen isn't taken. A new phone has seen none, so
+//   there the server could still bring an old copy (03_API_DESIGN.md section 14).
+// No app imports: the sync engine and the local-stack tests use this.
 import { openRow, type RandomBytes, sealRow } from './crypto';
 
 type Row = Record<string, unknown>;
@@ -49,7 +57,27 @@ export const PRIVATE_COLUMNS: Record<SealedTable, readonly string[]> = {
 };
 
 /** Only on this phone: never sent */
-const DEVICE_ONLY = ['locked', 'cipher_sha256', 'cipher_bytes'];
+const DEVICE_ONLY = [
+  'locked',
+  'cipher_sha256',
+  'cipher_bytes',
+  'seal_n',
+  'kept_private',
+  'off_seq',
+] as const;
+/** Kept by the phone or the server about the lock itself: never "changed here" (sync/engine.ts) */
+export const LOCK_COLUMNS: ReadonlySet<string> = new Set(['sealed', ...DEVICE_ONLY]);
+
+/** What a row belongs to: inside its sealed copy too, as the server can't be trusted to say */
+export const PARENTS: Record<SealedTable, readonly string[]> = {
+  items: [],
+  coverages: ['item_id'],
+  documents: ['item_id', 'renewal_id'],
+  service_events: ['item_id'],
+  claims: ['item_id'],
+  claim_events: ['claim_id'],
+  renewals: ['item_id'],
+};
 
 export const PLACEHOLDER = 'Extra private';
 
@@ -70,24 +98,43 @@ function placeholder(table: SealedTable, column: string, row: Row): unknown {
   return null;
 }
 
+/** 'held': the server says it is no longer private, and the person hasn't answered yet */
+export type Privacy = 'open' | 'private' | 'held';
+
+/** What to store of a row from the server. `kept`: this phone's own copy stays (its words, at least) */
+export interface Taken {
+  row: Row;
+  kept: boolean;
+}
+
 export interface RowCodec {
   /**
    * The row and its base as the server should get them. 'wait' when it can't be sent yet (a private
-   * bill whose encrypted file isn't worked out yet): it stays in the outbox.
+   * bill whose encrypted file isn't worked out yet, or a thing the person must be asked about): it
+   * stays in the outbox.
    */
   seal(table: string, row: Row, base: Row | null): { row: Row; base: Row | null } | 'wait';
   /** A row from the server, opened when it is sealed and this phone has the key */
   open(table: string, row: Row): Row;
+  /** The same, checked against this phone's own copy of the row: see the top of this file */
+  take(table: string, row: Row, local: Row | undefined): Taken;
 }
+
+/** Inside a sealed copy, beside the words: what the row belongs to, and its count */
+const INSIDE = '$';
 
 export function createRowCodec(options: {
   /** The account key, when this phone has it */
   key: () => Uint8Array | null;
   random: RandomBytes;
-  /** Is the item behind this row private here? */
-  isPrivate: (table: SealedTable, row: Row) => boolean;
+  /** This phone's row: is it, or the thing it belongs to, private here? */
+  privacy: (table: SealedTable, row: Row) => Privacy;
+  /** For the counts (tests) */
+  now?: () => number;
 }): RowCodec {
-  const { key, random, isPrivate } = options;
+  const { key, random, privacy } = options;
+  const now = options.now ?? Date.now;
+  const seen = (row: Row | undefined) => Number(row?.seal_n ?? 0);
 
   function seal(table: string, row: Row, base: Row | null) {
     if (!isSealedTable(table)) return { row, base };
@@ -102,9 +149,12 @@ export function createRowCodec(options: {
     const hasSealed = typeof serverSealed === 'string' && serverSealed !== 'pending';
     const cols = PRIVATE_COLUMNS[table];
 
-    if (isPrivate(table, row)) {
-      // Changed here: private columns in the base (a whole row, with no base, is all of them)
-      const privateChange = !was || cols.some((c) => c in was);
+    const state = privacy(table, row);
+    if (state === 'held' && !row.deleted_at) return 'wait';
+    if (state !== 'open') {
+      // Changed here: private columns, or what it belongs to, in the base (a whole row, with no base,
+      // is all of them)
+      const privateChange = !was || [...cols, ...PARENTS[table]].some((c) => c in was);
       if (row.locked) {
         // Its words arrived locked. A change to them made before this phone heard the thing was
         // private waits for the key (openLockedWith keeps it); other changes go as they are.
@@ -122,6 +172,9 @@ export function createRowCodec(options: {
       if (table === 'documents' && !row.cipher_sha256) return 'wait';
       const fields: Row = {};
       for (const c of cols) fields[c] = row[c] ?? null;
+      const inside: Row = { n: Math.max(seen(row) + 1, now()) };
+      for (const c of PARENTS[table]) inside[c] = row[c] ?? null;
+      fields[INSIDE] = inside;
       out.sealed = sealRow(k, table, String(row.id), fields, random);
       for (const c of cols) out[c] = placeholder(table, c, row);
       if (was) {
@@ -145,26 +198,86 @@ export function createRowCodec(options: {
     return { row: out, base: was };
   }
 
+  /** The words in a sealed row and its count; null when it isn't what this phone may take */
+  function unseal(table: SealedTable, row: Row, newest: number): { words: Row; n: number } | null {
+    const k = key();
+    const words = k ? openRow(k, table, String(row.id), String(row.sealed)) : null;
+    if (!words) return null;
+    const inside = words[INSIDE] as Row | undefined;
+    delete words[INSIDE];
+    // Sealed before copies had a count: fine until this phone has seen one with a count
+    if (!inside) return newest === 0 ? { words, n: 0 } : null;
+    const n = Number(inside.n);
+    if (!(n >= newest)) return null;
+    if (PARENTS[table].some((c) => (inside[c] ?? null) !== (row[c] ?? null))) return null;
+    return { words, n };
+  }
+
   function open(table: string, row: Row): Row {
     if (!isSealedTable(table)) return row;
-    const cipher =
-      table === 'documents' ? { cipher_sha256: row.sha256, cipher_bytes: row.bytes } : {};
     if (typeof row.sealed !== 'string') {
       return {
         ...row,
         locked: 0,
+        seal_n: 0,
         ...(table === 'documents' && { cipher_sha256: null, cipher_bytes: null }),
       };
     }
-    const k = key();
-    const fields = k ? openRow(k, table, String(row.id), row.sealed) : null;
-    if (!fields) return { ...row, ...cipher, locked: 1 };
-    const out: Row = { ...row, ...cipher, locked: 0 };
-    for (const c of PRIVATE_COLUMNS[table]) if (c in fields) out[c] = fields[c];
+    const out: Row = {
+      ...row,
+      ...(table === 'documents' && { cipher_sha256: row.sha256, cipher_bytes: row.bytes }),
+      ...((table === 'items' || table === 'documents') && { kept_private: 1 }),
+      ...(table === 'items' && { off_seq: null }),
+    };
+    const got = unseal(table, row, seen(row));
+    if (!got) return { ...out, locked: 1 };
+    out.locked = 0;
+    out.seal_n = got.n;
+    for (const c of PRIVATE_COLUMNS[table]) if (c in got.words) out[c] = got.words[c];
     return out;
   }
 
-  return { seal, open };
+  function take(table: string, row: Row, local: Row | undefined): Taken {
+    if (!isSealedTable(table) || !local) return { row: open(table, row), kept: false };
+    const readable = typeof row.sealed !== 'string';
+    const opened = open(table, readable ? row : { ...row, seal_n: seen(local) });
+    if (row.deleted_at) {
+      // Nothing of a deleted row is sent any more: only the words this phone has stay as they are
+      if (opened.locked && !local.locked)
+        for (const c of PRIVATE_COLUMNS[table]) opened[c] = local[c];
+      return { row: opened, kept: false };
+    }
+    if (!readable) {
+      // One this phone can't open although it has the key (moved, old or damaged) doesn't replace words
+      if (!opened.locked || local.locked || !key()) return { row: opened, kept: false };
+      return { row: { ...local, ...keptMark(table) }, kept: true };
+    }
+    // Readable now, and private here. Words this phone sent itself ('pending') can come back so.
+    if (local.sealed && local.sealed !== 'pending') {
+      if (table === 'items') {
+        const since = Math.min(Number(local.off_seq ?? Infinity), Number(row.server_seq ?? 0));
+        return { row: { ...local, off_seq: since }, kept: true };
+      }
+      // A renewal may have been taken off the thing on another phone. The words come from the server,
+      // so nothing is given away; its bills keep their own mark, and their files stay here.
+      const moved = table === 'renewals' && (local.item_id ?? null) !== (row.item_id ?? null);
+      if (!moved && privacy(table, { ...local, sealed: null, kept_private: 0 }) !== 'open')
+        return { row: local, kept: true };
+    }
+    // The encrypted file worked out here is still right for the same readable file
+    if (table === 'documents' && local.sha256 === row.sha256) {
+      opened.cipher_sha256 = local.cipher_sha256;
+      opened.cipher_bytes = local.cipher_bytes;
+    }
+    // And it stays a private bill, whatever thing the server puts it with (backup/model.ts)
+    if (table === 'documents' && privacy(table, local) !== 'open') opened.kept_private = 1;
+    return { row: opened, kept: false };
+  }
+
+  const keptMark = (table: SealedTable): Row =>
+    table === 'items' || table === 'documents' ? { kept_private: 1 } : {};
+
+  return { seal, open, take };
 }
 
 /** Items first, so the server knows a thing is private (or no longer) before what belongs to it */

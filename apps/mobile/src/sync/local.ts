@@ -53,6 +53,14 @@ function findRow(tx: Tx | Db, table: PushableTableName, id: string): Row | undef
   return tx.select().from(t).where(eq(t.id, id)).get() as Row | undefined;
 }
 
+/** An extra-private row this phone has no key for yet: a change could only overwrite words it can't see */
+export class LockedRowError extends Error {
+  override name = 'LockedRowError';
+  constructor() {
+    super('The row is locked on this phone');
+  }
+}
+
 /**
  * Saves a new or changed row on the phone and queues it for sync. `values` needs `id`
  * (make new ids with `newId()`); missing columns keep their current or default values.
@@ -67,6 +75,7 @@ export function saveRow(
   const at = nowIso(now);
   return db.transaction((tx) => {
     const existing = findRow(tx, table, values.id);
+    if (existing?.locked) throw new LockedRowError();
     const row = {
       ...existing,
       ...values,

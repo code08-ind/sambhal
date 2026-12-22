@@ -827,6 +827,15 @@ Only `sha256(token)` is kept. A link works while it isn't stopped or past its ti
 
 `20261221120000_extra_private.sql`; pgTAP: `supabase/tests/extra_private.test.sql`. A `sealed` column on `items`, `coverages`, `documents`, `service_events`, `claims`, `claim_events` and `renewals` holds the encrypted private columns; `guard_sealed` (a trigger on each) puts placeholders in the readable ones (a private renewal's `history` too), refuses an unsealed row that belongs to a private thing and, through `refuse_readable`, words sent into a sealed row without a new sealed copy (sync_push answers `must_be_sealed` with the server's row), and keeps private things in their owner's own vault. `guard_file_fields` lets a bill's size and fingerprint change only as `e2e_encrypted` does, and then gives it a new `file_key`: the old thumbnail and OCR text go on `files_to_delete` at once, and the old file waits in `files_retiring` until `file_upload_done` for the new one (or the bill is deleted) moves it there (`retire_files`). `private_keys` (the key locked with the recovery code) and `key_requests` (a new phone asking another) are closed tables, reached only through their functions. How it works: 03_API_DESIGN.md section 14. On the phone, the same tables have `sealed` and `locked` (and `cipher_sha256`, `cipher_bytes` on documents), migration `0007_extra_private.sql`, which also keeps private things out of the search index.
 
+After the review of 22 December: `20261222150000_extra_private_review.sql`; pgTAP: `supabase/tests/extra_private_review.test.sql`.
+
+- `sync_push` refuses a change of `sealed` made from an older sealed copy (`stale_sealed`, with `server_row`).
+- `drop_forwarded(item)`, run by triggers when a thing or a bill becomes private (and once for those that were): deletes the thing's `forwarded_bills` rows, queues their files for deletion, and blanks the sender, subject and raw file of the `inbound_emails` they came from.
+- `blank_deleted_rows` empties `sealed` too, so a deleted private row leaves nothing behind.
+- `private_keys_old` (closed): copies of the key locked with a replaced recovery code, for 7 days. `private_key_renew(locked, key_id)` answers `saved`, `sign_in`, `other_key` or `too_many`; `private_key_get` adds the old copies as `older`; the cron job `old-recovery-codes` (22:40 UTC) deletes expired ones.
+
+On the phone, migration `0008_private_marks.sql`: `seal_n` (the newest count seen) on the seven tables, `kept_private` on items and documents (0 never, 1 private, 2 turned off by the person here), and `items.off_seq` (the server says it is off, and the person hasn't answered). None of these is ever sent.
+
 ### 12.17 Limits (22 December 2026)
 
 `20261222122000_limits.sql`; pgTAP: `supabase/tests/settings.test.sql` and `security.test.sql`. `rate_counts` (server only) holds the current minute's calls for each person and kind; a row is used again, so there is nothing to clean up. `guard_daily_rows` limits feedback and consents by the day and sets their `created_at`: a consent's time is proof, so it is the server's. The numbers are in 03_API_DESIGN.md section 2.4.

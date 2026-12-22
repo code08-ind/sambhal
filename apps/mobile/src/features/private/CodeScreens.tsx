@@ -3,12 +3,13 @@
 import { formatDate, localDay } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '@/auth/session';
 import { db } from '@/db/client';
 import { items } from '@/db/schema';
+import { hideScreen } from '@/features/settings/appLockNative';
 import { goBack } from '@/lib/nav';
 import { syncNow } from '@/sync/runner';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -17,7 +18,7 @@ import { ArrowLeft, Download, Printer, TriangleAlert } from '@/ui/icons';
 import { codeGroups, normaliseCode } from './crypto';
 import { makePrivate } from './model';
 import { printHtml, savePdf } from './native';
-import { finishSetUp } from './server';
+import { finishRenew, finishSetUp } from './server';
 import { clearSetUp, useSetUp } from './setUpStore';
 
 const mono = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
@@ -81,7 +82,14 @@ export function RecoveryCodeScreen() {
   const { draft, itemId } = useSetUp();
   const user = useSession((s) => s.session?.user);
   const [wrote, setWrote] = useState(false);
-  if (!draft || !itemId) return <Gone />;
+  // No screenshots, and no picture of the code in the list of open apps
+  const shown = draft !== null;
+  useEffect(() => {
+    if (!shown) return;
+    void hideScreen(true, 'sambhal-recovery-code');
+    return () => void hideScreen(false, 'sambhal-recovery-code');
+  }, [shown]);
+  if (!draft) return <Gone />;
   const groups = codeGroups(draft.code);
   const html = () =>
     paperHtml(
@@ -139,13 +147,20 @@ export function RecoveryCodeScreen() {
             {t('private.codeWarning')}
           </Text>
         </View>
+        {itemId ? null : (
+          <Card className="bg-surface-2">
+            <Text variant="body">{t('private.newCodeNote')}</Text>
+          </Card>
+        )}
         <Checkbox label={t('private.wroteIt')} checked={wrote} onChange={setWrote} />
         <Button
           label={t('private.next')}
           block
           disabled={!wrote}
           onPress={() =>
-            router.push({ pathname: '/items/[id]/private-check', params: { id: itemId } })
+            itemId
+              ? router.push({ pathname: '/items/[id]/private-check', params: { id: itemId } })
+              : router.push('/private/check')
           }
         />
       </ScrollView>
@@ -162,17 +177,35 @@ export function CheckCodeScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   const [elsewhere, setElsewhere] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!draft || !userId || !itemId) return <Gone />;
+  if (!draft || !userId) return <Gone />;
   const groups = codeGroups(draft.code);
 
   async function finish() {
-    if (!draft || !userId || !itemId) return;
+    if (!draft || !userId) return;
     setProblem(null);
     if (normaliseCode(third) !== groups[2] || normaliseCode(fifth) !== groups[4]) {
       return setProblem(t('private.checkWrong'));
     }
     setBusy(true);
     try {
+      if (!itemId) {
+        const renewed = await finishRenew(userId, draft);
+        if (renewed === 'saved') {
+          clearSetUp();
+          toast({ message: t('private.newCodeSaved') });
+          router.dismissTo('/settings/privacy');
+          return;
+        }
+        return setProblem(
+          t(
+            renewed === 'sign_in'
+              ? 'private.newCodeAgain'
+              : renewed === 'too_many'
+                ? 'private.newCodeTooMany'
+                : 'private.offline',
+          ),
+        );
+      }
       const saved = await finishSetUp(userId, draft);
       if (saved === 'offline') return setProblem(t('private.offline'));
       if (saved === 'exists') {
@@ -224,7 +257,7 @@ export function CheckCodeScreen() {
             {problem}
           </Text>
         ) : null}
-        {elsewhere ? (
+        {elsewhere && itemId ? (
           <Button
             label={t('private.openTitle')}
             variant="secondary"

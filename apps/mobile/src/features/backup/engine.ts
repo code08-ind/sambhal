@@ -19,13 +19,18 @@ import {
 import { openFile as openPrivateFile, sealFile } from '@/features/private/crypto';
 import { accountKey } from '@/features/private/key';
 import { callFunction } from '@/lib/functions';
+import i18n from '@/lib/i18n';
+import { report } from '@/lib/monitoring';
+import { toast } from '@/ui/Toast';
 import {
   type FileRow,
   GIVE_UP_AFTER,
+  holdsBack,
   keptName,
   listFiles,
   markFile,
   toDownload,
+  toLock,
   toUpload,
 } from './model';
 import { type BackupStatus, useBackup } from './store';
@@ -93,6 +98,9 @@ async function upload(who: string | null, f: FileRow): Promise<boolean | 'full'>
     document_id: id,
   });
   if (status !== 200 || !body) return failed();
+  // As the bill is now: it may have become private, or stopped being so, while the server was asked
+  const now = listFiles(db).find((x) => x.doc.id === id);
+  if (!now?.localUri || holdsBack(now) || now.doc.sealed !== f.doc.sealed) return false;
   if (body.outcome === 'uploaded') return done();
   if (body.outcome === 'wait') return false;
   if (body.outcome === 'storage_full') {
@@ -122,7 +130,10 @@ async function upload(who: string | null, f: FileRow): Promise<boolean | 'full'>
   }
 }
 
-/** Not in the storage although the server says so: not asked for again until the app restarts */
+/**
+ * Not in the storage although the server says so, or an extra-private bill whose file this phone can't
+ * open: not asked for again until the app restarts
+ */
 const missing = new Set<string>();
 
 /** Downloads these bills, checks them and keeps them. Returns how many arrived. */
@@ -149,7 +160,13 @@ async function download(who: string | null, files: readonly FileRow[]): Promise<
         // Extra private: opened here, with the readable file's fingerprint from the sealed row
         const key = accountKey();
         const plain = key ? openPrivateFile(key, await readBytes(uri), f.doc.sha256) : null;
-        if (!plain) continue;
+        if (!key) continue;
+        if (!plain) {
+          missing.add(id);
+          report(new Error('a private bill did not open'), 'file backup');
+          toast({ message: i18n.t('private.billWontOpen') });
+          continue;
+        }
         uri = writeCache(`${id}.open`, plain);
       }
       if (account() !== who) throw new Stop();
@@ -173,7 +190,12 @@ async function run(byHand: boolean): Promise<void> {
   if (!who) return;
   const store = useBackup.getState();
   const files = listFiles(db);
+  const urgent = () => {
+    const { fetch, send } = toLock(listFiles(db));
+    return accountKey() ? { fetch: fetch.filter((f) => !missing.has(f.doc.id)), send } : null;
+  };
   const busy =
+    (urgent()?.fetch.length ?? 0) +
     toUpload(files, new Date(), byHand).length +
     toDownload(files, store.keepAll).filter((f) => !missing.has(f.doc.id)).length;
   // Syncs run every minute: with nothing to do, asking now and then is enough
@@ -187,6 +209,12 @@ async function run(byHand: boolean): Promise<void> {
     store.set({ welcomedFor: who });
     if (downloads.length) useBackup.setState({ restoring: true });
   }
+  // Bills to be locked don't wait for Wi-Fi: until then the backup has a readable copy of them
+  const locks = urgent();
+  if (locks?.fetch.length) await download(who, locks.fetch);
+  for (const f of toUpload(locks?.send ?? [], new Date(), byHand)) await upload(who, f);
+  if (locks?.fetch.length || locks?.send.length) dataChanged();
+
   // "Back up now" is a choice to use whatever connection there is
   if (store.wifiOnly && !byHand && onMobileData((await getNetworkStateAsync()).type)) return;
 

@@ -416,7 +416,7 @@ Left, knowingly:
 - Added to the designs: a line on What it means saying what stays readable (the kind of thing and its dates, so reminders still come); the waiting screen on the new phone with the number to compare, and the question on the other phone ("A new phone wants your private things"), which had no design; a locked state for a thing on a phone without the key; a line in the sign-out dialog. The design's "Use my other phone instead" needs the person to compare a six-digit number on both phones: without it, the server could put in its own key.
 - Making a thing private needs each of its bills on this phone (to encrypt it); a bill only on the backup must be opened once first.
 - Signing out removes the key from the phone, as it does the rest of the account's data.
-- Not built: a new recovery code, and a list of all private things in Settings.
+- Not built: a list of all private things in Settings, and replacing the account key itself (a new recovery code locks the same key; 03_API_DESIGN.md section 14).
 - Hindi: the design's words, except `private.keepsDates`, `makeIt`, `codeLabel`, `checkWrong`, `setUpElsewhere`, `offline`, `madePrivate`, `filesMissing`, `pdf*`, `turnOff*`, `turnedOff`, `action*`, `locked*`, `openBody_one`, `openBodySetUp`, `groupLabel`, `wrongCode`, `opened`, `waiting*`, `declined`, `expired`, `tryAgain`, `useCode`, `tooMany`, `approve*`, `approved`, `turnedDown`, `auth.privateWarning`, and the server's "अतिरिक्त निजी चीज़", written in development.
 
 
@@ -461,6 +461,7 @@ Four agents and the main session checked everything before the accounts exist: m
 - Logging in to an account that is being erased says so.
 - The claim kit, complaint letter and handover PDF take WebP photos, and say when a file couldn't go in (damaged, or a PDF with a password).
 - Hindi written in development, for the native-speaker review: `crash.*`, `offline.stale_*`, `offline.lastOn`, `offline.never`, `offline.otherKept_*`, `auth.errorErased`, `claim.kitSkipped_*`, `reminders.familyWhere`; on the website `crash.*`, `logIn.errors.erased` and the new lines of the privacy policy.
+
 ## 22 Dec 2026: gaps on the server
 
 From a check of the whole server before launch. Fixed, each with a test:
@@ -499,3 +500,18 @@ From the visual check (every screen, both languages, light and dark, 320 to 412 
 - The monthly summary starts in the app's language.
 - After failed syncs the timer waits longer each time (2 to 16 minutes). Exports and claim kits are deleted from the phone's cache after a day and on signing out. The AI log goes after a year, as the docs say.
 - Left as designed: headers differ in size between screens (each follows its design), and a wide button's words go on two lines when they don't fit.
+
+## 22 Dec 2026: the extra-private review
+
+Fixed from the review of the extra-private encryption, each with a test (how it works now, and what is still a limit: 03_API_DESIGN.md section 14):
+
+- The new phone keeps the key only after a yes there too, and the old phone does nothing before "Are you setting up a new phone right now?". Before, a dishonest server could hand a new phone a key of its own, or collect offers until two numbers matched.
+- The server can no longer make a phone send a private thing readable by saying it was turned off: each phone asks. So after really turning it off, the person's other phones ask once each.
+- Sealed copies say what they belong to and carry a count, so they can't be moved or replaced by older ones.
+- Two phones editing one private thing are merged field by field; before, the later one won whole.
+- Locked things can't be changed on a phone without the key, "Mark renewed" on a notification included.
+- Bills of a private thing go up locked over any connection, bills not on the phone are fetched to be locked, and the thing says how many aren't yet.
+- Forwarded copies and the sealed text of deleted rows go from the server.
+- New, without a design of their own (they reuse the code, log-in and question screens): "Make a new recovery code" in Privacy and consents, and the questions above.
+- For the phone test: that the iPhone's share sheet and Android's print and share take the recovery code PDF, that no copy of it stays in the app's cache, that a screenshot of the code is blocked (Android) or blank (iPhone), and that the app switcher shows no code. Whether to leave the database and bills out of iCloud backups needs native code; decide before the iPhone release.
+- Hindi written in development, for the native-speaker review: changed `private.heroBody`, `giveUp1`, `keepsDates`, `codeWarning`, `lockedNote`, `actionHint`, `approved` and `shareLink.notPrivate`; new `private.approveAsk*`, `approveNext`, `approveTooMany`, `approveDropped`, `same*`, `different`, `off*`, `notLocked_*`, `billWontOpen`, `unlink*`, `newCode*`; and "Extra-private things" in the website's privacy policy.

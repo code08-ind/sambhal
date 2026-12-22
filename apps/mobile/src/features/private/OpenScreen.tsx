@@ -13,8 +13,9 @@ import { Button, IconButton, Text, toast, useUi } from '@/ui';
 import { textStyle } from '@/ui/typography';
 import { ArrowLeft, Lock } from '@/ui/icons';
 import { CODE_GROUPS, normaliseCode } from './crypto';
+import { keepKey } from './key';
 import { keyFits, lockedCount, makePrivate, openLocked } from './model';
-import { type Asking, askOtherPhone, checkAnswer, openWithCode } from './server';
+import { type Asking, askOtherPhone, checkAnswer, decline, openWithCode } from './server';
 
 const POLL_MS = 3000;
 
@@ -31,9 +32,14 @@ export function OpenScreen({ then }: { then?: string }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<Asking | null>(null);
-  const [answer, setAnswer] = useState<'waiting' | 'declined' | 'expired' | 'wrong'>('waiting');
+  const [answer, setAnswer] = useState<'waiting' | 'declined' | 'expired' | 'wrong' | 'different'>(
+    'waiting',
+  );
   /** Once the other phone has answered: the number to compare */
   const [number, setNumber] = useState<string | null>(null);
+  /** The key it sent, not kept until the person has said that both phones show the number */
+  const [sent, setSent] = useState<Uint8Array | null>(null);
+  const [same, setSame] = useState(false);
 
   async function opened() {
     openLocked(db);
@@ -49,22 +55,35 @@ export function OpenScreen({ then }: { then?: string }) {
 
   // Waiting for the other phone
   useEffect(() => {
-    if (!asking || !userId || answer !== 'waiting') return;
+    if (!asking || !userId || answer !== 'waiting' || sent) return;
     let live = true;
     const id = setInterval(() => {
       void checkAnswer(userId, asking, (key) => keyFits(db, key)).then((state) => {
         if (!live || state.is === 'waiting' || state.is === 'offline') return;
-        if (state.is === 'compare') setNumber(state.number);
-        else if (state.is === 'opened') void opened();
-        else setAnswer(state.is);
+        if (state.is !== 'compare') return setAnswer(state.is);
+        setNumber(state.number);
+        setSent(state.key);
       });
     }, POLL_MS);
     return () => {
       live = false;
       clearInterval(id);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one poll per request
-  }, [asking, answer, userId]);
+  }, [asking, answer, userId, sent]);
+
+  // Both: the person says the numbers are the same, and the other phone has sent the key
+  useEffect(() => {
+    if (!same || !sent || !userId || answer !== 'waiting') return;
+    void keepKey(userId, sent).then(opened);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when both are there
+  }, [same, sent]);
+
+  function different() {
+    if (asking) void decline(asking);
+    setSent(null);
+    setNumber(null);
+    setAnswer('different');
+  }
 
   function type(i: number, value: string) {
     const clean = normaliseCode(value);
@@ -101,6 +120,8 @@ export function OpenScreen({ then }: { then?: string }) {
     if (r === 'too_many') return setProblem(t('private.tooMany'));
     setAnswer('waiting');
     setNumber(null);
+    setSent(null);
+    setSame(false);
     setAsking(r);
   }
 
@@ -143,9 +164,26 @@ export function OpenScreen({ then }: { then?: string }) {
             accessibilityLiveRegion="polite"
           >
             {answer === 'waiting'
-              ? t(number ? 'private.waiting' : 'private.waitingOpen')
+              ? t(
+                  same
+                    ? 'private.sameWait'
+                    : number
+                      ? 'private.sameQuestion'
+                      : 'private.waitingOpen',
+                )
               : t(`private.${answer === 'wrong' ? 'notYours' : answer}`)}
           </Text>
+          {answer === 'waiting' && number && !same ? (
+            <>
+              <Button label={t('private.sameYes')} block onPress={() => setSame(true)} />
+              <Button
+                label={t('private.sameNo')}
+                variant="secondary"
+                block
+                onPress={() => different()}
+              />
+            </>
+          ) : null}
           {answer !== 'waiting' ? (
             <Button label={t('private.tryAgain')} block onPress={() => void ask()} />
           ) : null}

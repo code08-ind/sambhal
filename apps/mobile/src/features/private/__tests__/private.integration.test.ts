@@ -10,8 +10,15 @@ import { saveRow } from '@/sync/local';
 import { localStack } from '@/test/localStack';
 import { memoryDb } from '@/test/memoryDb';
 import { keyId, lockKey, newAccountKey, newRecoveryCode, unlockKey } from '../crypto';
-import { createRowCodec } from '../rows';
-import { markPrivate, openLockedWith, queueUnsealed, rowIsPrivate, turnOffPrivate } from '../store';
+import {
+  askedAbout,
+  believeOff,
+  dbCodec,
+  markPrivate,
+  openLockedWith,
+  queueUnsealed,
+  turnOffPrivate,
+} from '../store';
 
 const { url, anonKey, serviceKey } = localStack();
 const random = (n: number) => new Uint8Array(nodeRandom(n));
@@ -80,11 +87,7 @@ afterAll(async () => {
 function phone() {
   const db = memoryDb();
   let key: Uint8Array | null = null;
-  const codec = createRowCodec({
-    key: () => key,
-    random,
-    isPrivate: (table, row) => rowIsPrivate(db, table, row),
-  });
+  const codec = dbCodec(db, () => key, random);
   const api = createHttpSyncApi({
     functionsUrl: `${url}/functions/v1`,
     apiKey: anonKey,
@@ -226,6 +229,11 @@ describe('extra-private things on two phones', () => {
     const [doc] = await asServer(`/rest/v1/documents?id=eq.${bill}&select=*`);
     expect(doc).toMatchObject({ sha256: plainSha, bytes: 1000, e2e_encrypted: false });
 
+    // Phone A doesn't take the server's word for it: it waits for the person
+    await a.engine.sync();
+    expect(askedAbout(a.db)).toMatchObject([{ id: passport, name: 'Passport - Amit' }]);
+    expect(a.db.select().from(items).where(eq(items.id, passport)).get()!.sealed).toMatch(/^v1\./);
+    believeOff(a.db, passport);
     await a.engine.sync();
     expect(a.db.select().from(items).where(eq(items.id, passport)).get()).toMatchObject({
       name: 'Passport - Amit',
@@ -345,5 +353,33 @@ describe('a private thing changed on two phones', () => {
     expect(after.summary).toBe('Extra private');
     expect(after.sealed).toMatch(/^v1\./);
     expect(queueUnsealed(a.db)).toBe(0);
+  });
+
+  it("making a thing private does not drop the other phone's newer edit, nor does an old sealed copy", async () => {
+    const oven = randomUUID();
+    saveRow(a.db, 'items', { id: oven, vault_id: vaultId, name: 'IFB Oven', notes: 'Old note' });
+    await a.engine.sync();
+    await b.engine.sync();
+    saveRow(b.db, 'items', { id: oven, notes: 'Door replaced' }); // B, not heard of on A yet
+    await b.engine.sync();
+    markPrivate(a.db, oven, new Map());
+    expect((await a.engine.sync()).rejected).toBe(0);
+    await b.engine.sync();
+    for (const p of [a, b])
+      expect(item(p.db, oven)).toMatchObject({ name: 'IFB Oven', notes: 'Door replaced' });
+
+    // Both change it while it is private, without having heard of each other
+    saveRow(a.db, 'items', { id: oven, room: 'Kitchen' });
+    saveRow(b.db, 'items', { id: oven, brand: 'IFB' });
+    await a.engine.sync();
+    await b.engine.sync();
+    await a.engine.sync();
+    for (const p of [a, b])
+      expect(item(p.db, oven)).toMatchObject({ room: 'Kitchen', brand: 'IFB', locked: 0 });
+    expect((await asServer(`/rest/v1/items?id=eq.${oven}&select=room,brand,name`))[0]).toEqual({
+      room: null,
+      brand: null,
+      name: 'Extra private',
+    });
   });
 });

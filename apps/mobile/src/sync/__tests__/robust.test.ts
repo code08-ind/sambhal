@@ -75,6 +75,7 @@ it('changes that must wait do not fill the batch', async () => {
     seal: (_t: string, row: Record<string, unknown>, base: Record<string, unknown> | null) =>
       String(row.id).startsWith('w') ? ('wait' as const) : { row, base },
     open: (_t: string, row: Record<string, unknown>) => row,
+    take: (_t: string, row: Record<string, unknown>) => ({ row, kept: false }),
   };
   await createSyncEngine({ db, api: s.api, deviceId: 'dev', codec }).sync();
   expect(s.taken).toEqual(['ready']);

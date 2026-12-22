@@ -35,9 +35,10 @@ export async function unlock(prompt: string): Promise<boolean> {
   }
 }
 
-export async function hideScreen(hide: boolean): Promise<void> {
+/** `what`: why, so one screen's reason to hide doesn't end another's */
+export async function hideScreen(hide: boolean, what = 'sambhal-lock'): Promise<void> {
   if (Platform.OS === 'web') return;
-  await (
-    hide ? preventScreenCaptureAsync('sambhal-lock') : allowScreenCaptureAsync('sambhal-lock')
-  ).catch(() => undefined);
+  await (hide ? preventScreenCaptureAsync(what) : allowScreenCaptureAsync(what)).catch(
+    () => undefined,
+  );
 }
