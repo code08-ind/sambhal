@@ -1,8 +1,7 @@
 import { formatDate } from '@sambhal/shared';
-import { Pressable, useWindowDimensions, View } from 'react-native';
-import { usePrefs } from '@/prefs/store';
+import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { CoverageBars, StatusChip, Text, useUi } from '@/ui';
+import { CoverageBars, StatusChip, Text, useTight, useUi } from '@/ui';
 import { CloudOff, Lock } from '@/ui/icons';
 import { ItemIcon } from './ItemIcon';
 import { Photo } from './ItemPhoto';
@@ -12,11 +11,9 @@ import type { ItemSummary } from './model';
 
 /** Item card on the Items list (Designs/Items): icon tile, name, store · date, status, mini bars */
 export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => void }) {
-  const { t, language, simple } = useUi();
+  const { t, language } = useUi();
   // The bars repeat the status in a picture: they go first when the name needs the room
-  const bigger = usePrefs((s) => s.textBoost > 0);
-  const { width, fontScale } = useWindowDimensions();
-  const roomy = width >= 360 && fontScale <= 1.3 && !simple && !bigger;
+  const roomy = !useTight();
   const { name, palette } = useTheme();
   const photo = useItemPhoto(item.cover_document_id);
   // Extra private, and this phone has no key yet: no name to show (features/private)

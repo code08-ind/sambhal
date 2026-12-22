@@ -19,7 +19,7 @@ import { entryIcon } from '@/features/home/entryText';
 import { weekday } from '@/features/home/HomeScreen';
 import { monthHeading, renewalSubtitle } from '@/features/renewals/look';
 import { useTheme } from '@/theme/ThemeProvider';
-import { IconButton, SegmentedControl, Text, useUi } from '@/ui';
+import { IconButton, SegmentedControl, Text, useTight, useUi } from '@/ui';
 import { ChevronLeft, ChevronRight, Plus, Search } from '@/ui/icons';
 
 const dot: Record<Urgency, string> = {
@@ -42,6 +42,7 @@ export function monthGrid(month: string): (string | null)[] {
 
 function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
   const { t, language } = useUi();
+  const tight = useTight();
   const { palette } = useTheme();
   const title = e.renewal
     ? t('calendar.renewal', { title: e.renewal.title })
@@ -92,6 +93,13 @@ function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
         : tint === 'covered'
           ? 'bg-covered-50'
           : 'bg-surface-2';
+  const when = (
+    <View className={`rounded-pill px-3 py-1.5 ${pillClass}`}>
+      <Text variant="label" weight="600" tone={pillTone} tabular>
+        {pill}
+      </Text>
+    </View>
+  );
   return (
     <Pressable
       accessibilityRole="button"
@@ -111,12 +119,9 @@ function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
             {sub}
           </Text>
         ) : null}
+        {tight ? <View className="mt-1 flex-row">{when}</View> : null}
       </View>
-      <View className={`rounded-pill px-3 py-1.5 ${pillClass}`}>
-        <Text variant="label" weight="600" tone={pillTone} tabular>
-          {pill}
-        </Text>
-      </View>
+      {tight ? null : when}
     </Pressable>
   );
 }

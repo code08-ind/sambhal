@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Card, Text, useUi } from '@/ui';
+import { Card, Text, useTight, useUi } from '@/ui';
 import { ChevronRight, type LucideIcon } from '@/ui/icons';
 
 /** A Settings row (Designs/Settings): round icon, label, value on the right, chevron */
@@ -25,6 +25,8 @@ export function SettingsRow({
 }) {
   const { simple } = useUi();
   const { palette } = useTheme();
+  const tight = useTight();
+  const under = !!value && !right && (tight || value.length > 12);
   return (
     <Pressable
       accessibilityRole="button"
@@ -38,17 +40,23 @@ export function SettingsRow({
       >
         <Icon size={22} color={danger ? palette.expired700 : palette.ink900} strokeWidth={1.75} />
       </View>
-      <Text
-        variant="bodyL"
-        weight={danger ? '600' : undefined}
-        tone={danger ? 'expired-700' : 'ink-900'}
-        className="flex-1"
-      >
-        {label}
-      </Text>
+      <View className="flex-1">
+        <Text
+          variant="bodyL"
+          weight={danger ? '600' : undefined}
+          tone={danger ? 'expired-700' : 'ink-900'}
+        >
+          {label}
+        </Text>
+        {under ? (
+          <Text variant="body" tone="ink-600">
+            {value}
+          </Text>
+        ) : null}
+      </View>
       {right ?? (
         <>
-          {value ? (
+          {value && !under ? (
             <Text variant="body" tone="ink-600" numberOfLines={1} className="max-w-[45%]">
               {value}
             </Text>

@@ -23,7 +23,6 @@ import {
   Card,
   Chip,
   ChipRow,
-  CoverageBars,
   IconButton,
   SegmentedControl,
   StatusChip,
@@ -237,17 +236,17 @@ function SendTile({
       accessibilityRole="button"
       accessibilityLabel={sub ? `${label}, ${sub}` : label}
       onPress={onPress}
-      className="min-h-16 flex-1 basis-[45%] flex-row items-center gap-3 rounded-lg bg-surface-2 px-3 py-3 active:opacity-80"
+      className="min-h-16 flex-1 basis-[45%] gap-2 rounded-lg bg-surface-2 px-3 py-3 active:opacity-80"
     >
       <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface">
         <Icon size={20} color={palette.ink900} strokeWidth={1.75} />
       </View>
-      <View className="flex-1">
+      <View>
         <Text variant="body" weight="500" numberOfLines={2}>
           {label}
         </Text>
         {sub ? (
-          <Text variant="caption" tone="ink-600" numberOfLines={1}>
+          <Text variant="caption" tone="ink-600" numberOfLines={2}>
             {sub}
           </Text>
         ) : null}
@@ -407,12 +406,6 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
                   {t('claim.until', { date: formatDate(coverage!.ends_on, language) })}
                 </Text>
               </View>
-              <CoverageBars
-                share={coverage!.share}
-                status={coverage!.status}
-                size="mini"
-                accessibilityLabel=""
-              />
             </Card>
 
             <Text variant="headline" accessibilityRole="header">

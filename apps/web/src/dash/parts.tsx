@@ -103,7 +103,7 @@ export function Bars({
               percent: Math.round(c.share * 100),
             })
       }
-      className={count === 20 ? 'flex h-10 gap-1.5' : 'flex h-4 w-16 gap-0.5'}
+      className={count === 20 ? 'flex h-10 max-w-[234px] gap-1.5' : 'flex h-4 w-16 gap-0.5'}
     >
       {Array.from({ length: count }, (_, i) => (
         <span

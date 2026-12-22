@@ -125,11 +125,13 @@ describe('family model', () => {
   });
 
   it('makes initials in both scripts and reads codes from links', () => {
-    expect([initials('Amit Garg'), initials('sunita'), initials('सुनीता गर्ग')]).toEqual([
-      'AG',
-      'S',
-      'सग',
-    ]);
+    expect([
+      initials('Amit Garg'),
+      initials('sunita'),
+      initials('सुनीता गर्ग'),
+      initials('श्रीमती विश्वकर्मा'),
+      initials('amit.k'),
+    ]).toEqual(['AG', 'S', 'सु', 'श्री', 'AK']);
     expect(readInviteCode(' abcde fghjk ')).toBe('ABCDE-FGHJK');
     expect(readInviteCode('https://example.com/j/ABCDE-FGHJK?x=1')).toBe('ABCDE-FGHJK');
     expect(readInviteCode('sambhal://j/ABCDE-FGHJK')).toBe('ABCDE-FGHJK');

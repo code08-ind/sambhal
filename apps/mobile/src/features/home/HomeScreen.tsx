@@ -238,6 +238,7 @@ export function HomeScreen() {
                   accessibilityRole="button"
                   onPress={() => router.push({ pathname: '/calendar', params: { view: 'list' } })}
                   hitSlop={12}
+                  className="min-h-11 justify-center"
                 >
                   <Text variant="label" weight="600" tone="brand-700">
                     {`${t('common.seeAll')} ›`}

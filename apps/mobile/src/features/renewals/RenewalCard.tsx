@@ -2,7 +2,7 @@ import { formatDate } from '@sambhal/shared';
 import { createElement } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { StatusChip, Text, useUi } from '@/ui';
+import { StatusChip, Text, useTight, useUi } from '@/ui';
 import { datePill, renewalChip, renewalIcon, renewalSubtitle } from './look';
 import type { RenewalNow } from './model';
 
@@ -20,6 +20,7 @@ export function RenewalCard({
   doneView?: boolean;
 }) {
   const { t, language } = useUi();
+  const tight = useTight();
   const { name, palette } = useTheme();
   const sub = renewalSubtitle(r, t);
   const chip = doneView ? null : renewalChip(r, t, language);
@@ -28,6 +29,13 @@ export function RenewalCard({
       ? t('renewals.renewedOn', { date: formatDate(r.last_done_on, language) })
       : null;
   const pill = datePill(r.due_on, today, language);
+  const due = doneView ? null : (
+    <View className="rounded-pill bg-surface-2 px-3 py-1.5">
+      <Text variant="label" weight="600" tone="ink-600" tabular>
+        {pill}
+      </Text>
+    </View>
+  );
   return (
     <Pressable
       accessibilityRole="button"
@@ -58,9 +66,10 @@ export function RenewalCard({
             {sub}
           </Text>
         ) : null}
-        {chip ? (
-          <View className="mt-1">
-            <StatusChip status={chip.status} label={chip.label} />
+        {chip || (tight && due) ? (
+          <View className="mt-1 flex-row flex-wrap items-center gap-2">
+            {chip ? <StatusChip status={chip.status} label={chip.label} /> : null}
+            {tight ? due : null}
           </View>
         ) : null}
         {done ? (
@@ -69,13 +78,7 @@ export function RenewalCard({
           </Text>
         ) : null}
       </View>
-      {!doneView ? (
-        <View className="rounded-pill bg-surface-2 px-3 py-1.5">
-          <Text variant="label" weight="600" tone="ink-600" tabular>
-            {pill}
-          </Text>
-        </View>
-      ) : null}
+      {tight ? null : due}
     </Pressable>
   );
 }

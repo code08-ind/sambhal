@@ -34,7 +34,9 @@ function EmptyItems() {
       <Text variant="bodyL" tone="ink-600" className="text-center">
         {t('items.emptyTitle')}
       </Text>
-      <Button label={t('items.addFirst')} onPress={addItem} />
+      <View>
+        <Button label={t('items.addFirst')} onPress={addItem} />
+      </View>
     </View>
   );
 }

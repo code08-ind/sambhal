@@ -110,7 +110,7 @@ export function SearchScreen() {
             returnKeyType="search"
             placeholder={t('search.placeholder')}
             placeholderTextColor={palette.ink400}
-            className="flex-1 text-ink-900"
+            className="min-h-12 min-w-0 flex-1 text-ink-900"
             style={textStyle('body', language, mode)}
           />
           {query ? (
@@ -128,7 +128,7 @@ export function SearchScreen() {
           accessibilityRole="button"
           onPress={() => goBack()}
           hitSlop={8}
-          className="min-h-11 justify-center"
+          className="min-h-11 min-w-11 items-center justify-center"
         >
           <Text variant="body" weight="600">
             {t('search.cancel')}

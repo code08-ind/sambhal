@@ -77,9 +77,7 @@ describe('Home', () => {
         name: /Your things, covered: 2 things protected, ₹59,389 total value/,
       }),
     ).toBeOnTheScreen();
-    expect(
-      screen.getByRole('button', { name: 'Expiring soon: 1, within 30 days' }),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Expiring soon: 1, in 30 days' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Renewals due: 3, this month' })).toBeOnTheScreen();
     expect(screen.getByText('Needs attention (5)')).toBeOnTheScreen();
     expect(

@@ -1,5 +1,5 @@
 // Delete account dialog (Designs/Delete account dialog; FR-SET-2): tick, type DELETE, confirm.
-import { and, eq, isNull } from 'drizzle-orm';
+import { isNull } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, TextInput, View } from 'react-native';
@@ -22,13 +22,13 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { family } = useFamily();
-  // Family things stay with the family
+  // Sold and archived ones go too; family things stay with the family
   const count = useMemo(
     () =>
       db
         .select({ id: items.id, vault: items.vault_id })
         .from(items)
-        .where(and(isNull(items.deleted_at), eq(items.status, 'active')))
+        .where(isNull(items.deleted_at))
         .all()
         .filter((i) => i.vault !== family?.id).length,
     [family?.id],

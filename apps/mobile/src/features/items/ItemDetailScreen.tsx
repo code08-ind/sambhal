@@ -48,11 +48,11 @@ const barTone: Record<CoverageNow['status'], string> = {
 };
 
 function Stat({ label, value }: { label: string; value: string }) {
+  const { simple } = useUi();
+  const width = simple ? 'min-w-full' : value.length > 11 ? 'min-w-[45%]' : 'min-w-24';
   return (
     // A long amount gets half the row, so it isn't broken in the middle
-    <View
-      className={`flex-1 gap-1 rounded-lg bg-surface px-3 py-4 ${value.length > 11 ? 'min-w-[45%]' : 'min-w-24'}`}
-    >
+    <View className={`flex-1 gap-1 rounded-lg bg-surface px-3 py-4 ${width}`}>
       <Text variant="label" tone="ink-600">
         {label}
       </Text>
@@ -64,9 +64,10 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function LeadCard({ c, onPress }: { c: CoverageNow; onPress: () => void }) {
-  const { t, language } = useUi();
+  const { t, language, simple } = useUi();
   const date = formatDate(c.ends_on, language);
   const ended = c.status === 'expired';
+  const beside = ended || (!simple && c.daysLeft < 1000);
   const label = ended
     ? t('coverage.a11yExpired', { kind: coverageTitle(c, t), date })
     : t('coverage.a11y', {
@@ -84,10 +85,13 @@ function LeadCard({ c, onPress }: { c: CoverageNow; onPress: () => void }) {
           </Text>
           <StatusChip status={c.status} label={t(`status.${c.status}`)} />
         </View>
-        <View className="flex-row items-end justify-between gap-4">
-          <CoverageBars share={c.share} status={c.status} accessibilityLabel="" fit />
+        {/* Four digits leave no room for the gaps between the bars */}
+        <View className={beside ? 'flex-row items-end justify-between gap-4' : 'gap-4'}>
+          <View className={beside ? 'flex-1 flex-row' : 'flex-row'}>
+            <CoverageBars share={c.share} status={c.status} accessibilityLabel="" fit />
+          </View>
           {!ended ? (
-            <View className="items-end">
+            <View className={beside ? 'items-end' : 'flex-row items-baseline gap-2'}>
               <Text variant="metricXl" tabular>
                 {String(c.daysLeft)}
               </Text>

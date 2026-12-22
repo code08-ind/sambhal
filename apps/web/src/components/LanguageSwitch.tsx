@@ -30,7 +30,7 @@ export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
           lang={o.code}
           aria-label={o.name}
           aria-current={o.code === lang ? 'true' : undefined}
-          className={`flex min-h-9 min-w-11 items-center justify-center rounded-pill px-3 text-label font-semibold ${o.code === lang ? 'bg-primary text-on-primary' : 'text-ink-600'}`}
+          className={`flex min-h-11 min-w-11 items-center justify-center rounded-pill px-3 text-label font-semibold ${o.code === lang ? 'bg-primary text-on-primary' : 'text-ink-600'}`}
         >
           {o.short}
         </a>

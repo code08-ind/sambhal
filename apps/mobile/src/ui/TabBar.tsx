@@ -41,8 +41,8 @@ export function TabBar({ state, emitter, navigateToTab, onAdd }: TabBarProps) {
   const tabs = simple ? simpleTabs : standardTabs;
   const { palette, name } = useTheme();
   const insets = useSafeAreaInsets();
-  // On very narrow phones the active tab shows only its icon, or the last one slides under Add
-  const narrow = useWindowDimensions().width < 360 && !simple;
+  // On narrow phones the active tab shows only its icon, or the last one slides under Add
+  const narrow = useWindowDimensions().width < 390 && !simple;
   const gradient = name !== 'highContrast'; // section 2.3: no gradients in high contrast
 
   return (
@@ -54,7 +54,7 @@ export function TabBar({ state, emitter, navigateToTab, onAdd }: TabBarProps) {
       <View
         accessibilityRole="tablist"
         accessibilityLabel={t('tabs.label')}
-        className="h-[72px] flex-1 flex-row items-center justify-between rounded-xl bg-tabbar px-3 shadow-2"
+        className="h-[72px] flex-1 flex-row items-center justify-between rounded-xl bg-tabbar px-2 shadow-2"
       >
         {state.routes.map((route, i) => {
           const tab = tabs[route.name];
@@ -77,7 +77,7 @@ export function TabBar({ state, emitter, navigateToTab, onAdd }: TabBarProps) {
               accessibilityLabel={label}
               accessibilityState={{ selected: focused }}
               onPress={onPress}
-              className={`${simple ? 'h-14' : 'h-12'} min-w-12 flex-row items-center justify-center gap-2 rounded-pill ${focused ? 'bg-tabbar-active px-4' : 'px-2'}`}
+              className={`${simple ? 'h-14' : 'h-12'} min-w-11 flex-row items-center justify-center gap-2 rounded-pill ${focused ? 'bg-tabbar-active px-4' : 'px-2'}`}
             >
               <Icon
                 size={24}

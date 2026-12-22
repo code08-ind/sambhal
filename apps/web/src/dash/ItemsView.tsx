@@ -63,6 +63,13 @@ function Table({
 }) {
   const { t, lang } = ui;
   const d = text[lang].dash;
+  // Its own column, or under the name on a phone
+  const status = (i: (typeof items)[number]) =>
+    i.inactive ? (
+      <span className="text-caption font-semibold text-ink-600">{inactiveLabel(i, t)}</span>
+    ) : (
+      <StatusChip lead={i.lead} t={t} />
+    );
   // With an item open there is less room: fewer columns until the window is very wide
   const wide = openId ? 'hidden 2xl:table-cell' : 'hidden lg:table-cell';
   const medium = openId ? 'hidden xl:table-cell' : 'hidden md:table-cell';
@@ -77,7 +84,7 @@ function Table({
             <th className={`${th} ${medium}`}>{t('itemDetail.store')}</th>
             <th className={`${th} ${wide}`}>{t('itemDetail.bought')}</th>
             <th className={`${th} ${medium}`}>{d.coverage}</th>
-            <th className={th}>{t('items.status')}</th>
+            <th className={`${th} hidden sm:table-cell`}>{t('items.status')}</th>
             {hasFamily ? <th className={`${th} ${wide}`}>{t('family.vault')}</th> : null}
           </tr>
         </thead>
@@ -100,6 +107,7 @@ function Table({
                     {i.name}
                   </button>
                 </div>
+                <div className="pb-1 pl-[60px] sm:hidden">{status(i)}</div>
               </td>
               <td className={`px-4 py-2 [overflow-wrap:anywhere] ${medium}`}>
                 {i.store_name ?? '–'}
@@ -110,15 +118,7 @@ function Table({
               <td className={`px-4 py-2 ${medium}`}>
                 {i.lead ? <Bars coverage={i.lead} count={10} ui={ui} /> : '–'}
               </td>
-              <td className="px-4 py-2">
-                {i.inactive ? (
-                  <span className="text-caption font-semibold text-ink-600">
-                    {inactiveLabel(i, t)}
-                  </span>
-                ) : (
-                  <StatusChip lead={i.lead} t={t} />
-                )}
-              </td>
+              <td className="hidden px-4 py-2 sm:table-cell">{status(i)}</td>
               {hasFamily ? (
                 <td className={`px-4 py-2 text-ink-600 ${wide}`}>
                   {t(i.shared ? 'family.title' : 'family.me')}

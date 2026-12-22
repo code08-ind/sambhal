@@ -9,7 +9,7 @@ import { sendSample } from './model';
 import { MessagePage } from './parts';
 
 export function DigestScreen() {
-  const { t } = useUi();
+  const { t, language } = useUi();
   const { palette } = useTheme();
   const [busy, setBusy] = useState(false);
 
@@ -50,7 +50,10 @@ export function DigestScreen() {
                 label={t('messages.digestOn')}
                 hint={t('messages.digestOnHint')}
                 value={s.digest_on}
-                onChange={(digest_on) => save({ digest_on })}
+                // The email starts in the app's language; it can be changed below
+                onChange={(digest_on) =>
+                  save(digest_on ? { digest_on, digest_language: language } : { digest_on })
+                }
               />
             </Card>
             <Card className="gap-1">

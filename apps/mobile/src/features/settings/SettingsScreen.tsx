@@ -4,6 +4,7 @@ import { track } from '@/lib/track';
 import { goBack } from '@/lib/nav';
 import { formatDate, formatTime, localToday } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
+import { initials } from '@/features/family/model';
 import { useBackedUp } from '@/sync/offline';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -141,12 +142,6 @@ export function SettingsScreen() {
   const contact = email || phone;
   const showMethods = phoneOn || !email || phone !== '';
   const shown = name ?? email.split('@')[0] ?? '';
-  const initials = shown
-    .split(/[\s._-]+/)
-    .filter((w) => /^\p{L}/u.test(w))
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join('');
 
   // Signed in: also save to the profile, so the choice follows the account to other phones
   const andSave =
@@ -187,7 +182,7 @@ export function SettingsScreen() {
             <Card className="flex-row items-center gap-4">
               <View className="h-16 w-16 items-center justify-center rounded-pill bg-brand-50">
                 <Text variant="headline" tone="brand-700">
-                  {initials || '•'}
+                  {initials(shown) || '•'}
                 </Text>
               </View>
               <View className="flex-1">

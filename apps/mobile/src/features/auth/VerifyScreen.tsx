@@ -20,7 +20,7 @@ import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { usePrefs } from '@/prefs/store';
 import { Button, IconButton, Text, toast, useUi } from '@/ui';
-import { ChevronLeft } from '@/ui/icons';
+import { ArrowLeft } from '@/ui/icons';
 import type { EntryMode } from './EmailEntryScreen';
 
 export interface CodeTarget {
@@ -140,7 +140,7 @@ export function VerifyScreen({
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="grow px-5 pb-10" keyboardShouldPersistTaps="handled">
         <View className="pt-4">
-          <IconButton icon={ChevronLeft} label={t('common.back')} onPress={() => goBack()} />
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
         <Text accessibilityRole="header" variant="display" className="mt-8">
           {t('auth.verifyTitle')}

@@ -1,5 +1,5 @@
 // Settings - WhatsApp reminders (Designs/Settings - WhatsApp reminders; FR-REM-7)
-import { formatTime } from '@sambhal/shared';
+import { addDays, formatDate, formatTime, localToday } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -110,7 +110,11 @@ export function WhatsAppRemindersScreen() {
               accessible
               className="max-w-[90%] gap-3 self-start rounded-lg border border-line bg-surface p-4"
             >
-              <Text variant="body">{t('messages.exampleText')}</Text>
+              <Text variant="body">
+                {t('messages.exampleText', {
+                  date: formatDate(addDays(localToday(), 20), language),
+                })}
+              </Text>
               {(['openItem', 'stop'] as const).map((key) => (
                 <View key={key} className="items-center border-t border-line pt-3">
                   <Text variant="label" weight="600" tone="brand-700">

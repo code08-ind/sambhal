@@ -12,7 +12,7 @@ import { addSignIn, requestPhoneCode, type SignInKind } from '@/auth/phoneCode';
 import { checkPhoneSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
 import { supabase } from '@/lib/supabase';
 import { Button, IconButton, SegmentedControl, Text, TextField, useUi } from '@/ui';
-import { ChevronLeft } from '@/ui/icons';
+import { ArrowLeft } from '@/ui/icons';
 import { LegalLinks } from './LegalLinks';
 
 export type EmailMode = 'signUp' | 'logIn';
@@ -93,7 +93,7 @@ export function EmailEntryScreen({
         <ScrollView contentContainerClassName="grow px-5 pb-10" keyboardShouldPersistTaps="handled">
           <View className="pt-4">
             <IconButton
-              icon={ChevronLeft}
+              icon={ArrowLeft}
               label={adding ? t('common.back') : t('auth.backToWelcome')}
               onPress={() => goBack()}
             />

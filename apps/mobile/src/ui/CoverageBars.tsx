@@ -12,7 +12,7 @@ export interface CoverageBarsProps {
   /** Share of coverage time left, 0 to 1 */
   share: number;
   status: CoverageStatus;
-  /** 'detail': 20 bars, 64 tall. 'mini': 10 bars, 20 tall (section 5.6) */
+  /** 'detail': 20 bars, 64 tall. 'mini': 10 thinner bars, 20 tall (section 5.6), so a name fits beside them */
   size?: 'detail' | 'mini';
   /** Spoken summary, e.g. "Warranty: 723 days left, until 27 November 2028, 99 percent remaining." */
   accessibilityLabel: string;
@@ -44,7 +44,7 @@ export function CoverageBars({
       className={
         fit
           ? 'max-w-[234px] flex-1 flex-row items-end justify-between'
-          : 'flex-row items-end gap-1.5'
+          : `flex-row items-end ${size === 'mini' ? 'gap-0.5' : 'gap-1.5'}`
       }
       testID="coverage-bars"
     >
@@ -52,7 +52,7 @@ export function CoverageBars({
         <View
           key={i}
           testID={i < filled ? 'bar-filled' : 'bar-empty'}
-          className={`w-1.5 rounded-[3px] ${i < filled ? fillClass[status] : empty}`}
+          className={`${size === 'mini' ? 'w-1' : 'w-1.5'} rounded-[3px] ${i < filled ? fillClass[status] : empty}`}
           style={{ height: size === 'detail' ? 64 : 20 }}
         />
       ))}
