@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountsIn, datesIn, gstinValid, readBill } from './billText';
+import { amountsIn, datesIn, gstinValid, paperKind, readBill, readBillPages } from './billText';
 
 // What the phone's text recogniser returns for the Croma bill in the designs
 const CROMA = `croma
@@ -91,5 +91,31 @@ describe('field rules', () => {
     expect(gstinValid('27AAPFU0939F1ZV')).toBe(true); // a real, published GSTIN
     expect(gstinValid('27AAACI5524J1ZK')).toBe(true);
     expect(gstinValid('27AAACI5524J1ZG')).toBe(false);
+  });
+});
+
+describe('paperKind', () => {
+  it.each([
+    ['Tax Invoice\nWarranty card inside the box\nGrand Total 32,990', 'invoice'],
+    ['LG Electronics\nWARRANTY CARD\nModel FHM1408BDL', 'warranty_card'],
+    ['वारंटी कार्ड', 'warranty_card'],
+    ["Owner's Manual\nWashing machine", 'manual'],
+    ['Certificate of insurance\nPolicy No. 123', 'policy'],
+    ['Hello', null],
+  ])('%s', (text, kind) => expect(paperKind(text)).toBe(kind));
+});
+
+describe('readBillPages', () => {
+  it('takes the shop from the first page and the total from the last', () => {
+    const pages = [
+      'Croma\nInvoice Date: 28 Nov 2026\nLG Washing Machine 27,957.62',
+      'Amazon delivery terms\nGrand Total: Rs. 32,990.00',
+    ];
+    expect(readBillPages(pages)).toMatchObject({
+      store: { value: 'Croma' },
+      date: { value: '2026-11-28' },
+      total: { value: 3299000, confidence: 'high' },
+    });
+    expect(readBillPages([])).toEqual({});
   });
 });

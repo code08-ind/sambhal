@@ -1,4 +1,4 @@
-// Export my data (Designs/Export data; FR-SHR-1). The full ZIP backup waits for file storage.
+// Export my data (Designs/Export data; FR-SHR-1): a PDF, a spreadsheet, or everything with the bills.
 import { goBack } from '@/lib/nav';
 import { localToday } from '@sambhal/shared';
 import { useState } from 'react';
@@ -8,8 +8,10 @@ import { db } from '@/db/client';
 import { useFamily } from '@/features/family/useFamily';
 import { Button, Card, IconButton, SwitchRow, Text, toast, useUi } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
+import { bringHere } from '@/features/backup/engine';
+import { backupFiles } from './exportBackup';
 import { buildCsv, buildPdfHtml } from './exportData';
-import { shareCsv, sharePdfHtml } from './exportNative';
+import { shareCsv, sharePdfHtml, shareZip } from './exportNative';
 
 type Format = 'pdf' | 'csv' | 'zip';
 
@@ -30,7 +32,16 @@ export function ExportScreen() {
         withoutVault: withFamily ? null : (family?.id ?? null),
       };
       const name = `${t('exportData.fileName')} ${today}`;
-      if (format === 'csv') await shareCsv(buildCsv(db, today, options), name);
+      if (format === 'zip') {
+        const away = backupFiles(db, options, t).filter((f) => !f.uri);
+        for (let i = 0; i < away.length; i += 50)
+          await bringHere(away.slice(i, i + 50).map((f) => f.id));
+        const files = backupFiles(db, options, t);
+        const here = files.flatMap(({ path, uri }) => (uri ? [{ path, uri }] : []));
+        await shareZip(buildCsv(db, today, options), here, name);
+        const missing = files.length - here.length;
+        if (missing) toast({ message: t('exportData.missing', { count: missing }) });
+      } else if (format === 'csv') await shareCsv(buildCsv(db, today, options), name);
       else await sharePdfHtml(buildPdfHtml(db, today, options, t, language), name);
     } catch {
       toast({ message: t('exportData.failed') });
@@ -39,17 +50,16 @@ export function ExportScreen() {
     }
   };
 
-  const option = (f: Format, title: string, hint: string, disabled = false) => {
+  const option = (f: Format, title: string, hint: string) => {
     const on = format === f;
     return (
       <Pressable
         key={f}
         accessibilityRole="radio"
         accessibilityLabel={`${title}. ${hint}`}
-        accessibilityState={{ checked: on, disabled }}
-        disabled={disabled}
+        accessibilityState={{ checked: on }}
         onPress={() => setFormat(f)}
-        className={`flex-row items-center gap-4 rounded-lg bg-surface p-5 ${on ? 'border-2 border-ink-900' : 'border border-line'} ${disabled ? 'opacity-50' : ''}`}
+        className={`flex-row items-center gap-4 rounded-lg bg-surface p-5 ${on ? 'border-2 border-ink-900' : 'border border-line'}`}
       >
         <View className="flex-1 gap-1">
           <Text variant="headline">{title}</Text>
@@ -82,7 +92,7 @@ export function ExportScreen() {
         <View accessibilityRole="radiogroup" className="gap-3">
           {option('pdf', t('exportData.pdf'), t('exportData.pdfHint'))}
           {option('csv', t('exportData.csv'), t('exportData.csvHint'))}
-          {option('zip', t('exportData.zip'), t('exportData.zipHint'), true)}
+          {option('zip', t('exportData.zip'), t('exportData.zipHint'))}
         </View>
         <Card>
           <SwitchRow
@@ -97,7 +107,7 @@ export function ExportScreen() {
         </Card>
       </ScrollView>
       <View className="px-5 pb-2 pt-3">
-        <Button label={t('exportData.export')} block disabled={busy} onPress={() => void run()} />
+        <Button label={t('exportData.export')} block loading={busy} onPress={() => void run()} />
       </View>
     </SafeAreaView>
   );

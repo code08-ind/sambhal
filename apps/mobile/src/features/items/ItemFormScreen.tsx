@@ -50,6 +50,7 @@ import {
   useUi,
 } from '@/ui';
 import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, Sparkles } from '@/ui/icons';
+import { PhotoField } from './ItemPhoto';
 import { guessCategory } from './look';
 import {
   categories,
@@ -63,7 +64,7 @@ import {
   type SimilarItem,
   updateItem,
 } from './model';
-
+import { type NewPhoto, removeItemPhoto, saveItemPhoto, useItemPhoto } from './photo';
 import { useWarrantyDefaults } from './warrantyDefaults';
 
 type Warranty = 12 | 24 | 'custom' | null;
@@ -183,6 +184,12 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   const [more, setMore] = useState(true);
   const [errors, setErrors] = useState<{ name?: string; price?: string; months?: string }>({});
 
+  // Undefined: as it was; null: taken away. Saved with the rest.
+  const [photo, setPhoto] = useState<NewPhoto | null>();
+  const savedPhoto = useItemPhoto(start?.cover_document_id ?? null);
+  const photoUri = photo === undefined ? savedPhoto : (photo?.uri ?? null);
+  const [gstin, setGstin] = useState(bill?.gstin?.value ?? null);
+
   const [similar, setSimilar] = useState<{ fields: ItemFields; match: SimilarItem } | null>(null);
 
   // Warranties on one part, found by AI reading; saved with the item unless unticked
@@ -219,6 +226,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     put('model', 'model', thing?.model, thing?.confidence, setModel);
     put('serial', 'serial', thing?.serial_no, thing?.confidence, setSerial);
     const { store_name: shop, purchase_date: day } = reading;
+    if (reading.store_gstin) setGstin(reading.store_gstin.value);
     put('store', 'store', shop?.value, shop?.confidence, setStore);
     put('purchaseDate', 'date', day?.value, day?.confidence, setPurchaseDate);
     put('price', 'total', total && rupeesText(total.value), total?.confidence, setPrice);
@@ -272,6 +280,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     };
     if (editing && start) {
       updateItem(db, start.id, fields);
+      if (photo) saveItemPhoto(db, start, photo);
+      else if (photo === null) removeItemPhoto(db, start);
       goBack();
       return;
     }
@@ -290,13 +300,14 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
         db,
         draft,
         vault,
-        fields,
+        { ...fields, store_gstin: gstin },
         warrantyEnd && bought ? { starts_on: bought, ends_on: warrantyEnd } : null,
       );
       if (draft.forwardedId) markForwarded(draft.forwardedId, 'saved', id);
       useCapture.getState().set(null);
     } else {
       id = createItem(db, vault, fields);
+      if (photo) saveItemPhoto(db, { id, vault_id: vault, cover_document_id: null }, photo);
       if (warrantyEnd && bought) {
         saveCoverage(
           db,
@@ -398,6 +409,15 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
           {draft?.fileUri && !draft.duplicate ? (
             <AiCard file={{ uri: draft.fileUri, mime: draft.mime }} onRead={fillFrom} />
           ) : null}
+
+          {draft ? null : (
+            <PhotoField
+              uri={photoUri}
+              name={name}
+              category={category}
+              onChange={(p) => setPhoto(p)}
+            />
+          )}
 
           <Section>
             <View>

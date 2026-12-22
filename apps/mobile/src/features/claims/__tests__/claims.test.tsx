@@ -39,6 +39,7 @@ jest.mock('expo-router', () => ({
 jest.mock('../native', () => ({
   takeFaultPhoto: jest.fn(async () => 'file:///fault.jpg'),
   buildKitPdf: jest.fn(async () => ({ uri: 'file:///cache/kit.pdf', skipped: 0 })),
+  photoData: jest.fn(async () => 'data:image/jpeg;base64,AAAA'),
   sharePdf: jest.fn(async () => undefined),
   openUrl: jest.fn(async () => true),
 }));
@@ -201,7 +202,12 @@ describe('Claim warranty screens', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'WhatsApp' }));
     expect(m.openUrl).toHaveBeenCalledWith(expect.stringMatching(/^whatsapp:\/\/send\?text=/));
     await fireEvent.press(screen.getByRole('button', { name: 'Share PDF' }));
-    expect(m.buildKitPdf).toHaveBeenCalled();
+    expect(m.photoData).toHaveBeenCalledWith('file:///fault.jpg');
+    expect(m.buildKitPdf).toHaveBeenCalledWith(
+      expect.stringContaining('<img src="data:image/jpeg;base64,AAAA"/>'),
+      [],
+      expect.any(String),
+    );
     expect(m.sharePdf).toHaveBeenCalledWith('file:///cache/kit.pdf', 'Share PDF');
     const [claim] = claimsForItem(mockDb, ids.washer);
     expect(getClaim(mockDb, claim!.id)?.events.map((e) => e.channel)).toEqual([

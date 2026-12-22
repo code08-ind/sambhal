@@ -3,14 +3,17 @@
 import { goBack } from '@/lib/nav';
 import { formatDate, localDay } from '@sambhal/shared';
 import { useState } from 'react';
+import { Image } from 'expo-image';
 import { ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '@/auth/session';
+import { useBackup } from '@/features/backup/store';
+import { type NewPhoto, pickItemPhoto } from '@/features/items/photo';
 import { newId } from '@/sync/ids';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, Chip, ChipRow, IconButton, Text, TextField, useUi } from '@/ui';
+import { Button, Card, Chip, ChipRow, IconButton, Text, TextField, toast, useUi } from '@/ui';
 import { textStyle } from '@/ui/typography';
-import { ArrowLeft, CircleCheck, Smartphone } from '@/ui/icons';
+import { ArrowLeft, CircleCheck, ImagePlus, Smartphone } from '@/ui/icons';
 import { deviceInfo, EMAIL, type FeedbackKind, flushFeedback, useFeedback } from './model';
 
 const MAX = 4000;
@@ -27,6 +30,13 @@ export function FeedbackScreen() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<'sent' | 'queued' | null>(null);
   const [showList, setShowList] = useState(false);
+  const canSendPicture = useBackup((s) => s.status?.available === true);
+  const [picture, setPicture] = useState<NewPhoto | null>(null);
+  const pick = () =>
+    void pickItemPhoto('library').then(
+      (p) => p && setPicture(p),
+      () => toast({ message: t('feedback.pictureFailed') }),
+    );
   const info = deviceInfo();
   const infoLine = [
     `Sambhal ${info.app_version}`,
@@ -52,6 +62,7 @@ export function FeedbackScreen() {
       language,
       createdAt: new Date().toISOString(),
       sent: false,
+      picture,
     });
     const left = await flushFeedback();
     setBusy(false);
@@ -161,9 +172,37 @@ export function FeedbackScreen() {
           autoCapitalize="none"
           error={errors.email}
         />
-        <Text variant="caption" tone="ink-600">
-          {t('feedback.screenshotSoon')}
-        </Text>
+        {canSendPicture ? (
+          <Card className="flex-row items-center gap-4">
+            {picture ? (
+              <View className="h-20 w-14 overflow-hidden rounded-sm bg-surface-2">
+                <Image
+                  source={{ uri: picture.uri }}
+                  contentFit="cover"
+                  accessibilityIgnoresInvertColors
+                  accessibilityLabel={t('feedback.picture')}
+                  style={{ width: '100%', height: '100%' }}
+                />
+              </View>
+            ) : null}
+            <View className="flex-1 items-start gap-2">
+              <Button
+                label={t(picture ? 'feedback.removePicture' : 'feedback.addPicture')}
+                variant="secondary"
+                size="M"
+                icon={picture ? undefined : <ImagePlus size={18} color={palette.ink900} />}
+                onPress={picture ? () => setPicture(null) : pick}
+              />
+              <Text variant="caption" tone="ink-600">
+                {t('feedback.pictureHint')}
+              </Text>
+            </View>
+          </Card>
+        ) : (
+          <Text variant="caption" tone="ink-600">
+            {t('feedback.screenshotSoon')}
+          </Text>
+        )}
         <View className="flex-row items-center gap-3 rounded-md bg-surface-2 p-4">
           <Smartphone size={20} color={palette.ink600} strokeWidth={1.75} />
           <Text variant="body" tone="ink-600" className="flex-1">

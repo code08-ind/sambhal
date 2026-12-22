@@ -102,6 +102,38 @@ export async function hasFile(
   );
 }
 
+/** Keeps a file the server itself has (a WhatsApp bill). Throws when storage refuses. */
+export async function putFile(
+  c: StorageConfig,
+  key: string,
+  mime: string,
+  body: ArrayBuffer,
+  fetcher: typeof fetch = fetch,
+): Promise<void> {
+  const res = await fetcher(
+    await aws(c).sign(address(c, key), {
+      method: 'PUT',
+      headers: { 'Content-Type': mime },
+      body,
+    }),
+  );
+  await res.body?.cancel();
+  if (!res.ok) throw new Error(`storage answered ${res.status}`);
+}
+
+/** A file from the storage, or 'gone' */
+export async function getFile(
+  c: StorageConfig,
+  key: string,
+  fetcher: typeof fetch = fetch,
+): Promise<Response | 'gone'> {
+  const res = await fetcher(await aws(c).sign(address(c, key), { method: 'GET' }));
+  if (res.ok) return res;
+  await res.body?.cancel();
+  if (res.status === 404) return 'gone';
+  throw new Error(`storage answered ${res.status}`);
+}
+
 /** True when the file is gone (also when it never was there) */
 export async function removeFile(
   c: StorageConfig,

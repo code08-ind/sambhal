@@ -6,7 +6,9 @@ import { Platform } from 'react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { useSession } from '@/auth/session';
+import { fileExists, putFile } from '@/features/capture/native';
 import { config } from '@/lib/config';
+import { callFunction } from '@/lib/functions';
 import i18n from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
 import { newId } from '@/sync/ids';
@@ -21,6 +23,15 @@ export interface FeedbackEntry {
   language: 'en' | 'hi';
   createdAt: string;
   sent: boolean;
+  /** A picture to go with it, until it has gone */
+  picture?: Picture | null;
+}
+
+export interface Picture {
+  uri: string;
+  mime: string;
+  bytes: number;
+  sha: string;
 }
 
 interface FeedbackStore {
@@ -38,7 +49,9 @@ export const useFeedback = create<FeedbackStore>()(
       clear: () => set({ entries: [] }),
       add: (e) => set((s) => ({ entries: [e, ...s.entries].slice(0, 50) })),
       markSent: (id) =>
-        set((s) => ({ entries: s.entries.map((e) => (e.id === id ? { ...e, sent: true } : e)) })),
+        set((s) => ({
+          entries: s.entries.map((e) => (e.id === id ? { ...e, sent: true, picture: null } : e)),
+        })),
     }),
     {
       name: 'sambhal-feedback',
@@ -81,6 +94,23 @@ export async function tell(kind: FeedbackKind, message: string): Promise<void> {
 
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Puts the picture in the storage. False: try again later (offline). A refusal is the end of it. */
+async function sendPicture(e: FeedbackEntry): Promise<boolean> {
+  const p = e.picture;
+  if (!p || !fileExists(p.uri)) return true;
+  const res = await callFunction('feedback-screenshot', 'POST', {
+    feedback_id: e.id,
+    mime_type: p.mime,
+    bytes: p.bytes,
+    sha256: p.sha,
+  });
+  if (!res || res.status >= 500) return false;
+  if (!res.ok) return true;
+  const place = (await res.json()) as { upload_url: string; headers: Record<string, string> };
+  const status = await putFile(place.upload_url, place.headers, p.uri, () => undefined);
+  return status !== null && status < 500;
+}
+
 /** Sends every message not sent yet. Returns how many are still waiting. */
 export async function flushFeedback(): Promise<number> {
   const userId = useSession.getState().session?.user.id;
@@ -100,7 +130,8 @@ export async function flushFeedback(): Promise<number> {
       ...info,
     });
     // A repeat of a message that already arrived (23505) counts as sent
-    if (!error || error.code === '23505') store.markSent(e.id);
+    const arrived = !error || error.code === '23505';
+    if (arrived && (await sendPicture(e).catch(() => false))) store.markSent(e.id);
     else left++;
   }
   return left;

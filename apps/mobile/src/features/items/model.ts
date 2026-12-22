@@ -180,6 +180,8 @@ export interface ItemFields {
   model?: string | null;
   serial_no?: string | null;
   store_name?: string | null;
+  /** From the bill (FR-CAP-4). Left as it is when not given. */
+  store_gstin?: string | null;
   purchase_date?: string | null;
   delivery_date?: string | null;
   price_paise?: number | null;
@@ -198,6 +200,7 @@ function cleanFields(f: ItemFields) {
     model: tidy(f.model),
     serial_no: tidy(f.serial_no),
     store_name: tidy(f.store_name),
+    ...(f.store_gstin === undefined ? {} : { store_gstin: tidy(f.store_gstin) }),
     purchase_date: f.purchase_date ?? null,
     delivery_date: f.delivery_date ?? null,
     price_paise: f.price_paise ?? null,

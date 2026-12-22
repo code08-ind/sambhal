@@ -1,20 +1,22 @@
-// Writes out/_headers (Cloudflare reads it): security headers, with the Supabase project and Sentry (for
-// error reports) as the only other addresses the pages may talk to
+// Writes out/_headers (Cloudflare reads it): security headers, with the Supabase project, the bill
+// storage and Sentry (for error reports) as the only other addresses the pages may talk to
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { settings } from './env.mjs';
 
-const env = settings();
-const others = [env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SENTRY_DSN]
-  .filter(Boolean)
-  .map((url) => new URL(url).origin);
+const {
+  NEXT_PUBLIC_SUPABASE_URL: api,
+  NEXT_PUBLIC_FILES_URL: files,
+  NEXT_PUBLIC_SENTRY_DSN: sentry,
+} = settings();
+const origins = (...urls) => urls.map((u) => (u ? ` ${new URL(u).origin}` : '')).join('');
 const policy = (scripts) => [
   "default-src 'self'",
   // Next puts its start-up data in inline scripts: only the ones this page was built with may run
   `script-src 'self' ${scripts.join(' ')}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  ['connect-src', "'self'", ...others].join(' '),
+  `img-src 'self' data:${origins(files)}`,
+  `connect-src 'self'${origins(api, files, sentry)}`,
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",

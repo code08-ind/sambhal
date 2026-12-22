@@ -1,5 +1,5 @@
-// Add or edit an item by typing (Designs/Web - Add item; FR-WEB-3). Uploading the bill itself comes
-// with file storage (R2); until then the form says to do that in the app.
+// Add or edit an item by typing, with its bill (Designs/Web - Add item; FR-WEB-3). Until there is file
+// storage (R2) the form says to add the bill in the app.
 import {
   categories,
   coverageEnd,
@@ -19,6 +19,7 @@ import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Field, input, primary, secondary } from '@/components/form';
 import { fill, text } from '@/text';
 import type { Change, Item, SaveProblem, Vault } from './data';
+import { BillPicker } from './BillPicker';
 import { Bars, ItemIcon, StatusChip, type Ui } from './parts';
 
 /** What is typed but not saved, kept in this tab so changing the language or reloading doesn't lose it */
@@ -68,6 +69,7 @@ export function ItemForm({
   onDone,
   onCancel,
   onOpen,
+  withFiles,
   ui,
 }: {
   /** Null to add a new one */
@@ -77,9 +79,12 @@ export function ItemForm({
   vaults: Vault[];
   defaults: WarrantyDefault[];
   onSave: (changes: Change[]) => Promise<SaveProblem | null>;
-  onDone: (id: string) => void;
+  /** With the bill chosen for it, to be sent now that the item is saved */
+  onDone: (id: string, bill: File | null, vaultId: string) => void;
   onCancel: () => void;
   onOpen: (id: string) => void;
+  /** Can bills be uploaded? */
+  withFiles: boolean;
   ui: Ui;
 }) {
   const { t, lang, today } = ui;
@@ -117,6 +122,7 @@ export function ItemForm({
   const [similar, setSimilar] = useState<Item | null>(null);
   const [problem, setProblem] = useState<SaveProblem | null>(null);
   const [busy, setBusy] = useState(false);
+  const [bill, setBill] = useState<File | null>(null);
 
   useEffect(() => {
     window.sessionStorage.setItem(
@@ -219,7 +225,7 @@ export function ItemForm({
       setBusy(false);
       if (failed) return setProblem(failed);
     }
-    onDone(ids.item);
+    onDone(ids.item, bill, vaultId);
   }
 
   const box = (key: keyof typeof v, label: string, more: Record<string, unknown> = {}) => (
@@ -269,7 +275,9 @@ export function ItemForm({
         noValidate
         className="flex flex-col gap-5 rounded-lg bg-surface p-6"
       >
-        {start ? null : (
+        {start ? null : withFiles ? (
+          <BillPicker lang={lang} file={bill} onPick={setBill} />
+        ) : (
           <p className="rounded-md bg-surface-2 p-4 text-label text-ink-600">{d.billInApp}</p>
         )}
         {box('name', `${t('itemForm.name')} *`, {

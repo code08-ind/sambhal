@@ -1,24 +1,29 @@
 // Documents on Item Detail (Designs/Item Detail, Saved - LG): each bill, card or photo of the item,
-// opened in the phone's viewer, with where it is backed up (Item Detail - Document states); and "Add a bill or photo" to add another (scan or upload).
-import { useMemo } from 'react';
+// opened in the phone's viewer, with where it is backed up (Item Detail - Document states); "Add a
+// bill or photo" to add another (scan or upload); and a sheet to say what a file is or delete it.
+import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
 import { DocumentStatus, stateText, useBillStates } from '@/features/backup/DocumentStatus';
 import { retryUpload } from '@/features/backup/engine';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, Text, useUi } from '@/ui';
-import { CircleAlert, FileText, Image as ImageIcon, Lock, Paperclip } from '@/ui/icons';
+import { Button, Card, IconButton, Text, useUi } from '@/ui';
+import { CircleAlert, Ellipsis, FileText, Image as ImageIcon, Lock, Paperclip } from '@/ui/icons';
 import { useAddSheet } from './actions';
-import { type DocumentOwner, documentsFor } from './documents';
+import { DocumentSheet } from './DocumentSheet';
+import { type DocumentOwner, documentsFor, type ItemDocument } from './documents';
 import { documentLabel, openDocument } from './documentText';
 
 export function DocumentsSection({
   owner,
   readOnly,
   locked,
+  coverId,
 }: {
   owner: DocumentOwner;
+  /** The item's photo: shown at the top of the screen, so not here again */
+  coverId?: string | null;
   /** A family viewer: no adding */
   readOnly?: boolean;
   /** Extra private: each bill shows a lock (Stitch "Item Detail - Extra private") */
@@ -28,7 +33,9 @@ export function DocumentsSection({
   const { palette } = useTheme();
   const version = useDataVersion((s) => s.version);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
-  const docs = useMemo(() => documentsFor(db, owner), [owner.kind, owner.id, version]);
+  const all = useMemo(() => documentsFor(db, owner), [owner.kind, owner.id, version]);
+  const docs = all.filter((d) => d.id !== coverId);
+  const [editing, setEditing] = useState<ItemDocument | null>(null);
 
   const stateOf = useBillStates();
 
@@ -74,21 +81,30 @@ export function DocumentsSection({
             </View>
           );
         return (
-          <Pressable
-            key={d.id}
-            accessibilityRole="button"
-            accessibilityLabel={state ? `${label}, ${stateText(state, t)}` : label}
-            accessibilityHint={t('review.open')}
-            onPress={() => openDocument(d, t)}
-            className="min-h-14 flex-row items-center gap-3 rounded-md bg-surface-2 px-3"
-          >
-            <Icon size={22} color={palette.ink900} strokeWidth={1.75} />
-            <Text variant="body" className="flex-1" numberOfLines={state ? 2 : 1}>
-              {label}
-            </Text>
-            {state ? <DocumentStatus state={state} /> : null}
-            {locked ? <Lock size={18} color={palette.ink600} /> : null}
-          </Pressable>
+          <View key={d.id} className="flex-row items-center rounded-md bg-surface-2 pl-3">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={state ? `${label}, ${stateText(state, t)}` : label}
+              accessibilityHint={t('review.open')}
+              onPress={() => openDocument(d, t)}
+              className={`min-h-14 flex-1 flex-row items-center gap-3 ${readOnly ? 'pr-3' : ''}`}
+            >
+              <Icon size={22} color={palette.ink900} strokeWidth={1.75} />
+              <Text variant="body" className="flex-1" numberOfLines={2}>
+                {label}
+              </Text>
+              {state ? <DocumentStatus state={state} /> : null}
+              {locked ? <Lock size={18} color={palette.ink600} /> : null}
+            </Pressable>
+            {readOnly ? null : (
+              <IconButton
+                icon={Ellipsis}
+                variant="plain"
+                label={t('docs.edit', { name: label })}
+                onPress={() => setEditing(d)}
+              />
+            )}
+          </View>
         );
       })}
       {readOnly ? null : (
@@ -99,6 +115,9 @@ export function DocumentsSection({
           onPress={() => useAddSheet.getState().show(owner)}
         />
       )}
+      {editing ? (
+        <DocumentSheet doc={editing} owner={owner} onClose={() => setEditing(null)} />
+      ) : null}
     </Card>
   );
 }

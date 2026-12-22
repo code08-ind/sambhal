@@ -804,7 +804,13 @@
     },
     "elsewhere": "This file was added on another phone. It will open here once file backup is turned on.",
     "notYetBackedUp": "This file is still on the phone it was added with. It opens here once that phone has backed it up.",
-    "notFetched": "Couldn't get this file. Check your internet and try again."
+    "notFetched": "Couldn't get this file. Check your internet and try again.",
+    "edit": "Change or delete {{name}}",
+    "whatIsIt": "What is it?",
+    "delete": "Delete this file",
+    "deleteTitle": "Delete this file?",
+    "deleteBody": "It is deleted from every phone and from the backup. This can't be undone. {{name}} stays.",
+    "deleted": "File deleted"
   },
   "renewals": {
     "title": "Renewals",
@@ -1223,7 +1229,7 @@
     "csv": "CSV spreadsheet",
     "csvHint": "For Excel or Google Sheets",
     "zip": "Full backup (ZIP)",
-    "zipHint": "CSV plus every bill file. Coming with online backup of files.",
+    "zipHint": "The spreadsheet and every bill and photo",
     "archived": "Include archived items",
     "export": "Export",
     "failed": "Couldn't make the file. Try again.",
@@ -1232,7 +1238,9 @@
     "items": "Items ({{count}})",
     "coverage": "Coverage",
     "fileName": "Sambhal export",
-    "family": "Include family vault items"
+    "family": "Include family vault items",
+    "missing_one": "{{count}} file is not on this phone and is left out",
+    "missing_other": "{{count}} files are not on this phone and are left out"
   },
   "help": {
     "title": "Help",
@@ -1298,7 +1306,12 @@
     "yours": "What you have sent",
     "seeSent": "See what you've sent ({{count}})",
     "stateSent": "Sent",
-    "stateWaiting": "Waiting to send"
+    "stateWaiting": "Waiting to send",
+    "addPicture": "Add a screenshot",
+    "removePicture": "Remove the screenshot",
+    "picture": "Your screenshot",
+    "pictureHint": "Check that it shows nothing private.",
+    "pictureFailed": "Couldn't get the picture"
   },
   "update": {
     "available": "Update available",
@@ -1848,5 +1861,20 @@
     "title": "Something went wrong",
     "body": "Your things are safe on this phone. Try again, or close Sambhal and open it again.",
     "again": "Try again"
+  },
+  "photo": {
+    "title": "Photo",
+    "add": "Add photo",
+    "change": "Change photo",
+    "hint": "A photo of the thing itself",
+    "take": "Take a photo",
+    "choose": "Choose from this phone",
+    "remove": "Remove photo",
+    "failed": "Couldn't get the photo. Check that Sambhal may use the camera, or choose one from this phone."
+  },
+  "notice": {
+    "ok": "OK",
+    "more": "Read more",
+    "cantOpen": "Couldn't open the page"
   }
 }

@@ -1,3 +1,4 @@
+import { countPdfPages } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
 import { documents, local_files, outbox } from '@/db/schema';
 import { getItem, listItems } from '@/features/items/model';
@@ -5,7 +6,6 @@ import { memoryDb } from '@/test/memoryDb';
 import { documentsFor, findDocumentBySha } from '../documents';
 import { attachToItem, captureFile, captureScan, saveNewItem } from '../draft';
 import * as native from '../native';
-import { countPdfPages } from '../pdfPages';
 
 jest.mock('../native', () => ({
   ...jest.requireActual('../native'),
@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 
 describe('capture', () => {
-  it('scans pages into one PDF and reads the first page', async () => {
+  it('scans pages into one PDF and reads them', async () => {
     const db = memoryDb();
     m.scanPages.mockResolvedValue(['file:///p1.jpg', 'file:///p2.jpg']);
     m.readImageText.mockResolvedValue(CROMA);
@@ -62,12 +62,29 @@ describe('capture', () => {
     });
   });
 
+  it('saves the shop’s GSTIN with the item, and calls a warranty card one', async () => {
+    const db = memoryDb();
+    m.readImageText.mockResolvedValue('LG Electronics\nWARRANTY CARD');
+    const file = { uri: 'file:///w.jpg', mime: 'image/jpeg' as const, name: 'w.jpg' };
+    const card = await captureFile(db, VAULT, file, 'upload');
+    const id = saveNewItem(
+      db,
+      card,
+      VAULT,
+      { name: 'Washer', category: 'appliance', store_gstin: ' 27AAACI5524J1ZK ' },
+      null,
+      makeId,
+    );
+    expect(getItem(db, id, TODAY)!.item.store_gstin).toBe('27AAACI5524J1ZK');
+    expect(documentsFor(db, { kind: 'item', id })[0]!.kind).toBe('warranty_card');
+  });
+
   it('returns nothing when the scan is cancelled', async () => {
     m.scanPages.mockResolvedValue(null);
     expect(await captureScan(memoryDb(), VAULT)).toBeNull();
   });
 
-  it('marks a photo with no readable text, and does not read PDFs', async () => {
+  it('marks a photo with no readable text, and a PDF without words', async () => {
     const db = memoryDb();
     const photo = await captureFile(
       db,

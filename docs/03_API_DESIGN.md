@@ -105,7 +105,7 @@ Built 22 December 2026 (`20261222122000_limits.sql`, `_shared/rate.ts`): `rate_t
 - An account made with a phone has no email. Settings > Ways to sign in adds one (or adds a phone to an email account): the auth server sends a code to the new address or number and changes the account only when it is typed. The email template is `supabase/templates/email-change.html`. A database trigger then copies the confirmed email to `profiles.email`, which the monthly summary and email forwarding use; both ask for an email first when there is none. A number or email already on another account is refused (`phone_exists`, `email_exists`). The same page changes either: a new email needs the codes sent to the new and the current address (`double_confirm_changes`, which must stay on in the hosted projects too). The number can be taken off with `rpc('remove_sign_in_phone')` (`20261221110000_remove_phone.sql`), only while the account has a confirmed email, as the auth API can't remove one.
 - To turn phone sign-in on in a hosted project: an SMS sender (Twilio Verify, or the Send SMS hook with an Indian provider such as MSG91), the sender and the SMS text registered on India's DLT platform (needed for any SMS to Indian numbers), `max_frequency` 60 seconds, a sensible "SMS sent per hour" limit, SMS fraud protection (CAPTCHA on the sign-in, or the provider's own), and India only at the provider.
 - Access tokens last 1 hour; refresh tokens rotate and are stored in Keychain or Keystore through `expo-secure-store`.
-- The web dashboard, as built (19 Dec 2026), signs in and reads in the browser, with no server of its own. The session is in `sessionStorage`: a reload keeps it, closing the tab ends it. Logging out there doesn't sign out the phone (`scope: 'local'`). The site's Content-Security-Policy allows connections only to itself and the Supabase project.
+- The web dashboard, as built (19 Dec 2026), signs in and reads in the browser, with no server of its own. The session is in `sessionStorage`: a reload keeps it, closing the tab ends it. Logging out there doesn't sign out the phone (`scope: 'local'`). The site's Content-Security-Policy allows connections only to itself and the Supabase project, and to the bill storage once `NEXT_PUBLIC_FILES_URL` is set (22 Dec 2026): bills can then be opened, added and put in a claim kit there, with the same signed addresses as the phone (section 5).
 - Every Edge Function creates a Supabase client **with the caller's JWT**, so RLS applies. The service role is used only for server-only tables, after the function has checked access itself.
 
 ## 4. Sync API
@@ -238,6 +238,10 @@ Storage: Free 1 GB, Plus 5 GB, Family 20 GB, counted for the vault's owner. Dele
 ### 5.4 `POST /cron-files`
 
 Every hour, with the cron secret (section 11): deletes the files in `files_to_delete` (purged bills, deleted accounts, uploads given up for a day). A key a living document uses is never deleted.
+
+### 5.5 `POST /feedback-screenshot` (22 December 2026)
+
+`POST { "feedback_id", "mime_type", "bytes", "sha256" }` (a JPEG, PNG or WebP up to 5 MB) after the message is saved. Returns `{ "upload_url", "headers" }` for a `PUT`, as in 5.1. Only the writer of the message, and one picture for each. The key is on the `feedback` row; a trigger lists it for deletion when the message goes with its account.
 
 Not built: thumbnails and stored OCR text (the phone makes both itself).
 
@@ -450,7 +454,7 @@ The app makes or replaces the address with the database function `forwarding_add
 
 ### 10.5 `GET /forwarded-file?id=` (app, signed in)
 
-Streams the file of one of the caller's forwarded bills (RLS decides). It comes straight from WhatsApp, which keeps received files for 7 days; then 404, and the app asks to send the bill again. Files over 20 MB: 413. When R2 exists, `webhook-whatsapp` should store the file on arrival (`file_key`) and this should serve it from there, which removes the 7-day limit.
+Streams the file of one of the caller's forwarded bills (RLS decides). Once the `R2_*` settings exist, `webhook-whatsapp` keeps the file on arrival in the `sambhal-inbound` bucket, beside the emailed ones (`file_key`; 22 December 2026), and it comes from there. Without a key it comes straight from WhatsApp, which keeps received files for 7 days; then 404, and the app asks to send the bill again. Files over 20 MB: 413.
 
 ### 10.6 Messages outside the app (built 20 December 2026)
 

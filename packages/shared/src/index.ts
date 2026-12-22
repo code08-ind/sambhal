@@ -13,3 +13,4 @@ export * from './warranty';
 export * from './insights';
 export * from './spokenNumbers';
 export * from './spokenText';
+export * from './pdfPages';

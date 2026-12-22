@@ -1,9 +1,13 @@
 // One item: its coverages, details and documents (the right side of Designs/Web - Items; FR-WEB-2)
 import { coverageTitle, formatDate, formatMoney, inactiveLabel, timeLeft } from '@sambhal/shared';
-import { FileText, Image as ImageIcon, Pencil, Wrench, X } from 'lucide-react';
+import { Pencil, Wrench, X } from 'lucide-react';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { secondary } from '@/components/form';
 import { text } from '@/text';
 import type { Item } from './data';
+import { BillPicker } from './BillPicker';
+import { Documents } from './Documents';
+import { type FileProblem, useFileUrls } from './files';
 import { Bars, StatusChip, type Ui } from './parts';
 
 export function ItemPanel({
@@ -12,15 +16,27 @@ export function ItemPanel({
   onClose,
   onEdit,
   onClaim,
+  db,
+  sending,
+  onSend,
 }: {
   item: Item;
   ui: Ui;
   onClose: () => void;
   onEdit: () => void;
   onClaim: () => void;
+  /** Null until there is file storage */
+  db: SupabaseClient | null;
+  /** How sending a bill for this item goes */
+  sending: 'busy' | FileProblem | null;
+  onSend: (file: File) => void;
 }) {
   const { t, lang } = ui;
   const d = text[lang].dash;
+  const cover = item.documents.find(
+    (x) => x.id === item.cover_document_id && x.upload_state === 'uploaded',
+  );
+  const photo = useFileUrls(db, cover ? [cover.id] : [])[cover?.id ?? ''];
   const ended = (c: { ends_on: string; status: string }) =>
     t(c.status === 'expired' ? 'itemDetail.endedOn' : 'coverage.coveredUntil', {
       date: formatDate(c.ends_on, lang),
@@ -64,6 +80,10 @@ export function ItemPanel({
           <StatusChip lead={item.lead} t={t} />
         )}
       </div>
+
+      {photo ? (
+        <img src={photo} alt="" className="h-48 w-full rounded-md bg-surface-2 object-cover" />
+      ) : null}
 
       {item.lead ? (
         <div className="flex flex-col gap-3 rounded-md bg-surface-2 p-4">
@@ -128,25 +148,19 @@ export function ItemPanel({
         </div>
       ) : null}
 
-      {item.documents.length ? (
-        <div className="flex flex-col gap-2">
-          <h3 className="text-label font-semibold text-ink-600">{t('docs.title')}</h3>
-          <ul className="flex flex-col gap-2">
-            {item.documents.map((doc) => {
-              const Icon = doc.mime_type === 'application/pdf' ? FileText : ImageIcon;
-              return (
-                <li
-                  key={doc.id}
-                  className="flex items-center gap-3 rounded-sm bg-surface-2 px-4 py-3 text-body"
-                >
-                  <Icon size={18} aria-hidden className="text-ink-600" />
-                  {t(`docs.kind.${doc.kind}`)}
-                </li>
-              );
-            })}
-          </ul>
-          <p className="text-label text-ink-600">{d.files}</p>
-        </div>
+      <Documents documents={item.documents.filter((x) => x !== cover)} db={db} ui={ui} />
+      {db && item.canEdit ? (
+        <BillPicker
+          lang={lang}
+          file={null}
+          onPick={(f) => f && onSend(f)}
+          busy={sending === 'busy'}
+        />
+      ) : null}
+      {sending && sending !== 'busy' ? (
+        <p role="alert" className="text-body text-expired-700">
+          {d.fileErrors[sending]}
+        </p>
       ) : null}
 
       <div className="flex flex-col gap-3">

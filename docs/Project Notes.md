@@ -178,7 +178,7 @@ Left as they are:
 - A forwarded bill's item name starts empty: a message's title is rarely the thing's name.
 - A deleted account's login works until it expires (up to an hour), but it can no longer reach the things and bills saved in its vaults.
 - `whatsapp_messages` is cleared by `cron-purge`, with the hosted accounts.
-- Not checkable without a phone: the claim kit's fault photo may print blank on Android (it uses a file address in the PDF), and on-device reading covers Latin letters only, so Hindi-only bills won't be read.
+- Not checkable without a phone: on-device reading covers Latin letters only, so Hindi-only bills won't be read.
 
 Hindi written in development: `notBackedUp.*`, `auth.filesStay`, `capture.tooLarge`, `coverageForm.endError/endBeforeStart`, `renewalForm.dueError`, `itemActions.deleteBody`, and the दोपहर / शाम times.
 

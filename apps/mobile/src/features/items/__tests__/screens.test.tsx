@@ -93,6 +93,13 @@ async function inLanguage(language: 'en' | 'hi') {
   });
 }
 
+it('draws only the start of a long list (NFR-1)', async () => {
+  for (let i = 0; i < 500; i++) add(`Thing ${i}`, { room: 'Store room' });
+  await render(<ItemsScreen />);
+  expect(screen.getByText('Thing 0')).toBeTruthy();
+  expect(screen.queryByText('Thing 200')).toBeNull();
+});
+
 beforeEach(async () => {
   jest.clearAllMocks();
   n = 0;

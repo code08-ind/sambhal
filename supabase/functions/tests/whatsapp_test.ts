@@ -21,6 +21,13 @@ const config = {
   phoneNumberId: '106540352242922',
   number: '918000000000',
 };
+const storage = {
+  endpoint: 'https://acc.r2.example.com',
+  bucket: 'docs',
+  inboundBucket: 'inbound-bucket',
+  keyId: 'id',
+  secret: 'secret',
+};
 const base = { id: 'wamid.x', from: '919876543210', from_user_id: 'IN.1', timestamp: '1749416383' };
 
 Deno.test('readMessage', () => {
@@ -84,19 +91,25 @@ Deno.test('forwarding a bill', async (t) => {
 
   const sent: Record<string, unknown>[] = [];
   let media: 'ok' | 'gone' = 'ok';
-  const meta = (address: string, init?: RequestInit): Promise<Response> => {
+  const kept = new Map<string, string>();
+  let keeps: typeof storage | null = null;
+  const meta = async (to: string | Request, init?: RequestInit): Promise<Response> => {
+    if (to instanceof Request) {
+      const { pathname } = new URL(to.url);
+      if (to.method === 'PUT') kept.set(pathname, await to.text());
+      const file = kept.get(pathname);
+      return new Response(file ?? null, { status: file ? 200 : 404 });
+    }
+    const address = to;
     assertEquals(new Headers(init?.headers).get('Authorization'), 'Bearer test-token');
     if (address.endsWith('/messages')) {
       sent.push(JSON.parse(init!.body as string));
-      return Promise.resolve(Response.json({}));
+      return Response.json({});
     }
-    if (address === 'https://lookaside.example/file')
-      return Promise.resolve(new Response('%PDF-1'));
-    return Promise.resolve(
-      media === 'ok'
-        ? Response.json({ url: 'https://lookaside.example/file', file_size: 6 })
-        : Response.json({ error: { code: 100 } }, { status: 400 }),
-    );
+    if (address === 'https://lookaside.example/file') return new Response('%PDF-1');
+    return media === 'ok'
+      ? Response.json({ url: 'https://lookaside.example/file', file_size: 6 })
+      : Response.json({ error: { code: 100 } }, { status: 400 });
   };
 
   const post = async (messages: unknown[], opts: { secret?: string; number?: string } = {}) => {
@@ -123,7 +136,13 @@ Deno.test('forwarding a bill', async (t) => {
         headers: { 'X-Hub-Signature-256': await sign(body, opts.secret) },
         body,
       }),
-      { config, admin: () => admin, fetcher: meta, background: (w) => void work.push(w) },
+      {
+        config,
+        admin: () => admin,
+        storage: keeps,
+        fetcher: meta,
+        background: (w) => void work.push(w),
+      },
     );
     await res.body?.cancel();
     await Promise.all(work);
@@ -216,6 +235,31 @@ Deno.test('forwarding a bill', async (t) => {
       media = 'gone';
       assertEquals((await get(auth)).status, 404);
     });
+
+    await t.step(
+      'keeps the file, once there is storage, for when WhatsApp no longer has it',
+      async () => {
+        media = 'ok';
+        keeps = storage;
+        await post([message('k', { ...pdf, document: { ...pdf.document, id: `${run}-k` } })]);
+        media = 'gone';
+        const { data } = await admin
+          .from('forwarded_bills')
+          .select('id, file_key')
+          .eq('media_id', `${run}-k`)
+          .single();
+        const bill = data!;
+        assertEquals([...kept.keys()], [`/inbound-bucket/${bill.file_key}`]);
+        const res = await fileHandler(
+          new Request(`http://x/forwarded-file?id=${bill.id}`, { headers: auth }),
+          config,
+          meta,
+          null,
+          storage,
+        );
+        assertEquals(await res.text(), '%PDF-1');
+      },
+    );
 
     await t.step('unlinks from the app', async () => {
       await client.from('whatsapp_links').delete().eq('user_id', userId);

@@ -17,6 +17,7 @@ import { dueThisMonth, listRenewals } from '@/features/renewals/model';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card, GradientCard, IconButton, StatusChip, Text, useUi } from '@/ui';
 import { ChevronRight, Search, Settings } from '@/ui/icons';
+import { NoticeCard } from '@/features/notices/NoticeCard';
 import { OfflineBanner } from '@/features/shell/OfflineBanner';
 import { SimpleHomeScreen } from '@/features/simple/SimpleHomeScreen';
 import { useOffline, usePendingIds } from '@/sync/offline';
@@ -152,6 +153,7 @@ export function HomeScreen() {
       >
         {header}
         <OfflineBanner />
+        <NoticeCard />
         <ToReviewCard />
         {empty ? (
           <EmptyHome />

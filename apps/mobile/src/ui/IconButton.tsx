@@ -14,8 +14,8 @@ export function IconButton({
   label: string;
   onPress?: () => void;
   badge?: boolean;
-  /** 'primary': ink fill, for the screen's main action (Designs/Renewals "+") */
-  variant?: 'surface' | 'primary';
+  /** 'primary': ink fill, for the screen's main action (Designs/Renewals "+"); 'plain': no fill, in a row */
+  variant?: 'surface' | 'primary' | 'plain';
 }) {
   const { palette } = useTheme();
   return (
@@ -23,7 +23,7 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className={`h-12 w-12 items-center justify-center rounded-pill ${variant === 'primary' ? 'bg-primary' : 'bg-surface'} active:opacity-80`}
+      className={`h-12 w-12 items-center justify-center rounded-pill ${variant === 'primary' ? 'bg-primary' : variant === 'surface' ? 'bg-surface' : ''} active:opacity-80`}
     >
       <Icon
         size={24}

@@ -1,12 +1,15 @@
 // GET and POST /webhook-whatsapp, called by Meta (03_API_DESIGN.md section 10.3; FR-CAP-10).
 // No user token here (verify_jwt is off in config.jsonc): the signature is the check.
-// Files aren't downloaded now, so the answer is quick; forwarded-file fetches them on Review.
+// Files are fetched after the answer, which must be quick, and kept in the storage once there is one:
+// WhatsApp has them for 7 days only.
 import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail, json, newRequestId } from '../_shared/http.ts';
+import { putFile, type StorageConfig, storageConfig } from '../_shared/storage.ts';
 import { adminClient } from '../_shared/supabase.ts';
 import {
   type Fetch,
+  fetchMedia,
   type Incoming,
   type Outcome,
   readMessage,
@@ -29,10 +32,29 @@ interface Payload {
 
 export interface Deps {
   config: WhatsAppConfig | null;
+  /** Without it a bill's file stays with WhatsApp */
+  storage?: StorageConfig | null;
   admin: () => SupabaseClient;
   fetcher: Fetch;
   /** Keeps the function alive for work after the answer */
   background: (work: Promise<unknown>) => void;
+}
+
+/** Copies a bill's file to the storage. Until (or unless) that works, forwarded-file asks WhatsApp. */
+async function keep(deps: Deps, config: WhatsAppConfig, storage: StorageConfig, msg: Incoming) {
+  const media = await fetchMedia(config, msg.media_id!, deps.fetcher);
+  if (typeof media === 'string') return;
+  // Beside the emailed ones, so the same rules delete it (workers/email-inbound/README.md)
+  const key = `inbound/wa-${crypto.randomUUID()}`;
+  const body = await media.arrayBuffer();
+  await putFile(storage, key, msg.mime_type!, body, deps.fetcher as typeof fetch);
+  const { error } = await deps
+    .admin()
+    .from('forwarded_bills')
+    .update({ file_key: key })
+    .eq('media_id', msg.media_id!)
+    .is('file_key', null);
+  if (error) throw new Error(`file not noted: ${error.code}`);
 }
 
 export async function handle(req: Request, deps: Deps): Promise<Response> {
@@ -81,6 +103,13 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
         failed = true; // the others still count; Meta sends all again and those are skipped as repeats
         continue;
       }
+      if ((data as Outcome).outcome === 'saved' && msg.media_id && deps.storage) {
+        deps.background(
+          keep(deps, config, deps.storage, msg).catch((e) =>
+            logProblem(requestId, e instanceof Error ? e.message : 'keeping failed'),
+          ),
+        );
+      }
       const text = replyFor(data as Outcome, msg.title);
       if (text) {
         deps.background(
@@ -100,6 +129,7 @@ if (import.meta.main) {
   serve('webhook-whatsapp', (req) =>
     handle(req, {
       config: whatsappConfig(),
+      storage: storageConfig(),
       admin: adminClient,
       fetcher: fetch,
       background: (work) => EdgeRuntime.waitUntil(work),

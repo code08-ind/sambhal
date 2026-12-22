@@ -7,6 +7,8 @@ export const site = {
   appStoreUrl: process.env.NEXT_PUBLIC_APP_STORE_URL || null,
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || null,
   supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_KEY || null,
+  /** Where bill files are (R2_ENDPOINT). Until it is set the dashboard has no files. */
+  filesUrl: process.env.NEXT_PUBLIC_FILES_URL || null,
 };
 
 export type Lang = 'en' | 'hi';

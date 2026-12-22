@@ -21,6 +21,16 @@ export async function takeFaultPhoto(): Promise<string | null> {
   return res.canceled ? null : (res.assets[0]?.uri ?? null);
 }
 
+/**
+ * The photo itself, small, as text in the page: what draws the PDF may not open files by address
+ * (Android's doesn't).
+ */
+export async function photoData(uri: string): Promise<string> {
+  const ref = await ImageManipulator.manipulate(uri).resize({ width: 1000 }).renderAsync();
+  const { base64 } = await ref.saveAsync({ format: SaveFormat.JPEG, compress: 0.7, base64: true });
+  return `data:image/jpeg;base64,${base64}`;
+}
+
 export interface KitFile {
   uri: string;
   mime: string;
