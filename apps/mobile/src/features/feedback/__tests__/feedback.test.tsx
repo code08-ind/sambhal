@@ -1,9 +1,22 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useSession } from '@/auth/session';
 import i18n from '@/lib/i18n';
+import { useBackup } from '@/features/backup/store';
+import { putFile } from '@/features/capture/native';
+import { callFunction } from '@/lib/functions';
 import { FeedbackScreen } from '../FeedbackScreen';
 import { flushFeedback, useFeedback } from '../model';
 
+jest.mock('@/db/client', () => ({ db: {} }));
+jest.mock('@/lib/functions', () => ({ callFunction: jest.fn() }));
+jest.mock('@/features/capture/native', () => ({
+  ...jest.requireActual('@/features/capture/native'),
+  pickPhoto: jest.fn(async () => ({ uri: 'file:///s.jpg', mime: 'image/jpeg', name: 's.jpg' })),
+  fileInfo: jest.fn(() => ({ bytes: 9, data: new Uint8Array() })),
+  sha256: jest.fn(async () => 'd'.repeat(64)),
+  fileExists: jest.fn(() => true),
+  putFile: jest.fn(async () => 200),
+}));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true } }));
 const mockInsert = jest.fn();
 jest.mock('@/lib/supabase', () => ({ supabase: { from: () => ({ insert: mockInsert }) } }));
@@ -16,6 +29,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   mockInsert.mockResolvedValue({ error: null });
   useFeedback.setState({ entries: [] });
+  useBackup.setState({ status: null });
   useSession.setState({
     session: { user: { id: 'u1', email: 'amit.k@gmail.com' } } as never,
     ready: true,
@@ -63,4 +77,38 @@ it('keeps a message written offline and sends it once later', async () => {
   mockInsert.mockClear();
   await flushFeedback();
   expect(mockInsert).not.toHaveBeenCalled();
+});
+
+it('sends a picture after the message, once there is file storage', async () => {
+  const ask = jest.mocked(callFunction);
+  const { unmount } = await render(<FeedbackScreen />);
+  expect(screen.queryByRole('button', { name: 'Add a screenshot' })).toBeNull();
+  await unmount();
+
+  useBackup.setState({ status: { available: true } });
+  await render(<FeedbackScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Add a screenshot' }));
+  expect(await screen.findByRole('button', { name: 'Remove the screenshot' })).toBeTruthy();
+  await write('It looks like this');
+  ask.mockResolvedValue(null); // the connection goes after the message
+  await send();
+  const [entry] = useFeedback.getState().entries;
+  expect(entry).toMatchObject({ sent: false, picture: { uri: 'file:///s.jpg', bytes: 9 } });
+
+  const place = { upload_url: 'https://files.example/x', headers: { a: 'b' } };
+  ask.mockResolvedValue(new Response(JSON.stringify(place), { status: 200 }));
+  mockInsert.mockResolvedValue({ error: { code: '23505' } });
+  await act(async () => expect(await flushFeedback()).toBe(0));
+  expect(ask).toHaveBeenLastCalledWith('feedback-screenshot', 'POST', {
+    feedback_id: entry!.id,
+    mime_type: 'image/jpeg',
+    bytes: 9,
+    sha256: 'd'.repeat(64),
+  });
+  expect(putFile).toHaveBeenCalledWith(
+    place.upload_url,
+    place.headers,
+    'file:///s.jpg',
+    expect.any(Function),
+  );
 });

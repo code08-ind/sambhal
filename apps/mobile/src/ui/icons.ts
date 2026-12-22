@@ -51,6 +51,7 @@ export { default as HeartPulse } from 'lucide-react-native/icons/heart-pulse';
 export { default as House } from 'lucide-react-native/icons/house';
 export { default as IdCard } from 'lucide-react-native/icons/id-card';
 export { default as Image } from 'lucide-react-native/icons/image';
+export { default as ImagePlus } from 'lucide-react-native/icons/image-plus';
 export { default as ImageOff } from 'lucide-react-native/icons/image-off';
 export { default as IndianRupee } from 'lucide-react-native/icons/indian-rupee';
 export { default as Info } from 'lucide-react-native/icons/info';

@@ -1303,7 +1303,12 @@
     "yours": "आपने क्या भेजा है",
     "seeSent": "आपने जो भेजा है वह देखें ({{count}})",
     "stateSent": "भेजा गया",
-    "stateWaiting": "भेजने का इंतज़ार"
+    "stateWaiting": "भेजने का इंतज़ार",
+    "addPicture": "स्क्रीनशॉट जोड़ें",
+    "removePicture": "स्क्रीनशॉट हटाएँ",
+    "picture": "आपका स्क्रीनशॉट",
+    "pictureHint": "देख लें कि इसमें कुछ निजी न दिखे।",
+    "pictureFailed": "तस्वीर नहीं मिल सकी"
   },
   "update": {
     "available": "अपडेट उपलब्ध है",

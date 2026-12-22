@@ -1303,7 +1303,12 @@
     "yours": "What you have sent",
     "seeSent": "See what you've sent ({{count}})",
     "stateSent": "Sent",
-    "stateWaiting": "Waiting to send"
+    "stateWaiting": "Waiting to send",
+    "addPicture": "Add a screenshot",
+    "removePicture": "Remove the screenshot",
+    "picture": "Your screenshot",
+    "pictureHint": "Check that it shows nothing private.",
+    "pictureFailed": "Couldn't get the picture"
   },
   "update": {
     "available": "Update available",

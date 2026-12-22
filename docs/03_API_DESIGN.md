@@ -233,6 +233,10 @@ Storage: Free 1 GB, Plus 5 GB, Family 20 GB, counted for the vault's owner. Dele
 
 Every hour, with the cron secret (section 11): deletes the files in `files_to_delete` (purged bills, deleted accounts, uploads given up for a day). A key a living document uses is never deleted.
 
+### 5.5 `POST /feedback-screenshot` (22 December 2026)
+
+`POST { "feedback_id", "mime_type", "bytes", "sha256" }` (a JPEG, PNG or WebP up to 5 MB) after the message is saved. Returns `{ "upload_url", "headers" }` for a `PUT`, as in 5.1. Only the writer of the message, and one picture for each. The key is on the `feedback` row; a trigger lists it for deletion when the message goes with its account.
+
 Not built: thumbnails and stored OCR text (the phone makes both itself).
 
 ## 6. AI
