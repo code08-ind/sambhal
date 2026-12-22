@@ -11,10 +11,12 @@ import {
   field,
   forceSync,
   heading,
+  latestCode,
   lit,
   logIn,
   newUser,
   samplePdf,
+  syncUntil,
   tab,
   test,
   text,
@@ -71,9 +73,7 @@ test('set up, locked on the server, opened on a second phone, approved on a thir
   await field(a, '5th group').fill(groups[4]!);
   await button(a, 'Finish', true).click();
   await expect(text(a, 'Passport Amit is extra private now.')).toBeVisible();
-  await expect(
-    text(a, 'Locked on your phones. Not in search, the web or family vaults.'),
-  ).toBeVisible();
+  await expect(text(a, /^Only your phones can read its details and bills\./)).toBeVisible();
 
   // The server: placeholders and the sealed copy only
   await forceSync(a);
@@ -112,10 +112,21 @@ test('set up, locked on the server, opened on a second phone, approved on a thir
   await expect(text(c, 'The number shows here once your other phone answers.')).toBeVisible();
   await expect(c.getByText(/^\d{3} \d{3}$/)).toHaveCount(0);
   await a.reload(); // the other phone looks for requests when it opens
+  // It asks before it answers anything
+  await expect(text(a, 'Are you setting up a new phone right now?')).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(c.getByText(/^\d{3} \d{3}$/)).toHaveCount(0);
+  await button(a, 'Yes, I am', true).click();
   await expect(text(a, 'A new phone wants your private things')).toBeVisible({ timeout: 30_000 });
   const number = (await c.getByText(/^\d{3} \d{3}$/).textContent())!;
   await expect(text(a, number, true)).toBeVisible();
   await button(a, "Yes, it's my phone", true).click();
+  await expect(text(a, 'Sent. Now tap Yes on your new phone.')).toBeVisible();
+  // The new phone keeps the key only after a yes there too
+  await c.waitForTimeout(4_000);
+  await expect(text(c, 'Your private things are open on this phone.')).toHaveCount(0);
+  await button(c, 'Yes, both phones show this number', true).click();
   await expect(text(c, 'Your private things are open on this phone.')).toBeVisible({
     timeout: 20_000,
   });
@@ -128,6 +139,79 @@ test('set up, locked on the server, opened on a second phone, approved on a thir
     `select name || '|' || store_name || '|' || coalesce(sealed, 'none') from public.items where vault_id = ${vault}`,
     'Passport Amit|Passport Seva Kendra|none',
   );
+
+  // Phone A didn't do that, so it asks before it believes the server. No makes it private again
+  const question = 'Did you turn off extra private for Passport Amit on your other phone?';
+  await syncUntil(a, () => expect(text(a, question)).toBeVisible({ timeout: 3000 }));
+  await button(a, 'No, keep it private', true).click();
+  await expect(text(a, 'Passport Amit stays extra private.')).toBeVisible();
+  await forceSync(a);
+  await expectSql(
+    `select name || '|' || left(sealed, 3) from public.items where vault_id = ${vault}`,
+    'Extra private|v1.',
+  );
+});
+
+test('a locked thing can not be changed on a phone without the key', async ({
+  newApp,
+  account,
+}) => {
+  const email = account();
+  const a = await newApp();
+  await newUser(a, email);
+  await addItem(a, { name: 'Locked Locker', years: 1 });
+  const item = new URL(a.url()).pathname;
+  await setUp(a);
+  await expect(text(a, 'Locked Locker is extra private now.')).toBeVisible();
+  await forceSync(a);
+
+  const b = await newApp();
+  await logIn(b, email);
+  await tab(b, 'Items').click();
+  await expect(button(b, /^Extra private thing/)).toBeVisible();
+  for (const screen of ['', '/edit', '/service', '/claim', '/ask']) {
+    await b.goto(`${item}${screen}`);
+    await expect(text(b, 'Locked on this phone')).toBeVisible();
+  }
+});
+
+test('a new recovery code opens them on a new phone, and the old one still does for a week', async ({
+  newApp,
+  account,
+}) => {
+  const email = account();
+  const a = await newApp();
+  await newUser(a, email);
+  await addItem(a, { name: 'Recoded Passport', years: 1 });
+  const old = await setUp(a);
+  await expect(text(a, 'Recoded Passport is extra private now.')).toBeVisible();
+  await forceSync(a);
+
+  await a.goto('/settings/privacy');
+  const signUpCode = await latestCode(email);
+  await button(a, /^Make a new recovery code/).click();
+  await expect(text(a, email)).toBeVisible();
+  await button(a, 'Send the code', true).click();
+  await a.getByRole('textbox', { name: /6-digit/ }).fill(await latestCode(email, [signUpCode]));
+  await expect(heading(a, 'Your recovery code')).toBeVisible();
+  const code = await readCode(a);
+  expect(code).not.toBe(old);
+  const groups = code.split(' ');
+  await a.getByRole('checkbox', { name: 'I have written it down' }).click();
+  await button(a, 'Next', true).click();
+  await field(a, '3rd group').fill(groups[2]!);
+  await field(a, '5th group').fill(groups[4]!);
+  await button(a, 'Finish', true).click();
+  await expect(text(a, /^Your new recovery code is ready/)).toBeVisible();
+  await expect(a).toHaveURL(/\/settings\/privacy$/);
+
+  for (const works of [code, old]) {
+    const b = await newApp();
+    await logIn(b, email);
+    await b.goto('/private/open');
+    await typeCode(b, works);
+    await expect(text(b, 'Your private things are open on this phone.')).toBeVisible();
+  }
 });
 
 test('a backed-up bill is sent again encrypted, and opens on another phone', async ({
