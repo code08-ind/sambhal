@@ -1,10 +1,11 @@
 // Which bills are backed up, waiting, or only on the backup. Plain reads of the phone's database.
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
 import { dataChanged } from '@/data/changes';
 import { documents, items, local_files, renewals, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { type DocumentRow, extFor } from '@/features/capture/documents';
 import { deleteKept, fileExists, keptFile } from '@/features/capture/native';
+import type { Privacy } from '@/features/private/rows';
 import { rowPrivacy } from '@/features/private/store';
 import { deleteRow, saveRow } from '@/sync/local';
 
@@ -17,22 +18,29 @@ export interface FileRow {
   /** This phone's own record of the upload */
   local: 'pending' | 'uploading' | 'uploaded' | 'failed' | null;
   triedAt: string | null;
-  /** Extra private: it must not go up now, as only its encrypted file may (or nobody knows yet) */
-  holds: boolean;
+  /** Of an extra-private thing (features/private/rows.ts) */
+  privacy: Privacy;
 }
 
 export const keptName = (d: Pick<DocumentRow, 'id' | 'mime_type'>) =>
   `${d.id}.${extFor(d.mime_type)}`;
 
 /** Every bill of every vault on this phone, newest first */
-export function listFiles(db: Db): FileRow[] {
+export const listFiles = (db: Db): FileRow[] => files(db);
+/** The bills of a thing and of its renewals */
+export const filesOf = (db: Db, itemId: string): FileRow[] =>
+  files(db, or(eq(documents.item_id, itemId), eq(renewals.item_id, itemId)));
+
+function files(db: Db, of?: SQL): FileRow[] {
   return db
     .select({ doc: documents, file: local_files, item: items.name, renewal: renewals.title })
     .from(documents)
     .leftJoin(local_files, eq(local_files.document_id, documents.id))
     .leftJoin(items, eq(items.id, documents.item_id))
     .leftJoin(renewals, eq(renewals.id, documents.renewal_id))
-    .where(and(isNull(documents.deleted_at), isNull(items.deleted_at), isNull(renewals.deleted_at)))
+    .where(
+      and(isNull(documents.deleted_at), isNull(items.deleted_at), isNull(renewals.deleted_at), of),
+    )
     .orderBy(desc(documents.created_at))
     .all()
     .map(({ doc, file, item, renewal }) => ({
@@ -43,7 +51,7 @@ export function listFiles(db: Db): FileRow[] {
       attempts: file?.attempts ?? 0,
       local: file?.upload_state ?? null,
       triedAt: file?.updated_at ?? null,
-      holds: holdsBack(db, doc),
+      privacy: rowPrivacy(db, 'documents', doc),
     }));
 }
 
@@ -52,9 +60,39 @@ export function listFiles(db: Db): FileRow[] {
  * it: it waits until its row is sealed (its encrypted file goes up then), or until the person has said
  * that the thing was turned off.
  */
-export function holdsBack(db: Db, doc: DocumentRow): boolean {
-  const state = rowPrivacy(db, 'documents', doc);
-  return state === 'held' || (state === 'private' && (!doc.sealed || doc.locked === 1));
+export const holdsBack = ({ doc, privacy }: Pick<FileRow, 'doc' | 'privacy'>): boolean =>
+  privacy === 'held' || (privacy === 'private' && (!doc.sealed || doc.locked === 1));
+
+/**
+ * Bills of private things that aren't locked in the backup yet, which can't wait for Wi-Fi: until they
+ * are, the backup has a readable copy. `fetch`: added on another phone that hadn't heard, and not on
+ * this one; it comes here to be encrypted (runner.ts sealLateRows). `send`: the encrypted file is ready,
+ * and replaces a readable one (the server gives the bill a new key then: v/../d/<id>-<random>.pdf).
+ */
+export function toLock(files: readonly FileRow[]): { fetch: FileRow[]; send: FileRow[] } {
+  const mine = files.filter((f) => f.privacy === 'private' && !f.doc.locked);
+  return {
+    fetch: mine.filter(
+      (f) => !f.doc.sealed && f.localUri === null && f.doc.upload_state === 'uploaded',
+    ),
+    send: mine.filter(
+      (f) =>
+        f.doc.sealed &&
+        f.localUri !== null &&
+        f.doc.upload_state !== 'uploaded' &&
+        f.doc.server_seq > 0 &&
+        f.doc.file_key.includes(`/${f.doc.id}-`),
+    ),
+  };
+}
+
+/** How many of a private thing's bills aren't locked in the backup yet */
+export function notLockedYet(files: readonly FileRow[]): number {
+  const { fetch, send } = toLock(files);
+  const readable = files.filter(
+    (f) => f.privacy === 'private' && !f.doc.locked && !f.doc.sealed && f.doc.server_seq > 0,
+  );
+  return new Set([...fetch, ...send, ...readable].map((f) => f.doc.id)).size;
 }
 
 /** Remembers how an upload or download went */
@@ -89,7 +127,7 @@ export function toUpload(files: readonly FileRow[], now = new Date(), again = fa
     (f) =>
       f.doc.upload_state !== 'uploaded' &&
       f.localUri !== null &&
-      !f.holds &&
+      !holdsBack(f) &&
       f.doc.server_seq > 0 &&
       (again || !hasFailed(f) || now.getTime() - new Date(f.triedAt ?? 0).getTime() > TRY_AGAIN_MS),
   );

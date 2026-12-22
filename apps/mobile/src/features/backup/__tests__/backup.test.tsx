@@ -10,11 +10,14 @@ import type { Db } from '@/db/types';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
 import * as native from '@/features/capture/native';
 import { callFunction } from '@/lib/functions';
+import { sealFile } from '@/features/private/crypto';
+import { usePrivateKey } from '@/features/private/key';
 import { memoryDb } from '@/test/memoryDb';
+import { useToast } from '@/ui';
 import { BackupHost } from '../BackupHost';
 import { LargestFilesScreen } from '../LargestFilesScreen';
 import { bringHere, retryUpload, runBackup } from '../engine';
-import { formatBytes, listFiles } from '../model';
+import { formatBytes, listFiles, notLockedYet } from '../model';
 import { useBackup } from '../store';
 
 let mockDb: Db;
@@ -48,6 +51,8 @@ jest.mock('@/features/capture/native', () => ({
   deleteKept: (name: string) => void mockKept.delete(name),
   putFile: jest.fn(),
   fetchFile: jest.fn(),
+  readBytes: jest.fn(),
+  writeCache: jest.fn(),
   sha256: jest.fn(),
   openFile: jest.fn(),
 }));
@@ -56,6 +61,8 @@ const ME = '11111111-1111-4111-8111-111111111111';
 const call = jest.mocked(callFunction);
 const put = jest.mocked(native.putFile);
 const get = jest.mocked(native.fetchFile);
+const read = jest.mocked(native.readBytes);
+const write = jest.mocked(native.writeCache);
 const sha = jest.mocked(native.sha256);
 const network = jest.mocked(getNetworkStateAsync);
 
@@ -275,6 +282,75 @@ describe('coming down', () => {
         void fireEvent.press(screen.getByRole('button', { name: /On backup, tap to open$/ })),
     );
     expect(native.openFile).toHaveBeenCalledWith('file:///bills/old.pdf');
+  });
+});
+
+describe('bills of a private thing', () => {
+  const key = new Uint8Array(32).fill(7);
+  const locked = {
+    sealed: 'v1.x',
+    kept_private: 1,
+    cipher_sha256: 'c',
+    file_key: 'v/v/d/a-0123456789ab.pdf',
+  };
+  beforeEach(() => {
+    mockDb.update(items).set({ sealed: 'v1.x', kept_private: 1 }).run();
+    usePrivateKey.setState({ key, userId: ME });
+    network.mockResolvedValue({ type: NetworkStateType.CELLULAR }); // and only on Wi-Fi
+  });
+  afterEach(() => usePrivateKey.setState({ key: null }));
+
+  it('the locked file goes up at once on any connection, encrypted; others wait for Wi-Fi', async () => {
+    bill('a', true, locked);
+    mockDb
+      .insert(items)
+      .values({ id: 'other', vault_id: 'v', name: 'Fan', ...stamp })
+      .run();
+    bill('open', true, { item_id: 'other' });
+    read.mockResolvedValue(new Uint8Array([1, 2, 3]));
+    write.mockReturnValue('file:///cache/a.sealed');
+    expect(notLockedYet(listFiles(mockDb))).toBe(1);
+    await runBackup();
+    expect(put.mock.calls.map((c) => c[2])).toEqual(['file:///cache/a.sealed']);
+    expect(write.mock.calls[0]![1]).toEqual(sealFile(key, new Uint8Array([1, 2, 3])));
+    expect(stateOf('a')).toBe('uploaded');
+    expect(notLockedYet(listFiles(mockDb))).toBe(0);
+  });
+
+  it('one added on another phone, and not here, is fetched to be locked, however old', async () => {
+    bill('late', false, { upload_state: 'uploaded', created_at: '2020-01-01T00:00:00Z' });
+    expect(notLockedYet(listFiles(mockDb))).toBe(1);
+    await runBackup();
+    expect([...mockKept]).toEqual(['late.pdf']);
+    expect(notLockedYet(listFiles(mockDb))).toBe(1); // until its row and file are locked
+    // And it never goes up as it is
+    mockDb.update(documents).set({ upload_state: 'pending' }).run();
+    network.mockResolvedValue({ type: NetworkStateType.WIFI });
+    await runBackup(true);
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('one that turns private while the server is asked does not go up as it is', async () => {
+    mockDb.update(items).set({ sealed: null, kept_private: 0 }).run();
+    network.mockResolvedValue({ type: NetworkStateType.WIFI });
+    bill('a', true);
+    server['POST files-upload-url'] = () => {
+      mockDb.update(items).set({ sealed: 'pending', kept_private: 1 }).run();
+      return ok;
+    };
+    await runBackup();
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('one that does not open is said once, and not fetched again and again', async () => {
+    network.mockResolvedValue({ type: NetworkStateType.WIFI });
+    bill('broken', false, { ...locked, upload_state: 'uploaded' });
+    read.mockResolvedValue(new Uint8Array(40));
+    await runBackup();
+    await runBackup(true);
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(mockKept.size).toBe(0);
+    expect(useToast.getState().toast?.message).toMatch(/couldn't be opened here/);
   });
 });
 
