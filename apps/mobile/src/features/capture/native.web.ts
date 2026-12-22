@@ -162,6 +162,7 @@ export const keepFile = (uri: string, _name: string): string => uri;
 export const keptFile = (_name: string): string | null => null;
 export const deleteKept = (_name: string): void => undefined;
 export const deleteKeptFiles = (): void => undefined;
+export const deleteMadeFiles = (_olderThanMs?: number): void => undefined;
 export const fileExists = (uri: string): boolean => blobs.has(uri);
 export async function openFile(uri: string): Promise<void> {
   window.open(uri, '_blank');

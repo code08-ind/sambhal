@@ -31,6 +31,16 @@ export { useSyncStatus } from './status';
 
 const INTERVAL_MS = 60_000;
 
+/** Syncs that failed in a row, and when the timer may try again */
+let failures = 0;
+let nextTry = 0;
+/** After a failure the timer waits longer each time, up to 16 minutes: a server in trouble gets a rest */
+export const waitAfter = (failed: number) => INTERVAL_MS * 2 ** Math.min(failed, 4);
+/** Only for the timer. A change, opening the app, coming online and a tap always sync at once. */
+const tick = () => {
+  if (Date.now() >= nextTry) void syncNow();
+};
+
 let engine: SyncEngine | null = null;
 
 function getEngine(): SyncEngine {
@@ -78,6 +88,8 @@ export async function syncNow(): Promise<void> {
     void syncForwarded().catch((e) => report(e, 'forwarded bills'));
     // Bill files, up and down (file backup)
     void runBackup().catch((e) => report(e, 'file backup'));
+    failures = 0;
+    nextTry = 0;
     dataChanged(); // pulled rows may have changed what screens show
     useSyncStatus.setState({
       running: false,
@@ -90,6 +102,8 @@ export async function syncNow(): Promise<void> {
       return syncNow(); // for whoever is signed in now, if anyone
     }
     const upgrade = e instanceof SyncHttpError && e.upgradeRequired;
+    // Up to a fifth less, so phones that failed together don't all come back together
+    nextTry = Date.now() + waitAfter(++failures) * (1 - Math.random() / 5);
     if (!upgrade) report(e, 'sync');
     useSyncStatus.setState({
       running: false,
@@ -107,14 +121,11 @@ export function useSyncRunner(): void {
   useEffect(() => {
     if (!signedIn) return;
     void syncNow();
-    let timer: ReturnType<typeof setInterval> | null = setInterval(
-      () => void syncNow(),
-      INTERVAL_MS,
-    );
+    let timer: ReturnType<typeof setInterval> | null = setInterval(tick, INTERVAL_MS);
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         void syncNow();
-        timer ??= setInterval(() => void syncNow(), INTERVAL_MS);
+        timer ??= setInterval(tick, INTERVAL_MS);
       } else if (timer) {
         clearInterval(timer);
         timer = null;

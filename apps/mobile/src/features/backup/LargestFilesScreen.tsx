@@ -47,7 +47,7 @@ export function LargestFilesScreen() {
             {t('backup.largestTitle')}
           </Text>
         </View>
-        <Text variant="body" tone="ink-600">
+        <Text variant="body" tone="ink-600" className={files.length ? '' : 'mt-16 text-center'}>
           {t(files.length ? 'backup.largestHint' : 'backup.largestEmpty')}
         </Text>
         {files.length ? (

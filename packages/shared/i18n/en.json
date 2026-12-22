@@ -756,7 +756,9 @@
     "aiParts": "Also on this bill",
     "aiPart": "{{part}} warranty, {{length}}",
     "months_one": "{{count}} month",
-    "months_other": "{{count}} months"
+    "months_other": "{{count}} months",
+    "aiImprove": "Improve with AI",
+    "aiImproveBody": "Reads the saved bill and fills in what's empty. Check it, then save."
   },
   "duplicate": {
     "title": "You've already saved this bill",

@@ -71,7 +71,7 @@ export function SharedLinksScreen() {
           </View>
         ) : (
           <>
-            <Text variant="body" tone="ink-600">
+            <Text variant="body" tone="ink-600" className={links.length ? '' : 'mt-16 text-center'}>
               {t(links.length ? 'shareLink.listIntro' : 'shareLink.listEmpty')}
             </Text>
             {links.map((l) => {

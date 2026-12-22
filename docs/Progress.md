@@ -348,7 +348,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Email forwarding, once the domain's DNS is on Cloudflare: the steps in `workers/email-inbound/README.md`, then forward real bills from Gmail and Outlook.
 - [x] WhatsApp forwarding (FR-CAP-10), code and tests, 15 Dec 2026: `webhook-whatsapp`, `whatsapp-link`, `forwarded-file`, the tables in 02_DB_DESIGN.md 12.4, WhatsApp on the Add sheet, Connect WhatsApp, Forwarded bills, Settings - Bill forwarding, the "to review" card on Home. Hidden in the app until the number exists.
 - [ ] WhatsApp forwarding, once the Meta account and number exist: set the five secrets (`supabase/functions/.env.example`), point Meta's webhook at `webhook-whatsapp` (field `messages`), then try it from a real phone (photo, PDF, order message, a sender with a WhatsApp username).
-- [ ] WhatsApp forwarding, once R2 exists: store the file on arrival, so bills not reviewed within 7 days keep their file. Once server push exists: "New bill from WhatsApp. Review?".
+- [x] WhatsApp forwarding: the file is stored on arrival once R2 exists, so bills not reviewed within 7 days keep theirs (22 Dec).
+- [ ] WhatsApp forwarding, once server push exists: "New bill from WhatsApp. Review?".
 - [x] Family vault (FR-FAM-1 to 6), 18 Dec 2026: create, rename, invite by code or QR (7 days, one person), join, roles, handing over, moving items and renewals, who gets reminders, helping a Simple Mode member, leaving; Family, Member, Invite, Join and Move screens, the vault filter and the vault choice on Add item. See 02_DB_DESIGN.md 12.5 and Project Notes.
 - [ ] Family vault, once the domain is confirmed: web invite links (`EXPO_PUBLIC_SITE_URL` and the app links in `app.config.ts`).
 - [ ] Family vault, once R2 exists: bill files reach the other members, and moving an item copies its uploaded files.
@@ -396,7 +397,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Check voice add on real phones (needs a dev build): speech in en-IN and hi-IN, with and without internet, the permission question, and how well shop and brand names are heard.
 - [ ] Voice add, with paid plans: Plus only (`voice.add`).
 - [x] Web dashboard, 19 Dec 2026 (`apps/web/src/dash`, at `/app` and `/hi/app`): log in with an email code, items table with search, filters and sorting, item panel, add and edit by typing (with a warranty, and the same-bill warning), claim kit in English or Hindi saved as a PDF from the browser's print window (FR-WEB-2 to 5).
-- [ ] Web dashboard, once R2 exists: upload a bill with a new item, download bills, and put them in the claim kit. Once the Google and Apple accounts exist: their log-in buttons.
+- [x] Web dashboard: upload a bill with a new or saved item, open bills, and print photos of papers with the claim kit (22 Dec). Off until R2 and `NEXT_PUBLIC_FILES_URL` exist.
+- [ ] Web dashboard, once R2 exists: allow the site in the bucket's CORS rule and try upload and download for real. Once the Google and Apple accounts exist: their log-in buttons.
 - [ ] iOS: Apple sign-in, share extension, VisionKit scanner, TestFlight build.
 
 **Test**
@@ -414,7 +416,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] File backup, once the Cloudflare account exists: private bucket `sambhal-docs` with the CORS rule and token in `supabase/functions/.env.example`; the four `R2_*` secrets; then on real phones: upload and download on Wi-Fi and mobile data, a 20 MB file, the progress ring, and a new phone.
 - [ ] Second copy of the files, with the Cloudflare account: R2 keeps one copy and `backup.yml` covers only the database, so one wrong delete or a stolen token would lose bills for good. Every night, copy new files from `sambhal-docs` to a second private bucket, with a token the functions don't have and a bucket lock (R2: Settings, Bucket lock rules) of 5 days. Files gone from the first are deleted from the second 5 days later: an erased account's files must be gone from both within 35 days (privacy policy). No lock on `sambhal-docs` itself: an upload that is tried again writes the same key, which a lock refuses, and the readable copy of a bill made extra private must go at once. Not built: write it as a step in `backup.yml` when the buckets exist.
 - [ ] CAPTCHA at sign-in, with the Cloudflare account: a Turnstile key, then the app and website send its token (`options.captchaToken` in `signInWithOtp`), and only after that version is out turn it on in Supabase (Auth, Bot protection): on before that, nobody could sign in. The waitlist form needs it too. Nothing is built: until then Supabase's limits per address and per IP are the protection.
-- [ ] After file backup: bills in the web dashboard (view, upload, claim kit), "Full backup (ZIP)" in Export, feedback screenshots, and keeping WhatsApp files on arrival.
+- [x] After file backup: bills in the web dashboard (view, upload, claim kit), "Full backup (ZIP)" in Export, feedback screenshots, and keeping WhatsApp files on arrival (22 Dec; the ZIP works now, the rest once R2 exists).
+- [x] Every promise in the docs checked against the code, 22 Dec: `docs/Coverage.md`.
 
 **Deploy**
 - [ ] Before charging users: trademark check for "Sambhal", chartered accountant advice on income tax and GST, store listings in English and Hindi, data safety / privacy labels.

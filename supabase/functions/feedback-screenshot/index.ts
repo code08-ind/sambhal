@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
 import { logProblem, serve } from '../_shared/log.ts';
+import { tooMany } from '../_shared/rate.ts';
 import { fieldErrors } from '../_shared/schemas.ts';
 import { type StorageConfig, storageConfig, uploadUrl } from '../_shared/storage.ts';
 import { adminClient, callerId, userClient } from '../_shared/supabase.ts';
@@ -32,6 +33,8 @@ export async function handle(
   if (!config) return fail('not_found', requestId);
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail('invalid_request', requestId, fieldErrors(parsed.error));
+  const slow = await tooMany(supabase, 'feedback-screenshot', requestId);
+  if (slow) return slow;
   const { feedback_id, ...file } = parsed.data;
 
   // Read as the user: row-level security shows people only their own messages

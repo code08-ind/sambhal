@@ -57,7 +57,9 @@ it('turns the summary on, changes its language, and sends a sample', async () =>
   await show(<DigestScreen />);
   expect(screen.getByText('amit@example.com')).toBeOnTheScreen();
   await press('switch', 'Email me once a month');
-  expect(rpc).toHaveBeenLastCalledWith('message_prefs_set', { change: { digest_on: true } });
+  expect(rpc).toHaveBeenLastCalledWith('message_prefs_set', {
+    change: { digest_on: true, digest_language: 'en' },
+  });
   expect(screen.getByRole('switch', { name: 'Email me once a month' })).toBeChecked();
   await press('radio', 'हिंदी');
   expect(rpc).toHaveBeenLastCalledWith('message_prefs_set', { change: { digest_language: 'hi' } });

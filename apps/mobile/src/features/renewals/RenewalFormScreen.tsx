@@ -1,6 +1,7 @@
 // Add renewal / Edit renewal (Designs/Add renewal; FR-REN-1, 2, 4; FR-REM-2): what it is, name,
 // the item it's for, provider, policy or reference number, amount, next due date, how it repeats,
 // and its reminders. Documents are attached on the renewal once it's saved.
+import { doneTap } from '@/lib/haptics';
 import { goBack } from '@/lib/nav';
 import {
   defaultRepeat,
@@ -146,6 +147,7 @@ export function RenewalFormScreen({
     };
     if (existing) {
       updateRenewal(db, existing.id, fields);
+      doneTap();
       goBack();
       return;
     }
@@ -155,6 +157,7 @@ export function RenewalFormScreen({
       return;
     }
     const newId = createRenewal(db, vault, fields);
+    doneTap();
     toast({ message: t('renewalForm.saved', { name }) });
     router.replace({ pathname: '/renewals/[id]', params: { id: newId } });
   }

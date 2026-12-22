@@ -7,7 +7,7 @@ import { useAsk } from '@/features/ask/store';
 import { keptName, listFiles } from '@/features/backup/model';
 import { useBackup } from '@/features/backup/store';
 import { useAi } from '@/features/capture/ai';
-import { deleteKept } from '@/features/capture/native';
+import { deleteKept, deleteMadeFiles } from '@/features/capture/native';
 import { useMessages } from '@/features/messages/store';
 import { clearUnshared } from '@/features/family/unsharedInvite';
 import { useFeedback } from '@/features/feedback/model';
@@ -37,6 +37,7 @@ export async function wipePhone(db: Db): Promise<void> {
   clearUnshared();
   for (const { doc } of listFiles(db))
     if (doc.upload_state === 'uploaded') deleteKept(keptName(doc));
+  deleteMadeFiles();
   clearLocalData(db);
   // The key to extra-private things goes too: the next sign-in here needs the recovery code
   await forgetKey(usePrefs.getState().accountId);

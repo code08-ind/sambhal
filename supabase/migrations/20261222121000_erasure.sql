@@ -67,6 +67,7 @@ begin
     ('audit log', $q$delete from public.audit_log where created_at < now() - interval '1 year'$q$),
     -- Long enough to look into a break-in (docs/Breach plan.md)
     ('login history', $q$delete from auth.audit_log_entries where created_at < now() - interval '90 days'$q$),
+    ('ai log', $q$delete from public.ai_jobs where created_at < now() - interval '1 year'$q$),
     ('purge runs', $q$delete from public.purge_runs where ran_at < now() - interval '1 year'$q$)
   ) s (name, work) loop
     begin

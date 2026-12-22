@@ -24,7 +24,7 @@ declare
     when 'sync-push' then 60 when 'files-upload-url' then 120
     when 'ai-extract' then 10 when 'ai-ask' then 20 when 'ai-complaint-draft' then 20
     when 'service-centres-near' then 20 when 'whatsapp-link' then 10 when 'message-settings' then 10
-    when 'sync-pull' then 300 when 'files-download-url' then 300 when 'forwarded-file' then 60 end;
+    when 'sync-pull' then 300 when 'files-download-url' then 300 when 'forwarded-file' then 60 when 'feedback-screenshot' then 20 end;
   c record;
   r record;
 begin

@@ -756,7 +756,9 @@
     "aiParts": "इस बिल में यह भी है",
     "aiPart": "{{part}} वारंटी, {{length}}",
     "months_one": "{{count}} महीना",
-    "months_other": "{{count}} महीने"
+    "months_other": "{{count}} महीने",
+    "aiImprove": "AI से बेहतर करें",
+    "aiImproveBody": "सेव किया हुआ बिल पढ़कर खाली जगहें भरता है। जाँच लें, फिर सेव करें।"
   },
   "duplicate": {
     "title": "आप यह बिल पहले ही सेव कर चुके हैं",

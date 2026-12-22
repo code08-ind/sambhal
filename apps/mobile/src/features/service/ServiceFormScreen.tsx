@@ -12,6 +12,7 @@ import { documentsFor, findDocumentBySha } from '@/features/capture/documents';
 import { attachToItem, type CaptureDraft } from '@/features/capture/draft';
 import { ConfirmDialog } from '@/features/family/ConfirmDialog';
 import { getItem } from '@/features/items/model';
+import { doneTap } from '@/lib/haptics';
 import { goBack } from '@/lib/nav';
 import { useTheme } from '@/theme/ThemeProvider';
 import {
@@ -92,6 +93,7 @@ export function ServiceFormScreen({ itemId, recordId }: { itemId: string; record
     if (cost.trim() && paise === null) next.cost = t('itemForm.priceError');
     setErrors(next);
     if (Object.keys(next).length || !date) return;
+    doneTap();
     saveService(
       db,
       item!,

@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { notificationAsync } from 'expo-haptics';
 import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { profiles, vaults } from '@/db/schema';
@@ -199,6 +200,7 @@ describe('Claim warranty screens', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText('Claim kit ready')).toBeOnTheScreen();
+    expect(notificationAsync).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByRole('button', { name: 'WhatsApp' }));
     expect(m.openUrl).toHaveBeenCalledWith(expect.stringMatching(/^whatsapp:\/\/send\?text=/));
     await fireEvent.press(screen.getByRole('button', { name: 'Share PDF' }));

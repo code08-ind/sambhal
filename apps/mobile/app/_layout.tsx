@@ -19,6 +19,7 @@ import { db } from '@/db/client';
 import { DatabaseGate } from '@/db/DatabaseGate';
 import { CaptureHost } from '@/features/capture/CaptureHost';
 import { ForwardingHost } from '@/features/forwarding/ForwardingHost';
+import { deleteMadeFiles } from '@/features/capture/native';
 import { startMonitoring } from '@/lib/monitoring';
 import { retryForget } from '@/notifications/push';
 import { notificationsSupported } from '@/notifications/native';
@@ -28,6 +29,7 @@ import { UpdateHost } from '@/features/update/UpdateHost';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 startMonitoring();
+deleteMadeFiles(24 * 60 * 60_000);
 startSessionListener((userId) => claimPhone(db, userId));
 void retryForget().catch(() => undefined);
 

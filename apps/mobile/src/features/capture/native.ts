@@ -288,11 +288,25 @@ export function deleteKeptFiles(): void {
   try {
     const bills = new Directory(Paths.document, 'bills');
     if (bills.exists) bills.delete();
-    for (const f of new Directory(Paths.cache).list()) {
-      if (f instanceof File && /\.(pdf|csv|zip|html|jpe?g|png|webp)$/i.test(f.name)) f.delete();
-    }
   } catch {
     // Nothing more can be done from here; the phone clears the rest with the app
+  }
+  deleteMadeFiles();
+}
+
+/**
+ * Files made from bills to be shared (claim kits, exports, downloads). They are readable, whatever was
+ * extra private, so they go on signing out, and at the start of the app once an older app must be done
+ * with them.
+ */
+export function deleteMadeFiles(olderThanMs = 0): void {
+  try {
+    for (const f of new Directory(Paths.cache).list()) {
+      if (!(f instanceof File) || !/\.(pdf|csv|zip|html|jpe?g|png|webp)$/i.test(f.name)) continue;
+      if (!olderThanMs || Date.now() - (f.lastModified ?? 0) > olderThanMs) f.delete();
+    }
+  } catch {
+    // Tried again next time
   }
 }
 

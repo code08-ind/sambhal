@@ -1,5 +1,6 @@
 // AI reading on Check details (Designs/Review Details; FR-CAP-7). With the consent on it starts by
 // itself; otherwise it offers, saying what happens to the bill. What it finds goes to the form.
+// On Edit it is "Improve with AI" (04_SYSTEM_DESIGN.md section 3.1): for a saved bill, and only when asked.
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { loadConsents, saveConsent } from '@/features/settings/account';
@@ -13,9 +14,12 @@ type Step = 'starting' | 'offer' | 'reading' | 'done' | 'nothing' | 'failed' | '
 
 export function AiCard({
   file,
+  saved = false,
   onRead,
 }: {
   file: { uri: string; mime: BillMime };
+  /** A bill saved before: ask first, or every edit would use up a reading */
+  saved?: boolean;
   onRead: (reading: BillReading) => void;
 }) {
   const { t } = useUi();
@@ -23,6 +27,7 @@ export function AiCard({
   const status = useAi((s) => s.status);
   const [step, setStep] = useState<Step>('starting');
   const [more, setMore] = useState(0);
+  const [allowed, setAllowed] = useState(false);
   const gone = useRef(false);
 
   async function read() {
@@ -35,7 +40,10 @@ export function AiCard({
       setMore(Math.max(0, fields.items.length - 1));
       setStep(any ? 'done' : 'nothing');
       onRead(fields);
-    } else setStep(res.outcome === 'consent_off' ? 'offer' : res.outcome);
+    } else if (res.outcome === 'consent_off') {
+      setAllowed(false); // turned off on another phone
+      setStep('offer');
+    } else setStep(res.outcome);
   }
   async function turnOn() {
     setStep('reading');
@@ -50,7 +58,8 @@ export function AiCard({
       if (gone.current || !useAi.getState().status?.available) return;
       const consents = await loadConsents();
       if (gone.current) return;
-      if (consents.ai_processing) await read();
+      setAllowed(!!consents.ai_processing);
+      if (consents.ai_processing && !saved) await read();
       else setStep('offer');
     })();
     return () => {
@@ -62,7 +71,7 @@ export function AiCard({
   if (!status?.available || step === 'starting') return null;
   const left = Math.max(0, (status.limit ?? 0) - (status.used ?? 0));
   const lines: Record<Exclude<Step, 'starting'>, string> = {
-    offer: t('review.aiOffer'),
+    offer: t(saved ? 'review.aiImprove' : 'review.aiOffer'),
     reading: t('review.aiReading'),
     done: t('review.aiDone'),
     nothing: t('review.aiNothing'),
@@ -83,21 +92,28 @@ export function AiCard({
       </View>
       {step === 'offer' ? (
         <>
-          <Text variant="body" tone="ink-600">
-            {t('review.aiOfferBody')}
-          </Text>
+          {saved ? (
+            <Text variant="body" tone="ink-600">
+              {t('review.aiImproveBody')}
+            </Text>
+          ) : null}
+          {allowed ? null : (
+            <Text variant="body" tone="ink-600">
+              {t('review.aiOfferBody')}
+            </Text>
+          )}
           <Button
             label={t('review.aiUse')}
             variant="tonal"
             size="M"
-            onPress={() => void turnOn()}
+            onPress={() => void (allowed ? read() : turnOn())}
           />
         </>
       ) : null}
       {step === 'failed' ? (
         <Button label={t('review.aiAgain')} variant="tonal" size="M" onPress={() => void read()} />
       ) : null}
-      {step === 'done' && more ? (
+      {step === 'done' && more && !saved ? (
         <Text variant="body" tone="ink-600">
           {t('review.aiMore', { count: more })}
         </Text>

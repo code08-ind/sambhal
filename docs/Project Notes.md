@@ -242,7 +242,7 @@ Left as they are: anyone who can edit family things can also move them out (they
 ## 19 Dec 2026: Web dashboard (FR-WEB-2 to 5)
 
 - The sidebar has Items and Get the app. The design's Calendar, Family and Settings would only have said "use the app".
-- Left out until they exist: Google and Apple buttons, bill upload and download (R2), the QR code on Get the app (store links), the item's photo. "38 things protected" on Log in is left out: nobody is logged in yet.
+- Left out until they exist: Google and Apple buttons, the QR code on Get the app (store links). Bill upload and download and the photo of the thing were added on 22 Dec (below), off until R2 exists. "38 things protected" on Log in is left out: nobody is logged in yet.
 - Closing the tab logs out, because people may use a shared computer. Change `storage` in `apps/web/src/dash/data.ts` to keep people logged in.
 - The claim kit is the browser's "Save as PDF", which draws Hindi correctly without a PDF library. Making one on the web doesn't record a claim; the app does.
 - Warranties can be added to an item that has none; changing existing ones is in the app.
@@ -445,6 +445,7 @@ Fixed from the code review (extra-private things), each with a test:
 - The six-digit number for approving a new phone came from the new phone's key alone, so a dishonest server could make fake keys until the number matched (about a minute) and be sent the account key. Now it is commit, then reveal (03_API_DESIGN.md section 14): the number comes from both phones' keys and random values, and the new phone keeps a key only if it opens what it already has locked. Hindi written in development: `private.waitingOpen`, `private.notYours`.
 
 
+
 ## 22 Dec 2026: production check (monitoring, gaps, encryption, looks)
 
 Four agents and the main session checked everything before the accounts exist: monitoring, workflows and loopholes, the encryption of extra-private things, how every screen looks, and the docs against the code. From the main session:
@@ -472,3 +473,29 @@ From a check of the whole server before launch. Fixed, each with a test:
 - No limits on calls per minute, feedback or consents (03_API_DESIGN.md section 2.4).
 - Workflows: actions pinned, a deploy for the email worker, builds that stop without their settings, no `eas update` until the app can take one, and a list of what to do by hand after a release.
 - Hindi written in development, for the native-speaker review: the `rate_limited` message in `_shared/http.ts`.
+
+## 22 Dec 2026: gaps between the docs and the code
+
+Every promise was checked against the code; `Coverage.md` has the list and what is left. Built in this step:
+
+- **A photo for each thing** (Add and Edit item, Item Detail, cards), kept as a document of kind photo with `items.cover_document_id`. Any file can be renamed by kind and deleted from its row under Documents.
+- **News from the team** on Home (`notices`), for outages, changed terms and a breach. Written by the team in the database, in both languages; each phone remembers what it has closed.
+- **Shop invoices in PDF** are read on the phone (`capture/pdfText.ts`), and every page of a scan, not only the first.
+- **Full backup (ZIP)**, made on the phone: the CSV files and every bill on it. It says which files are only on another phone.
+- **Bills on the web dashboard.** A bill that fails to upload is taken away again: a row nobody has the file of would be a dead end on every phone. The browser can't put a PDF inside the printed kit, so PDF bills are opened and sent along.
+- **Screenshots with feedback**, sent after the message, straight to the storage (up to 5 MB, one each), deleted with the account.
+- **WhatsApp files kept on arrival**, in the inbound bucket beside the emailed ones, so the same rules delete them.
+- **"Improve with AI"** sits on Edit item, where the person checks before saving. It never starts by itself there, or every edit would use up a reading.
+- A light tap on saving and on opening a claim (`expo-haptics`; needs a new development build).
+- Hindi written in development, for the native-speaker review: `photo.*`, `docs.edit`, `docs.whatIsIt`, `docs.delete`, `docs.deleteTitle`, `docs.deleteBody`, `docs.deleted`, `notice.*`, `exportData.zipHint`, `exportData.missing_*`, `feedback.addPicture`, `feedback.removePicture`, `feedback.picture`, `feedback.pictureHint`, `feedback.pictureFailed`, `review.aiImprove`, `review.aiImproveBody`; and on the website `addBill`, `addBillHint`, `chooseFile`, `chosen`, `removeFile`, `sendingFile`, `openFile`, `notHere`, `fileErrors.*`, `printHintFiles`.
+
+
+From the visual check (every screen, both languages, light and dark, 320 to 412 wide):
+
+- One rule for small phones, larger text and Simple Mode (`useTight`): what stands at the end of a row (a date, a value, the bars) goes under the words or away. Names were cut to three letters on 360-wide phones.
+- Hindi initials are one whole letter of the first name ("श्री"), not the first letters of two names: bare letters can spell a word.
+- "Every N" in the renewal form is now "Regularly" / "बार-बार", and Hindi says बदलें for Edit on the website and on Edit item too. For the native-speaker review.
+- Deleting the account counts sold and archived things as well.
+- The monthly summary starts in the app's language.
+- After failed syncs the timer waits longer each time (2 to 16 minutes). Exports and claim kits are deleted from the phone's cache after a day and on signing out. The AI log goes after a year, as the docs say.
+- Left as designed: headers differ in size between screens (each follows its design), and a wide button's words go on two lines when they don't fit.
