@@ -5,6 +5,10 @@ export async function takeFaultPhoto(): Promise<string | null> {
   return null;
 }
 
+export async function photoData(uri: string): Promise<string> {
+  return uri;
+}
+
 export interface KitFile {
   uri: string;
   mime: string;

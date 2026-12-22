@@ -52,7 +52,7 @@ import {
 } from '@/ui/icons';
 import { brandContext, brandOf, claimMessage, type KitFacts, kitCoverHtml, makerOf } from './kit';
 import { claimCoverage, monthsBetween, openClaim, recordSent, type ClaimChannel } from './model';
-import { buildKitPdf, openUrl, sharePdf, takeFaultPhoto } from './native';
+import { buildKitPdf, openUrl, photoData, sharePdf, takeFaultPhoto } from './native';
 
 const enc = encodeURIComponent;
 
@@ -343,7 +343,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
     setError(null);
     try {
       const uri = await buildKitPdf(
-        kitCoverHtml(facts(msgLang), message, msgLang, withPhoto),
+        kitCoverHtml(facts(msgLang), message, msgLang, withPhoto && (await photoData(withPhoto))),
         [...chosenDocs.map((d) => ({ uri: d.localUri!, mime: d.mime_type }))],
         `${brand} claim ${item.name}`,
       );

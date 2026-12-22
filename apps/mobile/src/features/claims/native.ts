@@ -1,6 +1,7 @@
 // What Claim Mode asks of the phone: a fault photo, the kit PDF (cover page plus the bills, merged
 // with pdf-lib), sharing it, and opening WhatsApp, email, the dialer or a web search.
 import { File, Paths } from 'expo-file-system';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import {
   launchCameraAsync,
   launchImageLibraryAsync,
@@ -18,6 +19,16 @@ export async function takeFaultPhoto(): Promise<string | null> {
     ? await launchCameraAsync({ mediaTypes: ['images'], quality: 0.6 })
     : await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6 });
   return res.canceled ? null : (res.assets[0]?.uri ?? null);
+}
+
+/**
+ * The photo itself, small, as text in the page: what draws the PDF may not open files by address
+ * (Android's doesn't).
+ */
+export async function photoData(uri: string): Promise<string> {
+  const ref = await ImageManipulator.manipulate(uri).resize({ width: 1000 }).renderAsync();
+  const { base64 } = await ref.saveAsync({ format: SaveFormat.JPEG, compress: 0.7, base64: true });
+  return `data:image/jpeg;base64,${base64}`;
 }
 
 export interface KitFile {
