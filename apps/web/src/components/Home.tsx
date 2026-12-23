@@ -220,13 +220,8 @@ export function Home({ lang }: { lang: Lang }) {
           {t.pricing.plans.map((p, i) => (
             <li
               key={p.name}
-              className={`${card} relative flex flex-col gap-5 p-6 md:p-8 ${i === 1 ? 'border-2 !border-brand-start shadow-1' : ''}`}
+              className={`${card} flex flex-col gap-5 p-6 md:p-8 ${i === 1 ? 'border-2 !border-brand-start shadow-1' : ''}`}
             >
-              {i === 1 ? (
-                <span className="absolute -top-4 right-6 rounded-pill bg-primary px-4 py-1.5 text-micro font-semibold text-on-primary">
-                  {h.plans.badge}
-                </span>
-              ) : null}
               <div>
                 <h3 className="text-headline font-semibold">{p.name}</h3>
                 <p className="pt-2 font-display text-[40px] font-semibold leading-tight tracking-tight">

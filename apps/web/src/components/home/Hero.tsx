@@ -15,7 +15,7 @@ const STAY = ['4600ms', '5200ms', '4800ms', '5000ms'];
 
 export function Hero({ lang, children }: { lang: Lang; children: ReactNode }) {
   const t = text[lang].hero;
-  const { badge, story, tracks } = homeText[lang];
+  const { story, tracks } = homeText[lang];
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [seen, setSeen] = useState(true);
@@ -38,11 +38,6 @@ export function Hero({ lang, children }: { lang: Lang; children: ReactNode }) {
           id="get-app"
           className="flex w-full max-w-[800px] scroll-mt-24 flex-col items-center gap-6 text-center"
         >
-          <p
-            className={`${css.rise} rounded-pill border border-line bg-surface px-4 py-2 text-caption font-medium text-ink-600`}
-          >
-            {badge}
-          </p>
           <h1 className={`hero-title ${css.rise} font-semibold`} style={after(60)}>
             {t.title} <span className="text-covered-600">{t.accent}</span>
           </h1>

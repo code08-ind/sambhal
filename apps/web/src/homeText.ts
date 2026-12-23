@@ -2,7 +2,6 @@
 import type { Lang } from './site';
 
 const en = {
-  badge: 'Free during the beta · English and हिंदी',
   soon: 'Coming soon to Google Play and the App Store',
   tracks: {
     title: 'Keeps track of',
@@ -144,7 +143,6 @@ const en = {
     ],
   },
   plans: {
-    badge: 'Free during the beta',
     button: 'Get Sambhal',
     has: [
       [
@@ -177,7 +175,6 @@ const en = {
 };
 
 const hi: typeof en = {
-  badge: 'बीटा में मुफ़्त · हिंदी और English',
   soon: 'जल्द ही Google Play और App Store पर',
   tracks: {
     title: 'इन सबका हिसाब रखे',
@@ -319,7 +316,6 @@ const hi: typeof en = {
     ],
   },
   plans: {
-    badge: 'बीटा में मुफ़्त',
     button: 'संभाल लें',
     has: [
       ['बिल स्कैन करें या PDF जोड़ें', '10 रिन्यूअल तक', 'रिमाइंडर और क्लेम किट', 'परिवार वॉल्ट में जुड़ें'],
