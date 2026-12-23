@@ -87,7 +87,7 @@ The free tier must be useful by itself, so people trust the app and tell others.
 | Capture | Import photos and PDFs; share from any app | Yes | Yes | Yes |
 | Capture | On-device text reading fills date, store and amount | Yes | Yes | Yes |
 | Capture | Personal forwarding address (name@roznio.com) for e-bills | 10 bills a month | Unlimited | Unlimited |
-| Capture | AI extraction: product, model, serial, warranty period, GST, line items | 5 a month | Unlimited (fair use) | Unlimited (fair use) |
+| Capture | AI extraction: product, model, serial, warranty period, GST, line items | No | Unlimited (fair use) | Unlimited (fair use) |
 | Capture | Add by voice in English and Hindi | No | Yes | Yes |
 | Track | Warranty, extended warranty and per-part warranty (for example a compressor) | Yes | Yes | Yes |
 | Track | Return windows on online orders | Yes | Yes | Yes |
@@ -229,7 +229,7 @@ The phone holds a full copy of the user's data. The server adds backup, family s
 | Sync | Custom sync: change log plus updated\_at timestamps; consider PowerSync later | Simple at first, no extra cost |
 | State and data fetching | Zustand and TanStack Query | Small, well-known, easy to test |
 | Document scanner | react-native-document-scanner-plugin (ML Kit on Android, VisionKit on iOS) | Native edge detection and PDF output |
-| On-device text reading | Google ML Kit text recognition v2 | Free, offline; reads Latin and Devanagari text |
+| On-device text reading | Google ML Kit text recognition v2 | Free, offline; reads Latin text (the package we use has no Devanagari) |
 | Secure storage | expo-secure-store (Keychain and Keystore), expo-local-authentication | App lock and key storage |
 | Notifications | expo-notifications for reminders scheduled on the phone; Expo push service (FCM and APNs) from the server | Reminders work offline; server push as a backup |
 | Backend | [Supabase](https://supabase.com/docs/pricing): Postgres, Auth, Edge Functions, row-level security | Managed Postgres that scales; can self-host later |
@@ -300,8 +300,8 @@ Every bill passes through the same pipeline whatever its source: capture, read, 
 
 ### Reading a bill
 
-1. **On the phone (all users):** ML Kit reads the text offline. Simple rules find the date, total, GSTIN and store name. Free and private.
-2. **AI (Plus and Family, or a free user's 5 a month):** the server sends the image or PDF to a vision model with a fixed JSON schema. It returns product, brand, model, serial, purchase date, price, GST, line items and any warranty terms printed on the bill.
+1. **On the phone (all users):** ML Kit reads the text offline. Rules find the date, price, GSTIN, store, name, brand, model, serial number and warranty. Free and private.
+2. **AI (Plus and Family only):** the server sends the image or PDF to a vision model with a fixed JSON schema. It returns product, brand, model, serial, purchase date, price, GST, line items and any warranty terms printed on the bill.
 3. **Warranty defaults:** if the bill gives no warranty period, the app suggests the usual period for that category and brand from a lookup table we build up over time.
 4. **User review:** the user always confirms. Fields the AI is unsure of are highlighted.
 

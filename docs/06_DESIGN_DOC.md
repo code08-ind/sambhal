@@ -127,9 +127,9 @@ Note: the expiring dot was darkened from a brighter amber (`#D98A00`, 2.77:1) to
 
 | Script | Family | Why |
 | --- | --- | --- |
-| Latin | **Inter** (variable, with Inter Display for sizes 24 and up) | Neutral grotesk like the references; excellent tabular numbers; free |
-| Devanagari | **Noto Sans Devanagari** (variable) | Clear matras and conjuncts; matches Inter's weight range; free |
-| Numbers | Inter with `fontVariant: ['tabular-nums']` | Counts and dates don't jump as they change |
+| Latin | **DM Sans**; **Anek Latin** 600 for page titles, section titles and big numbers | The website's fonts, so both feel like one product; free |
+| Devanagari | **Noto Sans Devanagari**; **Anek Devanagari** 600 for titles | Clear matras and conjuncts; Anek matches its Latin; free |
+| Numbers | DM Sans with `fontVariant: ['tabular-nums']` | Counts and dates don't jump as they change |
 
 Fonts are bundled in the app (`expo-font`) and self-hosted on the web; no network font loading.
 
@@ -139,16 +139,18 @@ The website has had its own look since 23 Dec 2026: Anek for headlines, DM Sans 
 
 | Token | Size / line | Weight | Tracking | Use |
 | --- | --- | --- | --- | --- |
-| `metric-xl` | 56 / 60 | 600 | -1.5% | Hero number (days left on item detail) |
-| `metric-l` | 40 / 44 | 600 | -1% | Stat tiles ("12 expiring") |
-| `display` | 34 / 40 | 600 | -1% | Page titles ("Items", "Calendar") |
-| `title` | 24 / 30 | 600 | -0.5% | Section titles, sheet titles |
-| `headline` | 20 / 26 | 600 | 0 | Card titles, item name on detail |
-| `body-l` | 17 / 24 | 500 | 0 | Item names in lists, button labels |
-| `body` | 16 / 24 | 400 | 0 | Default text |
-| `label` | 14 / 20 | 500 | 0 | Chips, tab labels, field labels |
-| `caption` | 13 / 18 | 400 | 0 | Secondary lines ("Croma · 28 Nov 2026") |
-| `micro` | 12 / 16 | 500 | +1% | Badges, delta chips; never for important information |
+| `metric-xl` | 42 / 48 | 600 | -1.5% | Hero number (days left on item detail) |
+| `metric-l` | 28 / 34 | 600 | -1% | Stat tiles ("12 expiring") |
+| `display` | 26 / 32 | 600 | -1% | Page titles ("Items", "Calendar") |
+| `title` | 18 / 24 | 600 | -0.5% | Section titles, sheet titles |
+| `headline` | 16 / 22 | 600 | 0 | Card titles, item name on detail |
+| `body-l` | 15 / 22 | 500 | 0 | Item names in lists, button labels |
+| `body` | 14 / 20 | 400 | 0 | Default text |
+| `label` | 13 / 18 | 500 | 0 | Chips, tab labels, field labels |
+| `caption` | 12 / 16 | 400 | 0 | Secondary lines ("Croma · 28 Nov 2026") |
+| `micro` | 11 / 14 | 500 | +1% | Badges, delta chips; never for important information |
+
+These are the app's sizes since 23 Dec 2026 (`phoneType` in `packages/tokens`), made for a phone 360 dp wide, the common width in India; the drawings in `Designs/` are larger. The sides of a screen are 16 dp, buttons and fields 48 dp high.
 
 ### 3.3 Hindi adjustments
 
@@ -159,7 +161,7 @@ The website has had its own look since 23 Dec 2026: Anek for headlines, DM Sans 
 
 ### 3.4 Simple Mode
 
-All text tokens × 1.25 (body becomes 20), minimum weight 500 for body, and line height × 1.2.
+All text tokens × 1.2 (body becomes 17), minimum weight 500 for body, and line height × 1.05. Larger was tried on a phone and was too much (23 Dec 2026); "Make text bigger" in Help adds 15% a step.
 
 ### 3.5 Theme and language work independently
 
@@ -230,9 +232,12 @@ Dark theme uses no shadows; depth comes from the lighter `surface` and `surface-
 | Motion | Duration | Easing |
 | --- | --- | --- |
 | Press feedback (scale 0.97) | 100 ms | ease-out |
-| Tab pill slide | 250 ms | spring (damping 18) |
-| Sheet open / close | 300 / 220 ms | spring / ease-in |
-| Coverage bars fill on first view | 600 ms, 20 ms stagger per bar | ease-out |
+| Tab pill slide | 240 ms | ease-out |
+| Sheet open | 280 ms, the dimming fades | ease-out |
+| Coverage bars fill on first view | 420 ms, 20 ms stagger per bar | ease-out |
+| Parts of a screen coming in | 280 ms, 45 ms apart, at most 7 steps | ease-out |
+| Between screens; between tabs | the phone's slide; a short shift | |
+| Loader (the bill mark in a turning ring) | 1 s a turn | linear |
 | Success check | 400 ms draw | ease-in-out |
 
 All motion is disabled or reduced to fades when the system "reduce motion" setting is on.
@@ -345,14 +350,15 @@ Initials in 40 dp circles with soft category colours, overlapping stacks of up t
 
 ### 6.0 Launch, sign-in and onboarding
 
-Order: Launch → Welcome → Sign up or Log in → Verify email → Choose mode → What do you own → Allow notifications → Home. No tab bar on any of these.
+Order: Welcome → Sign up or Log in → Verify email → Your name (needed) → Choose mode → What do you own → Allow notifications → Home. No tab bar on any of these.
 
 | Screen | Contents |
 | --- | --- |
-| **Launch** | Full-bleed brand gradient with a faint dot pattern. Soft 3D household objects (fridge, phone, invoice; washing machine, scooter, shield) partly cropped at the top and bottom corners, each with a small glass chip ("Covered", "723 days", "Renews 16 Dec"). Centre: 88 dp white logo tile with the green receipt-and-check mark, "Sambhal" wordmark, tagline "सब संभाल के रखें।" / "Every bill, warranty and renewal – safely kept." Bottom: white pill "Get started →" (green label) and "Already a member? Log in". |
+| **Welcome since 23 Dec 2026** | Logo and name, language switch, the website's headline, and its demo of the four steps (scan, filled in, reminder, claim) playing on a green card. It replaced Launch and the older Welcome described below. |
+| **Launch** (removed) | Full-bleed brand gradient with a faint dot pattern. Soft 3D household objects (fridge, phone, invoice; washing machine, scooter, shield) partly cropped at the top and bottom corners, each with a small glass chip ("Covered", "723 days", "Renews 16 Dec"). Centre: 88 dp white logo tile with the green receipt-and-check mark, "Sambhal" wordmark, tagline "सब संभाल के रखें।" / "Every bill, warranty and renewal – safely kept." Bottom: white pill "Get started →" (green label) and "Already a member? Log in". |
 | **Launch motion** | Objects fly in from their nearest corner (600 ms spring, 60 ms stagger); logo scales 0.6 → 1 with a 400 ms fade; tagline fades up 300 ms later; button slides up last. Reduce motion: fade only. |
 | **Welcome** | Language pill EN / हिं at top right; gradient illustration card; title "Every bill, warranty and renewal. Safely kept."; three value rows; "Get started" primary and "I already have an account · Log in". |
-| **Sign up / Log in** | "Create your account" or "Welcome back"; Continue with Google; Continue with Apple (iOS only); "or"; email field and "Send me a code"; terms links; switch link at the bottom. No passwords. Phone OTP is P2 and not shown. |
+| **Sign up / Log in** | "Create your account" or "Welcome back"; Continue with Google; "or"; email field and "Send me a code"; terms links; switch link at the bottom. No passwords. Phone OTP is P2 and not shown. |
 | **Verify email** | Six 56 dp code boxes, focused box with a 2 dp green border, "Resend code in 0:42", "Verify" primary. |
 | **Choose mode** | Step 1 of 3. Standard and Simple cards with mini previews; "You can change this anytime in Settings." |
 | **What do you own** | Step 2 of 3. 3-column grid of category tiles (fridge, AC, washing machine, TV, phone, laptop, car, bike, water purifier, inverter, health insurance, other); selected tiles get a 2 dp green border and check. |
@@ -454,9 +460,13 @@ Vault card with member avatars, plan badge, "Invite" tonal button; members list 
 
 Grouped list: Profile · Language (English / हिंदी) · Mode (Standard / Simple) · Theme · Reminders and quiet hours · App lock · Forwarding (email address, WhatsApp number with Unlink) · Privacy and consents · Export my data · Plan · Help · Delete account.
 
-### 6.9 Paywall
+### 6.9 Paywall, Your plan and Notifications
 
-Brand gradient header with white text; three plan cards (Free, Plus, Family) with monthly / yearly segmented control; yearly pre-selected with a "Save 37%" chip on Plus; feature checklist in plain words; primary "Continue" button; small print with renewal terms and "Restore purchases".
+**Paywall** (`/plans`): brand gradient header with white text; monthly / yearly control, yearly picked first; three plan cards (Free, Plus, Family) with what a year saves worked out from the prices; a list of what the picked plan has; primary "Continue". Until the Play Store payment is connected (`PAYMENT_OPEN` in `features/plans/prices.ts`), an amber box says payment isn't open yet and Continue repeats it. Renewal terms and "Restore purchases" come with the payment.
+
+**Your plan** (`/settings/plan`): gradient card with the plan, meters for items backed up, storage and forwarded bills, "See plans". "Manage in Play Store" comes with the payment.
+
+**Notifications** (`/notifications`, the bell on Home): the last 30 days under Today, Yesterday and Earlier: reminders whose time has come, forwarded bills to review, and what the family added. A green dot marks what is new; opening it or "Mark all read" clears it, on this phone only.
 
 ### 6.10 Simple Mode Home
 

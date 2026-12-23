@@ -70,6 +70,7 @@ test('a refused claim leads to a letter, which is noted on the claim', async ({
     'physical damage',
     'It stopped cooling',
     'e-jagriti.gov.in',
+    'Asha Verma', // typed at sign-up
   ];
   await page.goto(refused);
   await expect(text(page, 'अब आप क्या कर सकते हैं')).toBeVisible();

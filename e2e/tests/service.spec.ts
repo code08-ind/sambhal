@@ -19,6 +19,7 @@ import {
   text,
   today,
   vaultId,
+  ymd,
 } from '../helpers';
 
 test('a service record with its receipt reaches the other phone, can be changed and deleted', async ({
@@ -33,6 +34,7 @@ test('a service record with its receipt reaches the other phone, can be changed 
   await forceSync(page);
   await addMenu(page, /^Type it in/);
   await field(page, /What is it/).fill('LG Washing Machine');
+  await field(page, /^Purchase date/).fill(ymd(today())); // needed
   await button(page, 'Use 1 year').click();
   await button(page, 'Save', true).click();
   await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/);

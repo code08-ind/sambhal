@@ -95,7 +95,6 @@ Built 22 December 2026 (`20261222122000_limits.sql`, `_shared/rate.ts`): `rate_t
 | Method | Flow |
 | --- | --- |
 | Google | Native Google sign-in on device, then `supabase.auth.signInWithIdToken({ provider: 'google' })` |
-| Apple (iOS) | Native Apple sign-in, then `signInWithIdToken({ provider: 'apple' })` |
 | Email code | `signInWithOtp({ email })`, then `verifyOtp({ email, token, type: 'email' })` |
 | Phone code (FR-AUTH-7) | `signInWithOtp({ phone: '+91…' })`, then `verifyOtp({ phone, token, type: 'sms' })` |
 | Add a way in | `updateUser({ email })` or `updateUser({ phone })`, then `verifyOtp` with `type: 'email_change'` or `'phone_change'` |
@@ -478,6 +477,7 @@ Streams the file of one of the caller's forwarded bills (RLS decides). Once the 
 | `cron-reminders` | Every 15 minutes | Built 19 Dec 2026: pushes reminders to phones that haven't synced them, and "new bill to review" (02_DB_DESIGN.md 12.10). In batches, each written down before the next, for 40 seconds at most; the rest goes with a later run. There is no separate planning job |
 | `cron-purge` | Daily 03:30 | Built 18 Dec 2026 as the database function `purge()`, run by `pg_cron` (02_DB_DESIGN.md 12.8): erases deleted accounts, blanks rows deleted over 30 days ago, deletes old reminders, forwarded bills and messages |
 | `cron-usage-reset` | 1st of month 00:05 | Start new monthly usage counters |
+| `cron-feedback` | Every 5 minutes | Built 23 Dec 2026: emails the team new feedback from the app and the website, all that waits in one email. Off (404) until `FEEDBACK_EMAIL`, `EMAIL_API_KEY`, `EMAIL_FROM` and `SITE_URL` are set; messages wait until then. The team's address is only in that setting and must never be shown to users: no Reply-To is set, and the email says not to answer from that mailbox |
 | `cron-health` | Hourly | Check database size, MAU and egress against upgrade triggers; alert by email |
 
 ## 12. Web dashboard routes (Next.js)
@@ -486,7 +486,9 @@ Streams the file of one of the caller's forwarded bills (RLS decides). Once the 
 | --- | --- |
 | `/` | Static home page |
 | `/privacy`, `/terms`, `/support`, `/delete-account` | Static pages, English and Hindi |
-| `/app` (`/hi/app`) | One static page reading via supabase-js under RLS. What is open is in the address: `?item=<id>`, `?view=new`, `edit`, `claim` or `app` |
+| `/app` (`/hi/app`) | One static page reading via supabase-js under RLS. What is open is in the address: `?item=<id>`, `?view=new`, `edit`, `claim`, `calendar`, `family`, `settings` or `app` |
+| Family on the web | The app's functions: `vault_member_update`, `vault_invite`, `vault_invite_cancel` |
+| `/feedback` (`/hi/feedback`) | `rpc('send_feedback')`, no account needed |
 | Saving an item | `rpc('sync_push')`, the function the phones' sync uses, so roles, the free limit and edits from two devices follow the same rules. An edit sends only the fields that changed, without `updated_at` (the server's clock decides) |
 | Bill files | `/files-download-url` and `/files-upload-url`, once `NEXT_PUBLIC_FILES_URL` and R2 are set |
 | `/s/TOKEN` (`/hi/s/TOKEN`) | One static page reading `rpc('shared_item')` without an account (section 7.2) |

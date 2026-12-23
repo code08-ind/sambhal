@@ -11,7 +11,7 @@ import {
   userId,
 } from '../helpers';
 
-const PAGES = ['', 'privacy', 'terms', 'support', 'delete-account', 'join', 'app'];
+const PAGES = ['', 'privacy', 'terms', 'support', 'delete-account', 'feedback', 'join', 'app'];
 
 test('every page in both languages, on a small phone', async ({ newApp }) => {
   const page = await newApp({ viewport: { width: 320, height: 700 } });

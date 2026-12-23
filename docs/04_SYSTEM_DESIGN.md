@@ -82,7 +82,7 @@ flowchart LR
 | Component | Responsibility | Holds state? |
 | --- | --- | --- |
 | Phone app | UI, local database, scanning, OCR, local reminders, outbox, PDF building | Yes (full copy of the user's vaults) |
-| Supabase Auth | Accounts, sessions, Google, Apple and email sign-in | Yes |
+| Supabase Auth | Accounts, sessions, phone, Google and email sign-in | Yes |
 | Postgres | Source of truth for rows, membership, entitlements, usage | Yes |
 | Edge Functions | Sync, signed URLs, AI calls, invites, webhooks, export, deletion | No |
 | pg_cron | Triggers scheduled functions | No |

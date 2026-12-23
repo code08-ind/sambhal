@@ -725,6 +725,8 @@ Seed: `warranty_defaults` starts with a 12-month default for appliances, electro
 - `notices` (22 Dec 2026, `20261222200000_notices.sql`): news from the team, shown as a card on Home until its `ends_at` or OK: `kind` ('problem', 'policy', 'news'), title and body in both languages, and optionally the `page` that says more ('privacy', 'terms'). The team adds a row in Supabase; anyone reads the ones that are on now. The privacy policy and the terms promise to tell people about changes in the app first: this is how. When the server itself is down no notice can arrive; the app then says it is offline.
 - Built 14 Dec 2026: `20261214120000_settings.sql` adds `feedback`, `app_releases` and the `consents` insert policy as planned above (pgTAP: `supabase/tests/settings.test.sql`).
 
+- Feedback from the website and by email (23 Dec 2026, `20261223160000_feedback_mail.sql`; pgTAP: `feedback_mail.test.sql`): `user_id` may be empty. `send_feedback` takes a message from anybody, at most 60 an hour in all; `platform` is 'web' when it is about the website and empty when it is about the app. `feedback_mail` (server only) says which messages the team has been emailed; `feedback_to_mail` gives the rest, at most 20 emails a day, so a flood can't use up the emails that log-in codes need. Messages without an account are deleted after a year.
+
 ### 12.3a Direct table access (15 December 2026)
 
 `20261215120000_review_fixes.sql` (pgTAP: `review_fixes.test.sql`): signed-in users may update only the profile columns a device may change, and the `items_limit` trigger applies the free plan's item limit to any insert or undelete, not only through `sync_push`.
@@ -789,7 +791,7 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 
 ### 12.9 AI bill reading (FR-CAP-7, built 19 December 2026)
 
-`20261219100000_ai_reading.sql`; pgTAP: `supabase/tests/ai_reading.test.sql`. `ai_start` checks the `ai_processing` consent, 10 a minute and the month's quota (`ai_monthly_limit`: 5 free, 300 paid), counts one reading and logs an `ai_jobs` row; `ai_finish` records how it went and gives a failed reading back. `ai_usage` tells the app what is left. The bill and what was read are never stored.
+`20261219100000_ai_reading.sql`; pgTAP: `supabase/tests/ai_reading.test.sql`. `ai_start` checks the `ai_processing` consent, 10 a minute and the month's quota (`ai_monthly_limit`: 0 on Free since `20261223170000_ai_paid_only.sql`, 300 paid), counts one reading and logs an `ai_jobs` row; `ai_finish` records how it went and gives a failed reading back. `ai_usage` tells the app what is left. The bill and what was read are never stored.
 
 ### 12.10 Server reminders (FR-REM-4, built 19 December 2026)
 
@@ -813,7 +815,7 @@ Only `sha256(token)` is kept. A link works while it isn't stopped or past its ti
 
 ### 12.13 Questions about cover (FR-CLM-6, built 20 December 2026)
 
-`20261220160000_ai_ask.sql`. `ai_start`, `ai_finish` and `ai_usage` now take the kind of work; questions and complaint letters share one count (`ai_qa`, limit `ai_qa_limit`: 20 a month for everyone in the beta, 100 paid). `ai_jobs.helpful` holds the thumbs. Pasted terms are in `coverages.terms_text`.
+`20261220160000_ai_ask.sql`. `ai_start`, `ai_finish` and `ai_usage` now take the kind of work; questions and complaint letters share one count (`ai_qa`, limit `ai_qa_limit`: 0 on Free and 100 paid since 23 Dec 2026, before that 20 a month for everyone in the beta, 100 paid). `ai_jobs.helpful` holds the thumbs. Pasted terms are in `coverages.terms_text`.
 
 ### 12.14 Service centres (built 20 December 2026)
 

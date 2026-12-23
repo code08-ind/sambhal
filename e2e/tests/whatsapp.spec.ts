@@ -11,6 +11,8 @@ import {
   test,
   text,
   userId,
+  today,
+  ymd,
 } from '../helpers';
 
 /** Hands one WhatsApp message to the same SQL function the webhook uses (never POST to Meta). */
@@ -73,6 +75,8 @@ test('forwarded WhatsApp bill: from the link to a saved item', async ({ newApp, 
     .first()
     .click();
   await field(page, 'Item name').fill('Croma Microwave');
+  const bought = field(page, /^Purchase date/); // needed, when the bill didn't say
+  if (!(await bought.inputValue())) await bought.fill(ymd(today()));
   await button(page, 'Save', true).click();
   await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/);
 

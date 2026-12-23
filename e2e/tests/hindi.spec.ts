@@ -9,6 +9,8 @@ import {
   radio,
   tab,
   test,
+  today,
+  ymd,
 } from '../helpers';
 
 // The avatar in Settings shows the first letters of the account's email, which is not translated
@@ -29,10 +31,12 @@ test('Hindi: the main screens have no raw keys and no English sentences', async 
   const check = async (label: string) => {
     await page.waitForTimeout(700); // let screen transitions finish
     try {
-      await expectHindiOnly(page, [email, email.split('@')[0] ?? '', avatar(email)], label, [
-        'am',
-        'pm',
-      ]);
+      await expectHindiOnly(
+        page,
+        [email, email.split('@')[0] ?? '', avatar(email), 'Asha Verma', 'Asha'],
+        label,
+        ['am', 'pm'],
+      );
     } catch (e) {
       leaks.push((e as Error).message.split('\n').slice(0, 14).join('\n'));
     }
@@ -44,6 +48,7 @@ test('Hindi: the main screens have no raw keys and no English sentences', async 
   await button(page, /^खुद लिखें/).click();
   await check('Item form');
   await field(page, /यह क्या है/).fill('सैमसंग फ्रिज');
+  await field(page, /^खरीद की तारीख/).fill(ymd(today()));
   await radio(page, '2 साल').click();
   await button(page, 'सेव करें', true).click();
   await check('Item detail');
@@ -121,5 +126,10 @@ test('Hindi: quiet hours are not shown with English am/pm', async ({ newApp, acc
   await newUser(page, email);
   await button(page, 'Settings').click();
   await pick(page, /^Language/, 'हिंदी');
-  await expectHindiOnly(page, [email, email.split('@')[0] ?? '', avatar(email)], 'Settings', []);
+  await expectHindiOnly(
+    page,
+    [email, email.split('@')[0] ?? '', avatar(email), 'Asha Verma'],
+    'Settings',
+    [],
+  );
 });

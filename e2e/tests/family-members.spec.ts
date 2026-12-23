@@ -185,6 +185,8 @@ test("a helper changes a Simple Mode member's language and it shows on that phon
 
   // Papa moves to Simple Mode on his own phone
   await button(b, 'Settings').click();
+  // The new name has reached his phone, or the next change there sends the old one back
+  await syncUntil(b, () => expect(text(b, 'Papa Garg')).toBeVisible({ timeout: 3_000 }));
   await pick(b, /^Mode/, 'Simple');
   await forceSync(b);
   await expectSql(`select ui_mode from public.profiles where id = ${lit(userId(papa))}`, 'simple');
@@ -197,7 +199,7 @@ test("a helper changes a Simple Mode member's language and it shows on that phon
   await expect(text(a, 'Their language')).toHaveCount(0);
   await a.getByRole('switch', { name: /^Amit can manage their settings/ }).click();
   await expect(text(a, 'Their language')).toBeVisible();
-  await radio(a, 'हिन्दी').click();
+  await radio(a, 'हिंदी').click();
   await expectSql(`select language from public.profiles where id = ${lit(userId(papa))}`, 'hi');
 
   // Papa's phone follows after a sync: Simple Home in Hindi

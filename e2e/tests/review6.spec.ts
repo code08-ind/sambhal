@@ -197,6 +197,7 @@ test('export: the spreadsheet and the full backup hold what was saved, and archi
   await button(page, /^Upload/).click();
   await (await chooser).setFiles({ name: 'bill.pdf', mimeType: 'application/pdf', buffer: bill });
   await field(page, 'Item name').fill('Croma Microwave');
+  await field(page, /^Purchase date/).fill(ymd(today())); // needed, and not on the bill
   await button(page, 'Save', true).click();
   await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/);
   await button(page, 'Back', true).click();
@@ -345,7 +346,8 @@ test('a part warranty and a return window, then a deleted coverage and file, rea
 
   const add = async (kind: string, fill: () => Promise<void>) => {
     await button(a, 'More').click();
-    // The sheet's row: the screen under it has a button of the same name
+    // The sheet's row, once it has come up: the screen under it has a button of the same name
+    await expect(button(a, /^Mark as sold/)).toBeVisible();
     await button(a, /^Add coverage/)
       .last()
       .click();
@@ -543,6 +545,7 @@ test('Hindi: filters, add coverage, reminder timing and the file sheet', async (
   await button(page, 'बंद करें', true).last().click();
 
   await button(page, 'और', true).click();
+  await expect(button(page, /^बिक गया/)).toBeVisible(); // the sheet is up
   await button(page, /^कवरेज जोड़ें/)
     .last()
     .click();

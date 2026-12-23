@@ -13,6 +13,8 @@ import {
   test,
   text,
   userId,
+  today,
+  ymd,
 } from '../helpers';
 
 // The made-up values the functions are served with (README.md)
@@ -77,6 +79,7 @@ test('forwarded email: from the address to a saved item with its PDF', async ({
     await expect(text(page, 'Croma · ₹32,990')).toBeVisible();
     await button(page, 'Review', true).click();
     await field(page, 'Item name').fill('LG Washing Machine');
+    await field(page, /^Purchase date/).fill(ymd(today())); // needed, and not on the bill
     await button(page, 'Save', true).click();
     await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/);
     await expect(button(page, /PDF/).first()).toBeVisible();

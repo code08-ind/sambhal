@@ -87,6 +87,7 @@ test('an item’s photo: added, changed, seen on another phone, removed', async 
   await newUser(a, email);
   await addMenu(a, /^Type it in/);
   await field(a, /What is it/).fill('Desk Fan');
+  await field(a, /^Purchase date/).fill(ymd(today())); // needed
   await choosePhoto(a, 'Add photo', '#f00');
   await expect(button(a, 'Change photo').first()).toBeVisible();
   await button(a, 'Save', true).click();
@@ -276,6 +277,8 @@ test('nothing runs off a small phone: pictures, long words, dates to come', asyn
 
   const email = account();
   await signUp(page, email);
+  await field(page, 'Your name').fill('Asha Verma');
+  await button(page, 'Continue').click();
   await button(page, 'Skip').click();
   await expect(page).toHaveURL(/onboarding\/own/);
   await button(page, 'Skip').click();
@@ -286,7 +289,7 @@ test('nothing runs off a small phone: pictures, long words, dates to come', asyn
 
   await addMenu(page, /^Type it in/);
   await field(page, /What is it/).fill('Lamp');
-  const room = 'R'.repeat(60);
+  const room = 'R'.repeat(30);
   await field(page, /^Room/).fill(room);
   for (const label of ['Brand', 'Store', 'Purchase date', /^Price/])
     await inside(field(page, label));

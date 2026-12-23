@@ -289,6 +289,11 @@ export async function skipOnboarding(page: Page, waitForHome = true, name = 'Ash
 export async function newUser(page: Page, email: string) {
   await signUp(page, email);
   await skipOnboarding(page);
+  // The typed name is saved a moment later: a test that renames the account must come after it
+  await expectSql(
+    `select coalesce(display_name, '') from public.profiles where id = ${lit(userId(email))}`,
+    /^Asha/, // not the name the account starts with
+  );
 }
 
 /** Opens the Add sheet and picks one of its choices ("Type it in", "Upload", ...). */
@@ -372,6 +377,9 @@ export async function signOut(page: Page) {
     .catch(() => undefined);
   await button(page, 'Settings').click();
   await button(page, 'Sign out', true).click();
+  // The sheet slides up: its Cancel is there once it is open
+  await expect(button(page, 'Cancel', true)).toBeVisible();
+  await page.waitForTimeout(400);
   await button(page, /^Sign out/)
     .last()
     .click();
@@ -467,7 +475,7 @@ export async function expectHindiOnly(
   });
   let all = shown.join(' \n ');
   for (const i of ignore) all = all.split(i).join(' ');
-  all = all.replace(/\S+@\S+/g, ' ');
+  all = all.replace(/\S+@\S+/g, ' ').replace(/Asha Verma|Asha/g, ' '); // the name newUser types
   const keys = all.match(/\b[a-z][A-Za-z0-9]+(?:\.[a-zA-Z0-9_]+)+\b/g) ?? [];
   const words = (all.match(/[A-Za-z]{2,}/g) ?? []).filter(
     (w) => !LATIN_OK.has(w.toLowerCase()) && !allowWords.includes(w) && !/^[A-Z]{2}$/.test(w),
@@ -546,8 +554,12 @@ export async function addItemTo(
 }
 
 /** A one-page PDF with some text on it, made here so the test needs no fixture file. */
-export function samplePdf(label: string): Buffer {
-  const stream = `BT /F1 18 Tf 40 700 Td (${label}) Tj ET`;
+export function samplePdf(label: string, rows: string[][] = []): Buffer {
+  // A bill's rows, each cell in its own column
+  const table = rows.flatMap((cells, i) =>
+    cells.map((c, n) => `BT /F1 10 Tf ${[40, 360, 460][n]} ${660 - i * 20} Td (${c}) Tj ET`),
+  );
+  const stream = [`BT /F1 18 Tf 40 700 Td (${label}) Tj ET`, ...table].join('\n');
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',

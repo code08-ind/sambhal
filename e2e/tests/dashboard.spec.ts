@@ -125,7 +125,7 @@ test('adds an item with a warranty, and asks about the same bill twice', async (
   };
   await page.getByRole('button', { name: 'Add item' }).click();
   await page.getByRole('button', { name: 'Save item' }).click();
-  await expect(page.getByText('Please enter what it is')).toBeVisible();
+  await expect(page.getByText('Write what it is, like "LG Fridge"')).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
 
   await fillIn('Havells Kettle');
@@ -185,6 +185,7 @@ test('a family viewer can look but not change; strangers see nothing', async ({
   );
   await page.reload();
   await page.getByLabel(/What is it/).fill('Sofa');
+  await page.getByLabel('Purchase date').fill(ymd(today()));
   await page.getByLabel('Vault').selectOption('Garg family');
   await page.getByRole('button', { name: 'Save item' }).click();
   await expect(page.getByRole('region', { name: 'Sofa' })).toBeVisible();
@@ -236,6 +237,7 @@ test('says so when the free plan is full', async ({ newApp, account }) => {
   await expect(page.getByText('10 items')).toBeVisible();
   await page.getByRole('button', { name: 'Add item' }).click();
   await page.getByLabel(/What is it/).fill('One more');
+  await page.getByLabel('Purchase date').fill(ymd(today()));
   await page.getByRole('button', { name: 'Save item' }).click();
   await expect(page.getByText(/backs up 10 items/)).toBeVisible();
   await expect(page.getByLabel(/What is it/)).toHaveValue('One more');
@@ -272,8 +274,15 @@ test('Hindi on a small phone: every screen fits and is translated', async ({ new
   await makeAccount(email);
   seed(vaultId(email), 'Samsung', 20, { store_name: 'Croma', room: 'रसोई' });
   const page = await newApp({ viewport: { width: 320, height: 700 } });
+  // The claim's number ends with four characters of the item's id, like "9EFE"
+  let reference = email;
   const check = async (label: string) => {
-    await expectHindiOnly(page, [email, 'English'], label, ['EN', 'Play', 'App', 'Store']);
+    await expectHindiOnly(page, [email, 'English', 'sambhal.roznio.com', reference], label, [
+      'EN',
+      'Play',
+      'App',
+      'Store',
+    ]);
     const wide = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -288,9 +297,11 @@ test('Hindi on a small phone: every screen fits and is translated', async ({ new
   await expect(page.locator('#item-title')).toBeVisible();
   await check('item');
   const id = new URL(page.url()).searchParams.get('item');
+  reference = id!.slice(-4).toUpperCase();
   for (const view of ['edit', 'claim', 'new', 'app']) {
     await page.goto(`${SITE}/hi/app?view=${view}&item=${id}`);
-    await expect(page.getByRole('heading', { level: 1 })).not.toHaveClass(/sr-only/);
+    // The claim kit's paper has a heading of its own: the page's comes first
+    await expect(page.getByRole('heading', { level: 1 }).first()).not.toHaveClass(/sr-only/);
     await check(view);
   }
 });

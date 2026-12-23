@@ -27,6 +27,7 @@ Working notes from the design phase (December 2026): decisions made, conventions
 | 13 Dec 2026 | Days left = `ends_on − today` everywhere; LG washing machine shows 723 days | Same rule as the fridge (20 days); 722 had missed the leap day |
 | 13 Dec 2026 | The delivery plan has no fixed dates: phases run in order and each ends when its exit criteria are met | The owner chose to follow phases, not a calendar |
 | 13 Dec 2026 | Family tab stays in the MVP and shows "Family - No vault" with a "Coming soon" note until family features ship; Simple Mode Help offers "Ask family to help" until someone manages the account | Free and MVP users would otherwise hit an empty tab or a "Call Amit" with no Amit |
+| 23 Dec 2026 | Sign-in is phone number, Google and email only. No Apple sign-in, on any phone | The user's choice. Before an iPhone release, check Apple's rule on apps that offer Google sign-in |
 
 ## Example data convention (use in designs, demos and test fixtures)
 
@@ -559,3 +560,21 @@ Not tried by hand in this round, but covered by the end-to-end tests: documents,
 - No address is written in the screens: they come from settings. `EXPO_PUBLIC_SITE_URL` and the GitHub variable `SITE_URL` stay empty until the website is published, or links would open nothing.
 - The designs and prompts still show `sambhal.in`. Left as they are: the app never copies an address from them.
 - The name: a web search found no business called Roznio; Rozana (rural shopping, India) sounds close. The owner searched the trademark register (IP India) on 23 December and is fine with the name.
+
+## 23 Dec 2026: AI for paid plans, feedback by email, more on the web
+
+- The owner decided: AI is only on paid plans, wherever it is used. The limits are on the server, so an old app can't get round them.
+- Feedback used to be only in the admin panel. Now every message is emailed too. The website's form needs no account, because somebody who can't log in must be able to say so.
+- The web dashboard got Calendar, Family and Settings, which the design's menu always had.
+
+## Bill reading on the phone, second version (23 Dec 2026)
+
+- Asked by the owner, as AI reading is now only on paid plans. `packages/shared/src/billText.ts` (shop, date, total, GSTIN, brand) and `billThings.ts` (things in the table, model, serial number, IMEI or chassis number, warranties).
+- **Which date:** the invoice's before the order's; never a due, delivery or expiry date, or one in the future.
+- **Which price:** with one thing, what was paid for the bill. With several, or with a protection plan, the first thing's own price with its share of the tax.
+- **Several things:** the others are listed under the form, unticked. A bill's file belongs to one item, so the others get the shop, date and price, and a note of which item has the bill.
+- **Pictures:** a tilted page is straightened before its rows are put together (`rowsOf`); a page with few details found is also tried on its side and upside down; the pictures in a scanned PDF are read.
+- **Tests:** `billCorpus.ts` has 42 made-up bills with their right answers. A bill that is read wrongly is added there first, then fixed.
+- **Measured 23 Dec:** the first version found 72% of the details on the first 22 bills. The new one was tried on two sets of bills before it was changed for them: 91% and 95%. After the changes all 42 are read in full as text. As pictures read by the Mac's text recogniser, flat and tilted, 293 of 295 details. Real bills on a real phone are still to be tried.
+- **Not possible on the phone:** Hindi words (the reader we use knows Latin letters only; numbers are still read), most handwriting, and telling 0 from O in a serial number. So the check step stays.
+

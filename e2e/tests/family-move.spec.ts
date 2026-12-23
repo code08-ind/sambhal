@@ -51,6 +51,7 @@ test('moving an item takes its bill, renewal and claim to the family and onto th
     buffer: samplePdf('Geyser Invoice 5521'),
   });
   await field(a, 'Item name').fill('Bajaj Geyser');
+  await field(a, /^Purchase date/).fill(ymd(today())); // needed, and not on the bill
   await radio(a, 'Appliances').click();
   await radio(a, '2 years').click();
   await button(a, 'Save', true).click();

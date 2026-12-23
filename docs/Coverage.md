@@ -12,7 +12,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | --- | --- | --- | --- |
 | FR-AUTH-1 Email code | Done | `apps/mobile/src/auth/emailCode.ts`, `features/auth` | |
 | FR-AUTH-1 Google | Waits (account) | None: moved on 14 Dec to when the accounts are made (`Progress.md`) | The code and the button, with the Google Cloud account |
-| FR-AUTH-1 Apple | Waits (account) | None: comes with iOS (`Progress.md`, Phase 4) | The code and the button |
+| FR-AUTH-1 Apple | Dropped | The user decided on 23 Dec 2026: phone number, Google and email only (`Project Notes.md`) | |
 | FR-AUTH-2 Language | Done | `features/welcome`, `features/settings/SettingsScreen.tsx` | |
 | FR-AUTH-3 Mode | Done | `features/onboarding/ChooseModeScreen.tsx`, Settings | |
 | FR-AUTH-4 Owned things | Done | `features/onboarding/OwnedTypesScreen.tsx`, `packages/shared/src/ownedTypes.ts` | |
@@ -29,7 +29,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-CAP-2 Import | Done | `features/capture/native.ts` (`pickBillFile`) | |
 | FR-CAP-3 Share to Sambhal, Android | Done | `features/capture/ShareScreen.tsx`, `expo-sharing` in `app.config.ts` | See it on a phone |
 | FR-CAP-3 Share to Sambhal, iOS | Waits (account) | None | With the iOS build |
-| FR-CAP-4 Reading on the phone | Done, extended (new) | `packages/shared/src/billText.ts`; new: `features/capture/pdfText.ts` reads shop PDFs, and every scanned page is read, not only the first | Hindi-only bills aren't read by the phone's reader |
+| FR-CAP-4 Reading on the phone | Done, extended (new) | `packages/shared/src/billText.ts`, `billThings.ts` (model, serial, warranty, several things; 23 Dec); new: `features/capture/pdfText.ts` reads shop PDFs, and every scanned page is read, not only the first | Hindi-only bills aren't read by the phone's reader |
 | FR-CAP-5 Typing | Done | `features/items/ItemFormScreen.tsx` | |
 | FR-CAP-6 Email forwarding | Waits (account) | `workers/email-inbound`, `functions/webhook-inbound`, `features/forwarding` | The six steps in the Worker's README |
 | FR-CAP-7 AI reading | Waits (account) | `functions/ai-extract`, `features/capture/AiCard.tsx` | An AI key |
@@ -130,6 +130,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-WEB-4 Bills | Waits (account); new | `dash/Documents.tsx`, the photo in `ItemPanel.tsx` | The same |
 | FR-WEB-4 Claim kits | Done, extended (new) | `dash/ClaimKit.tsx`; photos of papers print with it once there is R2 | Bills that are PDFs are opened and sent separately: a browser can't put them in the printed page |
 | FR-WEB-5 Nothing else on the web | Done | "Get the app" | |
+| FR-WEB-6 Calendar, Family, Settings | Done, new (23 Dec) | `dash/CalendarView.tsx`, `FamilyView.tsx`, `SettingsView.tsx` | Creating a vault, roles, removing and leaving are in the app |
 | Calendar, Family and Settings on the web (Design 6.11) | Changed | Only in the app (19 Dec) | |
 
 ## Settings, privacy, money
@@ -141,7 +142,9 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-SET-3 Themes | Done | `theme/ThemeProvider.tsx` | |
 | FR-SET-4 Simple Mode | Done | `features/simple` | |
 | FR-SET-5 Manage plan | Waits (account) | None: the row says plans come later | RevenueCat and the stores; also the Paywall and `webhook-revenuecat` |
-| FR-SET-6 Feedback | Done | `features/feedback` | |
+| FR-SET-6 Feedback | Done | `features/feedback`; website: `components/Feedback.tsx` | |
+| FR-SET-6 Feedback by email | Waits (account); new (23 Dec) | `functions/cron-feedback` | `FEEDBACK_EMAIL` on the hosted project |
+| AI only on paid plans | Done, new (23 Dec) | `migrations/20261223170000_ai_paid_only.sql`, `features/plans/PaidOnly.tsx` | |
 | FR-SET-6 Screenshot | Waits (account); new | `functions/feedback-screenshot`, `migrations/20261222210000_feedback_screenshots.sql` | R2 |
 | FR-SET-7 New store version | Done | `features/update` | |
 | FR-SET-7 Over-the-air update | Waits (account) | None: joins with the Expo account (`Progress.md`) | `expo-updates` |

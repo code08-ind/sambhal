@@ -21,6 +21,8 @@ import {
   test,
   text,
   vaultId,
+  today,
+  ymd,
 } from '../helpers';
 
 /** The code as the screen shows it, in three lines of two groups */
@@ -229,6 +231,7 @@ test('a backed-up bill is sent again encrypted, and opens on another phone', asy
     await chooser
   ).setFiles({ name: 'passport.pdf', mimeType: 'application/pdf', buffer: pdf });
   await field(a, 'Item name').fill('Passport scan');
+  await field(a, /^Purchase date/).fill(ymd(today())); // needed, and not on the bill
   await button(a, 'Save', true).click();
   await expect(a).toHaveURL(/\/items\/[0-9a-f-]{36}$/);
   await forceSync(a);

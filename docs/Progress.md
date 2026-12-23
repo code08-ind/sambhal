@@ -225,7 +225,7 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 **Build and develop**
 - [x] SQL migrations for the full schema in 02_DB_DESIGN.md section 4 (enums, profiles, vaults, items, documents, coverages, renewals, service records, claims, reminders, devices, consents, entitlements, usage, audit, reference data, triggers).
 - [x] Row-level security policies (02_DB_DESIGN.md section 5) and seed data (warranty defaults by category). *(Changes from the doc: 02_DB_DESIGN.md section 12.1. The 12-month warranty defaults are starting values to check.)*
-- [ ] Auth: Google and email one-time code (FR-AUTH-1); Apple sign-in added when iOS starts. Profile created on first sign-in. *(Email code done 13 Dec: Create account, Log in, Enter the code, sign-out (clears the phone's copy, warns about changes not yet backed up), session in Keychain / Keystore, profile and personal vault on first sign-in. Tested against the local auth server, including the email. Google sign-in waits for the Google Cloud and Supabase accounts.)*
+- [ ] Auth: Google and email one-time code (FR-AUTH-1). No Apple sign-in (decided 23 Dec). Profile created on first sign-in. *(Email code done 13 Dec: Create account, Log in, Enter the code, sign-out (clears the phone's copy, warns about changes not yet backed up), session in Keychain / Keystore, profile and personal vault on first sign-in. Tested against the local auth server, including the email. Google sign-in waits for the Google Cloud and Supabase accounts.)*
 - [x] Device database: `expo-sqlite` + Drizzle schema mirroring the server tables, with FTS5 for search (02_DB_DESIGN.md section 6). *(`apps/mobile/src/db`, migrations in `apps/mobile/drizzle`; English and Hindi prefix search tested.)*
 - [x] Sync engine: outbox, `POST /sync-push`, `GET /sync-pull` with the `server_seq` cursor (02_DB_DESIGN.md section 7, 03_API_DESIGN.md section 4). *(Server: 03_API_DESIGN.md section 4.3. Phone: `apps/mobile/src/sync`. Runs on sign-in, when the app comes to the foreground, and every 60 seconds while open.)*
 - [x] Files: `files-upload-url`, `files-complete`, `files-download-url` Edge Functions with R2 signed URLs; upload queue on the phone (20 Dec; off until the R2 settings exist).
@@ -362,6 +362,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Server reminders (FR-REM-4), code and tests, 19 Dec: pushes to phones that haven't heard of a deadline, "new bill to review", delivery receipts. Off until the accounts exist.
 - [ ] Server reminders, once the Expo and Supabase accounts exist: `EAS_PROJECT_ID`, the FCM key in EAS, `CRON_SECRET`, and the two vault secrets (end of `20261219120000_push_reminders.sql`); then check on a real phone.
 - [x] AI bill reading (FR-CAP-7), code and tests, 19 Dec: offered on Check details, with its own consent and monthly quota. Off until the server has a key.
+- [x] Bill reading on the phone, second version, 23 Dec: model, serial or IMEI, warranty, several things on a bill, tilted photos and scanned PDFs (Project Notes).
+- [ ] Bill reading: try 10 or more real bills on a real phone, and add what is read wrongly to `billCorpus.ts`.
 - [ ] AI bill reading, once there is a Google AI key on a project with billing on (free projects may be used to improve Google's products): set `AI_API_KEY`, then try 20 or more real bills, Hindi ones too, and compare with what is printed.
 - [x] Duplicate detection (FR-CAP-9): the exact same file (Phase 2), and the same shop, date and amount, which can be saved anyway (19 Dec).
 - [x] Website (FR-WEB-1), 18 Dec 2026: home page with the waitlist, privacy policy, terms, support, delete account (works without the app, hands over a family vault first) and the page behind invite links, in English and Hindi, light and dark (`apps/web`). *(23 Dec: redesigned throughout; the home page plays the app in four steps.)*
@@ -400,8 +402,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Voice add, with paid plans: Plus only (`voice.add`).
 - [x] Web dashboard, 19 Dec 2026 (`apps/web/src/dash`, at `/app` and `/hi/app`): log in with an email code, items table with search, filters and sorting, item panel, add and edit by typing (with a warranty, and the same-bill warning), claim kit in English or Hindi saved as a PDF from the browser's print window (FR-WEB-2 to 5).
 - [x] Web dashboard: upload a bill with a new or saved item, open bills, and print photos of papers with the claim kit (22 Dec). Off until R2 and `NEXT_PUBLIC_FILES_URL` exist.
-- [ ] Web dashboard, once R2 exists: allow the site in the bucket's CORS rule and try upload and download for real. Once the Google and Apple accounts exist: their log-in buttons.
-- [ ] iOS: Apple sign-in, share extension, VisionKit scanner, TestFlight build.
+- [ ] Web dashboard, once R2 exists: allow the site in the bucket's CORS rule and try upload and download for real. Once the Google account exists: its log-in button.
+- [ ] iOS: share extension, VisionKit scanner, TestFlight build.
 
 **Test**
 - [ ] Purchases in Play and App Store sandbox: buy, renew, cancel, restore, family sharing.
@@ -432,7 +434,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 ### Phase 5: v2
 
 - [x] AI "Is this covered?" (FR-CLM-6), 20 Dec: server and the five Batch 3 screens. Off until there is an AI key; reads scans only with file backup on.
-- [ ] "Is this covered?", once there is an AI key: try 30 or more real questions on real cards (English and Hindi, good and bad photos), and check every quote against the card. At launch set the free plan's number in `ai_qa_limit` to 0 (01_PRD.md).
+- [ ] "Is this covered?", once there is an AI key: try 30 or more real questions on real cards (English and Hindi, good and bad photos), and check every quote against the card. The free plan has none since 23 Dec 2026.md).
 - [x] Complaint when a claim is refused (FR-CLM-7), 20 Dec: the three Batch 4 screens, the plain letter (works now, no account needed) and the AI's (off until there is an AI key).
 - [ ] Have the plain complaint letter and "What you can do" read by the lawyer and the Hindi reviewer. Check 1915 and e-jagriti.gov.in again before launch.
 - [x] Monthly summary email (FR-REM-6) and WhatsApp reminders (FR-REM-7), 20 Dec: the three Batch 6 screens, sending, and stopping from the message itself. Off until the accounts exist.

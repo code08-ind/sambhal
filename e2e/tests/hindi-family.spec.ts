@@ -12,6 +12,9 @@ import {
   tab,
   test,
   text,
+  expectSql,
+  lit,
+  userId,
 } from '../helpers';
 import type { Page } from '@playwright/test';
 
@@ -34,6 +37,12 @@ test('Hindi: family, invite, join, viewer, duplicate warning and forwarded-bills
   const [amit, sunita] = [account(), account()];
   const [a, b] = [await newApp(), await newApp()];
   await Promise.all([newUser(a, amit), newUser(b, sunita)]);
+  // The name typed at sign-up must reach the server first, or it would overwrite these
+  for (const email of [amit, sunita])
+    await expectSql(
+      `select display_name from public.profiles where id = ${lit(userId(email))}`,
+      'Asha Verma',
+    );
   setNames({ [amit]: AMIT, [sunita]: SUNITA });
   await Promise.all([hindi(a), hindi(b)]);
 
