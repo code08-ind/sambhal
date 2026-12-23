@@ -29,8 +29,8 @@ export function Waitlist({ lang }: { lang: Lang }) {
     );
   }
   return (
-    <form onSubmit={(e) => void join(e)} noValidate className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-3">
+    <form onSubmit={(e) => void join(e)} noValidate className="flex w-full flex-col gap-3">
+      <div className="flex flex-col gap-2 rounded-lg border border-line-strong bg-surface p-1.5 shadow-1 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600 sm:flex-row sm:rounded-pill">
         <input
           type="email"
           name="email"
@@ -41,17 +41,21 @@ export function Waitlist({ lang }: { lang: Lang }) {
           aria-describedby="waitlist-note"
           aria-invalid={error !== null}
           placeholder={t.email}
-          className="min-h-12 min-w-0 flex-1 basis-56 rounded-pill border border-white/60 bg-black/20 px-5 text-body text-white placeholder:text-white"
+          className="min-h-12 min-w-0 flex-1 rounded-pill bg-transparent px-5 text-body text-ink-900 outline-none placeholder:text-ink-600"
         />
         <button
           type="submit"
           disabled={state === 'busy'}
-          className="min-h-12 grow rounded-pill bg-white px-6 sm:grow-0 text-label font-semibold text-[#111214] disabled:opacity-60"
+          className="min-h-12 shrink-0 rounded-pill bg-primary px-6 text-label font-semibold text-on-primary disabled:opacity-60"
         >
           {t.join}
         </button>
       </div>
-      <p id="waitlist-note" role={error ? 'alert' : undefined} className="text-body">
+      <p
+        id="waitlist-note"
+        role={error ? 'alert' : undefined}
+        className={`text-label font-normal ${error ? 'text-expired-700' : 'text-ink-600'}`}
+      >
         {error ?? t.note}
       </p>
     </form>

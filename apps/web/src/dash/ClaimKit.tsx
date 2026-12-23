@@ -65,7 +65,7 @@ export function ClaimKit({
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-2 print:block">
-      <div className="flex flex-col gap-5 rounded-lg bg-surface p-6 print:hidden">
+      <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 print:hidden">
         {live ? null : (
           <p className="rounded-md bg-expiring-50 p-4 text-body text-expiring-700">
             {d.notCovered}
@@ -146,7 +146,10 @@ export function ClaimKit({
         ) : null}
       </div>
 
-      <article lang={language} className="flex flex-col gap-5 rounded-lg bg-surface p-6 print:p-0">
+      <article
+        lang={language}
+        className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 print:border-0 print:p-0"
+      >
         <div>
           <h2 className="text-title font-semibold">{say('claim.kitTitle')}</h2>
           <p className="text-body text-ink-600 [overflow-wrap:anywhere]">

@@ -1,71 +1,96 @@
-// Home page (FR-WEB-1). First drawn in Designs/Web - Home page; since 23 Dec 2026 it opens like the app's
-// launch screen and plays the app. Its moving parts are in ./home, its words in homeText.ts.
-import { BellRing, Check, FileText, Plus } from 'lucide-react';
-import { Anek_Devanagari, Anek_Latin } from 'next/font/google';
+// Home page (FR-WEB-1). First drawn in Designs/Web - Home page; since 23 Dec 2026 it shows the app at
+// work. Its moving parts are in ./home, its words in homeText.ts.
+import { Bell, Car, Check, ChevronDown, FileText, Refrigerator, Tv } from 'lucide-react';
 import Link from 'next/link';
-import { href, type Lang, site } from '@/site';
+import type { ReactNode } from 'react';
 import { homeText } from '@/homeText';
+import { href, type Lang, site } from '@/site';
 import { text } from '@/text';
-import { Fridge, Invoice, ScooterAndShield, WasherAndTv } from './home/art';
 import { Hero } from './home/Hero';
 import css from './home/home.module.css';
-import { after } from './home/PhoneScenes';
 import { SimpleMode } from './home/SimpleMode';
 import { WarrantySlider } from './home/WarrantySlider';
 import { Stores } from './Stores';
 import { Waitlist } from './Waitlist';
 
-const anek = Anek_Latin({ subsets: ['latin'], variable: '--font-anek' });
-const anekHindi = Anek_Devanagari({
-  subsets: ['devanagari'],
-  variable: '--font-anek-hindi',
-  preload: false,
-});
+const section = 'mx-auto w-full max-w-[1080px] scroll-mt-16 px-5 pt-24 md:pt-36';
+const card = 'rounded-lg border border-line bg-surface';
 
-const wrap = 'mx-auto w-full max-w-[1080px] px-5';
-const heading = `${css.heading} font-display font-semibold`;
+function Heading({ id, title, body }: { id: string; title: string; body?: string }) {
+  return (
+    <div
+      className={`${css.reveal} mx-auto flex max-w-[680px] flex-col items-center gap-4 pb-10 text-center md:pb-14`}
+    >
+      <h2 id={id} className={`section-title font-semibold`}>
+        {title}
+      </h2>
+      <span aria-hidden className="h-[3px] w-12 rounded-pill bg-brand-start" />
+      {body ? <p className="text-balance text-body-l font-normal text-ink-600">{body}</p> : null}
+    </div>
+  );
+}
 
-/** A small picture for each feature, in the order of text.ts */
-function FeatureArt({ lang, index }: { lang: Lang; index: number }) {
-  const t = homeText[lang];
+const Avatar = ({ name, look, lang }: { name: string; look: string; lang: Lang }) => (
+  <span
+    className={`-ml-2 flex h-9 w-9 items-center justify-center rounded-pill border-2 border-surface text-label font-semibold first:ml-0 ${look}`}
+  >
+    {[...new Intl.Segmenter(lang).segment(name)][0]!.segment}
+  </span>
+);
+
+/** A piece of the app for each feature, in the order of text.ts */
+function Piece({ lang, index }: { lang: Lang; index: number }): ReactNode {
+  const { app, features, window: w } = homeText[lang];
   if (index === 0) {
-    return (
-      <div className="flex flex-col gap-2">
-        {t.features.forwards.map((f, i) => (
-          <span
-            key={f}
-            style={after(i * 350)}
-            className={`${css.slide} flex items-center gap-3 rounded-sm bg-surface-2 px-4 py-3 text-label`}
-          >
-            <FileText size={18} className="shrink-0 text-brand-700" />
-            <span className="min-w-0 flex-1 truncate">{f}</span>
-            <Check size={16} strokeWidth={3} className="text-covered-600" />
-          </span>
-        ))}
-      </div>
-    );
+    return features.forwards.map((f) => (
+      <span
+        key={f}
+        className={`${css.reveal} flex items-center gap-3 rounded-md border border-line bg-surface px-4 py-3 text-label`}
+      >
+        <FileText size={18} className="shrink-0 text-brand-700" />
+        <span className="min-w-0 flex-1 truncate">{f}</span>
+        <span className="flex h-5 w-5 items-center justify-center rounded-pill bg-covered-50 text-covered-600">
+          <Check size={13} strokeWidth={3} />
+        </span>
+      </span>
+    ));
   }
   if (index === 1) {
-    return (
-      <div className="flex items-center gap-4 rounded-md bg-expiring-50 p-5 text-expiring-700">
-        <BellRing size={28} className="shrink-0" />
-        <span className="text-body-l font-semibold">{t.app.alert}</span>
-      </div>
-    );
+    return [
+      { icon: Refrigerator, title: app.alert },
+      { icon: Car, title: app.second },
+    ].map(({ icon: Icon, title }) => (
+      <span
+        key={title}
+        className="flex items-center gap-3 rounded-md border border-line bg-surface p-3.5 shadow-1"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-expiring-50 text-expiring-700">
+          <Icon size={20} />
+        </span>
+        <span className="flex flex-col">
+          <span className="flex items-center gap-1 text-micro font-normal text-ink-600">
+            <Bell size={11} /> {`${text[lang].name} · ${app.now}`}
+          </span>
+          <span className="text-label font-semibold">{title}</span>
+        </span>
+      </span>
+    ));
   }
   if (index === 2) {
     return (
-      <div className="flex items-center gap-5">
-        <span className="w-20 shrink-0">
-          <Invoice />
-        </span>
-        <span className="flex flex-col gap-1.5">
-          {t.app.files.slice(0, 3).map((f) => (
-            <span key={f} className="flex items-center gap-2 text-label">
-              <Check size={16} strokeWidth={3} className="text-[#5CCB7E]" /> {f}
+      <div className="mx-auto -mb-8 w-full max-w-[250px] rounded-t-md bg-white p-5 text-[#111214] shadow-2">
+        <p className="text-label font-semibold">{app.kit}</p>
+        <p className="text-micro font-normal text-[#5B5F66]">{app.thing}</p>
+        <div className="mt-3 flex flex-col">
+          {app.files.map((f) => (
+            <span
+              key={f}
+              className="flex items-center gap-2 border-t border-[#E6E6E3] py-2 text-micro"
+            >
+              <Check size={13} strokeWidth={3} className="text-[#1F7A43]" /> {f}
             </span>
           ))}
-        </span>
+        </div>
       </div>
     );
   }
@@ -74,19 +99,32 @@ function FeatureArt({ lang, index }: { lang: Lang; index: number }) {
     'bg-[#F5B400] text-[#111214]',
     'bg-primary text-on-primary',
   ];
+  const [amit, sunita, papa] = features.members.map((name, i) => (
+    <Avatar key={name} name={name} look={looks[i]!} lang={lang} />
+  ));
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <span className="flex">
-        {t.features.members.map((m, i) => (
-          <span
-            key={m}
-            className={`-ml-3 flex h-16 w-16 items-center justify-center rounded-pill border-4 border-surface font-display text-title font-semibold first:ml-0 ${looks[i]}`}
-          >
-            {[...new Intl.Segmenter(lang).segment(m)][0]!.segment}
-          </span>
-        ))}
-      </span>
-      <span className="text-label text-ink-600">{t.features.membersNote}</span>
+    <div className="rounded-md border border-line bg-surface">
+      <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <span className="text-label font-semibold">{features.membersNote}</span>
+        <span className="flex">
+          {amit}
+          {sunita}
+          {papa}
+        </span>
+      </div>
+      {[
+        { icon: Refrigerator, name: w.fridge, who: sunita },
+        { icon: Tv, name: w.tv, who: papa },
+      ].map(({ icon: Icon, name, who }) => (
+        <div
+          key={name}
+          className="flex items-center gap-3 border-t border-line px-4 py-2.5 text-label"
+        >
+          <Icon size={18} className="text-brand-700" />
+          <span className="min-w-0 flex-1 truncate">{name}</span>
+          {who}
+        </div>
+      ))}
     </div>
   );
 }
@@ -94,163 +132,170 @@ function FeatureArt({ lang, index }: { lang: Lang; index: number }) {
 export function Home({ lang }: { lang: Lang }) {
   const t = text[lang];
   const h = homeText[lang];
-  // Reading order kept, widths uneven: the two with most to show get the room
   const spans = ['md:col-span-3', 'md:col-span-2', 'md:col-span-2', 'md:col-span-3'];
+  const button =
+    'flex min-h-12 items-center justify-center rounded-pill px-6 text-label font-semibold';
   return (
-    <div data-wide className={`${anek.variable} ${anekHindi.variable} flex flex-col`}>
+    <div data-wide className="flex flex-col pb-24 md:pb-36">
       <Hero lang={lang}>
         {site.supabaseUrl && site.supabaseKey ? <Waitlist lang={lang} /> : null}
-        <Stores lang={lang} />
+        {site.playUrl || site.appStoreUrl ? (
+          <Stores lang={lang} />
+        ) : (
+          <p className="text-label font-normal text-ink-600">{h.soon}</p>
+        )}
       </Hero>
 
-      <section className={`${wrap} pt-20 md:pt-32`} aria-labelledby="warranty-title">
-        <div
-          className={`${css.reveal} grid gap-4 pb-8 md:grid-cols-2 md:items-end md:gap-12 md:pb-12`}
-        >
-          <h2 id="warranty-title" className={heading}>
-            {h.slider.title}
-          </h2>
-          <p className="text-body-l text-ink-600">{h.slider.body}</p>
-        </div>
+      <section className={section} aria-labelledby="warranty-title">
+        <Heading id="warranty-title" title={h.slider.title} body={h.slider.body} />
         <WarrantySlider lang={lang} />
       </section>
 
-      <section
-        id="features"
-        className={`${wrap} scroll-mt-16 pt-20 md:pt-32`}
-        aria-labelledby="features-title"
-      >
-        <h2 id="features-title" className={`${heading} ${css.reveal} pb-8 md:pb-12`}>
-          {h.features.title}
-        </h2>
+      <section id="features" className={section} aria-labelledby="features-title">
+        <Heading id="features-title" title={h.features.title} body={h.features.body} />
         <ul className="grid gap-4 md:grid-cols-5">
-          {t.features.list.map((f, i) => (
-            <li
-              key={f.title}
-              className={`${spans[i]} ${css.reveal} flex flex-col justify-between gap-8 rounded-xl p-6 md:p-8 ${
-                i === 2 ? 'border border-line bg-[#111214] text-white' : 'bg-surface'
-              }`}
-            >
-              <div aria-hidden className="flex min-h-36 flex-col justify-center">
-                <FeatureArt lang={lang} index={i} />
-              </div>
-              <div className="flex flex-col gap-2">
-                <h3 className="font-display text-[26px] font-semibold leading-tight">{f.title}</h3>
-                <p
-                  className={`max-w-[460px] text-body ${i === 2 ? 'text-[#C9CBC8]' : 'text-ink-600'}`}
+          {t.features.list.map((f, i) => {
+            const green = i === 2;
+            return (
+              <li
+                key={f.title}
+                className={`${spans[i]} ${css.reveal} flex flex-col gap-6 overflow-hidden p-6 md:p-8 ${
+                  green
+                    ? `${css.band} flex-col justify-between rounded-lg text-white`
+                    : `${card} justify-between`
+                }`}
+              >
+                <div className="flex flex-col gap-2">
+                  <h3 className="font-display text-[26px] font-semibold leading-tight">
+                    {f.title}
+                  </h3>
+                  <p className={`max-w-[460px] text-body ${green ? '' : 'text-ink-600'}`}>
+                    {f.body}
+                  </p>
+                </div>
+                <div
+                  aria-hidden
+                  className={`flex flex-col gap-2.5 ${green ? '' : 'rounded-md bg-surface-2 p-4'}`}
                 >
-                  {f.body}
-                </p>
-              </div>
-            </li>
-          ))}
+                  <Piece lang={lang} index={i} />
+                </div>
+              </li>
+            );
+          })}
         </ul>
         <div className={`${css.reveal} pt-4`}>
           <SimpleMode lang={lang} />
         </div>
       </section>
 
-      <section className={`${wrap} pt-20 md:pt-32`} aria-labelledby="privacy-title">
-        <div className="grid gap-10 md:grid-cols-[2fr_3fr] md:gap-16">
-          <div className={`${css.reveal} flex flex-col items-start gap-5`}>
-            <h2 id="privacy-title" className={heading}>
-              {h.privacy.title}
-            </h2>
-            <Link
-              href={href(lang, 'privacy')}
-              className="flex min-h-11 items-center text-body-l font-semibold text-brand-700 underline underline-offset-4"
-            >
-              {h.privacy.more}
-            </Link>
-          </div>
-          <ul className="flex flex-col">
+      <section className={section} aria-labelledby="privacy-title">
+        <div
+          className={`${css.band} rounded-xl px-5 py-12 text-center text-white md:px-10 md:py-16`}
+        >
+          <h2 id="privacy-title" className={`section-title font-semibold`}>
+            {h.privacy.title}
+          </h2>
+          <ul className="grid gap-4 pb-6 pt-10 text-left md:grid-cols-3">
             {h.privacy.list.map((p) => (
-              <li
-                key={p.title}
-                className={`${css.reveal} flex flex-col gap-1 border-t border-line py-6 first:border-t-0 first:pt-0`}
-              >
-                <h3 className="font-display text-[26px] font-semibold leading-tight">{p.title}</h3>
-                <p className="text-body-l text-ink-600">{p.body}</p>
+              <li key={p.title} className="flex flex-col gap-2 rounded-lg bg-black/20 p-6">
+                <h3 className="text-body-l font-semibold">{p.title}</h3>
+                <p className="text-body">{p.body}</p>
               </li>
             ))}
           </ul>
+          <Link
+            href={href(lang, 'privacy')}
+            className="inline-flex min-h-11 items-center text-body font-semibold underline underline-offset-4"
+          >
+            {h.privacy.more}
+          </Link>
         </div>
       </section>
 
-      <section
-        id="pricing"
-        className={`${wrap} scroll-mt-16 pt-20 md:pt-32`}
-        aria-labelledby="pricing-title"
-      >
-        <div
-          className={`${css.reveal} grid gap-4 pb-8 md:grid-cols-2 md:items-end md:gap-12 md:pb-12`}
-        >
-          <h2 id="pricing-title" className={heading}>
-            {t.pricing.title}
-          </h2>
-          <p className="text-body-l text-ink-600">{t.pricing.beta}</p>
-        </div>
+      <section id="pricing" className={section} aria-labelledby="pricing-title">
+        <Heading id="pricing-title" title={t.pricing.title} body={t.pricing.beta} />
         <ul className="grid gap-4 md:grid-cols-3">
           {t.pricing.plans.map((p, i) => (
             <li
               key={p.name}
-              className={`${css.reveal} flex flex-col gap-3 rounded-xl p-6 md:p-8 ${
-                i === 1 ? `${css.band} text-white` : 'bg-surface'
-              }`}
+              className={`${card} relative flex flex-col gap-5 p-6 md:p-8 ${i === 1 ? 'border-2 !border-brand-start shadow-1' : ''}`}
             >
-              <h3 className="text-headline font-semibold">{p.name}</h3>
-              <p className="font-display text-[40px] font-semibold leading-tight tracking-tight">
-                {p.price}
-              </p>
-              <p className={`text-body-l ${i === 1 ? '' : 'text-ink-600'}`}>{p.about}</p>
+              {i === 1 ? (
+                <span className="absolute -top-4 right-6 rounded-pill bg-primary px-4 py-1.5 text-micro font-semibold text-on-primary">
+                  {h.plans.badge}
+                </span>
+              ) : null}
+              <div>
+                <h3 className="text-headline font-semibold">{p.name}</h3>
+                <p className="pt-2 font-display text-[40px] font-semibold leading-tight tracking-tight">
+                  {p.price}
+                </p>
+                <p className="text-body text-ink-600">{p.about}</p>
+              </div>
+              <ul className="flex flex-1 flex-col gap-3 border-t border-line pt-5">
+                {h.plans.has[i]!.map((line) => (
+                  <li key={line} className="flex gap-3 text-label font-normal">
+                    <Check
+                      size={17}
+                      strokeWidth={2.5}
+                      aria-hidden
+                      className="mt-0.5 shrink-0 text-covered-600"
+                    />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="#get-app"
+                className={`${button} ${i === 1 ? 'bg-primary text-on-primary' : 'border border-line-strong hover:bg-surface-2'}`}
+              >
+                {h.plans.button}
+              </a>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className={`${wrap} pt-20 md:pt-32`} aria-labelledby="faq-title">
-        <div className="grid gap-8 md:grid-cols-[2fr_3fr] md:gap-16">
-          <h2 id="faq-title" className={`${heading} ${css.reveal}`}>
-            {h.faq.title}
-          </h2>
-          <div>
-            {h.faq.list.map(({ q, a }) => (
-              <details key={q} className={`${css.question} border-b border-line`}>
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-body-l font-semibold">
-                  {q}
-                  <Plus size={22} aria-hidden className={`${css.plus} shrink-0 text-ink-600`} />
-                </summary>
-                <p className="max-w-[600px] pb-6 text-body text-ink-600">{a}</p>
-              </details>
-            ))}
-          </div>
+      <section className={section} aria-labelledby="faq-title">
+        <Heading id="faq-title" title={h.faq.title} />
+        <div className="mx-auto flex max-w-[720px] flex-col gap-3">
+          {h.faq.list.map(({ q, a }) => (
+            <details key={q} className={`${css.question} ${card}`}>
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-body font-semibold">
+                {q}
+                <ChevronDown
+                  size={20}
+                  aria-hidden
+                  className={`${css.plus} shrink-0 text-ink-600`}
+                />
+              </summary>
+              <p className="px-5 pb-5 text-body text-ink-600">{a}</p>
+            </details>
+          ))}
+          <p className="pt-4 text-center text-body text-ink-600">
+            {h.ask.text}{' '}
+            <Link
+              href={href(lang, 'support')}
+              className="font-semibold text-ink-900 underline underline-offset-4"
+            >
+              {h.ask.link}
+            </Link>
+          </p>
         </div>
       </section>
 
-      <section className="px-3 pb-3 pt-20 md:pt-32" aria-labelledby="end-title">
-        <div
-          className={`${css.band} relative overflow-hidden rounded-[40px] px-5 pb-44 pt-16 text-center text-white md:py-28`}
-        >
-          <h2 id="end-title" className={`${heading} mx-auto max-w-[620px]`}>
+      <section className={`${section} text-center`} aria-labelledby="end-title">
+        <div className={`${css.reveal} flex flex-col items-center gap-5`}>
+          <h2 id="end-title" className={`section-title font-semibold`}>
             {h.end.title}
           </h2>
+          <p className="text-body-l font-normal text-ink-600">{h.end.body}</p>
           <a
             href="#get-app"
-            className="mt-8 inline-flex min-h-14 items-center rounded-pill bg-white px-8 text-body-l font-semibold text-[#111214]"
+            className={`${button} mt-2 min-h-14 bg-primary px-8 text-body text-on-primary`}
           >
             {h.end.button}
           </a>
-          <div aria-hidden>
-            <span className="absolute -bottom-4 left-[4%] w-28 -rotate-6 md:w-44">
-              <WasherAndTv />
-            </span>
-            <span className="absolute -left-6 -top-10 hidden w-36 rotate-12 md:block">
-              <Fridge />
-            </span>
-            <span className="absolute -bottom-2 right-[4%] w-28 md:w-44">
-              <ScooterAndShield />
-            </span>
-          </div>
         </div>
       </section>
     </div>

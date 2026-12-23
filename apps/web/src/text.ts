@@ -23,6 +23,10 @@ const en = {
     terms: 'Terms of use',
     support: 'Support',
     delete: 'Delete account',
+    about: 'Bills, warranties and renewals for the whole family, in one safe place.',
+    product: 'Sambhal',
+    help: 'Help',
+    legal: 'Legal',
   },
   hero: {
     title: 'Every bill, warranty and renewal.',
@@ -275,6 +279,10 @@ const hi: Text = {
     terms: 'उपयोग की शर्तें',
     support: 'सहायता',
     delete: 'अकाउंट हटाएँ',
+    about: 'पूरे परिवार के बिल, वारंटी और रिन्यूअल, एक सुरक्षित जगह।',
+    product: 'संभाल',
+    help: 'मदद',
+    legal: 'कानूनी',
   },
   hero: {
     title: 'हर बिल, वारंटी और रिन्यूअल।',

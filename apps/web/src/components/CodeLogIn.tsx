@@ -96,7 +96,7 @@ export function CodeLogIn({
     return (
       <form onSubmit={(e) => void sendCode(e)} noValidate className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 className="text-title font-semibold">{title}</h2>
+          <h2 className="text-[28px] font-semibold leading-tight">{title}</h2>
           {note ? <p className="text-body text-ink-600">{note}</p> : null}
         </div>
         {byPhone ? (
@@ -120,6 +120,7 @@ export function CodeLogIn({
             <input
               id="email"
               type="email"
+              placeholder="name@example.com"
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

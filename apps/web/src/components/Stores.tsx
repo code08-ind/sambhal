@@ -10,7 +10,7 @@ export function Stores({ lang }: { lang: Lang }) {
     { name: t.apple, url: site.appStoreUrl, icon: Smartphone },
   ];
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap justify-center gap-3">
       {stores.map(({ name, url, icon: Icon }) => {
         const inside = (
           <>
@@ -21,8 +21,10 @@ export function Stores({ lang }: { lang: Lang }) {
             </span>
           </>
         );
-        const look =
-          'flex min-h-14 items-center gap-3 rounded-md bg-[#111214] px-5 py-2 text-left text-white';
+        // Only what can be pressed looks like a button
+        const look = `flex min-h-14 items-center gap-3 rounded-md px-5 py-2 text-left ${
+          url ? 'bg-[#111214] text-white' : 'border border-dashed border-line-strong text-ink-600'
+        }`;
         return url ? (
           <a key={name} href={url} className={look}>
             {inside}

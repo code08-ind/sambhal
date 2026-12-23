@@ -2,6 +2,46 @@
 import type { Lang } from './site';
 
 const en = {
+  badge: 'Free during the beta · English and हिंदी',
+  soon: 'Coming soon to Google Play and the App Store',
+  tracks: {
+    title: 'Keeps track of',
+    list: [
+      'Fridge',
+      'Phone',
+      'Car insurance',
+      'Air conditioner',
+      'PUC',
+      'Laptop',
+      'Scooter',
+      'Water purifier',
+      'Television',
+      'Servicing',
+    ],
+  },
+  window: {
+    items: 'Items',
+    calendar: 'Calendar',
+    family: 'Family',
+    settings: 'Settings',
+    search: 'Search items, stores, serials',
+    add: 'Add item',
+    count: '{n} items',
+    columns: ['Item', 'Store', 'Coverage', 'Status'],
+    reading: 'Reading the bill…',
+    fridge: 'Samsung 253L Fridge',
+    tv: 'Sony Bravia 55" TV',
+    mixer: 'Prestige Mixer',
+    ac: 'Voltas 1.5T AC',
+    left: '20 days left',
+    ended: 'Ended',
+    toast: [
+      'Reading a new bill',
+      'Saved. 723 days covered',
+      'Reminder sent to your phone',
+      'Claim kit ready to send',
+    ],
+  },
   story: {
     label: 'How Sambhal works, in four steps',
     play: 'Play the demo',
@@ -52,6 +92,7 @@ const en = {
   },
   features: {
     title: 'Less looking for papers',
+    body: 'Everything a bill is good for, ready before you need it.',
     forwards: ['Order confirmation.pdf', 'AC bill.jpg', 'Car insurance.pdf'],
     members: ['Amit', 'Sunita', 'Papa'],
     membersNote: '3 people, one set of bills',
@@ -102,10 +143,80 @@ const en = {
       },
     ],
   },
-  end: { title: 'The next bill you get, keep it here.', button: 'Get Sambhal' },
+  plans: {
+    badge: 'Free during the beta',
+    button: 'Get Sambhal',
+    has: [
+      [
+        'Scan bills, or add PDFs',
+        'Up to 10 renewals',
+        'Reminders and claim kits',
+        'Join a family vault',
+      ],
+      [
+        'Everything in Free',
+        'Unlimited items and renewals',
+        'Ask “Is this covered?”',
+        'Complaint letters drafted for you',
+        'Add things by voice',
+      ],
+      [
+        'Everything in Plus',
+        'Your own family vault, up to 6 people',
+        'Move things and bills between you',
+        '20 GB shared for bills',
+      ],
+    ],
+  },
+  ask: { text: 'Still have a question?', link: 'Write to us' },
+  end: {
+    title: 'Never hunt for a bill again.',
+    body: 'Join the waitlist, and start with the next bill you get.',
+    button: 'Get Sambhal',
+  },
 };
 
 const hi: typeof en = {
+  badge: 'बीटा में मुफ़्त · हिंदी और English',
+  soon: 'जल्द ही Google Play और App Store पर',
+  tracks: {
+    title: 'इन सबका हिसाब रखे',
+    list: [
+      'फ्रिज',
+      'फ़ोन',
+      'कार बीमा',
+      'एसी',
+      'PUC',
+      'लैपटॉप',
+      'स्कूटर',
+      'वॉटर प्यूरीफ़ायर',
+      'टीवी',
+      'सर्विस',
+    ],
+  },
+  window: {
+    items: 'चीज़ें',
+    calendar: 'कैलेंडर',
+    family: 'परिवार',
+    settings: 'सेटिंग्स',
+    search: 'चीज़, दुकान या सीरियल खोजें',
+    add: 'चीज़ जोड़ें',
+    count: '{n} चीज़ें',
+    columns: ['चीज़', 'दुकान', 'कवरेज', 'स्थिति'],
+    reading: 'बिल पढ़ा जा रहा है…',
+    fridge: 'Samsung 253L फ्रिज',
+    tv: 'Sony Bravia 55" टीवी',
+    mixer: 'Prestige मिक्सर',
+    ac: 'Voltas 1.5T एसी',
+    left: '20 दिन बाकी',
+    ended: 'खत्म',
+    toast: [
+      'नया बिल पढ़ा जा रहा है',
+      'सेव हो गया। 723 दिन सुरक्षित',
+      'आपके फ़ोन पर रिमाइंडर भेजा',
+      'क्लेम किट भेजने के लिए तैयार',
+    ],
+  },
   story: {
     label: 'संभाल कैसे काम करता है, चार कदमों में',
     play: 'डेमो चलाएँ',
@@ -156,6 +267,7 @@ const hi: typeof en = {
   },
   features: {
     title: 'कागज़ ढूँढना अब कम',
+    body: 'बिल जिस भी काम आता है, वह सब पहले से तैयार।',
     forwards: ['ऑर्डर कन्फ़र्मेशन.pdf', 'AC का बिल.jpg', 'कार बीमा.pdf'],
     members: ['अमित', 'सुनीता', 'पापा'],
     membersNote: '3 लोग, बिल एक ही जगह',
@@ -206,7 +318,32 @@ const hi: typeof en = {
       },
     ],
   },
-  end: { title: 'अगला बिल मिले, तो यहीं रखें।', button: 'संभाल लें' },
+  plans: {
+    badge: 'बीटा में मुफ़्त',
+    button: 'संभाल लें',
+    has: [
+      ['बिल स्कैन करें या PDF जोड़ें', '10 रिन्यूअल तक', 'रिमाइंडर और क्लेम किट', 'परिवार वॉल्ट में जुड़ें'],
+      [
+        'फ़्री की सभी सुविधाएँ',
+        'जितनी चाहें उतनी चीज़ें और रिन्यूअल',
+        'पूछें “क्या यह वारंटी में है?”',
+        'शिकायत पत्र तैयार मिलेगा',
+        'बोलकर चीज़ें जोड़ें',
+      ],
+      [
+        'Plus की सभी सुविधाएँ',
+        'अपना परिवार वॉल्ट, 6 लोगों तक',
+        'चीज़ें और बिल आपस में भेजें',
+        'बिलों के लिए 20 GB साझा जगह',
+      ],
+    ],
+  },
+  ask: { text: 'कोई और सवाल है?', link: 'हमें लिखें' },
+  end: {
+    title: 'अब बिल ढूँढने की ज़रूरत नहीं।',
+    body: 'वेटलिस्ट में जुड़ें, और अगले बिल से शुरुआत करें।',
+    button: 'संभाल लें',
+  },
 };
 
 export const homeText: Record<Lang, typeof en> = { en, hi };

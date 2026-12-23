@@ -67,11 +67,11 @@ export function useAsk<T>(fn: string, args?: object) {
   return { data, failed, reload };
 }
 
-export const card = 'rounded-lg bg-surface p-5';
+export const card = 'rounded-lg border border-line bg-surface p-5';
 export const box =
   'min-h-11 w-full rounded-sm border border-line-strong bg-surface-2 px-3 py-2 text-body text-ink-900';
 export const dark =
-  'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-pill bg-primary px-6 text-label font-semibold text-on-primary disabled:opacity-40';
+  'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-pill bg-primary px-6 text-label font-semibold text-on-primary disabled:bg-line disabled:text-ink-600';
 export const light =
   'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-pill border border-line bg-surface px-5 text-label font-semibold disabled:opacity-40';
 export const plain =
@@ -309,7 +309,7 @@ export function Ask({
         e.preventDefault();
         if (!busy) onClose();
       }}
-      className="m-auto w-[420px] max-w-[calc(100vw-40px)] rounded-lg bg-surface p-6 text-ink-900 backdrop:bg-black/40"
+      className="m-auto w-[420px] max-w-[calc(100vw-40px)] rounded-lg border border-line bg-surface p-6 text-ink-900 backdrop:bg-black/40"
     >
       <div className="flex flex-col gap-4">
         <h2 id="ask-title" className="break-words text-headline font-semibold">

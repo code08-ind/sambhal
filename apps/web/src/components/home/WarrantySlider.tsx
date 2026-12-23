@@ -1,10 +1,10 @@
 'use client';
 // Drag through a two-year warranty: the bars, days and status are the ones on the app's Item Detail.
 import { formatDate } from '@sambhal/shared';
+import { Bell, CircleCheck, Archive, WashingMachine } from 'lucide-react';
 import { useState } from 'react';
 import type { Lang } from '@/site';
 import { homeText } from '@/homeText';
-import { WasherAndTv } from './art';
 import css from './home.module.css';
 
 const START = Date.UTC(2026, 10, 28);
@@ -28,23 +28,25 @@ export function WarrantySlider({ lang }: { lang: Lang }) {
   const full = Math.ceil((left / DAYS) * BARS);
   const name = status === 'soon' && left === 0 ? t.lastDay : t.status[status];
   const said = left === 0 ? name : t.left.replace('{n}', String(left));
+  const Note = { covered: CircleCheck, soon: Bell, over: Archive }[status];
   return (
-    <div className="grid items-center gap-8 rounded-xl bg-surface p-6 md:grid-cols-[220px_1fr] md:gap-12 md:p-12">
-      <div
-        aria-hidden
-        className={`${css.smooth} mx-auto w-40 md:w-full ${status === 'over' ? 'opacity-60 grayscale' : ''}`}
-      >
-        <WasherAndTv />
-      </div>
+    <div className="mx-auto max-w-[860px] rounded-lg border border-line bg-surface p-5 shadow-1 md:p-10">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <p className="font-display text-[56px] font-semibold leading-none tracking-tight md:text-[88px]">
-            {left} <span className="text-title tracking-normal">{homeText[lang].app.days}</span>
-          </p>
+        <div className="flex flex-wrap items-center gap-4 border-b border-line pb-5">
+          <span className="flex h-12 w-12 items-center justify-center rounded-md bg-surface-2 text-brand-700">
+            <WashingMachine size={24} aria-hidden />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-body-l font-semibold">{homeText[lang].app.thing}</span>
+            <span className="text-caption text-ink-600">FHM1408BDL</span>
+          </span>
           <span className={`${css.smooth} rounded-pill px-4 py-2 text-label font-semibold ${chip}`}>
             {name}
           </span>
         </div>
+        <p className="pt-6 font-display text-[64px] font-semibold leading-none tracking-tight md:text-[88px]">
+          {left} <span className="text-title tracking-normal">{homeText[lang].app.days}</span>
+        </p>
         <div aria-hidden className="mt-6 flex h-16 gap-[3px] md:h-20 md:gap-1.5">
           {Array.from({ length: BARS }, (_, i) => (
             <span
@@ -67,7 +69,12 @@ export function WarrantySlider({ lang }: { lang: Lang }) {
           <span>{`${t.bought} ${day(0, lang)}`}</span>
           <span className="text-right">{`${t.ends} ${day(DAYS, lang)}`}</span>
         </div>
-        <p className="mt-5 min-h-12 text-body-l">{t.note[status]}</p>
+        <p
+          className={`${css.smooth} mt-6 flex min-h-18 items-center gap-3 rounded-md px-5 py-4 text-body ${chip}`}
+        >
+          <Note size={20} aria-hidden className="shrink-0" />
+          <span className="text-ink-900">{t.note[status]}</span>
+        </p>
       </div>
     </div>
   );

@@ -1,202 +1,152 @@
 'use client';
-// The top of the home page: the app's launch screen, with a phone that plays the four steps.
+// The top of the home page: the headline, then the app itself (phone and web dashboard) playing the
+// four steps from a paper bill to a claim.
 import { Pause, Play } from 'lucide-react';
-import {
-  type CSSProperties,
-  type PointerEvent,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { homeText } from '@/homeText';
 import type { Lang } from '@/site';
 import { text } from '@/text';
-import { homeText } from '@/homeText';
-import {
-  Fridge,
-  Invoice,
-  PhoneAndKey,
-  ReceiptAndCalendar,
-  ScooterAndShield,
-  WasherAndTv,
-} from './art';
+import { Dashboard } from './Dashboard';
 import css from './home.module.css';
 import { after, Phone } from './PhoneScenes';
 
 /** How long each step stays: long enough to read its last line */
 const STAY = ['4600ms', '5200ms', '4800ms', '5000ms'];
 
-const objects: {
-  Art: () => ReactNode;
-  at: string;
-  depth: number;
-  from: [string, string, string];
-}[] = [
-  {
-    Art: Fridge,
-    at: 'left-[3%] top-14 w-32 xl:w-40',
-    depth: 16,
-    from: ['-160px', '-120px', '-30deg'],
-  },
-  {
-    Art: PhoneAndKey,
-    at: 'right-[3%] top-12 w-32 xl:w-40',
-    depth: -20,
-    from: ['160px', '-120px', '30deg'],
-  },
-  {
-    Art: Invoice,
-    at: 'left-[11%] top-[290px] w-24 xl:w-28',
-    depth: -12,
-    from: ['-200px', '40px', '-20deg'],
-  },
-  {
-    Art: ReceiptAndCalendar,
-    at: 'right-[11%] top-[300px] w-24 xl:w-28',
-    depth: 14,
-    from: ['200px', '40px', '20deg'],
-  },
-  {
-    Art: WasherAndTv,
-    at: 'bottom-10 left-[2%] w-36 xl:w-44',
-    depth: 18,
-    from: ['-160px', '140px', '20deg'],
-  },
-  {
-    Art: ScooterAndShield,
-    at: 'bottom-12 right-[2%] w-36 xl:w-44',
-    depth: -18,
-    from: ['160px', '140px', '-20deg'],
-  },
-];
-
-const place = [
-  'lg:col-start-1 lg:row-start-1',
-  'lg:col-start-1 lg:row-start-2',
-  'lg:col-start-3 lg:row-start-1',
-  'lg:col-start-3 lg:row-start-2',
-];
-
 export function Hero({ lang, children }: { lang: Lang; children: ReactNode }) {
   const t = text[lang].hero;
-  const { story } = homeText[lang];
+  const { badge, story, tracks } = homeText[lang];
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [seen, setSeen] = useState(true);
-  const band = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
 
-  // Nothing plays while the phone is off the screen
+  // Nothing plays while the demo is off the screen
   useEffect(() => {
     if (!stage.current) return;
-    const watch = new IntersectionObserver(([e]) => setSeen(e!.isIntersecting), { threshold: 0.2 });
+    const watch = new IntersectionObserver(([e]) => setSeen(e!.isIntersecting), {
+      threshold: 0.15,
+    });
     watch.observe(stage.current);
     return () => watch.disconnect();
   }, []);
 
-  function lean(e: PointerEvent) {
-    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const el = band.current!;
-    el.style.setProperty('--mx', String((e.clientX / innerWidth - 0.5) * 2));
-    el.style.setProperty('--my', String((e.clientY / innerHeight - 0.5) * 2));
-  }
-
   return (
-    <section
-      ref={band}
-      onPointerMove={lean}
-      className={`${css.band} ${playing ? '' : css.paused} relative overflow-hidden rounded-b-[40px] text-white`}
-    >
-      <div aria-hidden className="absolute inset-0 mx-auto hidden max-w-[1500px] lg:block">
-        {objects.map(({ Art, at, depth, from: [fx, fy, fr] }, i) => (
-          <div
-            key={i}
-            className={`${css.object} ${at}`}
-            style={{ '--depth': depth } as CSSProperties}
-          >
-            <div
-              className={css.fly}
-              style={{ ...after(i * 60), '--fx': fx, '--fy': fy, '--fr': fr } as CSSProperties}
-            >
-              <div className={css.drift} style={after(i * -1300)}>
-                <Art />
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="relative mx-auto flex max-w-[1080px] flex-col items-center px-5 pb-16 pt-14 md:pt-20">
+    <section className={`${playing ? '' : css.paused}`}>
+      <div className="mx-auto flex max-w-[1080px] flex-col items-center px-5 pt-14 md:pt-20">
         <div
           id="get-app"
-          className="flex max-w-[760px] scroll-mt-24 flex-col items-center gap-6 text-center"
+          className="flex w-full max-w-[800px] scroll-mt-24 flex-col items-center gap-6 text-center"
         >
-          <h1 className={`${css.title} ${css.rise} font-display font-semibold`}>
-            {t.title} <span className="text-[#BDF3CD]">{t.accent}</span>
+          <p
+            className={`${css.rise} rounded-pill border border-line bg-surface px-4 py-2 text-caption font-medium text-ink-600`}
+          >
+            {badge}
+          </p>
+          <h1 className={`hero-title ${css.rise} font-semibold`} style={after(60)}>
+            {t.title} <span className="text-covered-600">{t.accent}</span>
           </h1>
-          <p className={`${css.rise} max-w-[560px] text-body-l`} style={after(120)}>
+          <p
+            className={`${css.rise} max-w-[580px] text-body-l font-normal text-ink-600`}
+            style={after(140)}
+          >
             {t.body}
           </p>
           <div
-            className={`${css.rise} flex w-full max-w-[520px] flex-col items-center gap-5`}
-            style={after(240)}
+            className={`${css.rise} flex w-full max-w-[480px] flex-col items-center gap-3`}
+            style={after(220)}
           >
             {children}
           </div>
         </div>
 
         <div
-          ref={stage}
           id="how"
+          ref={stage}
           role="group"
           aria-label={story.label}
-          className="mt-14 grid w-full scroll-mt-24 grid-cols-2 items-center gap-x-3 gap-y-3 lg:grid-cols-[1fr_292px_1fr] lg:gap-x-12 lg:gap-y-0"
+          className="w-full scroll-mt-20 pt-14"
         >
           <div
-            className={`${css.rise} col-span-2 mb-4 justify-self-center lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0`}
-            style={after(360)}
+            className={`${css.band} ${css.rise} relative flex justify-center overflow-hidden rounded-xl py-8 lg:h-[660px] lg:py-0`}
+            style={after(300)}
           >
-            <Phone lang={lang} step={step} />
+            <div className="absolute bottom-12 left-8 right-[290px] top-12 hidden lg:block">
+              <Dashboard lang={lang} step={step} />
+            </div>
+            <div className="lg:absolute lg:right-10 lg:top-[30px]">
+              <Phone lang={lang} step={step} />
+            </div>
           </div>
-          {story.steps.map((s, i) => (
-            <button
-              key={s.title}
-              type="button"
-              aria-pressed={i === step}
-              onClick={() => {
-                setStep(i);
-                setPlaying(false); // they chose this one: it stays
-              }}
-              className={`${place[i]} relative h-full overflow-hidden rounded-md p-4 text-left lg:h-auto lg:p-6 ${css.smooth} ${
-                i === step
-                  ? 'bg-white text-[#111214] shadow-2'
-                  : 'bg-black/15 text-white hover:bg-black/25'
-              }`}
-            >
-              <span className="block font-display text-headline font-semibold leading-tight lg:text-[28px]">
-                {s.title}
-              </span>
-              <span className="mt-1.5 block text-label font-normal lg:text-body">{s.body}</span>
-              {i === step ? (
+          <div className="grid grid-cols-2 gap-3 pt-3 lg:grid-cols-4">
+            {story.steps.map((s, i) => (
+              <button
+                key={s.title}
+                type="button"
+                aria-pressed={i === step}
+                onClick={() => {
+                  setStep(i);
+                  setPlaying(false); // they chose this one: it stays
+                }}
+                className={`${css.smooth} relative flex flex-col items-start gap-3 overflow-hidden rounded-lg border p-4 text-left lg:flex-row lg:p-5 ${
+                  i === step
+                    ? 'border-covered-600 bg-surface shadow-1'
+                    : 'border-line bg-surface/60 hover:bg-surface'
+                }`}
+              >
                 <span
                   aria-hidden
-                  key={`${step}-${playing}`}
-                  style={{ '--stay': STAY[i] } as CSSProperties}
-                  onAnimationEnd={() => playing && setStep((step + 1) % story.steps.length)}
-                  className={`${playing ? css.progress : ''} ${seen ? '' : css.wait} absolute inset-x-0 bottom-0 h-1 bg-brand-start`}
-                />
-              ) : null}
+                  className={`${css.smooth} flex h-8 w-8 shrink-0 items-center justify-center rounded-pill text-label font-semibold ${
+                    i === step ? 'bg-brand-start text-white' : 'bg-covered-50 text-covered-600'
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <span>
+                  <span className="block text-body font-semibold">{s.title}</span>
+                  <span className="mt-1 block text-label font-normal text-ink-600">{s.body}</span>
+                </span>
+                {i === step ? (
+                  <span
+                    aria-hidden
+                    key={`${step}-${playing}`}
+                    style={{ '--stay': STAY[i] } as CSSProperties}
+                    onAnimationEnd={() => playing && setStep((step + 1) % story.steps.length)}
+                    className={`${playing ? css.progress : ''} ${seen ? '' : css.wait} absolute inset-x-0 bottom-0 h-1 bg-brand-start`}
+                  />
+                ) : null}
+              </button>
+            ))}
+          </div>
+          <div className="flex justify-center pt-3">
+            <button
+              type="button"
+              onClick={() => setPlaying(!playing)}
+              className="flex min-h-11 items-center gap-2 rounded-pill px-4 text-label text-ink-600 hover:text-ink-900 motion-reduce:hidden"
+            >
+              {playing ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
+              {playing ? story.pause : story.play}
             </button>
-          ))}
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setPlaying(!playing)}
-          className="mt-6 flex min-h-11 items-center gap-2 rounded-pill px-4 text-label font-semibold hover:bg-black/15 motion-reduce:hidden"
-        >
-          {playing ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
-          {playing ? story.pause : story.play}
-        </button>
+      </div>
+
+      <div className="mx-auto max-w-[900px] px-5 pt-14">
+        <p className="pb-5 text-center text-label text-ink-600">{tracks.title}</p>
+        <div className={`${css.marquee} overflow-hidden`}>
+          <div className={`${css.run} flex w-max`}>
+            {[0, 1].map((copy) => (
+              <ul key={copy} aria-hidden={copy === 1} className="flex">
+                {tracks.list.map((name) => (
+                  <li key={name} className="flex items-center gap-3 pr-10 text-body-l text-ink-900">
+                    <span aria-hidden className="h-1.5 w-1.5 rounded-pill bg-covered-dot" />
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -5,7 +5,6 @@ import { Bell, Car, Check, FileText, Refrigerator, Send, WashingMachine } from '
 import type { CSSProperties, ReactNode } from 'react';
 import type { Lang } from '@/site';
 import { homeText } from '@/homeText';
-import { WasherAndTv } from './art';
 import css from './home.module.css';
 
 export const after = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
@@ -71,9 +70,12 @@ function Details({ lang }: { lang: Lang }) {
   ];
   return (
     <div className="flex h-full flex-col gap-3 bg-canvas px-4 pt-14 text-ink-900">
-      <p className="text-center text-label font-semibold">{t.thing}</p>
-      <div className={`${css.pop} mx-auto w-28`}>
-        <WasherAndTv />
+      <div className={`${css.pop} flex flex-col items-center gap-1 pb-2 pt-3`}>
+        <span className="mb-2 flex h-16 w-16 items-center justify-center rounded-md bg-surface text-brand-700">
+          <WashingMachine size={32} strokeWidth={1.6} />
+        </span>
+        <span className="text-body font-semibold">{t.thing}</span>
+        <span className="text-micro text-ink-600">FHM1408BDL</span>
       </div>
       <div className="rounded-md bg-surface px-4 py-1">
         {rows.map(([k, v], i) => (

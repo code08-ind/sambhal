@@ -6,6 +6,7 @@ import { ShieldCheck } from 'lucide-react';
 import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { CodeLogIn } from '@/components/CodeLogIn';
 import { primary } from '@/components/form';
+import { BillMark } from '@/components/home/art';
 import type { Lang } from '@/site';
 import { fill } from '@/text';
 import type { AdminText } from './text';
@@ -14,7 +15,7 @@ export function Brand({ t, name }: { t: AdminText; name: string }) {
   return (
     <span className="flex items-center gap-2">
       <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-gradient-to-br from-brand-start to-brand-end text-white">
-        <ShieldCheck size={16} aria-hidden />
+        <BillMark size={21} />
       </span>
       <span className="text-body-l font-semibold">{name}</span>
       <span className="rounded-pill bg-surface-2 px-2 py-0.5 text-caption font-semibold text-ink-600">
@@ -205,8 +206,8 @@ export function Gate({
   }
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-5">
-      <section className="flex w-full max-w-[420px] flex-col items-center gap-5 rounded-lg bg-surface p-6">
+    <main className="glow flex flex-1 flex-col items-center justify-center gap-4 p-5">
+      <section className="flex w-full max-w-[420px] flex-col items-center gap-5 rounded-lg border border-line bg-surface p-6">
         <Brand t={t} name={name} />
         {inside}
         {session ? (

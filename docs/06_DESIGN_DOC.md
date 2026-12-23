@@ -133,6 +133,8 @@ Note: the expiring dot was darkened from a brighter amber (`#D98A00`, 2.77:1) to
 
 Fonts are bundled in the app (`expo-font`) and self-hosted on the web; no network font loading.
 
+The website has had its own look since 23 Dec 2026: Anek for headlines, DM Sans for text, cards with a thin edge, and one green (`apps/web/app/globals.css`, `src/components/ui.tsx`). The drawings in `Designs/Web - ...` are older.
+
 ### 3.2 Type scale (Standard Mode, sizes in dp / px)
 
 | Token | Size / line | Weight | Tracking | Use |

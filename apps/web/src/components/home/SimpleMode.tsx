@@ -10,16 +10,16 @@ export function SimpleMode({ lang }: { lang: Lang }) {
   const t = homeText[lang].simple;
   const [on, setOn] = useState(false);
   return (
-    <div className="grid items-center gap-8 overflow-hidden rounded-xl bg-expiring-50 p-6 md:grid-cols-2 md:p-12">
+    <div className="grid items-center gap-8 overflow-hidden rounded-lg border border-line bg-surface p-6 md:grid-cols-2 md:p-10">
       <div className="flex flex-col items-start gap-4">
-        <h2 className={`${css.heading} font-display font-semibold`}>{t.title}</h2>
-        <p className="max-w-[420px] text-body-l">{t.body}</p>
+        <h3 className="font-display text-[32px] font-semibold leading-tight">{t.title}</h3>
+        <p className="max-w-[420px] text-body text-ink-600">{t.body}</p>
         <button
           type="button"
           role="switch"
           aria-checked={on}
           onClick={() => setOn(!on)}
-          className="mt-2 flex min-h-14 items-center gap-4 rounded-pill bg-surface py-2 pl-6 pr-3 text-body-l font-semibold shadow-1"
+          className="mt-2 flex min-h-14 items-center gap-4 rounded-pill border border-line bg-surface-2 py-2 pl-6 pr-3 text-body font-semibold"
         >
           {t.toggle}
           <span
@@ -31,7 +31,7 @@ export function SimpleMode({ lang }: { lang: Lang }) {
           </span>
         </button>
       </div>
-      <div className="flex min-h-[270px] items-center">
+      <div className="flex min-h-[290px] items-center rounded-md bg-surface-2 p-4 md:p-6">
         <div
           className={`${css.smooth} w-full rounded-lg bg-surface shadow-1 ${on ? 'p-7' : 'p-4'}`}
         >

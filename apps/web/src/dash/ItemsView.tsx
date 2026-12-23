@@ -28,7 +28,7 @@ function Pick({
   const on = value !== options[0]![0];
   return (
     <label
-      className={`flex min-h-11 max-w-full items-center gap-1 rounded-pill border bg-surface pl-4 pr-2 text-label ${on ? 'border-brand-600' : 'border-line'}`}
+      className={`flex min-h-11 max-w-full items-center gap-1 rounded-pill border bg-surface pl-4 pr-0.5 text-label ${on ? 'border-brand-600' : 'border-line'}`}
     >
       <span className="font-semibold">{label}</span>
       <select
@@ -75,7 +75,7 @@ function Table({
   const medium = openId ? 'hidden xl:table-cell' : 'hidden md:table-cell';
   const th = 'px-4 py-3 text-left text-caption font-semibold text-ink-600';
   return (
-    <div className="overflow-hidden rounded-lg bg-surface shadow-1 dark:shadow-none">
+    <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-1 dark:shadow-none">
       <table className="w-full border-collapse text-body">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -94,7 +94,7 @@ function Table({
             <tr
               key={i.id}
               onClick={() => onOpen(i.id)}
-              className={`cursor-pointer border-t border-line ${i.id === openId ? 'bg-brand-50' : 'hover:bg-surface-2'}`}
+              className={`cursor-pointer border-t border-line ${i.id === openId ? 'bg-surface-2' : 'hover:bg-surface-2'}`}
             >
               <td className="px-4 py-2">
                 <div className="flex items-center gap-3">
@@ -107,7 +107,7 @@ function Table({
                     {i.name}
                   </button>
                 </div>
-                <div className="pb-1 pl-[60px] sm:hidden">{status(i)}</div>
+                <div className="pb-1 pl-[52px] sm:hidden">{status(i)}</div>
               </td>
               <td className={`px-4 py-2 [overflow-wrap:anywhere] ${medium}`}>
                 {i.store_name ?? '–'}
@@ -161,7 +161,7 @@ export function ItemsView({
 
   if (!items.length) {
     return (
-      <div className="flex flex-col gap-2 rounded-lg bg-surface p-8 text-center">
+      <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-8 text-center">
         <h2 className="text-headline font-semibold">{d.nothingYet}</h2>
         <p className="text-body text-ink-600">{d.nothingYetBody}</p>
       </div>
@@ -231,7 +231,9 @@ export function ItemsView({
       {active.length ? (
         <Table items={active} caption={t('items.title')} {...table} />
       ) : !inactive.length ? (
-        <p className="rounded-lg bg-surface p-8 text-center text-body text-ink-600">{d.noMatch}</p>
+        <p className="rounded-lg border border-line bg-surface p-8 text-center text-body text-ink-600">
+          {d.noMatch}
+        </p>
       ) : null}
       {inactive.length ? (
         <details>

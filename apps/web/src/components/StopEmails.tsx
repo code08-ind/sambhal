@@ -1,10 +1,12 @@
 'use client';
 // "Stop these emails" in the monthly summary. The token comes after the #, so it never reaches a server
 // log; and it takes a press, because mail scanners open every link.
+import { MailCheck, MailX } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import type { Lang } from '@/site';
 import { supabase } from '@/supabase';
 import { text } from '@/text';
+import { Notice } from './ui';
 
 export function StopEmails({ lang }: { lang: Lang }) {
   const t = text[lang].stopEmails;
@@ -27,9 +29,13 @@ export function StopEmails({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-[560px] flex-col gap-6 rounded-lg bg-surface p-8">
-      <h1 className="text-display font-semibold">{state === 'done' ? t.doneTitle : t.title}</h1>
-      <p role="status" className="text-body-l text-ink-600">
+    <Notice
+      icon={
+        state === 'done' ? <MailCheck size={26} aria-hidden /> : <MailX size={26} aria-hidden />
+      }
+      title={state === 'done' ? t.doneTitle : t.title}
+    >
+      <p role="status" className="text-body-l font-normal text-ink-600">
         {state === 'done' ? t.done : bad ? t.bad : t.body}
       </p>
       {state === 'failed' ? (
@@ -42,11 +48,11 @@ export function StopEmails({ lang }: { lang: Lang }) {
           type="button"
           disabled={state === 'busy' || token === null}
           onClick={() => void stop()}
-          className="min-h-14 rounded-pill bg-primary px-6 text-body-l font-semibold text-on-primary disabled:opacity-60"
+          className="min-h-14 w-full rounded-pill bg-primary px-6 text-body-l font-semibold text-on-primary disabled:opacity-60"
         >
           {t.stop}
         </button>
       )}
-    </div>
+    </Notice>
   );
 }

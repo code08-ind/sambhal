@@ -8,6 +8,7 @@ import { supabase } from '@/supabase';
 import { fill, text } from '@/text';
 import { CodeLogIn } from './CodeLogIn';
 import { Field, input } from './form';
+import { IconTile } from './ui';
 
 interface Vault {
   id: string;
@@ -100,19 +101,19 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
   const client = supabase();
 
   return (
-    <div className="grid items-start gap-6 md:grid-cols-2">
+    <div className="grid items-start gap-8 md:grid-cols-2 md:gap-12">
       <div className="flex flex-col gap-4">
-        <span className="self-start rounded-pill bg-expired-50 p-4 text-expired-700">
+        <IconTile tone="danger">
           <Trash2 size={24} aria-hidden />
-        </span>
-        <h1 className="text-display font-semibold">{t.title}</h1>
+        </IconTile>
+        <h1 className="page-title font-semibold">{t.title}</h1>
         <p className="text-body text-ink-600">
           {t.intro} {t.cantLogIn}{' '}
           <a href={`mailto:${site.contact}`} className="font-semibold text-brand-700 underline">
             {site.contact}
           </a>
         </p>
-        <ol className="flex flex-col gap-4 rounded-lg bg-surface p-6">
+        <ol className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-6">
           {t.steps.map((s, i) => (
             <li key={s} className="flex gap-4 text-body">
               <span
@@ -128,7 +129,7 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
       </div>
 
       {client ? (
-        <div className="rounded-lg bg-surface p-6">
+        <div className="rounded-lg border border-line bg-surface p-6 shadow-1 md:p-8">
           {step === 'logIn' ? (
             <CodeLogIn
               lang={lang}
@@ -205,7 +206,7 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
                 <button
                   type="submit"
                   disabled={!ready || busy}
-                  className="min-h-12 rounded-pill bg-expired-50 px-6 text-label font-semibold text-expired-700 disabled:opacity-40"
+                  className="min-h-12 rounded-pill bg-expired-50 px-6 text-label font-semibold text-expired-700 disabled:bg-line disabled:text-ink-600"
                 >
                   {t.confirm}
                 </button>
