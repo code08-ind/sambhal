@@ -20,16 +20,15 @@ const one: Feedback = {
 };
 const config = { key: 'k', from: 'Sambhal <hello@example.com>', siteUrl: 'https://site.example' };
 
-Deno.test('the email says what was written, safely, and Reply writes to the person', () => {
+Deno.test('the email says what was written, safely, and has no Reply-To', () => {
   const e = feedbackEmail([one], 'team@example.com', config.siteUrl);
   assertEquals(e.subject, 'Sambhal feedback: Bug - Scan <b>stops</b> after the photo');
-  assertEquals(e.replyTo, 'amit@example.com');
+  assertStringIncludes(e.html, 'amit@example.com');
   assertStringIncludes(e.html, 'Scan &lt;b&gt;stops&lt;/b&gt;');
   assertStringIncludes(e.html, 'Realme GT');
   assert(!/undefined|null|<b>/.test(e.html));
   const two = feedbackEmail([one, { ...one, id: 'f2' }], 'team@example.com', config.siteUrl);
   assertEquals(two.subject, 'Sambhal feedback: 2 new messages');
-  assertEquals(two.replyTo, undefined);
 });
 
 function run(answers: number[], rows = [one], to: string | undefined = 'team@example.com') {
@@ -65,23 +64,19 @@ Deno.test('only the database may call it, and only once there is an address', as
 });
 
 Deno.test(
-  'a sent message is marked, a failed one waits, a bad reply address is left out',
+  'a sent message is marked, a failed one waits, and no answer says the address',
   async () => {
     const ok = run([200]);
-    assertEquals(await (await ok.req('s')).json().then((x) => x.sent), 1);
+    const said = await (await ok.req('s')).text();
+    assertEquals(JSON.parse(said).sent, 1);
+    assert(!said.includes('team@'));
     assertEquals(ok.marked, [['f1']]);
-    assertEquals(ok.sent[0]!.reply_to, 'amit@example.com');
+    assertEquals(ok.sent[0]!.reply_to, undefined);
     assertEquals(ok.sent[0]!.headers, undefined);
 
     const down = run([500]);
     await down.req('s');
     assertEquals(down.marked, []);
-
-    const refused = run([422, 200]);
-    await refused.req('s');
-    assertEquals(refused.sent.length, 2);
-    assertEquals(refused.sent[1]!.reply_to, undefined);
-    assertEquals(refused.marked, [['f1']]);
 
     const none = run([], []);
     await none.req('s');

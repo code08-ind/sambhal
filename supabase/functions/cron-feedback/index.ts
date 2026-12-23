@@ -11,7 +11,8 @@ export async function handle(
   req: Request,
   secret: string | undefined,
   config: EmailConfig | null,
-  /** The team's address (FEEDBACK_EMAIL). Until it is set, messages wait. */
+  /** The team's address (FEEDBACK_EMAIL), which nobody else may see: it is never in an answer, a log
+   * or the code. Until it is set, messages wait. */
   to: string | undefined,
   admin: () => SupabaseClient = adminClient,
   fetcher: typeof fetch = fetch,
@@ -30,16 +31,7 @@ export async function handle(
   }
   const list = data as Feedback[];
   if (!list.length) return json({ sent: 0 }, requestId);
-  let how = await sendEmail(config, feedbackEmail(list, to, config.siteUrl), fetcher);
-  // A reply address the sender won't take must not keep the message from the team
-  if (how === 'refused') {
-    const plain = feedbackEmail(list, to, config.siteUrl);
-    how = await sendEmail(
-      config,
-      { ...plain, replyTo: undefined, once: `${plain.once}/plain` },
-      fetcher,
-    );
-  }
+  const how = await sendEmail(config, feedbackEmail(list, to, config.siteUrl), fetcher);
   // Still in the admin panel, and tried again in five minutes
   if (how !== 'sent') return json({ sent: 0 }, requestId);
   const marked = await db.rpc('feedback_mailed', { ids: list.map((f) => f.id) });

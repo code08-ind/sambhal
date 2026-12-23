@@ -33,7 +33,8 @@ function facts(f: Feedback): [string, string][] {
     ['Phone', [f.device_model, f.os_version].filter(Boolean).join(', ')],
     ['Language', f.language === 'hi' ? 'Hindi' : 'English'],
     ['When', when(f.created_at)],
-    ['Reply to', f.reply_email ?? 'no email given'],
+    // Only written here, never as Reply-To: a reply from the team's own mailbox would show its address
+    ['Their email', f.reply_email ?? 'not given'],
     ['Screenshot', f.screenshot_key ? 'yes, in the admin panel' : ''],
   ].filter(([, v]) => v) as [string, string][];
 }
@@ -49,14 +50,13 @@ export function feedbackEmail(list: Feedback[], to: string, siteUrl: string): Em
   return {
     to,
     subject,
-    // One message: pressing Reply writes to the person
-    replyTo: list.length === 1 ? (first.reply_email ?? undefined) : undefined,
     once: `feedback/${first.id}/${list.length}`,
     text: [
       ...list.map((f) =>
         [kinds[f.kind] ?? f.kind, f.message, ...facts(f).map(([k, v]) => `${k}: ${v}`)].join('\n'),
       ),
       `All feedback: ${admin}`,
+      'Don’t answer people from this mailbox: they would see its address.',
     ].join('\n\n---\n\n'),
     html: `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#F2F3F0;font-family:Arial,sans-serif;color:#111214">
 <div style="max-width:560px;margin:0 auto">
@@ -75,6 +75,7 @@ ${list
   )
   .join('\n')}
 <p style="font-size:14px"><a href="${esc(admin)}" style="color:#1B7A43">Open the admin panel</a> to add a note or mark it done.</p>
+<p style="font-size:13px;color:#5B5F66">Don’t answer people from this mailbox: they would see its address.</p>
 </div></body></html>`,
   };
 }

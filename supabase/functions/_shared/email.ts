@@ -27,8 +27,6 @@ export interface Email {
   once: string;
   /** Takes a POST from the mail app's own "Unsubscribe" button (RFC 8058) */
   stopUrl?: string;
-  /** Who a reply goes to, when not the sender */
-  replyTo?: string;
 }
 
 /** 'retry': try again later; 'refused': this one will never go */
@@ -51,7 +49,6 @@ export async function sendEmail(
         subject: e.subject,
         html: e.html,
         text: e.text,
-        reply_to: e.replyTo,
         headers: e.stopUrl
           ? {
               'List-Unsubscribe': `<${e.stopUrl}>`,
