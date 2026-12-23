@@ -36,7 +36,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [x] Move the domain's DNS to Cloudflare (for bill forwarding): `roznio.com` was bought there | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] Meta Business account, WhatsApp Business Platform app and a Sambhal phone number (for WhatsApp forwarding, FR-CAP-10) | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] Designs: Add Sheet with the WhatsApp row, Connect WhatsApp, Settings forwarding rows (prompts in `Designs/README.md`) | Beta | 3. Closed beta | `Designs/README.md` |
-| [ ] App icon and the 8 category illustrations | Play listing, beta | 3. Closed beta | 06_DESIGN_DOC.md section 10 |
+| [ ] App icon (a stand-in from the launch screen's mark since 23 Dec: `apps/mobile/assets/icon.svg`) and the 8 category illustrations | Play listing, beta | 3. Closed beta | 06_DESIGN_DOC.md section 10 |
 | [ ] Brand service numbers: call the 18 numbers in `supabase/service_numbers.csv` and date them, so Claim Mode can call the brand directly; until then "Call {brand}" searches the web | Just before launch (decided 20 Dec) | 3. Closed beta | Project Notes, step 5 |
 | [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
 | [ ] Native-speaker review of all Hindi strings | Before v1 | 4. v1 launch | "Handled in development" below |
