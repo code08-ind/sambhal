@@ -9,6 +9,12 @@
   color-scheme: light dark;
 }
 
+/* The home page has bands across the whole window; the other pages keep their column */
+#main:has(> [data-wide]) {
+  max-width: none;
+  padding: 0;
+}
+
 /* Paper is white, whatever the screen's theme (the claim kit) */
 @media print {
   :root:root {

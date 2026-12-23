@@ -1,11 +1,11 @@
 // The page itself (Html), and the frame around the public pages (SiteFrame): skip link, header with
 // the language switch, footer. The dashboard brings its own frame.
 import Link from 'next/link';
-import { ShieldCheck } from 'lucide-react';
 import { Inter, Noto_Sans_Devanagari } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
+import { BillMark } from './home/art';
 import { LanguageSwitch } from './LanguageSwitch';
 import { Monitoring } from './Monitoring';
 
@@ -15,8 +15,8 @@ const noto = Noto_Sans_Devanagari({ subsets: ['devanagari'], variable: '--font-n
 export function Logo({ lang }: { lang: Lang }) {
   return (
     <span className="flex items-center gap-3">
-      <span className="flex h-9 w-9 items-center justify-center rounded-pill bg-gradient-to-br from-brand-start to-brand-end text-white">
-        <ShieldCheck size={20} aria-hidden />
+      <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-gradient-to-br from-brand-start to-brand-end text-white">
+        <BillMark size={24} />
       </span>
       <span className="text-headline font-semibold">{text[lang].name}</span>
     </span>
@@ -56,7 +56,7 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
   return (
     <>
       <SkipLink lang={lang} />
-      <header className="border-b border-line">
+      <header className="top-0 z-10 border-b border-line bg-canvas/90 backdrop-blur-md min-[380px]:sticky">
         <div className="mx-auto flex max-w-[1080px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3">
           <Link href={href(lang, '')} className="flex min-h-12 items-center">
             <Logo lang={lang} />

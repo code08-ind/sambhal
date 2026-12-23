@@ -22,7 +22,7 @@ export function Stores({ lang }: { lang: Lang }) {
           </>
         );
         const look =
-          'flex min-h-14 items-center gap-3 rounded-md bg-[#111214] px-5 py-2 text-white';
+          'flex min-h-14 items-center gap-3 rounded-md bg-[#111214] px-5 py-2 text-left text-white';
         return url ? (
           <a key={name} href={url} className={look}>
             {inside}

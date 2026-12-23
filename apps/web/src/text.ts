@@ -25,7 +25,8 @@ const en = {
     delete: 'Delete account',
   },
   hero: {
-    title: 'Every bill, warranty and renewal. Safely kept.',
+    title: 'Every bill, warranty and renewal.',
+    accent: 'Safely kept.',
     body: 'Snap a photo of a bill or forward it. Sambhal tracks every warranty, reminds you before it ends, and packs what you need to claim.',
   },
   waitlist: {
@@ -41,16 +42,6 @@ const en = {
     apple: 'App Store',
     get: 'Get it on',
     soon: 'Coming soon to',
-  },
-  phone: {
-    label: 'The Sambhal app showing 38 things, two of them with the days of warranty left',
-    hello: 'Namaste, Amit',
-    things: '38 things',
-    summary: '29 covered · 3 expiring soon',
-    washer: 'LG Washing Machine',
-    washerLeft: 'Covered · 723 days',
-    fridge: 'Samsung 253L Fridge',
-    fridgeLeft: '20 days left',
   },
   features: {
     title: 'What it does',
@@ -286,7 +277,8 @@ const hi: Text = {
     delete: 'अकाउंट हटाएँ',
   },
   hero: {
-    title: 'हर बिल, वारंटी और रिन्यूअल। सुरक्षित एक जगह।',
+    title: 'हर बिल, वारंटी और रिन्यूअल।',
+    accent: 'सब संभाल के रखें।',
     body: 'बिल की फ़ोटो लें या फ़ॉरवर्ड करें। संभाल हर वारंटी याद रखता है, खत्म होने से पहले बताता है और क्लेम के लिए ज़रूरी सब कुछ तैयार करता है।',
   },
   waitlist: {
@@ -298,16 +290,6 @@ const hi: Text = {
     failed: 'यह नहीं हो पाया। थोड़ी देर बाद फिर कोशिश करें।',
   },
   stores: { play: 'Google Play', apple: 'App Store', get: 'यहाँ से लें', soon: 'जल्द आ रहा है' },
-  phone: {
-    label: 'संभाल ऐप में 38 चीज़ें, जिनमें से दो की वारंटी के बचे हुए दिन दिख रहे हैं',
-    hello: 'नमस्ते, अमित',
-    things: '38 चीज़ें',
-    summary: '29 सुरक्षित · 3 जल्द खत्म',
-    washer: 'LG वॉशिंग मशीन',
-    washerLeft: 'सुरक्षित · 723 दिन',
-    fridge: 'Samsung 253L फ्रिज',
-    fridgeLeft: '20 दिन बाकी',
-  },
   features: {
     title: 'यह क्या करता है',
     list: [

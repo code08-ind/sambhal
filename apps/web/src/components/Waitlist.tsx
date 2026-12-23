@@ -46,7 +46,7 @@ export function Waitlist({ lang }: { lang: Lang }) {
         <button
           type="submit"
           disabled={state === 'busy'}
-          className="min-h-12 rounded-pill bg-white px-6 text-label font-semibold text-[#111214] disabled:opacity-60"
+          className="min-h-12 grow rounded-pill bg-white px-6 sm:grow-0 text-label font-semibold text-[#111214] disabled:opacity-60"
         >
           {t.join}
         </button>

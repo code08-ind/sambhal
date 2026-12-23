@@ -1,0 +1,260 @@
+/* Motion of the home page. Everything is drawn in its final state; the animations only play for people
+   who haven't asked their device for less motion. */
+.band {
+  background:
+    radial-gradient(circle at 50% 38%, rgb(255 255 255 / 0.1), transparent 55%),
+    radial-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1.4px) 0 0 / 20px 20px,
+    linear-gradient(160deg, #23854a, #0f6b3a);
+}
+.title {
+  font-size: clamp(42px, 6.6vw, 88px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.heading {
+  font-size: clamp(32px, 4.2vw, 54px);
+  line-height: 1.06;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+/* Devanagari has marks above and below the line, and no tracking */
+:lang(hi) .title,
+:lang(hi) .heading {
+  line-height: 1.24;
+  letter-spacing: 0;
+}
+:lang(hi) .title {
+  font-size: clamp(36px, 5.6vw, 74px);
+}
+
+/* Household objects: fly in, drift, and lean a little towards the pointer */
+.object {
+  position: absolute;
+  transform: translate3d(
+    calc(var(--mx, 0) * var(--depth) * 1px),
+    calc(var(--my, 0) * var(--depth) * 1px),
+    0
+  );
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 18px 24px rgb(7 46 24 / 0.32));
+}
+.chip {
+  box-shadow: 0 6px 16px rgb(7 46 24 / 0.22);
+}
+
+.phone {
+  box-shadow:
+    0 40px 80px rgb(4 34 17 / 0.45),
+    0 0 0 2px rgb(255 255 255 / 0.16);
+}
+@media (max-width: 1023px) {
+  .phone {
+    zoom: 0.86; /* the phone and its steps fit one screen */
+  }
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 350ms ease,
+    visibility 350ms;
+}
+.scene[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+}
+.scan {
+  background: linear-gradient(to bottom, transparent, rgb(92 203 126 / 0.55));
+  border-bottom: 2px solid #8ff0ae;
+  opacity: 0;
+}
+.bar {
+  transform-origin: bottom;
+}
+.progress {
+  transform-origin: left;
+}
+
+.range {
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  cursor: grab;
+}
+.range:active {
+  cursor: grabbing;
+}
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 99px;
+  background: rgb(var(--color-line));
+}
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: 99px;
+  background: rgb(var(--color-line));
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  margin-top: -14px;
+  border: 4px solid rgb(var(--color-surface));
+  border-radius: 99px;
+  background: #0f6b3a;
+  box-shadow: 0 4px 14px rgb(17 18 20 / 0.28);
+}
+.range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 4px solid rgb(var(--color-surface));
+  border-radius: 99px;
+  background: #0f6b3a;
+  box-shadow: 0 4px 14px rgb(17 18 20 / 0.28);
+}
+.question summary::-webkit-details-marker {
+  display: none;
+}
+.question[open] .plus {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fly {
+    animation: fly 900ms cubic-bezier(0.16, 1.2, 0.3, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .drift {
+    animation: drift 7s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0ms);
+  }
+  .rise {
+    animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .progress {
+    animation: grow-x var(--stay) linear both;
+  }
+  .progress.wait,
+  .paused .drift {
+    animation-play-state: paused;
+  }
+  .scene[data-on='true'] .pop {
+    animation: pop 520ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .scene[data-on='true'] .drop {
+    animation: drop 620ms cubic-bezier(0.2, 1.15, 0.35, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .scene[data-on='true'] .bar {
+    animation: grow-y 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .scene[data-on='true'] .scan {
+    animation: scan 1500ms ease-in-out 700ms 2 alternate;
+  }
+  .scene[data-on='true'] .paper {
+    animation: settle 900ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  }
+  .scene[data-on='true'] .lock {
+    animation: lock 700ms cubic-bezier(0.2, 1.2, 0.3, 1) 250ms both;
+  }
+  .smooth {
+    transition: all 420ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  .plus {
+    transition: transform 200ms ease;
+  }
+  .slide {
+    animation: slide 5s cubic-bezier(0.6, 0, 0.2, 1) 3 both;
+    animation-delay: var(--d, 0ms);
+  }
+  /* Sections rise as they are scrolled to, where the browser can do it by itself */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 55%;
+    }
+  }
+}
+
+@keyframes fly {
+  from {
+    opacity: 0;
+    transform: translate(var(--fx, 0), var(--fy, 0)) rotate(var(--fr, 0deg)) scale(0.8);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(-7px) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(9px) rotate(2deg);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70px) scale(0.92);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes scan {
+  from {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(420%);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(9deg) scale(1.12);
+  }
+}
+@keyframes lock {
+  from {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+@keyframes slide {
+  0% {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  18%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

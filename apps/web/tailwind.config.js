@@ -7,7 +7,11 @@ module.exports = {
   theme: {
     extend: {
       // Both scripts in one stack: Hindi pages have Latin words (PDF, WhatsApp) and the other way round
-      fontFamily: { sans: ['var(--font-inter)', 'var(--font-noto)', 'system-ui', 'sans-serif'] },
+      fontFamily: {
+        sans: ['var(--font-inter)', 'var(--font-noto)', 'system-ui', 'sans-serif'],
+        // Headlines on the home page: Anek, one family drawn for both scripts (components/Home.tsx)
+        display: ['var(--font-anek)', 'var(--font-anek-hindi)', 'var(--font-noto)', 'sans-serif'],
+      },
     },
   },
 };
