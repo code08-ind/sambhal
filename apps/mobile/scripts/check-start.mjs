@@ -17,6 +17,8 @@ if (!chrome) throw new Error('Chrome is needed: set CHROME to its path');
 const dir = process.argv[2] ?? mkdtempSync(join(tmpdir(), 'sambhal-start-'));
 if (!process.argv[2]) {
   execFileSync('pnpm', ['exec', 'expo', 'export', '-p', 'web', '--output-dir', dir], {
+    // Expo is a dependency of the app, not of the repo root, where CI starts this script.
+    cwd: join(import.meta.dirname, '..'),
     stdio: 'inherit',
     env: {
       EXPO_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:9',
