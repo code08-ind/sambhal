@@ -2,11 +2,12 @@
 // Feedback (FR-SET-6), the app's screen for anybody on the website: no account needed. It goes to the
 // team by email (cron-feedback) and to the admin panel.
 import type { resources } from '@sambhal/shared/i18n';
-import { CircleCheck } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
-import type { Lang } from '@/site';
+import { CircleCheck, ImagePlus } from 'lucide-react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type Lang, site } from '@/site';
 import { supabase } from '@/supabase';
 import { fill, text } from '@/text';
+import { ACCEPT, pictureProblem, sendPicture } from './feedbackPicture';
 import { Field, input, primary, secondary } from './form';
 import { panel } from './ui';
 
@@ -41,7 +42,14 @@ export function Feedback({ lang, words: w }: { lang: Lang; words: Words }) {
   const [kind, setKind] = useState<'bug' | 'issue' | 'idea'>('bug');
   const [place, setPlace] = useState<'app' | 'website'>('app');
   const [message, setMessage] = useState('');
-  const [errors, setErrors] = useState<{ message?: string; email?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{
+    message?: string;
+    email?: string;
+    picture?: string;
+    form?: string;
+  }>({});
+  const [picture, setPicture] = useState<File | null>(null);
+  const [pictureLost, setPictureLost] = useState(false);
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
 
   async function send(e: FormEvent<HTMLFormElement>) {
@@ -68,7 +76,12 @@ export function Feedback({ lang, words: w }: { lang: Lang; words: Words }) {
       place,
       device: place === 'app' ? phone || null : browser(navigator.userAgent),
     });
-    if (res && !res.error) return setState('done');
+    if (db && res && !res.error) {
+      // The message is in: a picture that fails is said, and never sends the message twice
+      setPictureLost(!!picture && !(await sendPicture(db, String(res.data), picture)));
+      setPicture(null);
+      return setState('done');
+    }
     setState('idle');
     setErrors(
       res?.error?.message === 'bad_email'
@@ -86,6 +99,7 @@ export function Feedback({ lang, words: w }: { lang: Lang; words: Words }) {
         <div role="status" className="flex flex-col gap-2">
           <h1 className="page-title font-semibold">{w.sentTitle}</h1>
           <p className="text-body-l font-normal text-ink-600">{w.sentBody}</p>
+          {pictureLost ? <p className="text-body text-expiring-700">{t.pictureNotSent}</p> : null}
         </div>
         <button
           type="button"
@@ -189,6 +203,22 @@ export function Feedback({ lang, words: w }: { lang: Lang; words: Words }) {
             className={input}
           />
         </Field>
+        {/* Only when there is somewhere to keep it */}
+        {site.filesUrl ? (
+          <Picture
+            file={picture}
+            error={errors.picture}
+            words={{ ...t, remove: w.removePicture, yours: w.picture }}
+            onPick={(file) => {
+              const wrong = file && pictureProblem(file);
+              setErrors((e) => ({
+                ...e,
+                picture: wrong ? t[wrong === 'size' ? 'pictureSize' : 'pictureKind'] : undefined,
+              }));
+              if (!wrong) setPicture(file);
+            }}
+          />
+        ) : null}
         <p className="text-label font-normal text-ink-600">{t.noSecrets}</p>
         {errors.form ? (
           <p role="alert" className="text-body text-expired-700">
@@ -199,6 +229,75 @@ export function Feedback({ lang, words: w }: { lang: Lang; words: Words }) {
           {w.send}
         </button>
       </form>
+    </div>
+  );
+}
+
+function Picture({
+  file,
+  error,
+  words: w,
+  onPick,
+}: {
+  file: File | null;
+  error?: string;
+  words: Record<'picture' | 'pictureHint' | 'addPicture' | 'remove' | 'yours', string>;
+  onPick: (file: File | null) => void;
+}) {
+  const img = useRef<HTMLImageElement>(null);
+  // Read into the page: its rules allow pictures from data, not from blob addresses
+  useEffect(() => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (img.current) img.current.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    return () => reader.abort();
+  }, [file]);
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-label font-semibold">{w.picture}</p>
+      {file ? (
+        <div className="flex flex-wrap items-center gap-4 rounded-md border border-line p-3">
+          <img ref={img} alt={w.yours} className="h-24 max-w-40 rounded-md object-contain" />
+          <p className="min-w-0 flex-1 text-label font-normal [overflow-wrap:anywhere]">
+            {file.name}
+          </p>
+          <button
+            type="button"
+            onClick={() => onPick(null)}
+            className="min-h-11 text-label font-semibold text-expired-700 underline"
+          >
+            {w.remove}
+          </button>
+        </div>
+      ) : (
+        <label
+          className={`${secondary} cursor-pointer self-start has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600`}
+        >
+          <ImagePlus size={18} aria-hidden />
+          {w.addPicture}
+          <input
+            type="file"
+            accept={ACCEPT}
+            aria-describedby="picture-hint"
+            className="sr-only"
+            onChange={(e) => {
+              onPick(e.target.files?.[0] ?? null);
+              e.target.value = ''; // the same file can be picked again
+            }}
+          />
+        </label>
+      )}
+      <p id="picture-hint" className="text-label font-normal text-ink-600">
+        {w.pictureHint}
+      </p>
+      {error ? (
+        <p role="alert" className="text-label text-expired-700">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

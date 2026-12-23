@@ -7,10 +7,11 @@ import {
   launchImageLibraryAsync,
   requestCameraPermissionsAsync,
 } from 'expo-image-picker';
+import { ResultCode, startActivityAsync } from 'expo-intent-launcher';
 import { printToFileAsync } from 'expo-print';
 import { shareAsync } from 'expo-sharing';
 import { PDFDocument, type PDFPage, rgb, StandardFonts } from 'pdf-lib';
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 /** A photo of the fault: the camera, or the gallery if the camera isn't allowed. Null if cancelled. */
 export async function takeFaultPhoto(): Promise<string | null> {
@@ -119,3 +120,24 @@ export async function openUrl(url: string): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Saves the PDF where the person says: Android's own "Save as" page, opened at Downloads. On iOS the
+ * share sheet has "Save to Files". False when they closed it without saving.
+ */
+export async function savePdf(uri: string, name: string): Promise<boolean> {
+  if (Platform.OS !== 'android') {
+    await sharePdf(uri, name);
+    return false; // iOS doesn't say what they chose
+  }
+  const { resultCode, data } = await startActivityAsync('android.intent.action.CREATE_DOCUMENT', {
+    category: 'android.intent.category.OPENABLE',
+    type: 'application/pdf',
+    extra: { 'android.intent.extra.TITLE': `${fileName(name)}.pdf` },
+  });
+  if (resultCode !== ResultCode.Success || !data) return false;
+  new File(data).write(new File(uri).bytesSync());
+  return true;
+}
+
+const fileName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, ' ').trim();

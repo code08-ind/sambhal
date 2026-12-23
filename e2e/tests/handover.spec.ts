@@ -13,7 +13,11 @@ test('makes a handover PDF from Item actions, then marks the item sold', async (
   await expect(text(page, 'Handover summary')).toBeVisible();
   await expect(text(page, /^2 years left$/)).toBeVisible();
   await expect(text(page, /Name & address hidden/)).toBeVisible();
-  await button(page, 'Share PDF').click();
+  await expect(button(page, 'See the PDF')).toBeVisible();
+  const saved = page.waitForEvent('download');
+  await button(page, 'Download').click();
+  expect((await saved).suggestedFilename()).toContain('Handover Sony Bravia TV');
+  await expect(text(page, 'PDF saved.')).toBeVisible();
   await button(page, 'Mark as sold', true).click();
   await expect(page.getByText(/Marked as Sold on/).and(live(page))).toBeVisible();
 });

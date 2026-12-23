@@ -190,7 +190,13 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": [
+      "https://127.0.0.1:3000",
+      // Coming back from Google: the app, and the website's dashboard in English and Hindi
+      "sambhal://google",
+      "http://localhost:3100/app",
+      "http://localhost:3100/hi/app"
+    ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -478,7 +484,9 @@
     "cron-digest": { "verify_jwt": false },
     "cron-feedback": { "verify_jwt": false },
     // The "Unsubscribe" button of mail apps; a token in the address is the check
-    "email-stop": { "verify_jwt": false }
+    "email-stop": { "verify_jwt": false },
+    // The website's form, from people without an account. For the rest the database checks the token
+    "feedback-screenshot": { "verify_jwt": false }
   },
 
   "edge_runtime": {

@@ -64,6 +64,7 @@ export { default as Languages } from 'lucide-react-native/icons/languages';
 export { default as Laptop } from 'lucide-react-native/icons/laptop';
 export { default as Layers } from 'lucide-react-native/icons/layers';
 export { default as Lightbulb } from 'lucide-react-native/icons/lightbulb';
+export { default as Unlink } from 'lucide-react-native/icons/unlink';
 export { default as Link2 } from 'lucide-react-native/icons/link-2';
 export { default as Lock } from 'lucide-react-native/icons/lock';
 export { default as LockOpen } from 'lucide-react-native/icons/lock-open';

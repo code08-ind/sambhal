@@ -1,6 +1,7 @@
 // POST /feedback-screenshot { feedback_id, mime_type, bytes, sha256 } (03_API_DESIGN.md section 5.5): a
 // signed address to put the picture that goes with a message to the team (FR-SET-6). The message is
-// saved first; only its writer can add one, and only once.
+// saved first; only its writer can add one, and only once. Without an account (the website's form), whoever
+// has the message's id is its writer: send_feedback gives it to nobody else.
 // GET /feedback-screenshot?id= : a signed address to look at it, for the team's admin panel.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -31,14 +32,29 @@ export async function handle(
   const requestId = newRequestId();
   if (req.method === 'GET') return look(req, config, requestId);
   if (req.method !== 'POST') return fail('method_not_allowed', requestId);
-  const supabase = userClient(req);
-  if (!supabase) return fail('unauthenticated', requestId);
   if (!config) return fail('not_found', requestId);
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail('invalid_request', requestId, fieldErrors(parsed.error));
+  const { feedback_id, ...file } = parsed.data;
+  const name = `${feedback_id}-${file.sha256.slice(0, 16)}.${EXT[file.mime_type]}`;
+  const supabase = userClient(req);
+  if (!supabase) {
+    const file_key = `feedback/web/${name}`;
+    const { data: said, error } = await admin().rpc('feedback_web_picture', {
+      id: feedback_id,
+      file_key,
+    });
+    if (error) {
+      logProblem(requestId, `feedback-screenshot failed: ${error.code}`);
+      return fail('internal', requestId);
+    }
+    if (said === 'not_found' || said === 'forbidden' || said === 'rate_limited')
+      return fail(said, requestId);
+    const { url, headers } = await uploadUrl(config, { ...file, file_key });
+    return json({ upload_url: url, headers }, requestId);
+  }
   const slow = await tooMany(supabase, 'feedback-screenshot', requestId);
   if (slow) return slow;
-  const { feedback_id, ...file } = parsed.data;
 
   // Read as the user: row-level security shows people only their own messages
   const { data, error } = await supabase
@@ -50,7 +66,7 @@ export async function handle(
   if (!data) return fail('not_found', requestId);
 
   // The same picture asked for again (the first answer was lost) gets the same place
-  const file_key = `feedback/${callerId(req)}/${feedback_id}-${file.sha256.slice(0, 16)}.${EXT[file.mime_type]}`;
+  const file_key = `feedback/${callerId(req)}/${name}`;
   if (data.screenshot_key && data.screenshot_key !== file_key) return fail('forbidden', requestId);
   if (!data.screenshot_key) {
     // Each can be 5 MB, and they stay as long as the account does. The time is the server's own.

@@ -4,6 +4,7 @@ import { useSession } from '@/auth/session';
 import { vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { addDocument } from '@/features/capture/documents';
+import { openFile } from '@/features/capture/native';
 import * as native from '@/features/claims/native';
 import { getItem, saveCoverage } from '@/features/items/model';
 import { saveService } from '@/features/service/model';
@@ -30,6 +31,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/features/claims/native', () => ({
   buildKitPdf: jest.fn(async () => ({ uri: 'file:///cache/handover.pdf', skipped: 0 })),
   sharePdf: jest.fn(async () => undefined),
+  savePdf: jest.fn(async () => true),
 }));
 jest.mock('@/features/capture/native', () => ({
   keptFile: () => null,
@@ -157,6 +159,24 @@ it('offers to mark it sold once shared, and says when the PDF failed', async () 
   await press('button', 'Mark as sold');
   expect(getItem(mockDb, ids.washer, '2026-12-05')?.item.status).toBe('sold');
   expect(router.replace).toHaveBeenCalled();
+});
+
+it('shows the real PDF, and saves it where the person says', async () => {
+  await render(<HandoverScreen itemId={ids.washer} />);
+  await press('button', 'See the PDF');
+  expect(openFile).toHaveBeenCalledWith('file:///cache/handover.pdf');
+  expect(screen.queryByText('Sold it?')).toBeNull(); // only looked at
+
+  jest.mocked(native.savePdf).mockResolvedValueOnce(false); // closed without saving
+  await press('button', 'Download');
+  expect(native.savePdf).toHaveBeenCalledWith(
+    'file:///cache/handover.pdf',
+    'Handover LG Washing Machine',
+  );
+  expect(screen.queryByText('Sold it?')).toBeNull();
+  await press('button', 'Download');
+  expect(screen.getByText('Sold it?')).toBeOnTheScreen();
+  expect(native.sharePdf).not.toHaveBeenCalled();
 });
 
 it('says when the warranty has ended, in Hindi too', async () => {

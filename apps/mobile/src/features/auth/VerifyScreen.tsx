@@ -16,14 +16,13 @@ import {
 } from '@/auth/phoneCode';
 import { renewDraft } from '@/features/private/server';
 import { useSetUp } from '@/features/private/setUpStore';
-import { recordSignUpNotice } from '@/features/settings/account';
-import { goBack, resetTo } from '@/lib/nav';
+import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
-import { usePrefs } from '@/prefs/store';
 import { Button, IconButton, Text, toast, useUi } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
 import type { EntryMode } from './EmailEntryScreen';
+import { enter } from './enter';
 
 export interface CodeTarget {
   kind: SignInKind;
@@ -113,19 +112,7 @@ export function VerifyScreen({
       router.replace('/private/code');
       return;
     }
-    const prefs = usePrefs.getState();
-    if (mode === 'signUp') {
-      // Proof of the notice they agreed to; never in the way of getting in
-      void recordSignUpNotice();
-      // New account: set it up (Choose mode, What do you own, Allow notifications)
-      prefs.setSetupDone(false);
-      resetTo('/onboarding/name');
-    } else {
-      // Returning: take mode and theme from the account once its profile has synced
-      prefs.setSetupDone(true);
-      prefs.setProfileSync('pull');
-      resetTo('/home');
-    }
+    enter(mode === 'signUp');
   }
 
   async function resend() {

@@ -47,7 +47,7 @@ import { DigestScreen } from '@/features/messages/DigestScreen';
 import { EmailEntryScreen } from '@/features/auth/EmailEntryScreen';
 import { SignInMethodsScreen } from '@/features/auth/SignInMethodsScreen';
 import { VerifyScreen } from '@/features/auth/VerifyScreen';
-import { usePhoneSignIn } from '@/auth/phoneSignIn';
+import { useGoogleSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
 import { useMessages } from '@/features/messages/store';
 import { WhatsAppRemindersScreen } from '@/features/messages/WhatsAppRemindersScreen';
 import { OwnedTypesScreen } from '@/features/onboarding/OwnedTypesScreen';
@@ -274,6 +274,7 @@ beforeEach(() => {
   useAddSheet.setState({ open: true, attachTo: null });
   useNear.setState({ available: true });
   usePhoneSignIn.setState({ on: true });
+  useGoogleSignIn.setState({ on: true });
   // No two letters together, so the Hindi check doesn't read the code as English
   useSetUp.setState({
     draft: { key: new Uint8Array(32), code: 'K7Q2 7X4P 9R3T 6H4W 8C8F 2R5S' },

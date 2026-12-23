@@ -15,7 +15,10 @@ export type AuthErrorKey =
   | 'errorPhoneTaken'
   | 'errorEmailTaken'
   | 'errorSms'
-  | 'errorPhoneOff';
+  | 'errorPhoneOff'
+  // google.ts
+  | 'errorGoogle'
+  | 'errorGoogleTaken';
 
 export type AuthResult = { ok: true } | { ok: false; error: AuthErrorKey };
 

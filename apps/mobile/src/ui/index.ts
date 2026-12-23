@@ -18,6 +18,7 @@ export * from './Switch';
 export * from './Checkbox';
 export * from './Stepper';
 export * from './TimeField';
+export * from './GoogleLogo';
 export * from './GradientCard';
 export { GrowUp, PressCard, Rise, Stagger, type TabEvents, TabIn } from './motion';
 export * from './Loader';

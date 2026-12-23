@@ -114,6 +114,129 @@ test('the family: reminders, an invite and cancelling it; a member has no invite
   expect(await wide(other)).toBe(0);
 });
 
+test('the family: make a vault, rename it, change a role, hand it over, remove, leave', async ({
+  newApp,
+  account,
+}) => {
+  const [amit, sunita, ravi] = [account(), account(), account()];
+  await Promise.all([amit, sunita, ravi].map((e) => makeAccount(e)));
+  const named = (email: string, name: string) =>
+    sql(`update public.profiles set display_name = ${lit(name)} where id = ${lit(userId(email))}`);
+  named(amit, 'Amit Garg');
+  named(sunita, 'Sunita Garg');
+  named(ravi, 'Ravi Garg');
+
+  const page = await newApp({ viewport: desktop });
+  await logIn(page, amit, '/app?view=family');
+  await expect(page.getByLabel('Vault name')).toHaveValue('Garg family');
+  await page.getByLabel('Vault name').fill('1234');
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await expect(page.getByText('Give the vault a name.')).toBeVisible();
+  await page.getByLabel('Vault name').fill('Garg home');
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await expect(page.getByText('Garg home is ready. Invite your family.')).toBeVisible();
+  await page.getByRole('button', { name: 'Rename vault' }).click();
+  await page.getByLabel('Vault name').fill('Garg parivar');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Garg parivar' })).toBeVisible();
+
+  const vault = sql(
+    `select id from public.vaults where kind = 'family' and owner_id = ${lit(userId(amit))}`,
+  );
+  sql(`insert into public.vault_members (vault_id, user_id, role)
+    values (${lit(vault)}, ${lit(userId(sunita))}, 'member'), (${lit(vault)}, ${lit(userId(ravi))}, 'member')`);
+  const role = (email: string) =>
+    `select role from public.vault_members where vault_id = ${lit(vault)} and user_id = ${lit(userId(email))} and deleted_at is null`;
+  await page.reload();
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expect(page.getByLabel('Role: Ravi Garg')).toBeVisible();
+  expect(await wide(page)).toBe(0);
+  await page.setViewportSize(desktop);
+  await page.getByLabel('Role: Ravi Garg').selectOption('viewer');
+  await expectSql(role(ravi), 'viewer');
+
+  // The owner can't leave while others are here
+  await page.getByRole('button', { name: 'Leave vault' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Choose a new owner first');
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+
+  await page.getByRole('button', { name: 'Remove from vault: Ravi Garg' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await expectSql(role(ravi), 'viewer');
+  await page.getByRole('button', { name: 'Remove from vault: Ravi Garg' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByText('Ravi Garg was removed.')).toBeVisible();
+  await expectSql(role(ravi), '');
+
+  await page.getByLabel('Role: Sunita Garg').selectOption('owner');
+  await expect(page.getByRole('dialog')).toContainText('Make Sunita Garg the owner?');
+  await page.getByRole('dialog').getByRole('button', { name: 'Make owner' }).click();
+  await expectSql(role(sunita), 'owner');
+  await expect(page.getByLabel('Role: Sunita Garg')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Leave vault' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click();
+  await expect(page.getByText('You left Garg parivar.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Share bills with your family' })).toBeVisible();
+  await expectSql(role(amit), '');
+});
+
+test('Continue with Google: goes there and comes back signed in', async ({ newApp, account }) => {
+  const email = account();
+  await makeAccount(email);
+  seed(vaultId(email), 'Samsung Fridge', '2030-05-01');
+  const page = await newApp({ viewport: desktop });
+  // The local server has no Google client: play its part, and Google's
+  let sent: URL | null = null;
+  await page.route('**/auth/v1/settings', (r) =>
+    r.fulfill({
+      json: { external: { google: true } },
+      headers: { 'access-control-allow-origin': '*' },
+    }),
+  );
+  await page.route('**/auth/v1/authorize?**', (r) => {
+    sent = new URL(r.request().url());
+    return r.fulfill({
+      status: 302,
+      headers: { location: `${sent.searchParams.get('redirect_to')}?code=made-up-code` },
+    });
+  });
+  await page.goto(`${SITE}/app`);
+  // A real session, for the answer to the code
+  const used = [await latestCode(email)];
+  await page.waitForTimeout(1100);
+  await page.locator('#email').fill(email);
+  const answer = page.waitForResponse((r) => r.url().includes('/auth/v1/verify'));
+  await page.locator('#email').press('Enter');
+  await page.locator('#code').fill(await latestCode(email, used));
+  await page.locator('#code').press('Enter');
+  const session = (await (await answer).json()) as object;
+  await expect(page.getByRole('navigation').getByRole('button').first()).toBeVisible();
+  await page.evaluate(() => sessionStorage.clear());
+  let asked: { auth_code?: string; code_verifier?: string } = {};
+  await page.route('**/auth/v1/token?grant_type=pkce', (r) => {
+    asked = r.request().postDataJSON() as typeof asked;
+    return r.fulfill({ json: session, headers: { 'access-control-allow-origin': '*' } });
+  });
+
+  await page.goto(`${SITE}/app`);
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await expect(page.getByText('Samsung Fridge').first()).toBeVisible();
+  expect(sent!.searchParams.get('provider')).toBe('google');
+  expect(sent!.searchParams.get('code_challenge_method')?.toLowerCase()).toBe('s256');
+  expect(asked.auth_code).toBe('made-up-code');
+  expect(asked.code_verifier?.length).toBeGreaterThan(40);
+  expect(page.url()).toBe(`${SITE}/app`);
+
+  // Cancelled at Google: back at the form, with nothing to worry about
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto(`${SITE}/app?error=access_denied&error_description=x`);
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+  await expect(page.getByText('Google sign-in didn’t work')).toHaveCount(0);
+  await page.goto(`${SITE}/app?error=server_error&error_code=unexpected_failure`);
+  await expect(page.getByText('Google sign-in didn’t work')).toBeVisible();
+});
+
 test('settings: the name, a consent and the spreadsheet', async ({ newApp, account }) => {
   const email = account();
   await makeAccount(email);
@@ -195,12 +318,25 @@ test('feedback from anybody is kept, with what is needed to look into it', async
   await page.getByRole('button', { name: 'Send another' }).click();
   await page.getByText('On the website', { exact: true }).click();
   await page.getByText('Idea', { exact: true }).click();
+  const pick = page.getByLabel('Add a screenshot');
+  await pick.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+  await expect(page.getByText('Choose a JPG, PNG or WebP picture.')).toBeVisible();
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  await pick.setInputFiles({ name: 'home page.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByAltText('Your screenshot')).toBeVisible();
+  await expect(page.getByText('Choose a JPG, PNG or WebP picture.')).toHaveCount(0);
+  const stored = page.waitForResponse((r) => r.request().method() === 'PUT');
   await page.getByLabel('Your message').fill(`${words} idea`);
   await page.getByRole('button', { name: 'Send feedback' }).click();
   await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+  expect((await stored).ok()).toBe(true);
+  await expect(page.getByText('the screenshot didn’t go through')).toHaveCount(0);
   await expectSql(
-    `select kind || '/' || platform from public.feedback where message = ${lit(`${words} idea`)}`,
-    'idea/web',
+    `select kind || '/' || platform || '/' || (screenshot_key like 'feedback/web/%') from public.feedback where message = ${lit(`${words} idea`)}`,
+    'idea/web/true',
   );
   sql(`delete from public.feedback where message like ${lit(`${words}%`)}`);
 });

@@ -263,7 +263,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Routing: a new account goes from Enter the code to onboarding; a returning account goes to Home and takes its mode, theme and owned types from the profile after the first sync (a language picked on Welcome is kept and saved). An onboarding left half-way resumes on the next start. Settings changes are saved to the profile too (`apps/mobile/src/prefs/profile.ts`).
 - [x] Tests: screen tests in English, Hindi and Simple Mode; profile push and pull against the device database; start routing.
 - [x] Launch screen with its motion (Design Doc 6.0), 14 Dec. Shown on a new install, before Welcome. The six household objects are the design's own vector drawings, ported to `react-native-svg` (`apps/mobile/src/features/launch/LaunchArt.tsx`); swap in the commissioned illustrations there when they arrive. Motion uses Reanimated: objects spring in from their corners (600 ms, 60 ms stagger), logo scales 0.6 → 1 with a 400 ms fade, tagline fades up 300 ms later, buttons slide up last; Reduce Motion fades only. Tested in English and Hindi.
-- [ ] Continue with Google: moved to later (14 Dec), done together with creating the accounts (Google Cloud, Supabase hosted).
+- [ ] Continue with Google: built 23 Dec for the app and the website, hidden until the server has it. Left: the Google Cloud client and the Supabase settings (03_API_DESIGN.md section 3), then a try on a phone.
 - [ ] Check on a real phone (needs a dev build); no emulator on the development Mac.
 
 **Step 2 status (started 14 Dec 2026):**

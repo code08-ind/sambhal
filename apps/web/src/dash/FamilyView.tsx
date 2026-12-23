@@ -1,14 +1,15 @@
 'use client';
-// Family (Designs/Family, Family - Invite): who is in the vault, who gets reminders, and invites
-// (FR-FAM-1 to 4). The server's functions decide; creating, roles and leaving are in the app.
-import { formatDate, initials, localDay } from '@sambhal/shared';
+// Family (Designs/Family, Family - Invite, Member, No vault, Leave vault): making a vault, who is in it,
+// roles, who gets reminders, invites, and leaving (FR-FAM-1 to 4). The server's functions decide.
+import { formatDate, initials, isRealName, localDay } from '@sambhal/shared';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Copy, UserPlus, Users } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
-import { primary, secondary } from '@/components/form';
+import { Copy, LogOut, Pencil, UserPlus, Users } from 'lucide-react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { Field, input, primary, secondary } from '@/components/form';
 import { site } from '@/site';
 import { text } from '@/text';
 import type { Data, Item, Role, Vault } from './data';
+import { Confirm } from './Confirm';
 import type { Ui } from './parts';
 import { Switch } from './Switch';
 
@@ -20,35 +21,150 @@ interface Waiting {
 const MOST = 6;
 const card = 'rounded-lg border border-line bg-surface p-5 shadow-1 sm:p-6 dark:shadow-none';
 
-export function FamilyView({
-  db,
-  data,
-  items,
-  userId,
-  refresh,
-  ui,
-}: {
+interface Props {
   db: SupabaseClient;
   data: Data;
   items: readonly Item[];
   userId: string;
   refresh: () => Promise<void>;
   ui: Ui;
-}) {
-  const family = data.vaults.find((v) => v.kind === 'family');
-  const p = text[ui.lang].dash.pages;
-  if (!family) {
-    return (
-      <div className="m-auto flex max-w-[460px] flex-col items-center gap-4 p-8 text-center">
-        <span className="rounded-md bg-brand-50 p-5 text-brand-700">
-          <Users size={32} aria-hidden />
-        </span>
-        <h2 className="text-headline font-semibold">{p.noFamily}</h2>
-        <p className="text-body text-ink-600">{p.noFamilyBody}</p>
-      </div>
-    );
+}
+
+export function FamilyView(props: Props) {
+  // Here, because the vault it is about may be new or gone
+  const [said, setSaid] = useState<string | null>(null);
+  const family = props.data.vaults.find((v) => v.kind === 'family');
+  return (
+    <>
+      {said ? (
+        <p
+          role="status"
+          className="mx-5 mt-5 rounded-md bg-covered-50 p-4 text-body text-covered-700"
+        >
+          {said}
+        </p>
+      ) : null}
+      {family ? (
+        <InVault key={family.id} {...props} family={family} say={setSaid} />
+      ) : (
+        <NoVault {...props} say={setSaid} />
+      )}
+    </>
+  );
+}
+
+/** Asks the server's function. Its word for why not is given in the app's words for it. */
+function useAsk(db: SupabaseClient, t: Ui['t']) {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  async function ask<T>(fn: string, args: Record<string, unknown>): Promise<T | null> {
+    setBusy(true);
+    setProblem(null);
+    const { data: got, error } = await db.rpc(fn, args);
+    setBusy(false);
+    if (!error) return (got ?? true) as T;
+    const key = `family.error.${error.message}`;
+    const known = error.code === 'P0001' && t(key) !== key;
+    setProblem(t(known ? key : error.code ? 'family.error.failed' : 'family.error.offline'));
+    return null;
   }
-  return <InVault key={family.id} {...{ db, data, items, userId, refresh, ui, family }} />;
+  return { busy, problem, setProblem, ask };
+}
+
+function NameForm({
+  start,
+  action,
+  busy,
+  problem,
+  onSave,
+  onCancel,
+  t,
+}: {
+  start: string;
+  action: string;
+  busy: boolean;
+  problem: string | null;
+  onSave: (name: string) => void;
+  onCancel?: () => void;
+  t: Ui['t'];
+}) {
+  const [wrong, setWrong] = useState(false);
+  const error = wrong ? t('family.error.bad_name') : (problem ?? undefined);
+  return (
+    <form
+      noValidate
+      onSubmit={(e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const name = String(new FormData(e.currentTarget).get('vault-name') ?? '').trim();
+        const ok = isRealName(name);
+        setWrong(!ok);
+        if (ok) onSave(name);
+      }}
+      className="flex w-full flex-col gap-4 text-left"
+    >
+      <Field id="vault-name" label={t('family.nameLabel')} error={error}>
+        <input
+          id="vault-name"
+          name="vault-name"
+          defaultValue={start}
+          maxLength={60}
+          aria-invalid={!!error}
+          aria-describedby={error ? 'vault-name-error' : undefined}
+          className={input}
+        />
+      </Field>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" disabled={busy} className={primary}>
+          {action}
+        </button>
+        {onCancel ? (
+          <button type="button" disabled={busy} onClick={onCancel} className={secondary}>
+            {t('common.cancel')}
+          </button>
+        ) : null}
+      </div>
+    </form>
+  );
+}
+
+function NoVault({
+  db,
+  data,
+  refresh,
+  ui: { t, lang },
+  say,
+}: Props & { say: (s: string) => void }) {
+  const { busy, problem, ask } = useAsk(db, t);
+  // The family's name, as the app suggests it
+  const last = data.name?.trim().split(/\s+/).pop();
+  return (
+    <div className="m-auto flex w-full max-w-[500px] flex-col items-center gap-4 p-8 text-center">
+      <span className="rounded-md bg-brand-50 p-5 text-brand-700">
+        <Users size={32} aria-hidden />
+      </span>
+      <h2 className="text-headline font-semibold">{t('family.noVaultTitle')}</h2>
+      <p className="text-body text-ink-600">{t('family.noVaultBody')}</p>
+      <section className={`${card} mt-2 flex w-full flex-col gap-4`}>
+        <h3 className="text-left text-body-l font-semibold">{t('family.create')}</h3>
+        <NameForm
+          start={last && isRealName(last) ? t('family.nameDefault', { name: last }) : ''}
+          action={t('family.createAction')}
+          busy={busy}
+          problem={problem}
+          onSave={(name) =>
+            void ask('vault_create', { name }).then((ok) => {
+              if (!ok) return;
+              say(t('family.created', { name }));
+              return refresh();
+            })
+          }
+          t={t}
+        />
+        <p className="text-left text-label font-normal text-ink-600">{t('family.createHint')}</p>
+      </section>
+      <p className="text-label font-normal text-ink-600">{text[lang].dash.pages.joinInApp}</p>
+    </div>
+  );
 }
 
 function InVault({
@@ -59,7 +175,8 @@ function InVault({
   refresh,
   ui: { t, lang, today },
   family,
-}: Parameters<typeof FamilyView>[0] & { family: Vault }) {
+  say,
+}: Props & { family: Vault; say: (s: string | null) => void }) {
   const p = text[lang].dash.pages;
   const members = data.members
     .filter((m) => m.vault_id === family.id)
@@ -75,8 +192,11 @@ function InVault({
       i.coverages.some((c) => c.ends_on >= today && c.ends_on.slice(0, 7) === today.slice(0, 7)),
   ).length;
 
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const { busy, problem, setProblem, ask } = useAsk(db, t);
+  const [asking, setAsking] = useState<
+    { what: 'remove' | 'owner'; id: string } | { what: 'leave' } | null
+  >(null);
+  const [renaming, setRenaming] = useState(false);
   const [waiting, setWaiting] = useState<Waiting[]>([]);
   const [role, setRole] = useState<Exclude<Role, 'owner'>>('member');
   const [link, setLink] = useState<string | null>(null);
@@ -93,18 +213,21 @@ function InVault({
   }, [db, family.id, runs]);
   useEffect(() => void readWaiting(), [readWaiting]);
 
-  /** The server's word for why not, in the app's words for it */
-  async function ask<T>(fn: string, args: Record<string, unknown>): Promise<T | null> {
-    setBusy(true);
-    setProblem(null);
-    const { data: got, error } = await db.rpc(fn, args);
-    setBusy(false);
-    if (!error) return (got ?? true) as T;
-    const key = `family.error.${error.message}`;
-    const known = error.code === 'P0001' && t(key) !== key;
-    setProblem(t(known ? key : error.code ? 'family.error.failed' : 'family.error.offline'));
-    return null;
+  /** Asks, reads everything again, and says what happened */
+  async function act(fn: string, args: Record<string, unknown>, done?: string) {
+    say(null);
+    if (!(await ask(fn, { v: family.id, ...args }))) return;
+    setAsking(null);
+    setRenaming(false);
+    if (done) say(done);
+    await refresh();
   }
+  const open = (next: typeof asking) => {
+    setProblem(null);
+    setAsking(next);
+  };
+  const alone = members.length === 1;
+  const mustHandOver = mine === 'owner' && !alone;
   async function invite() {
     const made = await ask<{ code: string }>('vault_invite', { v: family.id, as_role: role });
     if (!made) return;
@@ -117,19 +240,50 @@ function InVault({
   return (
     <div className="grid items-start gap-5 p-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col gap-5">
-        {problem ? (
+        {problem && !asking && !renaming ? (
           <p role="alert" className="rounded-md bg-expired-50 p-4 text-body text-expired-700">
             {problem}
           </p>
         ) : null}
         <section className={card}>
-          <h2 className="text-headline font-semibold [overflow-wrap:anywhere]">{family.name}</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-headline font-semibold [overflow-wrap:anywhere]">{family.name}</h2>
+            {runs && !renaming ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setProblem(null);
+                  setRenaming(true);
+                }}
+                className="flex min-h-11 shrink-0 items-center gap-2 text-label font-semibold text-brand-700"
+              >
+                <Pencil size={18} aria-hidden />
+                {t('family.rename')}
+              </button>
+            ) : null}
+          </div>
           <p className="pt-1 text-body text-ink-600">
             {t('family.counts', {
               count: members.length,
               items: t('family.sharedItems', { count: shared.length }),
             })}
           </p>
+          {renaming ? (
+            <div className="pt-4">
+              <NameForm
+                start={family.name}
+                action={t('common.save')}
+                busy={busy}
+                problem={problem}
+                onSave={(name) => void act('vault_rename', { name }, t('family.renamed'))}
+                onCancel={() => {
+                  setProblem(null);
+                  setRenaming(false);
+                }}
+                t={t}
+              />
+            </div>
+          ) : null}
         </section>
         <section className={card}>
           <div className="flex items-baseline justify-between gap-3 pb-2">
@@ -139,10 +293,11 @@ function InVault({
           <ul>
             {members.map((m) => {
               const who = data.people.get(m.user_id);
+              const manage = runs && m.user_id !== userId && m.role !== 'owner';
               return (
                 <li
                   key={m.user_id}
-                  className="flex items-center gap-3 border-t border-line py-3 first:border-t-0"
+                  className="flex flex-wrap items-center gap-3 border-t border-line py-3 first:border-t-0"
                 >
                   <span
                     aria-hidden
@@ -173,19 +328,57 @@ function InVault({
                     // Their own, or anybody's for who runs the vault; the owner's is the owner's
                     disabled={busy || !(m.user_id === userId || (runs && m.role !== 'owner'))}
                     onChange={(reminders) =>
-                      void ask('vault_member_update', {
-                        v: family.id,
-                        member: m.user_id,
-                        reminders,
-                      }).then((ok) => (ok ? refresh() : undefined))
+                      void act('vault_member_update', { member: m.user_id, reminders })
                     }
                   />
+                  {manage ? (
+                    <div className="flex w-full min-w-0 items-center gap-4 sm:pl-14">
+                      <select
+                        aria-label={`${t('family.roleLabel')}: ${name(m.user_id)}`}
+                        value={m.role}
+                        disabled={busy}
+                        onChange={(e) => {
+                          const next = e.target.value as Role;
+                          if (next === 'owner') open({ what: 'owner', id: m.user_id });
+                          else
+                            void act('vault_member_update', { member: m.user_id, new_role: next });
+                        }}
+                        className="min-h-11 w-0 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-3 text-label text-ink-900"
+                      >
+                        {(['owner', 'admin', 'member', 'viewer'] as const)
+                          // Only the owner can hand the vault over
+                          .filter((r) => r !== 'owner' || mine === 'owner')
+                          .map((r) => (
+                            <option key={r} value={r}>
+                              {`${t(`family.role.${r}`)}: ${t(`family.roleAbout.${r}`)}`}
+                            </option>
+                          ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        aria-label={`${t('family.remove')}: ${name(m.user_id)}`}
+                        onClick={() => open({ what: 'remove', id: m.user_id })}
+                        className="min-h-11 text-label font-semibold text-expired-700 underline"
+                      >
+                        {t('family.removeAction')}
+                      </button>
+                    </div>
+                  ) : null}
                 </li>
               );
             })}
           </ul>
         </section>
-        <p className="text-label font-normal text-ink-600">{p.familyInApp}</p>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => open({ what: 'leave' })}
+          className="flex min-h-12 items-center justify-center gap-2 self-start rounded-pill bg-expired-50 px-6 text-label font-semibold text-expired-700"
+        >
+          <LogOut size={18} aria-hidden />
+          {t('family.leave')}
+        </button>
       </div>
       <div className="flex min-w-0 flex-col gap-5">
         <div className="grid grid-cols-2 gap-5">
@@ -314,6 +507,48 @@ function InVault({
           </section>
         ) : null}
       </div>
+      {asking ? (
+        <Confirm
+          key={asking.what}
+          {...question(asking)}
+          no={t(asking.what === 'leave' && mustHandOver ? 'common.close' : 'common.cancel')}
+          busy={busy}
+          problem={problem}
+          onClose={() => open(null)}
+        />
+      ) : null}
     </div>
   );
+
+  function question(q: NonNullable<typeof asking>) {
+    if (q.what === 'remove')
+      return {
+        title: t('family.removeTitle', { name: name(q.id) }),
+        body: t('family.removeBody'),
+        yes: t('family.removeAction'),
+        danger: true,
+        onYes: () =>
+          void act(
+            'vault_member_remove',
+            { member: q.id },
+            t('family.removed', { name: name(q.id) }),
+          ),
+      };
+    if (q.what === 'owner')
+      return {
+        title: t('family.ownerTitle', { name: name(q.id) }),
+        body: t('family.ownerBody', { vault: family.name }),
+        yes: t('family.ownerAction'),
+        onYes: () => void act('vault_member_update', { member: q.id, new_role: 'owner' }),
+      };
+    if (mustHandOver)
+      return { title: t('family.leaveOwnerTitle'), body: p.leaveOwner, onYes: () => undefined };
+    return {
+      title: t(alone ? 'family.leaveAloneTitle' : 'family.leaveTitle', { name: family.name }),
+      body: alone ? t('family.leaveAloneBody') : t('family.leaveBody', { count: shared.length }),
+      yes: t(alone ? 'family.leaveAloneAction' : 'family.leaveAction'),
+      danger: true,
+      onYes: () => void act('vault_leave', {}, t('family.left', { name: family.name })),
+    };
+  }
 }

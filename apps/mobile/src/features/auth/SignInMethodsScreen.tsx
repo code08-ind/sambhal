@@ -1,28 +1,22 @@
 // Settings - Ways to sign in (Stitch "Settings - Sign-in methods"; FR-AUTH-7): the account's email and
 // phone, each with a tick, or Add. Each can be changed, and the phone removed while there is an email
-// (a lost SIM). A phone can be added or changed only when the server has SMS. The design's Google row
-// waits for Google sign-in (needs the Google Cloud account).
+// (a lost SIM). A phone can be added or changed only when the server has SMS, and Google linked only when
+// it has Google sign-in.
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatPhone, removePhone } from '@/auth/phoneCode';
-import { checkPhoneSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
+import type { AuthErrorKey } from '@/auth/emailCode';
+import { googleOf, linkGoogle, removeGoogle } from '@/auth/google';
+import { checkPhoneSignIn, useGoogleSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
 import { useSession } from '@/auth/session';
 import { ConfirmDialog } from '@/features/family/ConfirmDialog';
 import { goBack } from '@/lib/nav';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Card, IconButton, Text, toast, useUi } from '@/ui';
-import {
-  ArrowLeft,
-  Check,
-  type LucideIcon,
-  Mail,
-  Smartphone,
-  PhoneOff,
-  TriangleAlert,
-} from '@/ui/icons';
+import { Card, GoogleLogo, IconButton, Text, toast, useUi } from '@/ui';
+import { ArrowLeft, Check, Mail, Smartphone, PhoneOff, TriangleAlert, Unlink } from '@/ui/icons';
 
 export function SignInMethodsScreen() {
   const { t } = useUi();
@@ -32,7 +26,10 @@ export function SignInMethodsScreen() {
   useEffect(() => void checkPhoneSignIn(), []);
   const email = user?.email || null;
   const phone = user?.phone ? formatPhone(user.phone) : null;
-  const [removing, setRemoving] = useState(false);
+  const googleOn = useGoogleSignIn((s) => s.on) === true;
+  const google = googleOf(user);
+  const [linkError, setLinkError] = useState<AuthErrorKey | null>(null);
+  const [removing, setRemoving] = useState<'phone' | 'google' | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const change = (kind: 'email' | 'phone', from: string) =>
@@ -41,12 +38,27 @@ export function SignInMethodsScreen() {
   async function remove() {
     setBusy(true);
     setFailed(false);
-    const ok = await removePhone(supabase).catch(() => false);
+    const away = removing === 'google' ? removeGoogle : removePhone;
+    const ok = await away(supabase).catch(() => false);
     setBusy(false);
     if (!ok) return setFailed(true);
-    setRemoving(false);
-    toast({ message: t('signIn.phoneRemoved') });
+    setRemoving(null);
+    toast({ message: t(removing === 'google' ? 'signIn.googleRemoved' : 'signIn.phoneRemoved') });
   }
+  async function link() {
+    if (busy) return;
+    setBusy(true);
+    setLinkError(null);
+    const result = await linkGoogle(supabase).catch(
+      () => ({ ok: false, error: 'errorGoogle' }) as const,
+    );
+    setBusy(false);
+    if (result.ok) toast({ message: t('signIn.googleLinked') });
+    else setLinkError(result.error);
+  }
+  const icon = (Icon: typeof Mail) => <Icon size={22} color={palette.ink900} strokeWidth={1.75} />;
+  const showPhone = phoneOn || !!phone;
+  const showGoogle = googleOn || !!google;
 
   return (
     <SafeAreaView className="flex-1">
@@ -63,18 +75,18 @@ export function SignInMethodsScreen() {
 
         <Card className="py-1">
           <MethodRow
-            icon={Mail}
+            icon={icon(Mail)}
             label={t('signIn.email')}
             value={email}
             onAdd={() =>
               router.push({ pathname: '/settings/add-sign-in', params: { kind: 'email' } })
             }
             onChange={email ? () => change('email', email) : undefined}
-            last={!phoneOn && !phone}
+            last={!showPhone && !showGoogle}
           />
-          {phoneOn || phone ? (
+          {showPhone ? (
             <MethodRow
-              icon={Smartphone}
+              icon={icon(Smartphone)}
               label={t('signIn.phone')}
               value={phone}
               onAdd={
@@ -85,13 +97,30 @@ export function SignInMethodsScreen() {
               }
               onChange={phone && phoneOn ? () => change('phone', user!.phone!) : undefined}
               // Only while there is an email to sign in with
-              onRemove={phone && email ? () => setRemoving(true) : undefined}
+              onRemove={phone && email ? () => setRemoving('phone') : undefined}
+              last={!showGoogle}
+            />
+          ) : null}
+          {showGoogle ? (
+            <MethodRow
+              icon={<GoogleLogo size={22} />}
+              label="Google"
+              value={google?.email ?? null}
+              none={t('signIn.notLinked')}
+              addLabel={t('signIn.link')}
+              onAdd={googleOn && !busy ? () => void link() : undefined}
+              onRemove={google?.removable ? () => setRemoving('google') : undefined}
               last
             />
           ) : null}
         </Card>
+        {linkError ? (
+          <Text variant="body" tone="expired-700" accessibilityRole="alert">
+            {t(`auth.${linkError}`)}
+          </Text>
+        ) : null}
 
-        {phoneOn || phone ? (
+        {showPhone ? (
           <View className="flex-row items-start gap-3 rounded-lg bg-expiring-50 p-4">
             <TriangleAlert size={22} color={palette.expiring700} />
             <Text variant="body" tone="expiring-700" className="flex-1">
@@ -100,15 +129,19 @@ export function SignInMethodsScreen() {
           </View>
         ) : null}
       </ScrollView>
-      {removing && phone && email ? (
+      {removing && email && (removing === 'google' ? google : phone) ? (
         <ConfirmDialog
-          icon={PhoneOff}
-          title={t('signIn.removePhoneTitle')}
-          body={t('signIn.removePhoneBody', { phone, email })}
+          icon={removing === 'google' ? Unlink : PhoneOff}
+          title={t(removing === 'google' ? 'signIn.removeGoogleTitle' : 'signIn.removePhoneTitle')}
+          body={
+            removing === 'google'
+              ? t('signIn.removeGoogleBody', { google: google?.email, email })
+              : t('signIn.removePhoneBody', { phone, email })
+          }
           action={t('signIn.remove')}
           onConfirm={() => void remove()}
           onClose={() => {
-            setRemoving(false);
+            setRemoving(null);
             setFailed(false);
           }}
           busy={busy}
@@ -120,17 +153,22 @@ export function SignInMethodsScreen() {
 }
 
 function MethodRow({
-  icon: Icon,
+  icon,
   label,
   value,
+  none,
+  addLabel,
   onAdd,
   onChange,
   onRemove,
   last,
 }: {
-  icon: LucideIcon;
+  icon: ReactNode;
   label: string;
   value: string | null;
+  /** For "Not added" and "Add", when they are the wrong words */
+  none?: string;
+  addLabel?: string;
   /** Missing: nothing to tap (adding isn't possible now) */
   onAdd?: () => void;
   onChange?: () => void;
@@ -139,22 +177,19 @@ function MethodRow({
 }) {
   const { t, simple } = useUi();
   const { palette } = useTheme();
+  const shown = value ?? none ?? t('signIn.notAdded');
   return (
     <View
       style={{ minHeight: simple ? 72 : 64 }}
       className={`flex-row flex-wrap items-center gap-x-4 py-2 ${last ? '' : 'border-b border-line'}`}
     >
       <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
-        <Icon size={22} color={palette.ink900} strokeWidth={1.75} />
+        {icon}
       </View>
-      <View
-        className="flex-1"
-        accessible
-        accessibilityLabel={`${label}, ${value ?? t('signIn.notAdded')}`}
-      >
+      <View className="flex-1" accessible accessibilityLabel={`${label}, ${shown}`}>
         <Text variant="bodyL">{label}</Text>
         <Text variant="body" tone="ink-600" numberOfLines={2} selectable={value !== null}>
-          {value ?? t('signIn.notAdded')}
+          {shown}
         </Text>
       </View>
       {value ? (
@@ -169,7 +204,7 @@ function MethodRow({
           </View>
         </View>
       ) : onAdd ? (
-        <RowLink label={t('signIn.add')} name={label} onPress={onAdd} />
+        <RowLink label={addLabel ?? t('signIn.add')} name={label} onPress={onAdd} />
       ) : null}
     </View>
   );

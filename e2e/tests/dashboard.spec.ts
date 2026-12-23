@@ -282,6 +282,10 @@ test('Hindi on a small phone: every screen fits and is translated', async ({ new
       'Play',
       'App',
       'Store',
+      // The bill box, when the site is built with the storage
+      'JPG',
+      'PNG',
+      'WebP',
     ]);
     const wide = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

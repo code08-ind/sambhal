@@ -11,7 +11,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | Requirement | Status | Evidence | What is left |
 | --- | --- | --- | --- |
 | FR-AUTH-1 Email code | Done | `apps/mobile/src/auth/emailCode.ts`, `features/auth` | |
-| FR-AUTH-1 Google | Waits (account) | None: moved on 14 Dec to when the accounts are made (`Progress.md`) | The code and the button, with the Google Cloud account |
+| FR-AUTH-1 Google | Waits (account); new (23 Dec) | `auth/google.ts`, `EmailEntryScreen.tsx`, `SignInMethodsScreen.tsx`; website `src/google.ts` | The Google Cloud client in Supabase; then a try on a phone |
 | FR-AUTH-1 Apple | Dropped | The user decided on 23 Dec 2026: phone number, Google and email only (`Project Notes.md`) | |
 | FR-AUTH-2 Language | Done | `features/welcome`, `features/settings/SettingsScreen.tsx` | |
 | FR-AUTH-3 Mode | Done | `features/onboarding/ChooseModeScreen.tsx`, Settings | |
@@ -116,7 +116,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | --- | --- | --- | --- |
 | FR-SHR-1 PDF and CSV | Done | `features/settings/exportData.ts` | |
 | Full backup (ZIP) with every file | Done; new | `settings/exportBackup.ts`, `lib/zip.ts`; made on the phone | Files only on another phone are listed as missing |
-| FR-SHR-2 Handover | Done | `features/handover` | See the PDF on a phone |
+| FR-SHR-2 Handover | Done | `features/handover`: summary, See the PDF, Download, Share | See and download the PDF on a phone |
 | FR-SHR-3 Share link | Waits (account) | `features/shareLink`, `apps/web/app/(en)/s` | `EXPO_PUBLIC_SITE_URL` |
 
 ## Website
@@ -130,7 +130,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-WEB-4 Bills | Waits (account); new | `dash/Documents.tsx`, the photo in `ItemPanel.tsx` | The same |
 | FR-WEB-4 Claim kits | Done, extended (new) | `dash/ClaimKit.tsx`; photos of papers print with it once there is R2 | Bills that are PDFs are opened and sent separately: a browser can't put them in the printed page |
 | FR-WEB-5 Nothing else on the web | Done | "Get the app" | |
-| FR-WEB-6 Calendar, Family, Settings | Done, new (23 Dec) | `dash/CalendarView.tsx`, `FamilyView.tsx`, `SettingsView.tsx` | Creating a vault, roles, removing and leaving are in the app |
+| FR-WEB-6 Calendar, Family, Settings | Done, new (23 Dec) | `dash/CalendarView.tsx`, `FamilyView.tsx`, `SettingsView.tsx` | Joining with an invite is in the app |
 | Calendar, Family and Settings on the web (Design 6.11) | Changed | Only in the app (19 Dec) | |
 
 ## Settings, privacy, money
@@ -145,7 +145,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-SET-6 Feedback | Done | `features/feedback`; website: `components/Feedback.tsx` | |
 | FR-SET-6 Feedback by email | Waits (account); new (23 Dec) | `functions/cron-feedback` | `FEEDBACK_EMAIL` on the hosted project |
 | AI only on paid plans | Done, new (23 Dec) | `migrations/20261223170000_ai_paid_only.sql`, `features/plans/PaidOnly.tsx` | |
-| FR-SET-6 Screenshot | Waits (account); new | `functions/feedback-screenshot`, `migrations/20261222210000_feedback_screenshots.sql` | R2 |
+| FR-SET-6 Screenshot | Waits (account); new | `functions/feedback-screenshot`, `migrations/20261222210000_feedback_screenshots.sql`; website: `components/feedbackPicture.ts`, `migrations/20261223180000_feedback_web_picture.sql` | R2 |
 | FR-SET-7 New store version | Done | `features/update` | |
 | FR-SET-7 Over-the-air update | Waits (account) | None: joins with the Expo account (`Progress.md`) | `expo-updates` |
 | Telling people in the app (Breach plan, privacy policy) | Done; new | `migrations/20261222200000_notices.sql`, `features/notices` | |

@@ -506,7 +506,11 @@
     "errorPhoneOff": "Signing in with a phone isn't available right now. Please use email.",
     "errorPhoneOff_add": "Adding a phone number isn't available right now.",
     "privateWarning": "Your extra private things stay locked on this phone until you enter your recovery code again.",
-    "errorErased": "This account is being erased. You can use this email or number again 30 days after you deleted it."
+    "errorErased": "This account is being erased. You can use this email or number again 30 days after you deleted it.",
+    "google": "Continue with Google",
+    "or": "or",
+    "errorGoogle": "Google sign-in didn't work. Try again, or use your email.",
+    "errorGoogleTaken": "This Google account is already used by another Sambhal account."
   },
   "itemForm": {
     "addTitle": "Add item",
@@ -674,7 +678,10 @@
     "failed": "Couldn't make the PDF. Try again.",
     "sold": "Sold it?",
     "fileName": "Handover {{name}}",
-    "serviceHint": "They go in as you wrote them. Check there is no address or phone number."
+    "serviceHint": "They go in as you wrote them. Check there is no address or phone number.",
+    "preview": "See the PDF",
+    "download": "Download",
+    "saved": "PDF saved."
   },
   "insights": {
     "title": "Insights",
@@ -1862,7 +1869,13 @@
     "removePhoneTitle": "Remove your phone number?",
     "removePhoneBody": "{{phone}} will no longer sign you in. You'll sign in with your email, {{email}}. You can add a number again later.",
     "phoneRemoved": "Phone number removed.",
-    "removeFailed": "Couldn't remove it. Check your internet and try again."
+    "removeFailed": "Couldn't remove it. Check your internet and try again.",
+    "notLinked": "Not linked",
+    "link": "Link",
+    "googleLinked": "Google linked. You can sign in with it now.",
+    "removeGoogleTitle": "Remove your Google account?",
+    "removeGoogleBody": "{{google}} will no longer sign you in. You'll sign in with a code sent to {{email}}.",
+    "googleRemoved": "Google account removed."
   },
   "private": {
     "title": "Extra private",

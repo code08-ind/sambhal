@@ -24,6 +24,8 @@ import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Logo, SkipLink } from '@/components/Shell';
 import { Dashboard as Window } from '@/components/home/Dashboard';
 import { Stores } from '@/components/Stores';
+import type { AuthProblem } from '@/auth';
+import { backFromGoogle, finishGoogle } from '@/google';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
 import { CalendarView } from './CalendarView';
@@ -60,8 +62,23 @@ export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
     const { data } = db.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, [db]);
+  // Back from Google. The code works once: out of the address first, so a reload doesn't try it again
+  const [google, setGoogle] = useState<{ busy: boolean; problem: AuthProblem | null }>({
+    busy: false,
+    problem: null,
+  });
+  useEffect(() => {
+    const back = db && backFromGoogle(window.location.search);
+    if (!back) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (!('code' in back)) return setGoogle({ busy: false, problem: back.problem });
+    setGoogle({ busy: true, problem: null });
+    void finishGoogle(db, back.code)
+      .catch((): AuthProblem => 'failed')
+      .then((problem) => setGoogle({ busy: false, problem }));
+  }, [db]);
 
-  if (db && session === undefined) {
+  if (db && (session === undefined || google.busy)) {
     return <Loader label={t.dash.loading} className="min-h-screen" />;
   }
   if (db && session) {
@@ -95,11 +112,15 @@ export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
             <h1 className="sr-only">{t.dash.logInTitle}</h1>
             {db ? (
               <CodeLogIn
+                // The form may be up before the problem is known: start it again with it
+                key={google.problem ?? 'form'}
                 lang={lang}
                 title={t.dash.logInTitle}
                 note={t.dash.logInNote}
                 client={db}
                 onSession={setSession}
+                google
+                startProblem={google.problem}
               />
             ) : (
               <p className="text-body">{t.dash.unavailable}</p>

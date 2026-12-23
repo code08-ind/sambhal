@@ -94,6 +94,10 @@ const en = {
     usePhone: 'Use your mobile number instead',
     useEmail: 'Use your email instead',
     otherPhone: 'Use another number',
+    google: 'Continue with Google',
+    googleAgree:
+      'By continuing with Google you confirm that you are 18 or over and agree to our terms:',
+    or: 'or',
     errors: {
       email: 'Check the email address.',
       phone: 'Enter a 10-digit Indian mobile number.',
@@ -104,6 +108,7 @@ const en = {
       code: 'That code isn’t right, or it’s too old.',
       tooMany: 'Too many tries. Wait a few minutes.',
       failed: 'That didn’t work. Check your internet and try again.',
+      google: 'Google sign-in didn’t work. Try again, or use your email.',
     },
   },
   remove: {
@@ -175,6 +180,12 @@ const en = {
     placeholder: 'What did you do, and what happened?',
     phone: 'Your phone (optional)',
     phoneHint: 'Example: Realme Neo',
+    picture: 'Screenshot (optional)',
+    pictureHint: 'JPG, PNG or WebP, up to 5 MB. Check that it shows nothing private.',
+    addPicture: 'Add a screenshot',
+    pictureKind: 'Choose a JPG, PNG or WebP picture.',
+    pictureSize: 'This picture is over 5 MB.',
+    pictureNotSent: 'We got your message, but the screenshot didn’t go through.',
     noSecrets:
       'Please don’t write passwords, log-in codes or card numbers. On the website we also note your browser’s name.',
     another: 'Send another',
@@ -186,9 +197,8 @@ const en = {
     nav: 'Dashboard',
     pages: {
       renewalsInApp: 'Add and renew these in the app.',
-      noFamily: 'You are not in a family vault yet',
-      noFamilyBody: 'Create one, or join with an invite, in the app. It will then show here.',
-      familyInApp: 'To change someone’s role, remove them or leave the vault, use the app.',
+      joinInApp: 'Got an invite? Open its link on your phone to join in the app.',
+      leaveOwner: 'You own this vault. Choose “Owner” under a member’s name first, then leave.',
       inviteLink: 'Send this link. It works once.',
       copyLink: 'Copy link',
       waiting: 'Waiting invites',
@@ -383,6 +393,10 @@ const hi: Text = {
     usePhone: 'इसके बजाय मोबाइल नंबर इस्तेमाल करें',
     useEmail: 'इसके बजाय ईमेल इस्तेमाल करें',
     otherPhone: 'दूसरा नंबर इस्तेमाल करें',
+    google: 'Google से जारी रखें',
+    googleAgree:
+      'Google से जारी रखकर आप पुष्टि करते हैं कि आप 18 साल या उससे ज़्यादा के हैं और हमारी शर्तों से सहमत हैं:',
+    or: 'या',
     errors: {
       email: 'ईमेल पता जाँचें।',
       phone: '10 अंकों का भारतीय मोबाइल नंबर डालें।',
@@ -393,6 +407,7 @@ const hi: Text = {
       code: 'यह कोड सही नहीं है या पुराना हो गया है।',
       tooMany: 'बहुत बार कोशिश हुई। कुछ मिनट रुकें।',
       failed: 'यह नहीं हो पाया। इंटरनेट जाँचें और फिर कोशिश करें।',
+      google: 'Google से लॉग इन नहीं हो पाया। फिर कोशिश करें, या अपना ईमेल इस्तेमाल करें।',
     },
   },
   remove: {
@@ -462,6 +477,12 @@ const hi: Text = {
     placeholder: 'आपने क्या किया, और क्या हुआ?',
     phone: 'आपका फ़ोन (वैकल्पिक)',
     phoneHint: 'जैसे: Realme Neo',
+    picture: 'स्क्रीनशॉट (वैकल्पिक)',
+    pictureHint: 'JPG, PNG या WebP, 5 MB तक। देख लें कि इसमें कुछ निजी न दिखे।',
+    addPicture: 'स्क्रीनशॉट जोड़ें',
+    pictureKind: 'JPG, PNG या WebP तस्वीर चुनें।',
+    pictureSize: 'यह तस्वीर 5 MB से बड़ी है।',
+    pictureNotSent: 'आपका संदेश मिल गया, पर स्क्रीनशॉट नहीं पहुँचा।',
     noSecrets:
       'पासवर्ड, लॉग इन कोड या कार्ड नंबर न लिखें। वेबसाइट के लिए हम आपके ब्राउज़र का नाम भी लिख लेते हैं।',
     another: 'एक और भेजें',
@@ -473,9 +494,8 @@ const hi: Text = {
     nav: 'डैशबोर्ड',
     pages: {
       renewalsInApp: 'इन्हें ऐप में जोड़ें और रिन्यू करें।',
-      noFamily: 'आप अभी किसी फ़ैमिली वॉल्ट में नहीं हैं',
-      noFamilyBody: 'ऐप में वॉल्ट बनाएँ, या न्योते से जुड़ें। फिर वह यहाँ दिखेगा।',
-      familyInApp: 'किसी की भूमिका बदलने, उन्हें हटाने या वॉल्ट छोड़ने के लिए ऐप इस्तेमाल करें।',
+      joinInApp: 'न्योता मिला है? ऐप में जुड़ने के लिए उसका लिंक अपने फ़ोन पर खोलें।',
+      leaveOwner: 'यह वॉल्ट आपका है। पहले किसी सदस्य के नाम के नीचे “ओनर” चुनें, फिर छोड़ें।',
       inviteLink: 'यह लिंक भेजें। यह एक बार काम करता है।',
       copyLink: 'लिंक कॉपी करें',
       waiting: 'बाकी न्योते',

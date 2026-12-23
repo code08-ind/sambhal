@@ -578,3 +578,11 @@ Not tried by hand in this round, but covered by the end-to-end tests: documents,
 - **Measured 23 Dec:** the first version found 72% of the details on the first 22 bills. The new one was tried on two sets of bills before it was changed for them: 91% and 95%. After the changes all 42 are read in full as text. As pictures read by the Mac's text recogniser, flat and tilted, 293 of 295 details. Real bills on a real phone are still to be tried.
 - **Not possible on the phone:** Hindi words (the reader we use knows Latin letters only; numbers are still read), most handwriting, and telling 0 from O in a serial number. So the check step stays.
 
+## 23 Dec 2026: the last four differences from the designs
+
+- **Google sign-in** goes through the phone's browser instead of Google's Android library (reasons in 03_API_DESIGN.md section 3). Until Google has checked the app's name and logo, its page may say `<project>.supabase.co` instead of "Sambhal".
+- **Coming back from Google** is an address, not a screen: `app/+native-intent.ts` keeps the router from opening "page not found".
+- **Resale PDF:** the card on the screen is the summary; "See the PDF" opens the real pages in the phone's PDF viewer. "Download" is Android's own "Save as" page (`ACTION_CREATE_DOCUMENT`), which needs no permission; a folder picker can't choose Downloads on new Android versions.
+- **Family on the website:** everything but joining. An invite opens the app.
+- **Feedback screenshot on the website** is only offered when the build knows the storage (`NEXT_PUBLIC_FILES_URL`).
+- The privacy policy names Google sign-in, so `NOTICE_VERSION` is '2026-12-v3'.
