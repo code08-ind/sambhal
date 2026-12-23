@@ -39,9 +39,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - name: What will change
-        run: pnpm exec supabase db push --dry-run
-      - run: pnpm exec supabase db push --yes
-      - run: pnpm exec supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID"
+        run: pnpm exec supabase db push --remote --dry-run
+      - run: pnpm exec supabase db push --remote --yes
+      - run: pnpm exec supabase functions deploy --remote="$SUPABASE_PROJECT_ID" --yes --use-api --jobs 4 --import-map supabase/functions/deno.json
   production:
     needs: staging
     if: ${{ vars.SUPABASE_DEPLOY == 'on' }}
@@ -62,6 +62,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - name: What will change
-        run: pnpm exec supabase db push --dry-run
-      - run: pnpm exec supabase db push --yes
-      - run: pnpm exec supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID"
+        run: pnpm exec supabase db push --remote --dry-run
+      - run: pnpm exec supabase db push --remote --yes
+      - run: pnpm exec supabase functions deploy --remote="$SUPABASE_PROJECT_ID" --yes --use-api --jobs 4 --import-map supabase/functions/deno.json
