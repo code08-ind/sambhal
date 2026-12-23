@@ -137,6 +137,29 @@ describe('AI reading', () => {
     ]);
   });
 
+  it('saves everything it read about the other things on the bill', async () => {
+    const mixer = {
+      name: 'Prestige Mixer',
+      brand: 'Prestige',
+      model: 'PM-750',
+      serial_no: 'PX7512067',
+      price_paise: 349900,
+      confidence: 0.9,
+    };
+    answer({ ...ok, fields: { ...reading, items: [reading.items[0], mixer] } });
+    await render(<ItemFormScreen draft={draft} />);
+    await fireEvent.press(await screen.findByRole('checkbox', { name: /Prestige Mixer/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    const saved = listItems(mockDb, '2026-12-05').find((i) => i.name === 'Prestige Mixer');
+    expect(saved).toMatchObject({
+      brand: 'Prestige',
+      model: 'PM-750',
+      serial_no: 'PX7512067',
+      price_paise: 349900,
+      store_name: 'Croma',
+    });
+  });
+
   it('never changes what the user typed while it was reading', async () => {
     let done: (v: { status: number; body: unknown }) => void = () => undefined;
     jest.mocked(sendBill).mockReturnValue(new Promise((r) => (done = r)));

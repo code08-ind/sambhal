@@ -342,9 +342,14 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
       setOthers((now) =>
         now.some((o) => o.on)
           ? now
-          : reading.items
-              .slice(1)
-              .map((o) => ({ name: o.name, paise: o.price_paise, model: o.model, on: false })),
+          : reading.items.slice(1).map((o) => ({
+              name: o.name,
+              paise: o.price_paise,
+              model: o.model,
+              brand: o.brand,
+              serial: o.serial_no,
+              on: false,
+            })),
       );
   }
 
@@ -459,7 +464,9 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
         {
           name: o.name,
           category: guessCategory(o.name) ?? 'other',
+          brand: o.brand ?? null,
           model: o.model,
+          serial_no: o.serial ?? null,
           store_name: store,
           store_gstin: gstin,
           purchase_date: bought,

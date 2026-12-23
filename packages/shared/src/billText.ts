@@ -31,6 +31,9 @@ export interface Bought {
   /** Paise, with its tax; null when the bill's sums don't agree */
   paise: number | null;
   model: string | null;
+  /** Read by the AI only */
+  brand?: string | null;
+  serial?: string | null;
 }
 
 export interface BillFields {
