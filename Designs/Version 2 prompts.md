@@ -1,6 +1,6 @@
 # Stitch prompts: file backup and version 2
 
-Written 19 December 2026. Batches 1 to 8 are designed and built. Batch 9 (added 23 December) is not designed yet. The screens for paid plans (Paywall, Manage plan, Free limit reached) already exist.
+Written 19 December 2026. All 9 batches are designed and built. The screens for paid plans (Paywall, Manage plan, Free limit reached) already exist.
 
 ## How to use these
 

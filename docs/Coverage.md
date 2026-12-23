@@ -96,7 +96,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-FAM-2 Roles | Done | The same migration, `tests/family.test.sql` | |
 | FR-FAM-3 Moving things | Done | `MoveSheet.tsx`. A stored file keeps its key (Project Notes) | |
 | FR-FAM-4 Who gets reminders | Done | `Recipients.tsx` | On other phones, needs FR-REM-4 |
-| FR-FAM-5 Helping a Simple Mode member | Partial | `MemberScreen.tsx`, `features/simple` | "Call Amit" (Design 6.10): see "Needs the owner" |
+| FR-FAM-5 Helping a Simple Mode member | Done | `MemberScreen.tsx`, `features/simple`; "Call Amit" (23 Dec): `family/HelperPhoneSheet.tsx`, `migrations/20261223120000_helper_phones.sql` | Try the call on a phone |
 | FR-FAM-6 Leaving | Done | `FamilyScreen.tsx` | |
 | Family functions on the server (API 8) | Changed | Database functions instead (API 8.1) | |
 | Silent push after a change (System Design 3.4) | Waits (account) | None. Phones ask every 60 seconds while open | Code and the Expo account |
@@ -146,7 +146,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-SET-7 New store version | Done | `features/update` | |
 | FR-SET-7 Over-the-air update | Waits (account) | None: joins with the Expo account (`Progress.md`) | `expo-updates` |
 | Telling people in the app (Breach plan, privacy policy) | Done; new | `migrations/20261222200000_notices.sql`, `features/notices` | |
-| Extra-private things | Done | `features/private` | Reviewed separately, with a new recovery code. A list of private things: see "Needs the owner" |
+| Extra-private things | Done | `features/private` | Reviewed separately, with a new recovery code. The list of private things: `private/ListScreen.tsx` (23 Dec) |
 | File backup | Waits (account) | `features/backup`, `functions/files-*` | R2 |
 | Free limit of 100 things | Done | `migrations/20261220100000_sync_merge.sql`, `features/limits` | |
 | Free limit of 10 renewals (`renewals.limit`) | Missing | Not enforced | See "Needs the owner" |
@@ -179,7 +179,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 Decided on 23 December 2026:
 
 1. **10 renewals on the free plan.** The limit starts on the day paid plans go on sale, not before.
-2. **"Call Amit" in Simple Mode Help.** Yes: the app asks the helper for a number. It is optional, only the person they help sees it, and the helper can remove it. To build, with the sheet "Family - Your number" (`Designs/Version 2 prompts.md`, Batch 9).
+2. **"Call Amit" in Simple Mode Help.** Yes: the app asks the helper for a number. It is optional, only the person they help sees it, and the helper can remove it. Built on 23 December.
 3. **Proof of consent.** It is still erased with the account. Ask the lawyer before launch.
-4. **A list of all private things in Settings.** Wanted. The owner makes the designs (Batch 9), then it is built.
+4. **A list of all private things in Settings.** Wanted, designed by the owner (Batch 9) and built on 23 December.
 5. **Other limits at launch** (insights, voice, "Is this covered?", the summary email, WhatsApp reminders). They start on the same day as number 1.

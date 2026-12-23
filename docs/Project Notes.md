@@ -190,7 +190,7 @@ Hindi written in development: `notBackedUp.*`, `auth.filesStay`, `capture.tooLar
 - A waiting invite shows as "Invited", not with a name as in the design ("Priya Garg"): a link doesn't say who it is for.
 - **Bill files don't reach other members yet.** Items, warranties, renewals and reminders are shared; the photo or PDF stays on the phone that added it until file storage (R2) exists, and the app says the file is on another phone.
 - "Manage her items and settings" (Design) is language and Simple Mode, for someone who uses Simple Mode. Items in the family vault are already shared; their own vault stays private. The helped person can end it.
-- Simple Mode Help says "Ask Amit for help" and opens a message. "Call Amit" needs a phone number, which profiles don't have.
+- Simple Mode Help says "Ask Amit for help" and opens a message, until Amit adds a phone number (23 Dec): then it says "Call Amit".
 - Wording in English avoids "her" and "she": the app doesn't know.
 - A renewal on its own (a PUC, a policy) can be shared too, though FR-FAM-3 names only items.
 - Viewers see no edit buttons. A family member's change appears on other phones within a minute (no server push yet).
@@ -416,7 +416,7 @@ Left, knowingly:
 - Added to the designs: a line on What it means saying what stays readable (the kind of thing and its dates, so reminders still come); the waiting screen on the new phone with the number to compare, and the question on the other phone ("A new phone wants your private things"), which had no design; a locked state for a thing on a phone without the key; a line in the sign-out dialog. The design's "Use my other phone instead" needs the person to compare a six-digit number on both phones: without it, the server could put in its own key.
 - Making a thing private needs each of its bills on this phone (to encrypt it); a bill only on the backup must be opened once first.
 - Signing out removes the key from the phone, as it does the rest of the account's data.
-- Not built: a list of all private things in Settings, and replacing the account key itself (a new recovery code locks the same key; 03_API_DESIGN.md section 14).
+- The list of all private things was built on 23 December (Batch 9). Not built: replacing the account key itself (a new recovery code locks the same key; 03_API_DESIGN.md section 14).
 - Hindi: the design's words, except `private.keepsDates`, `makeIt`, `codeLabel`, `checkWrong`, `setUpElsewhere`, `offline`, `madePrivate`, `filesMissing`, `pdf*`, `turnOff*`, `turnedOff`, `action*`, `locked*`, `openBody_one`, `openBodySetUp`, `groupLabel`, `wrongCode`, `opened`, `waiting*`, `declined`, `expired`, `tryAgain`, `useCode`, `tooMany`, `approve*`, `approved`, `turnedDown`, `auth.privateWarning`, and the server's "अतिरिक्त निजी चीज़", written in development.
 
 
@@ -541,3 +541,12 @@ No crash and no lost data. Fixed: the dashboard takes dates from 1900 and says s
 - Hindi written in development: `text.ts` `dateError`; `admin/text.ts` `activity.months`, `releaseFirst`, `releaseChange`
 
 Not tried by hand in this round, but covered by the end-to-end tests: documents, share links, handover, "Is this covered?", complaint letter, voice, joining a family, phone sign-in, WhatsApp.
+
+## 23 Dec 2026: private things list and "Call Amit" (Stitch Batch 9)
+
+- Private things opens from Privacy and consents. Each thing shows its next date: a linked renewal that is due or cover that ends; the days left only within 90 days. Sold and archived things come last. "Make a new recovery code" is in the list and stays in Privacy and consents too, for someone with nothing private.
+- Differs from the designs: the steps say "Make extra private", the words really in the menu; the icons are the ones the item has everywhere else in the app; the sheet's title is beside the close button, as in every other sheet; "Remove my number" shows only when there is one.
+- "Call Amit" says "Looks after your settings", not "He manages your account": the app doesn't know anyone's gender.
+- The number is typed by the helper on the page of the person they help. The phone keeps it for a call offline, so after a helper removes it, it stays on a phone that is offline until that phone is online again.
+- The website's privacy policy says who sees the number, in both languages (for the legal review).
+- Hindi written in development: `private.listRowHint`, `listCount_one`, `ended`, `wasDue`, `today`, `lockedListBody_one`; `family.callHelperHint`, `phoneAdd`, `phoneSaved`, `phoneRemoved`, `error.bad_phone`. The rest are the designs' words.

@@ -371,6 +371,7 @@ These are Postgres functions the app calls directly (`POST /rest/v1/rpc/<name>`)
 | `vault_join` | `code` | Anyone signed in who is in no other family vault |
 | `vault_member_update` | `v`, `member`, `new_role`, `reminders`, `helped` (each optional) | Owner, admin; everyone for their own `reminders` and to end being helped. `new_role = 'owner'` hands the vault over (owner only) |
 | `helped_settings` | `v`, `member`, `new_language`, `new_mode` | The admin who helps that member |
+| `helper_phone_set` | `v`, `member`, `number` (`+91` and 10 digits; null removes it) | The admin who helps that member. Only the two of them can read it, from the table `helper_phones` (02_DB_DESIGN.md 12.18) |
 | `vault_member_remove` | `v`, `member` | Owner, admin; never the owner |
 | `vault_leave` | `v` | Everyone; an owner hands over first, unless alone |
 | `item_move`, `renewal_move` | `item` or `renewal`, `to_vault` | Who can write to both vaults. A renewal linked to an item moves with it |

@@ -839,3 +839,7 @@ On the phone, migration `0008_private_marks.sql`: `seal_n` (the newest count see
 ### 12.17 Limits (22 December 2026)
 
 `20261222122000_limits.sql`; pgTAP: `supabase/tests/settings.test.sql` and `security.test.sql`. `rate_counts` (server only) holds the current minute's calls for each person and kind; a row is used again, so there is nothing to clean up. `guard_daily_rows` limits feedback and consents by the day and sets their `created_at`: a consent's time is proof, so it is the server's. The numbers are in 03_API_DESIGN.md section 2.4.
+
+### 12.18 A helper's phone number (23 December 2026)
+
+`20261223120000_helper_phones.sql`; pgTAP: `supabase/tests/helper_phones.test.sql`. `helper_phones` holds the number a helper chose to show the person they help ("Call Amit", FR-FAM-5), one for each person helped. It is not a column of `vault_members`, because every member's phone gets a copy of those rows: only the helper and the person helped can read it, and it isn't part of sync. A trigger on `vault_members` deletes it however the help ends.
