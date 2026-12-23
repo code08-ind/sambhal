@@ -1,6 +1,6 @@
 # Stitch prompts: file backup and version 2
 
-Written 19 December 2026. Nothing here is designed or built yet. The screens for paid plans (Paywall, Manage plan, Free limit reached) already exist.
+Written 19 December 2026. Batches 1 to 8 are designed and built. Batch 9 (added 23 December) is not designed yet. The screens for paid plans (Paywall, Manage plan, Free limit reached) already exist.
 
 ## How to use these
 
@@ -265,6 +265,38 @@ Now make a Hindi copy of each of the 5 screens you just made, light theme, 5 new
 Now make a dark copy of each of the 5 English screens, 5 new frames. Name each one as the original with " - Dark" added. Same layout and English words. Page #0F1011, cards #1A1B1D, text #F2F2F0, grey text #A3A6AB. The main button is light (#F2F2F0) with dark text. No shadows.
 ```
 
+## Batch 9: Private things list, and "Call Amit"
+
+Asked for by the owner on 23 December 2026. The list opens from a new row "Private things" in Privacy and consents. The fourth screen is where a helper gives their number; "Simple Mode - Help" already shows the "Call Amit" button. 4 screens.
+
+**1. English**
+
+```text
+Create 4 separate screens for the Sambhal app. Make every screen listed, one frame each, and name each frame exactly as written before the colon.
+
+Rules for all of them: design system Calm Paper, light theme, English, mobile 390 px wide unless a screen says otherwise. "Back button" means a round white button at the top left with the title beside it. White rounded cards on the pale grey page, Lucide line icons, black pill for the main button. No bottom tab bar. Use the words and numbers exactly as given. Don't add other sections.
+
+SCREEN 1 - Private things: Back button, title "Private things". Under it, grey text "Only you can open these. Not even Sambhal can read them." Small grey heading "3 private things". One white card with three rows, thin lines between them; each row has a round pale grey icon on the left, a bold name with a grey line under it, a small green lock icon and a chevron on the right: passport icon, "Passport - Amit", "Expires 14 Mar 2031"; shield icon, "Health policy - Sunita", "Due 11 Jan 2027 · 37 days left"; gem icon, "Gold bangles", "No dates". Then a white card with one row: key icon, "Make a new recovery code", grey line "If you lost the old one, or someone saw it", chevron. Grey info tile with an info icon: "To make something private, open it, tap the three dots and choose Extra private." No tab bar.
+
+SCREEN 2 - Private things - Empty: Back button, title "Private things". In the centre: lock icon in a large pale green circle. Title "Nothing private yet". Text "Lock a passport, a policy or anything else, so that only you can open it." White card with three short numbered steps, each with a small green number: "1 Open the thing", "2 Tap the three dots", "3 Choose Extra private". Black full-width pill "Choose a thing". No tab bar.
+
+SCREEN 3 - Private things - Locked: The same list on a new phone, before the recovery code is typed. Back button, title "Private things". Pale amber card with a lock icon: title "Locked on this phone", text "You have 3 private things. Open them with your recovery code or your other phone.", black pill "Open them". Below it a white card with three rows, each with a round pale grey lock icon, the bold words "Locked thing" and a pale grey bar where the details would be, no chevrons. No tab bar.
+
+SCREEN 4 - Family - Your number: Bottom sheet over a dimmed Family - Member screen for "Sunita Garg", grab handle and round close button. Phone icon in a pale green circle. Title "Let Sunita call you". Text "Sunita's Help screen will have a big Call Amit button." Filled input labelled "Your mobile number" with a fixed "+91" and "98765 43210". Grey info tile with an eye icon: "Only Sunita sees this number. You can remove it anytime." Black full-width pill "Save", red text button "Remove my number".
+```
+
+**2. Hindi**
+
+```text
+Now make a Hindi copy of each of the 4 screens you just made, light theme, 4 new frames. Name each one as the original with " - Hindi" added. Same layout, icons and numbers. Use simple everyday Hindi (Devanagari), as families speak it. Keep brand names, web addresses, PDF, SMS and WhatsApp in Latin letters, keep digits 0-9 and the ₹ sign, and use short Hindi months, like "25 दिसं 2026". The app's name is "संभाल". Let buttons grow if the words are longer; never cut text off.
+```
+
+**3. Dark**
+
+```text
+Now make a dark copy of each of the 4 English screens, 4 new frames. Name each one as the original with " - Dark" added. Same layout and English words. Page #0F1011, cards #1A1B1D, text #F2F2F0, grey text #A3A6AB. The main button is light (#F2F2F0) with dark text. No shadows.
+```
+
 ## One screen at a time
 
 Only for a screen Stitch left out or got wrong.
@@ -453,4 +485,28 @@ Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Item
 
 ```text
 Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Full screen, round back button. Lock icon in a pale green circle. Title "Open your private things". Text "You have 3 extra private things. Enter your recovery code to open them on this phone." Six small filled inputs in three rows of two for the code groups, the first one focused. Green text button "Use my other phone instead" with grey hint "Open Sambhal there and approve this phone". Black pill "Open", text button "Later".
+```
+
+### 32. Private things
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Private things". Under it, grey text "Only you can open these. Not even Sambhal can read them." Small grey heading "3 private things". One white card with three rows, thin lines between them; each row has a round pale grey icon on the left, a bold name with a grey line under it, a small green lock icon and a chevron on the right: passport icon, "Passport - Amit", "Expires 14 Mar 2031"; shield icon, "Health policy - Sunita", "Due 11 Jan 2027 · 37 days left"; gem icon, "Gold bangles", "No dates". Then a white card with one row: key icon, "Make a new recovery code", grey line "If you lost the old one, or someone saw it", chevron. Grey info tile with an info icon: "To make something private, open it, tap the three dots and choose Extra private." No tab bar.
+```
+
+### 33. Private things - Empty
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Round white back button top left, title "Private things". In the centre: lock icon in a large pale green circle. Title "Nothing private yet". Text "Lock a passport, a policy or anything else, so that only you can open it." White card with three short numbered steps, each with a small green number: "1 Open the thing", "2 Tap the three dots", "3 Choose Extra private". Black full-width pill "Choose a thing". No tab bar.
+```
+
+### 34. Private things - Locked
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. The same list on a new phone, before the recovery code is typed. Round white back button top left, title "Private things". Pale amber card with a lock icon: title "Locked on this phone", text "You have 3 private things. Open them with your recovery code or your other phone.", black pill "Open them". Below it a white card with three rows, each with a round pale grey lock icon, the bold words "Locked thing" and a pale grey bar where the details would be, no chevrons. No tab bar.
+```
+
+### 35. Family - Your number
+
+```text
+Mobile screen, 390 px wide, light theme, design system Calm Paper, English. Bottom sheet over a dimmed Family - Member screen for "Sunita Garg", grab handle and round close button. Phone icon in a pale green circle. Title "Let Sunita call you". Text "Sunita's Help screen will have a big Call Amit button." Filled input labelled "Your mobile number" with a fixed "+91" and "98765 43210". Grey info tile with an eye icon: "Only Sunita sees this number. You can remove it anytime." Black full-width pill "Save", red text button "Remove my number".
 ```

@@ -176,8 +176,10 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 
 ## Needs the owner
 
-1. **10 renewals on the free plan.** The PRD sets the limit; nothing enforces it. Turning it on before plans can be bought would stop people with no way to go on. Should it start only on the day plans do?
-2. **"Call Amit" in Simple Mode Help.** The helper's phone number isn't kept anywhere they agreed to share. May the app ask each helper for a number to show to the person they help?
-3. **Proof of consent.** The database document keeps it for a year after an account goes; the purge erases it with everything else, within the 30 days. Which is right? (For the lawyer too.)
-4. **A list of all private things in Settings.** Listed as "not built" with no design. Is it wanted?
-5. **Other limits at launch** (insights, voice, "Is this covered?", the summary email, WhatsApp reminders). They are open to everyone now. Confirm that they close on the day plans are sold.
+Decided on 23 December 2026:
+
+1. **10 renewals on the free plan.** The limit starts on the day paid plans go on sale, not before.
+2. **"Call Amit" in Simple Mode Help.** Yes: the app asks the helper for a number. It is optional, only the person they help sees it, and the helper can remove it. To build, with the sheet "Family - Your number" (`Designs/Version 2 prompts.md`, Batch 9).
+3. **Proof of consent.** It is still erased with the account. Ask the lawyer before launch.
+4. **A list of all private things in Settings.** Wanted. The owner makes the designs (Batch 9), then it is built.
+5. **Other limits at launch** (insights, voice, "Is this covered?", the summary email, WhatsApp reminders). They start on the same day as number 1.
