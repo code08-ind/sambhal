@@ -278,7 +278,7 @@ export function ItemForm({
       <form
         onSubmit={(e) => void save(e)}
         noValidate
-        className="flex flex-col gap-5 rounded-lg bg-surface p-6"
+        className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6"
       >
         {start ? null : withFiles ? (
           <BillPicker lang={lang} file={bill} onPick={setBill} />
@@ -423,7 +423,7 @@ export function ItemForm({
       </form>
 
       <aside className="flex flex-col gap-4">
-        <div className="hidden flex-col gap-4 rounded-lg bg-surface p-5 xl:flex">
+        <div className="hidden flex-col gap-4 rounded-lg border border-line bg-surface p-5 xl:flex">
           <h2 className="text-caption font-semibold text-ink-600">{d.preview}</h2>
           <div className="flex items-center gap-3">
             <ItemIcon name={v.name} category={category} />

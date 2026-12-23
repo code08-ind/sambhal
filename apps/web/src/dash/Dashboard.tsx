@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CodeLogIn } from '@/components/CodeLogIn';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Logo, SkipLink } from '@/components/Shell';
+import { Dashboard as Window } from '@/components/home/Dashboard';
 import { Stores } from '@/components/Stores';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
@@ -57,24 +58,27 @@ export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
     <>
       <SkipLink lang={lang} />
       <div className="grid flex-1 lg:grid-cols-2">
-        <div className="hidden flex-col justify-between bg-gradient-to-br from-brand-start to-brand-end p-12 text-white lg:flex">
+        <div className="relative hidden flex-col gap-14 overflow-hidden bg-gradient-to-br from-brand-start to-brand-end p-12 text-white lg:flex">
           <Link href={href(lang, '')} className="self-start">
             <Logo lang={lang} />
           </Link>
           <div className="flex max-w-[480px] flex-col gap-4">
-            <p className="text-metric-l font-semibold">{t.dash.welcome}</p>
-            <p className="text-body-l">{t.dash.welcomeBody}</p>
+            <p className="section-title font-display font-semibold">{t.dash.welcome}</p>
+            <p className="text-body-l font-normal">{t.dash.welcomeBody}</p>
           </div>
-          <p className="text-label">{t.footer.made}</p>
+          {/* The window runs off the edge */}
+          <div className="h-[520px] w-[740px]">
+            <Window lang={lang} step={1} />
+          </div>
         </div>
-        <main id="main" className="flex flex-col gap-8 p-5">
+        <main id="main" className="glow flex flex-col gap-8 p-5">
           <div className="flex items-center justify-between">
             <Link href={href(lang, '')} className="lg:invisible">
               <Logo lang={lang} />
             </Link>
             <LanguageSwitch lang={lang} label={t.language} />
           </div>
-          <div className="m-auto flex w-full max-w-[440px] flex-col gap-5 rounded-lg bg-surface p-6 sm:p-8">
+          <div className="m-auto flex w-full max-w-[440px] flex-col gap-5 rounded-lg border border-line bg-surface p-6 shadow-1 sm:p-8">
             <h1 className="sr-only">{t.dash.logInTitle}</h1>
             {db ? (
               <CodeLogIn
@@ -253,12 +257,12 @@ function SignedIn({
                 >
                   <ArrowLeft size={20} aria-hidden />
                 </button>
-                <h1 className="text-headline font-semibold">{title}</h1>
+                <h1 className="text-[26px] font-semibold leading-tight">{title}</h1>
               </>
             )}
             {listing && data ? (
               <>
-                <label className="flex min-h-12 min-w-0 flex-1 basis-60 items-center gap-3 rounded-pill border border-line bg-surface px-4 sm:max-w-[440px]">
+                <label className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-pill border border-line bg-surface px-4 sm:max-w-[440px]">
                   <Search size={18} aria-hidden className="shrink-0 text-ink-600" />
                   <span className="sr-only">{d.search}</span>
                   <input
@@ -272,10 +276,10 @@ function SignedIn({
                 <button
                   type="button"
                   onClick={() => go('new')}
-                  className="ml-auto flex min-h-12 items-center gap-2 rounded-pill bg-primary px-5 text-label font-semibold text-on-primary"
+                  className="ml-auto flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-pill bg-primary text-label font-semibold text-on-primary sm:px-5"
                 >
                   <Plus size={18} aria-hidden />
-                  {t('items.add')}
+                  <span className="sr-only sm:not-sr-only">{t('items.add')}</span>
                 </button>
               </>
             ) : null}

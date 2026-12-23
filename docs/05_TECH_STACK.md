@@ -70,7 +70,7 @@ Versions: use the **latest stable release at project start** for every package a
 | Auth | `@supabase/supabase-js` in the browser, session in `sessionStorage` (03_API_DESIGN.md section 3) |
 | Forms | `react-hook-form` + `zod` |
 | i18n | `apps/web/src/text.ts` for the site's own words; the dashboard also takes the app's words from the same `en`/`hi` files (`src/dash/words.ts`) |
-| Fonts | Inter and Noto Sans Devanagari, self-hosted with `next/font` |
+| Fonts | Anek (Latin and Devanagari) for headlines, DM Sans and Noto Sans Devanagari for text, self-hosted with `next/font` (23 Dec 2026; the app keeps Inter) |
 | Tests | Playwright for the dashboard flows |
 
 ## 4. Backend

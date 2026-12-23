@@ -9,6 +9,89 @@
   color-scheme: light dark;
 }
 
+/* One green on the website: links and marks match the logo (the app's tokens lean towards teal) */
+:root:root:root {
+  --color-brand-50: 227 245 232;
+  --color-brand-600: 31 122 67;
+  --color-brand-700: 24 104 57;
+}
+@media (prefers-color-scheme: dark) {
+  :root:root:root {
+    --color-brand-50: 36 53 44;
+    --color-brand-600: 92 203 126;
+    --color-brand-700: 92 203 126;
+  }
+}
+
+@layer base {
+  h1,
+  h2 {
+    @apply font-display;
+  }
+}
+
+.hero-title,
+.section-title,
+.page-title {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.hero-title {
+  font-size: clamp(42px, 6.4vw, 84px);
+  line-height: 1;
+}
+.section-title {
+  font-size: clamp(32px, 4.2vw, 54px);
+  line-height: 1.06;
+}
+.page-title {
+  font-size: clamp(34px, 4vw, 48px);
+  line-height: 1.08;
+}
+/* Devanagari has marks above and below the line, and no tracking */
+:lang(hi):is(.hero-title, .section-title, .page-title) {
+  line-height: 1.26;
+  letter-spacing: 0;
+}
+:lang(hi).hero-title {
+  font-size: clamp(36px, 5.6vw, 74px);
+}
+/* A soft light behind the top of a page */
+.glow {
+  background:
+    radial-gradient(closest-side, rgb(46 157 87 / 0.15), transparent) 50% -80px / 900px 620px
+      no-repeat,
+    radial-gradient(closest-side, rgb(245 180 0 / 0.08), transparent) 74% 40px / 620px 460px
+      no-repeat;
+}
+
+/* Lists to choose from: our own arrow, clear of the edge */
+select:not([multiple]) {
+  appearance: none;
+  padding-right: 34px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgb(var(--color-ink-600)) 50%),
+    linear-gradient(-45deg, transparent 50%, rgb(var(--color-ink-600)) 50%);
+  background-position:
+    right 18px center,
+    right 13px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* The menu glides to the home page's sections */
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-wide]) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The home page has bands across the whole window; the other pages keep their column */
+#main:has(> [data-wide]) {
+  max-width: none;
+  padding: 0;
+}
+
 /* Paper is white, whatever the screen's theme (the claim kit) */
 @media print {
   :root:root {

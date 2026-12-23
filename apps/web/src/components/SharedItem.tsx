@@ -75,10 +75,10 @@ function Message({
 }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
-      <span className="flex h-20 w-20 items-center justify-center rounded-pill bg-surface-2 text-ink-600">
+      <span className="flex h-20 w-20 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
         {icon}
       </span>
-      <h1 className="text-display font-semibold">{title}</h1>
+      <h1 className="page-title font-semibold">{title}</h1>
       <p className="max-w-[420px] text-body-l text-ink-600">{body}</p>
       {children}
     </div>
@@ -98,13 +98,13 @@ function Thing({ item, lang, words }: { item: Shared; lang: Lang; words: SharedW
   const report = `mailto:${site.contact}?subject=${encodeURIComponent(s.reportSubject)}`;
   return (
     <>
-      <article className="flex flex-col gap-6 rounded-lg bg-surface p-5 sm:p-8">
+      <article className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-5 sm:p-8">
         <div className="flex items-start gap-4">
           <span className="rounded-md bg-surface-2 p-2">
             <ItemIcon name={item.name} category={asCategory(item.category)} />
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="break-words text-title font-semibold">{item.name}</h1>
+            <h1 className="break-words text-[32px] font-semibold leading-tight">{item.name}</h1>
             {item.model ? (
               <p className="break-words text-body text-ink-600">
                 {t('claim.modelLine', { model: item.model })}

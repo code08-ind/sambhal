@@ -91,7 +91,7 @@ export function News() {
             e.preventDefault();
             void show();
           }}
-          className="flex flex-col gap-4 rounded-lg bg-surface p-6"
+          className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-6"
         >
           <Pills
             label={t.views.news}
@@ -139,7 +139,7 @@ export function News() {
             {n.show}
           </button>
         </form>
-        <section className="flex flex-col gap-4 rounded-lg bg-surface p-6">
+        <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-6">
           <h2 className="text-body-l font-semibold">{n.looks}</h2>
           {(['en', 'hi'] as const).map((l) => (
             <Preview

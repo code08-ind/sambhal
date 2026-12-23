@@ -21,7 +21,7 @@ export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
     { code: 'hi', short: 'हिं', name: 'हिंदी', to: path === '/' ? '/hi' : `/hi${path}` },
   ] as const;
   return (
-    <nav aria-label={label} className="flex rounded-pill bg-surface p-1">
+    <nav aria-label={label} className="flex rounded-pill border border-line bg-surface p-0.5">
       {options.map((o) => (
         <a
           key={`${o.code}-${address === null ? 'built' : 'live'}`}
@@ -30,7 +30,7 @@ export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
           lang={o.code}
           aria-label={o.name}
           aria-current={o.code === lang ? 'true' : undefined}
-          className={`flex min-h-11 min-w-11 items-center justify-center rounded-pill px-3 text-label font-semibold ${o.code === lang ? 'bg-primary text-on-primary' : 'text-ink-600'}`}
+          className={`flex min-h-11 min-w-11 items-center justify-center rounded-pill px-2 text-label font-semibold ${o.code === lang ? 'bg-primary text-on-primary' : 'text-ink-600'}`}
         >
           {o.short}
         </a>

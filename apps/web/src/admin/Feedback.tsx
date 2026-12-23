@@ -84,7 +84,7 @@ export function Feedback() {
         <div className="grid items-start gap-4 xl:grid-cols-[400px_minmax(0,1fr)]">
           {/* On a small screen, one or the other */}
           <div className={`flex-col gap-4 xl:flex ${chosen ? 'hidden' : 'flex'}`}>
-            <ul className="flex flex-col gap-1 rounded-lg bg-surface p-2">
+            <ul className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-2">
               {data.map((m) => (
                 <li key={m.id}>
                   <button
@@ -177,7 +177,7 @@ function Detail({
     m.language === 'hi' ? f.hi : m.language === 'en' ? f.en : null,
   ].filter(Boolean);
   return (
-    <article className="flex flex-col gap-4 rounded-lg bg-surface p-6">
+    <article className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-6">
       <div className="flex flex-wrap items-center gap-3">
         <KindChip kind={m.kind} />
         <span className="text-label tabular-nums text-ink-600">

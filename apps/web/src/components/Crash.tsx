@@ -10,8 +10,8 @@ export function Crash({ lang, error, reset }: { lang: Lang; error: Error; reset:
   useEffect(() => report(error), [error]);
   return (
     <main className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center gap-4 px-5 py-12">
-      <h1 className="text-title font-semibold">{t.title}</h1>
-      <p role="alert" className="text-body-l text-ink-600">
+      <h1 className="page-title font-semibold">{t.title}</h1>
+      <p role="alert" className="text-body-l font-normal text-ink-600">
         {t.body}
       </p>
       <button

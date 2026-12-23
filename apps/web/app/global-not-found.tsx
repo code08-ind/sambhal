@@ -1,5 +1,8 @@
+import { SearchX } from 'lucide-react';
 import type { Metadata } from 'next';
+import { primary } from '@/components/form';
 import { Html, SiteFrame } from '@/components/Shell';
+import { Notice } from '@/components/ui';
 import { text } from '@/text';
 import './globals.css';
 
@@ -10,18 +13,19 @@ export default function NotFound() {
   return (
     <Html lang="en">
       <SiteFrame lang="en">
-        <div className="flex flex-col gap-8">
+        <div className="grid gap-4 md:grid-cols-2">
           {(['en', 'hi'] as const).map((lang) => (
-            <section key={lang} lang={lang} className="flex flex-col gap-3">
-              <h1 className="text-display font-semibold">{text[lang].notFound.title}</h1>
-              <p className="text-body-l text-ink-600">{text[lang].notFound.body}</p>
-              <a
-                href={lang === 'hi' ? '/hi' : '/'}
-                className="flex min-h-11 items-center font-semibold text-brand-700 underline"
-              >
+            <Notice
+              key={lang}
+              lang={lang}
+              icon={<SearchX size={26} aria-hidden />}
+              title={text[lang].notFound.title}
+            >
+              <p className="text-body-l font-normal text-ink-600">{text[lang].notFound.body}</p>
+              <a href={lang === 'hi' ? '/hi' : '/'} className={`${primary} flex items-center`}>
                 {text[lang].notFound.home}
               </a>
-            </section>
+            </Notice>
           ))}
         </div>
       </SiteFrame>
