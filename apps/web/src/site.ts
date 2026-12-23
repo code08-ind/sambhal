@@ -18,6 +18,7 @@ export const pages = [
   'terms',
   'support',
   'delete-account',
+  'feedback',
   'join',
   'app',
   's',

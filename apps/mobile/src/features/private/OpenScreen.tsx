@@ -228,7 +228,7 @@ export function OpenScreen({ then }: { then?: string }) {
               maxLength={i === 0 ? 40 : 4}
               onFocus={() => setFocused(i)}
               onBlur={() => setFocused((f) => (f === i ? -1 : f))}
-              className={`w-[48%] rounded-md border-2 bg-surface-2 px-4 text-center text-ink-900 ${focused === i ? 'border-brand-600' : 'border-transparent'}`}
+              className={`w-[48%] rounded-md border-2 bg-surface px-4 text-center text-ink-900 ${focused === i ? 'border-brand-600' : 'border-line-strong'}`}
               style={[
                 textStyle('title', language, mode),
                 { minHeight: 56, letterSpacing: 3 },

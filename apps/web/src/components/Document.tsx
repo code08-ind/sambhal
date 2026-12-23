@@ -14,6 +14,7 @@ export function Document({ lang, page }: { lang: Lang; page: 'privacy' | 'terms'
     ['privacy', t.footer.privacy],
     ['terms', t.footer.terms],
     ['support', t.footer.support],
+    ['feedback', t.footer.feedback],
     ['delete-account', t.footer.delete],
   ] as const;
   const date = doc.updated

@@ -112,7 +112,7 @@ const en = {
       { title: 'No ads, nothing sold', body: 'There are no ads, and we never sell your data.' },
       {
         title: 'AI only if you ask',
-        body: 'AI reads your bills only if you turn it on. It starts off.',
+        body: 'AI comes with paid plans, and reads your bills only if you turn it on.',
       },
       {
         title: 'Leave when you like',
@@ -285,7 +285,7 @@ const hi: typeof en = {
       { title: 'न विज्ञापन, न बिक्री', body: 'यहाँ विज्ञापन नहीं हैं, और हम आपका डेटा कभी नहीं बेचते।' },
       {
         title: 'AI सिर्फ़ आपके कहने पर',
-        body: 'AI आपके बिल तभी पढ़ता है जब आप इसे चालू करें। शुरू में यह बंद रहता है।',
+        body: 'AI पेड प्लान में मिलता है, और आपके बिल तभी पढ़ता है जब आप इसे चालू करें।',
       },
       {
         title: 'जब चाहें, छोड़ दें',

@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Text, useUi } from '@/ui';
+import { Button, Text, useUi, useLarge } from '@/ui';
 import type { LucideIcon } from '@/ui/icons';
 
 export function ConfirmDialog({
@@ -35,6 +35,7 @@ export function ConfirmDialog({
   children?: ReactNode;
 }) {
   const { t } = useUi();
+  const large = useLarge();
   const { palette, vars } = useTheme();
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
@@ -67,8 +68,9 @@ export function ConfirmDialog({
               {error}
             </Text>
           ) : null}
-          <View className="flex-row gap-3">
-            <View className="flex-1">
+          {/* Longer words side by side would wrap, and the two would differ in height */}
+          <View className={large ? 'flex-col-reverse gap-3' : 'flex-row gap-3'}>
+            <View className={large ? '' : 'flex-1'}>
               <Button
                 label={cancel ?? (action ? t('common.cancel') : t('common.close'))}
                 variant="secondary"
@@ -77,7 +79,7 @@ export function ConfirmDialog({
               />
             </View>
             {action ? (
-              <View className="flex-1">
+              <View className={large ? '' : 'flex-1'}>
                 <Button
                   label={action}
                   variant={calm ? 'primary' : 'remove'}

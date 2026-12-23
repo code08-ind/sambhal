@@ -18,6 +18,8 @@ import { useBackup } from '@/features/backup/store';
 import { documentLabel, openDocument } from '@/features/capture/documentText';
 import { useFamily } from '@/features/family/useFamily';
 import { getItem } from '@/features/items/model';
+import { notOnPlan } from '@/features/capture/ai';
+import { PaidOnly } from '@/features/plans/PaidOnly';
 import { loadConsents, saveConsent } from '@/features/settings/account';
 import { useVoice } from '@/features/voice/useVoice';
 import { voiceAvailable } from '@/features/voice/native';
@@ -140,6 +142,21 @@ export function AskScreen({ itemId }: { itemId: string }) {
     );
   }
   const { item } = detail;
+  if (notOnPlan(status)) {
+    return (
+      <SafeAreaView className="flex-1">
+        <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
+          <View className="flex-row items-center gap-4 pt-4">
+            {back}
+            <Text accessibilityRole="header" variant="title" className="flex-1">
+              {t('ask.title')}
+            </Text>
+          </View>
+          <PaidOnly title={t('ask.paid')} body={t('ask.paidBody')} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
   const canEdit = canEditVault(item.vault_id);
   const terms = detail.coverages.some((c) => c.terms_text?.trim());
   // Photos are seldom of the terms: left out unless asked for

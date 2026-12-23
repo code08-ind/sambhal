@@ -1,4 +1,4 @@
-// Emails Sambhal sends by itself (the monthly summary). Log-in codes go out through Supabase's own
+// Emails Sambhal sends by itself (the monthly summary, and feedback to the team). Log-in codes go out through Supabase's own
 // settings. Resend (resend.com/docs/api-reference/emails), in one place so it can change.
 import { logProblem } from './log.ts';
 
@@ -26,7 +26,9 @@ export interface Email {
   /** Sending the same one twice with the same key sends it once */
   once: string;
   /** Takes a POST from the mail app's own "Unsubscribe" button (RFC 8058) */
-  stopUrl: string;
+  stopUrl?: string;
+  /** Who a reply goes to, when not the sender */
+  replyTo?: string;
 }
 
 /** 'retry': try again later; 'refused': this one will never go */
@@ -49,10 +51,13 @@ export async function sendEmail(
         subject: e.subject,
         html: e.html,
         text: e.text,
-        headers: {
-          'List-Unsubscribe': `<${e.stopUrl}>`,
-          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        },
+        reply_to: e.replyTo,
+        headers: e.stopUrl
+          ? {
+              'List-Unsubscribe': `<${e.stopUrl}>`,
+              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+            }
+          : undefined,
       }),
       signal: AbortSignal.timeout(15_000),
     });

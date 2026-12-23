@@ -1,0 +1,204 @@
+'use client';
+// Feedback (FR-SET-6), the app's screen for anybody on the website: no account needed. It goes to the
+// team by email (cron-feedback) and to the admin panel.
+import type { resources } from '@sambhal/shared/i18n';
+import { CircleCheck } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
+import type { Lang } from '@/site';
+import { supabase } from '@/supabase';
+import { fill, text } from '@/text';
+import { Field, input, primary, secondary } from './form';
+import { panel } from './ui';
+
+type Words = (typeof resources)['en']['translation']['feedback'];
+const MAX = 4000;
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/** "Chrome on Android": enough to look for a fault, nothing that says who */
+export function browser(agent: string): string {
+  const name =
+    [
+      [/Edg\//, 'Edge'],
+      [/OPR\//, 'Opera'],
+      [/SamsungBrowser/, 'Samsung Internet'],
+      [/Firefox|FxiOS/, 'Firefox'],
+      [/Chrome|CriOS/, 'Chrome'],
+      [/Safari/, 'Safari'],
+    ].find(([re]) => (re as RegExp).test(agent))?.[1] ?? 'Browser';
+  const on =
+    [
+      [/Android/, 'Android'],
+      [/iPhone|iPad/, 'iPhone'],
+      [/Windows/, 'Windows'],
+      [/Mac OS/, 'Mac'],
+      [/Linux/, 'Linux'],
+    ].find(([re]) => (re as RegExp).test(agent))?.[1] ?? '';
+  return [name, on].filter(Boolean).join(' on ');
+}
+
+export function Feedback({ lang, words: w }: { lang: Lang; words: Words }) {
+  const t = text[lang].feedback;
+  const [kind, setKind] = useState<'bug' | 'issue' | 'idea'>('bug');
+  const [place, setPlace] = useState<'app' | 'website'>('app');
+  const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState<{ message?: string; email?: string; form?: string }>({});
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
+
+  async function send(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (state === 'busy') return;
+    const form = new FormData(e.currentTarget);
+    const email = String(form.get('email') ?? '').trim();
+    const phone = String(form.get('phone') ?? '').trim();
+    const wrong: typeof errors = {};
+    if (!message.trim()) wrong.message = w.messageError;
+    if (email && !EMAIL.test(email)) wrong.email = w.emailError;
+    setErrors(wrong);
+    if (wrong.message ?? wrong.email) {
+      document.getElementById(wrong.message ? 'message' : 'email')?.focus();
+      return;
+    }
+    setState('busy');
+    const db = supabase();
+    const res = await db?.rpc('send_feedback', {
+      kind,
+      message,
+      reply_email: email || null,
+      language: lang,
+      place,
+      device: place === 'app' ? phone || null : browser(navigator.userAgent),
+    });
+    if (res && !res.error) return setState('done');
+    setState('idle');
+    setErrors(
+      res?.error?.message === 'bad_email'
+        ? { email: w.emailError }
+        : { form: res?.error?.message === 'too_many' ? t.tooMany : t.failed },
+    );
+  }
+
+  if (state === 'done') {
+    return (
+      <div
+        className={`${panel} mx-auto flex max-w-[640px] flex-col items-center gap-4 p-8 text-center`}
+      >
+        <CircleCheck size={48} strokeWidth={1.5} aria-hidden className="text-covered-600" />
+        <div role="status" className="flex flex-col gap-2">
+          <h1 className="page-title font-semibold">{w.sentTitle}</h1>
+          <p className="text-body-l font-normal text-ink-600">{w.sentBody}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setMessage('');
+            setState('idle');
+          }}
+          className={secondary}
+        >
+          {t.another}
+        </button>
+      </div>
+    );
+  }
+
+  const pick = <V extends string>(
+    label: string,
+    name: string,
+    value: V,
+    set: (v: V) => void,
+    options: readonly (readonly [V, string])[],
+  ) => (
+    <fieldset>
+      <legend className="pb-2 text-label font-semibold">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map(([v, words]) => (
+          <label
+            key={v}
+            className={`flex min-h-12 cursor-pointer items-center rounded-pill border px-5 text-label font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600 ${value === v ? 'border-primary bg-primary text-on-primary' : 'border-line-strong bg-surface'}`}
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={value === v}
+              onChange={() => set(v)}
+              className="sr-only"
+            />
+            {words}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+  return (
+    <div className="mx-auto flex max-w-[640px] flex-col gap-6">
+      <header className="flex flex-col gap-3">
+        <h1 className="page-title font-semibold">{t.title}</h1>
+        <p className="text-body-l font-normal text-ink-600">{t.intro}</p>
+      </header>
+      <form
+        onSubmit={(e) => void send(e)}
+        noValidate
+        className={`${panel} flex flex-col gap-6 p-5 sm:p-8`}
+      >
+        {pick(w.about, 'kind', kind, setKind, [
+          ['bug', w.bug],
+          ['issue', w.issue],
+          ['idea', w.idea],
+        ])}
+        {pick(t.where, 'place', place, setPlace, [
+          ['app', t.app],
+          ['website', t.website],
+        ])}
+        <Field id="message" label={w.message} error={errors.message}>
+          <textarea
+            id="message"
+            rows={6}
+            required
+            maxLength={MAX}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder={kind === 'idea' ? undefined : t.placeholder}
+            aria-invalid={!!errors.message}
+            aria-describedby={errors.message ? 'message-error' : undefined}
+            className={`${input} py-3`}
+          />
+          <p className="text-right text-caption tabular-nums text-ink-600">
+            {fill(w.count.replace('{{count}}', '{n}'), { n: String(message.length) })}
+          </p>
+        </Field>
+        {place === 'app' ? (
+          <Field id="phone" label={t.phone}>
+            <input
+              id="phone"
+              name="phone"
+              maxLength={80}
+              placeholder={t.phoneHint}
+              className={input}
+            />
+          </Field>
+        ) : null}
+        <Field id="email" label={w.email} error={errors.email}>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? 'email-error' : undefined}
+            className={input}
+          />
+        </Field>
+        <p className="text-label font-normal text-ink-600">{t.noSecrets}</p>
+        {errors.form ? (
+          <p role="alert" className="text-body text-expired-700">
+            {errors.form}
+          </p>
+        ) : null}
+        <button type="submit" disabled={state === 'busy'} className={`${primary} self-start`}>
+          {w.send}
+        </button>
+      </form>
+    </div>
+  );
+}

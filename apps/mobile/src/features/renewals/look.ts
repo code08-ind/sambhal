@@ -1,5 +1,5 @@
 // How a renewal looks: its icon, the status chip, the date pill and how it repeats.
-import { type CoverageStatus, formatDate, type Repeat, type RenewalKind } from '@sambhal/shared';
+import { type CoverageStatus, formatDate, type RenewalKind, repeatText } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import type { TFunction } from 'i18next';
 import {
@@ -40,13 +40,7 @@ export function renewalIcon(r: Pick<RenewalNow, 'kind' | 'title'>): LucideIcon {
   return byTitle.find(([re]) => re.test(r.title))?.[1] ?? kindIcon[r.kind];
 }
 
-/** "monthly", "every 6 months", "every year", "one time" */
-export function repeatText(repeat: Repeat | null, t: TFunction): string {
-  if (!repeat) return t('repeat.oneTime');
-  const key =
-    repeat.unit === 'day' ? 'everyDay' : repeat.unit === 'month' ? 'everyMonth' : 'everyYear';
-  return t(`repeat.${key}`, { count: repeat.every });
-}
+export { repeatText };
 
 export const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

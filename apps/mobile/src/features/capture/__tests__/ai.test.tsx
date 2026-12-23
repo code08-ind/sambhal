@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
@@ -32,11 +33,12 @@ jest.mock('../native', () => ({
   sendBill: jest.fn(),
 }));
 let mockAvailable = true;
+let mockLimit = 5;
 jest.mock('@/lib/functions', () => ({
   functionRequest: async (path: string) => ({ url: `https://x/${path}`, headers: {} }),
   callFunction: async () => ({
     ok: true,
-    json: async () => ({ available: mockAvailable, used: 2, limit: 5 }),
+    json: async () => ({ available: mockAvailable, used: 2, limit: mockLimit }),
   }),
 }));
 jest.mock('@/features/settings/account', () => ({
@@ -93,6 +95,7 @@ const ok = { outcome: 'ok', fields: reading, usage: { used: 3, limit: 5 } };
 beforeEach(async () => {
   jest.clearAllMocks();
   mockAvailable = true;
+  mockLimit = 5;
   mockDb = memoryDb();
   mockDb
     .insert(vaults)
@@ -143,6 +146,18 @@ describe('AI reading', () => {
     await act(async () => done({ status: 200, body: ok }));
     expect(screen.getByLabelText('Item name')).toHaveDisplayValue('Our washing machine');
     expect(screen.getByLabelText('Store')).toHaveDisplayValue('Croma');
+  });
+
+  it('on the free plan sends nothing, even with the consent on, and shows the plans', async () => {
+    mockLimit = 0;
+    await render(<ItemFormScreen draft={draft} />);
+    expect(await screen.findByText('AI fills this in on a paid plan')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'See plans' }));
+    expect(router.push).toHaveBeenCalledWith('/plans');
+    expect(sendBill).not.toHaveBeenCalled();
+    // What the phone read is still there
+    expect(screen.getByLabelText('Store')).toHaveDisplayValue('CROMA RETAIL');
   });
 
   it('offers first, and sends nothing until the user agrees', async () => {

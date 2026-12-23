@@ -3,6 +3,8 @@
 // bill files is exportBackup.ts.
 import {
   coverageTitle,
+  csvCell,
+  csvFile,
   esc,
   formatDate,
   formatMoney,
@@ -26,38 +28,12 @@ export interface ExportOptions {
   withoutVault?: string | null;
 }
 
-/** A CSV cell: quoted when needed; a leading = + - @ tab or CR is prefixed so spreadsheets don't run it */
-export function csvCell(v: string | number | null | undefined): string {
-  if (v === null || v === undefined) return '';
-  let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-}
+export { csvCell };
 
 const rupees = (paise: number | null) => (paise === null ? '' : (paise / 100).toFixed(2));
 
 /** One CSV: a row per coverage (an item without one gets one row) and per service record, then a row per renewal */
 export function buildCsv(db: Db, today: string, o: ExportOptions): string {
-  const head = [
-    'type',
-    'name',
-    'category',
-    'brand',
-    'model',
-    'serial_no',
-    'store',
-    'purchase_date',
-    'price_inr',
-    'room',
-    'status',
-    'coverage',
-    'starts_on',
-    'ends_on',
-    'provider',
-    'reference_no',
-    'repeats',
-    'store_gstin',
-  ];
   const rows: (string | number | null)[][] = [];
   for (const i of listItems(db, today).filter((i) => i.vault_id !== o.withoutVault)) {
     if (i.archived_at && !o.includeArchived) continue;
@@ -131,8 +107,7 @@ export function buildCsv(db: Db, today: string, o: ExportOptions): string {
       '',
     ]);
   }
-  // A byte order mark so Excel opens Hindi text correctly
-  return `\uFEFF${[head, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`;
+  return csvFile(rows);
 }
 
 export function buildPdfHtml(

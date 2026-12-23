@@ -785,7 +785,9 @@
     "months_one": "{{count}} month",
     "months_other": "{{count}} months",
     "aiImprove": "Improve with AI",
-    "aiImproveBody": "Reads the saved bill and fills in what's empty. Check it, then save."
+    "aiImproveBody": "Reads the saved bill and fills in what's empty. Check it, then save.",
+    "aiPaid": "AI fills this in on a paid plan",
+    "aiPaidBody": "On Plus and Family, AI reads the bill for you. On Free, check what the phone read and fill in the rest."
   },
   "duplicate": {
     "title": "You've already saved this bill",
@@ -1257,7 +1259,7 @@
     "title": "Privacy and consents",
     "intro": "You choose what Sambhal can do. Change these anytime.",
     "ai_processing": "AI reading",
-    "ai_processingHint": "An AI service reads bills to fill details, and a thing's papers to answer your questions. Not used to train AI.",
+    "ai_processingHint": "On a paid plan, an AI service reads bills to fill details, and a thing's papers to answer your questions. Not used to train AI.",
     "email_ingest": "Bill forwarding",
     "email_ingestHint": "Lets you send bills to Sambhal by email and WhatsApp.",
     "analytics": "Usage analytics",
@@ -1667,7 +1669,9 @@
       "noBackup": "Scans can be read once file backup is on. Until then, paste the text.",
       "needsCoverage": "Add the warranty first, so the terms have a place.",
       "failed": "That didn't work. Try again."
-    }
+    },
+    "paid": "Answers come with a paid plan",
+    "paidBody": "On Plus and Family, AI reads this thing’s papers and tells you what is covered. You can still read the papers yourself."
   },
   "complaint": {
     "refusedTitle": "Claim refused",

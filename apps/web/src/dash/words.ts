@@ -16,6 +16,13 @@ const sections = [
   'family',
   'common',
   'review',
+  'calendar',
+  'renewals',
+  'repeat',
+  'settings',
+  'privacy',
+  'exportData',
+  'plans',
 ] as const;
 /** What the claim document says, in the brand's language */
 const claimSections = [

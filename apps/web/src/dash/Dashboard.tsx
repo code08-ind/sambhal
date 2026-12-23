@@ -4,7 +4,18 @@
 import { Loader } from '@/components/Loader';
 import { localToday } from '@sambhal/shared';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, LogOut, Package, Plus, Search, Smartphone } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarDays,
+  LogOut,
+  MessageSquare,
+  Package,
+  Plus,
+  Search,
+  Settings,
+  Smartphone,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -15,7 +26,10 @@ import { Dashboard as Window } from '@/components/home/Dashboard';
 import { Stores } from '@/components/Stores';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
+import { CalendarView } from './CalendarView';
 import { ClaimKit } from './ClaimKit';
+import { FamilyView } from './FamilyView';
+import { SettingsView } from './SettingsView';
 import { filesOn, type FileProblem, sendBill } from './files';
 import { client, type Data, load, push, type SaveProblem, toItems } from './data';
 import { DRAFT, ItemForm } from './ItemForm';
@@ -23,7 +37,9 @@ import { ItemPanel } from './ItemPanel';
 import { ItemsView } from './ItemsView';
 import { type PageWords, translator } from './words';
 
-type View = 'items' | 'new' | 'edit' | 'claim' | 'app';
+type View = 'items' | 'new' | 'edit' | 'claim' | 'app' | 'calendar' | 'family' | 'settings';
+/** Pages of their own in the menu: no item is open in them */
+const PAGES: readonly View[] = ['calendar', 'family', 'settings', 'app'];
 
 /** Changes what is open without loading a page; Next keeps useSearchParams in step */
 function go(view: View, item?: string) {
@@ -175,20 +191,36 @@ function SignedIn({
     if (panelId) document.getElementById('item-title')?.focus({ preventScroll: true });
   }, [panelId]);
 
-  const listing = view === 'items' || (view !== 'new' && view !== 'app' && !item);
+  const page = PAGES.includes(view);
+  const listing = view === 'items' || (view !== 'new' && !page && !item);
   const title =
     view === 'new'
       ? t('itemForm.addTitle')
       : view === 'app'
         ? d.appTitle
-        : view === 'edit' && item
-          ? t('itemForm.editTitle')
-          : view === 'claim' && item
-            ? d.claimTitle
-            : t('items.title');
+        : page
+          ? t(`${view}.title`)
+          : view === 'edit' && item
+            ? t('itemForm.editTitle')
+            : view === 'claim' && item
+              ? d.claimTitle
+              : t('items.title');
 
   const nav = [
-    { to: 'items' as const, label: t('items.title'), icon: Package, on: view !== 'app' },
+    { to: 'items' as const, label: t('items.title'), icon: Package, on: !page },
+    {
+      to: 'calendar' as const,
+      label: t('calendar.title'),
+      icon: CalendarDays,
+      on: view === 'calendar',
+    },
+    { to: 'family' as const, label: t('family.title'), icon: Users, on: view === 'family' },
+    {
+      to: 'settings' as const,
+      label: t('settings.title'),
+      icon: Settings,
+      on: view === 'settings',
+    },
     { to: 'app' as const, label: text[lang].nav.getApp, icon: Smartphone, on: view === 'app' },
   ];
 
@@ -210,7 +242,7 @@ function SignedIn({
                 type="button"
                 onClick={() => go(to)}
                 aria-current={on ? 'page' : undefined}
-                className={`flex min-h-12 items-center gap-3 rounded-pill px-4 text-label font-semibold ${on ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-surface-2'}`}
+                className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-1 text-caption font-semibold leading-tight sm:min-h-12 sm:flex-none sm:flex-row sm:justify-start sm:gap-3 sm:rounded-pill sm:px-4 sm:text-label ${on ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-surface-2'}`}
               >
                 <Icon size={18} aria-hidden />
                 {label}
@@ -225,6 +257,13 @@ function SignedIn({
               <p className="truncate text-label font-semibold">{name}</p>
               {family ? <p className="truncate text-caption text-ink-600">{family.name}</p> : null}
             </div>
+            <Link
+              href={href(lang, 'feedback')}
+              className="hidden min-h-11 items-center gap-2 rounded-pill px-2 text-label font-semibold text-ink-600 lg:flex"
+            >
+              <MessageSquare size={18} aria-hidden />
+              {text[lang].footer.feedback}
+            </Link>
             <button
               type="button"
               // Only this browser: the phone stays signed in
@@ -244,6 +283,10 @@ function SignedIn({
           <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 print:hidden">
             {listing ? (
               <h1 className="sr-only">{title}</h1>
+            ) : page ? (
+              <h1 className="flex min-h-12 items-center text-[22px] font-semibold leading-tight sm:text-[26px]">
+                {title}
+              </h1>
             ) : (
               <>
                 <button
@@ -309,6 +352,24 @@ function SignedIn({
             failed ? null : (
               <Loader label={d.loading} />
             )
+          ) : view === 'calendar' ? (
+            <CalendarView
+              items={items}
+              renewals={data.renewals}
+              onOpen={(id) => go('items', id)}
+              ui={ui}
+            />
+          ) : view === 'family' ? (
+            <FamilyView
+              db={db}
+              data={data}
+              items={items}
+              userId={user.id}
+              refresh={refresh}
+              ui={ui}
+            />
+          ) : view === 'settings' ? (
+            <SettingsView db={db} user={user} data={data} items={items} refresh={refresh} ui={ui} />
           ) : view === 'new' || (view === 'edit' && item?.canEdit) ? (
             <div className="p-5">
               <ItemForm

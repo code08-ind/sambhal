@@ -131,8 +131,15 @@ Deno.test('ai-extract', async (t) => {
       await client
         .from('consents')
         .insert({ user_id: userId, purpose: 'ai_processing', granted: true, notice_version: 'v1' });
+      // AI is only on paid plans
+      assertEquals((await call('POST')).body, {
+        outcome: 'quota',
+        usage: { used: 0, limit: 0 },
+      });
+      assertEquals(asked, 0);
+      await admin.from('entitlements').update({ plan: 'plus' }).eq('user_id', userId);
       const ok = await call('POST');
-      assertEquals([ok.body.outcome, ok.body.usage], ['ok', { used: 1, limit: 5 }]);
+      assertEquals([ok.body.outcome, ok.body.usage], ['ok', { used: 1, limit: 300 }]);
       assertEquals(ok.body.fields.store_name.value, 'Croma');
       works = false;
       const bad = await call('POST');
@@ -142,7 +149,7 @@ Deno.test('ai-extract', async (t) => {
         jobs.data?.slice(-2).map((j) => j.error),
         [null, 'http_500'],
       );
-      assertEquals((await call('GET')).body, { available: true, used: 1, limit: 5 });
+      assertEquals((await call('GET')).body, { available: true, used: 1, limit: 300 });
     });
   } finally {
     await admin.from('entitlements').delete().eq('user_id', userId);

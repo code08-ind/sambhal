@@ -1,5 +1,6 @@
 // The family vault on this phone (FR-FAM-1 to 6; Design Doc 6.7): who is in it, what they may do and
 // who is reminded. Changing the family itself is in server.ts.
+import { initials } from '@sambhal/shared';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { coverages, items, profiles, vault_members, vaults } from '@/db/schema';
 import { dataChanged } from '@/data/changes';
@@ -80,18 +81,7 @@ export function canEditVault(db: Db, userId: string | null, vaultId: string): bo
 
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
-/**
- * 'Amit Garg' -> 'AG', 'श्रीमती गर्ग' -> 'श्री'. Hindi names give one whole letter, with its vowel sign and
- * joined letters: bare letters side by side can spell a word, and a rude one.
- */
-export function initials(name: string): string {
-  const words = name.split(/[\s._-]+/).filter((w) => /^\p{L}/u.test(w));
-  const picked = words.length > 1 ? [words[0]!, words[words.length - 1]!] : words;
-  const letters = picked.map((w) =>
-    /^\p{L}(?:\p{M}*\u094D\p{L})*\p{M}*/u.exec(w)![0].toUpperCase(),
-  );
-  return /^\p{Script=Latin}+$/u.test(letters.join('')) ? letters.join('') : (letters[0] ?? '');
-}
+export { initials };
 
 // Reminders (FR-FAM-4) ------------------------------------------------------------------------------
 

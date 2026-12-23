@@ -116,6 +116,8 @@ Deno.test('ai-complaint-draft', async (t) => {
       assertEquals(sent, '');
     });
     await t.step('writes from the claim, without who they are', async () => {
+      assertEquals((await client.rpc('ai_usage', { what: 'qa' })).data, { used: 0, limit: 0 });
+      await admin.from('entitlements').update({ plan: 'plus' }).eq('user_id', userId);
       await client.from('consents').insert({
         user_id: userId,
         purpose: 'ai_processing',

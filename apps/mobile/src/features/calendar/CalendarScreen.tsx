@@ -1,6 +1,6 @@
 // Calendar (Designs/Calendar, Calendar - List view; FR-ORG-3): a month with a status dot on each
 // day that has a warranty end or a renewal, the chosen day's list, and a list of what's ahead.
-import { addDays, addMonths, formatDate } from '@sambhal/shared';
+import { addMonths, formatDate, monthGrid } from '@sambhal/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { createElement, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -38,15 +38,7 @@ const dot: Record<Urgency, string> = {
 };
 const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
-/** Days of the month's grid, Monday first; null pads the first week */
-export function monthGrid(month: string): (string | null)[] {
-  const first = `${month}-01`;
-  const pad = (new Date(`${first}T12:00:00`).getDay() + 6) % 7;
-  const days: (string | null)[] = Array.from({ length: pad }, () => null);
-  for (let d = first; d.slice(0, 7) === month; d = addDays(d, 1)) days.push(d);
-  while (days.length % 7) days.push(null);
-  return days;
-}
+export { monthGrid };
 
 function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
   const { t, language } = useUi();
@@ -61,7 +53,7 @@ function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
     ? renewalSubtitle(e.renewal, t)
     : e.kind === 'return'
       ? (e.item?.name ?? '')
-      : [e.item?.store_name, e.daysLeft >= 0 ? t('calendar.daysLeft', { count: e.daysLeft }) : null]
+      : [e.item?.store_name, e.daysLeft > 0 ? t('calendar.daysLeft', { count: e.daysLeft }) : null]
           .filter(Boolean)
           .join(' · ');
   const isToday = e.date === today;

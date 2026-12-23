@@ -22,7 +22,7 @@ const en: Record<LegalPage, Doc> = {
     updated: UPDATED,
     short: [
       'No ads. We never sell your data.',
-      'AI reads your bills only if you turn it on.',
+      'AI reads your bills only on a paid plan, and only if you turn it on.',
       'Delete your account any time. It’s erased within 30 days.',
     ],
     sections: [
@@ -33,7 +33,7 @@ const en: Record<LegalPage, Doc> = {
           'What you add: bills and warranty cards, item details, prices, dates, renewals, claims and notes.',
           'Your family vault, if you join one: who is in it and what is shared there.',
           'Bills you forward by email or WhatsApp. For WhatsApp, also the number you link.',
-          'Feedback you send, with your app version and phone model.',
+          'Feedback you send from the app or this website, with your app version and phone model, or your browser’s name, and your email if you give it. Feedback sent without an account is deleted after a year.',
           'On this website: your email, if you join the waitlist. If you log in here, your browser keeps the log-in until you close the tab.',
         ],
       },
@@ -49,7 +49,7 @@ const en: Record<LegalPage, Doc> = {
           'These are off until you turn them on in the app, and you can turn them off again: Settings, Privacy and consents.',
         ],
         list: [
-          'AI reading: an AI service reads a bill to find the shop, date and warranty, or a thing’s papers to answer your question about its warranty. It can also draft a complaint letter from your claim, without your name or phone number.',
+          'AI reading, on paid plans: an AI service reads a bill to find the shop, date and warranty, or a thing’s papers to answer your question about its warranty. It can also draft a complaint letter from your claim, without your name or phone number.',
           'Your location, only when you tap “Use my location” to find service centres. The exact place stays on your phone. A rough one, to about a kilometre, goes to Google Maps for the search, without your name, and isn’t kept.',
           'Adding by voice: your phone turns what you say into text. Some phones send the sound to Google or Apple for that, under their own privacy policies. We never get or keep the sound, or the sentence: only the details you save.',
           'Bill forwarding: we take in bills you forward by email or WhatsApp. We never see your inbox or your other chats.',
@@ -216,7 +216,9 @@ const en: Record<LegalPage, Doc> = {
       },
       {
         title: 'Something else?',
-        text: ['Write to us at the address below, or in the app: Settings, Send feedback.'],
+        text: [
+          'Use Send feedback on this website or in the app (Settings), or write to us at the address below.',
+        ],
       },
     ],
   },
@@ -230,7 +232,7 @@ const hi: Record<LegalPage, Doc> = {
     updated: UPDATED,
     short: [
       'कोई विज्ञापन नहीं। हम आपका डेटा कभी नहीं बेचते।',
-      'AI आपके बिल तभी पढ़ता है जब आप इसे चालू करते हैं।',
+      'AI आपके बिल सिर्फ़ पेड प्लान में पढ़ता है, और तभी जब आप इसे चालू करते हैं।',
       'कभी भी अपना अकाउंट हटाएँ। यह 30 दिनों में मिटा दिया जाता है।',
     ],
     sections: [
@@ -241,7 +243,7 @@ const hi: Record<LegalPage, Doc> = {
           'जो आप जोड़ते हैं: बिल और वारंटी कार्ड, चीज़ों की जानकारी, कीमतें, तारीखें, रिन्यूअल, क्लेम और नोट।',
           'आपका परिवार वॉल्ट, अगर आप किसी में हैं: उसमें कौन है और क्या शेयर है।',
           'ईमेल या WhatsApp से फ़ॉरवर्ड किए गए बिल। WhatsApp के लिए, आपका जोड़ा हुआ नंबर भी।',
-          'आपकी भेजी हुई प्रतिक्रिया, ऐप के वर्ज़न और फ़ोन के मॉडल के साथ।',
+          'ऐप या इस वेबसाइट से आपकी भेजी हुई प्रतिक्रिया, ऐप के वर्ज़न और फ़ोन के मॉडल या ब्राउज़र के नाम के साथ, और आपका ईमेल अगर आप दें। बिना अकाउंट भेजी गई प्रतिक्रिया एक साल बाद मिटा दी जाती है।',
           'इस वेबसाइट पर: आपका ईमेल, अगर आप वेटलिस्ट में जुड़ते हैं। अगर आप यहाँ लॉग इन करते हैं, तो टैब बंद करने तक आपका ब्राउज़र लॉग इन याद रखता है।',
         ],
       },
@@ -257,7 +259,7 @@ const hi: Record<LegalPage, Doc> = {
           'ये तब तक बंद रहते हैं जब तक आप इन्हें ऐप में चालू न करें, और आप इन्हें फिर बंद कर सकते हैं: सेटिंग्स, गोपनीयता और सहमति।',
         ],
         list: [
-          'AI रीडिंग: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है, या किसी चीज़ के कागज़ पढ़कर उसकी वारंटी के बारे में आपके सवाल का जवाब देती है। यह आपके क्लेम से शिकायत की चिट्ठी भी लिख सकती है, आपके नाम और फ़ोन नंबर के बिना।',
+          'AI रीडिंग, पेड प्लान में: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है, या किसी चीज़ के कागज़ पढ़कर उसकी वारंटी के बारे में आपके सवाल का जवाब देती है। यह आपके क्लेम से शिकायत की चिट्ठी भी लिख सकती है, आपके नाम और फ़ोन नंबर के बिना।',
           'आपकी जगह, सिर्फ़ तब जब आप सर्विस सेंटर ढूँढने के लिए “मेरी जगह इस्तेमाल करें” दबाते हैं। सही जगह आपके फ़ोन पर ही रहती है। खोज के लिए Google Maps को आपके नाम के बिना सिर्फ़ मोटी जगह (लगभग एक किलोमीटर तक) जाती है, और उसे रखा नहीं जाता।',
           'बोलकर जोड़ना: आपका फ़ोन आपकी बात को शब्दों में बदलता है। कुछ फ़ोन इसके लिए आवाज़ Google या Apple को भेजते हैं, उनकी अपनी प्राइवेसी पॉलिसी के अनुसार। आवाज़ या पूरा वाक्य हमें नहीं मिलता और हम उसे नहीं रखते: सिर्फ़ वही जानकारी जो आप सेव करते हैं।',
           'बिल फ़ॉरवर्डिंग: हम वे बिल लेते हैं जो आप ईमेल या WhatsApp से भेजते हैं। हम आपका इनबॉक्स या दूसरी चैट कभी नहीं देखते।',
@@ -418,7 +420,7 @@ const hi: Record<LegalPage, Doc> = {
       },
       {
         title: 'कुछ और?',
-        text: ['नीचे दिए पते पर हमें लिखें, या ऐप में: सेटिंग्स, प्रतिक्रिया भेजें।'],
+        text: ['इस वेबसाइट पर या ऐप की सेटिंग्स में “प्रतिक्रिया भेजें” इस्तेमाल करें, या नीचे दिए पते पर हमें लिखें।'],
       },
     ],
   },

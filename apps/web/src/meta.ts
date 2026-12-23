@@ -11,7 +11,7 @@ export function pageMeta(lang: Lang, page: PageName): Metadata {
   const title =
     page === ''
       ? t.homeTitle
-      : `${doc?.title ?? (page === 'join' ? t.join.title : page === 's' ? t.shared.title : page === 'stop-emails' ? t.stopEmails.title : page === 'app' ? t.dash.title : t.remove.title)} · ${t.name}`;
+      : `${doc?.title ?? (page === 'join' ? t.join.title : page === 's' ? t.shared.title : page === 'stop-emails' ? t.stopEmails.title : page === 'app' ? t.dash.title : page === 'feedback' ? t.feedback.title : t.remove.title)} · ${t.name}`;
   const description =
     doc?.description ??
     (page === 'join'
@@ -24,7 +24,9 @@ export function pageMeta(lang: Lang, page: PageName): Metadata {
             ? t.dash.welcomeBody
             : page === 'delete-account'
               ? t.remove.intro
-              : t.homeDescription);
+              : page === 'feedback'
+                ? t.feedback.intro
+                : t.homeDescription);
   return {
     metadataBase: new URL(site.url),
     title,

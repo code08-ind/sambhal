@@ -63,3 +63,16 @@ export function formatTime(hhmm: string, language: Language): string {
   }
   return `${h12}:${m[2]} ${h < 12 ? 'am' : 'pm'}`;
 }
+
+/**
+ * 'Amit Garg' -> 'AG', 'श्रीमती गर्ग' -> 'श्री'. Hindi names give one whole letter, with its vowel sign and
+ * joined letters: bare letters side by side can spell a word, and a rude one.
+ */
+export function initials(name: string): string {
+  const words = name.split(/[\s._-]+/).filter((w) => /^\p{L}/u.test(w));
+  const picked = words.length > 1 ? [words[0]!, words[words.length - 1]!] : words;
+  const letters = picked.map((w) =>
+    /^\p{L}(?:\p{M}*\u094D\p{L})*\p{M}*/u.exec(w)![0].toUpperCase(),
+  );
+  return /^\p{Script=Latin}+$/u.test(letters.join('')) ? letters.join('') : (letters[0] ?? '');
+}

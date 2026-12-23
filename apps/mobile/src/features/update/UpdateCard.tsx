@@ -1,12 +1,13 @@
 // "Update available" card at the top of Settings, and its What's new sheet (FR-SET-7)
 import { useState } from 'react';
 import { View } from 'react-native';
-import { BottomSheet, Button, GradientCard, Text, toast, useUi } from '@/ui';
+import { BottomSheet, Button, GradientCard, Text, toast, useUi, useLarge } from '@/ui';
 import { Download } from '@/ui/icons';
 import { currentVersion, openStore, updateState, useUpdate } from './update';
 
 export function UpdateCard() {
   const { t, language } = useUi();
+  const large = useLarge();
   const release = useUpdate((s) => s.release);
   const [open, setOpen] = useState(false);
   if (!release || updateState(release) === 'none') return null;
@@ -17,9 +18,9 @@ export function UpdateCard() {
   };
   return (
     <>
-      <GradientCard className="flex-row items-center gap-4">
+      <GradientCard className={large ? 'gap-4' : 'flex-row items-center gap-4'}>
         <Download size={26} color="#FFFFFF" strokeWidth={1.75} />
-        <View className="flex-1">
+        <View className={large ? '' : 'flex-1'}>
           <Text variant="headline" tone="on-brand">
             {t('update.available')}
           </Text>

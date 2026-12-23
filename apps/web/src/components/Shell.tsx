@@ -71,6 +71,7 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
     [
       t.footer.help,
       [href(lang, 'support'), t.footer.support],
+      [href(lang, 'feedback'), t.footer.feedback],
       [href(lang, 'delete-account'), t.footer.delete],
     ],
     [

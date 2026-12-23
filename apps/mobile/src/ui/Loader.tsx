@@ -1,8 +1,8 @@
 // Sambhal's own waiting sign: the bill mark with a ring turning round it. The website has the same one
 // (apps/web/src/components/Loader.tsx). Buttons and small rows keep the phone's spinner.
-import { brandGradient } from '@sambhal/tokens';
+import { brandGradient, themes } from '@sambhal/tokens';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { useColorScheme, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -72,8 +72,13 @@ export function Loader({ label, size = 64 }: { label: string; size?: number }) {
 
 /** The whole screen, waiting */
 export function LoadingScreen({ label = 'Sambhal' }: { label?: string }) {
+  // Before the app's own theme is read there is only the phone's: no white flash in the dark
+  const dark = useColorScheme() === 'dark';
   return (
-    <View className="flex-1 items-center justify-center bg-canvas">
+    <View
+      className="flex-1 items-center justify-center bg-canvas"
+      style={dark ? { backgroundColor: themes.dark.canvas } : undefined}
+    >
       <Loader label={label} />
     </View>
   );

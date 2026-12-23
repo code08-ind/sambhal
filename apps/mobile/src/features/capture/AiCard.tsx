@@ -7,7 +7,8 @@ import { loadConsents, saveConsent } from '@/features/settings/account';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, Text, useUi } from '@/ui';
 import { Sparkles } from '@/ui/icons';
-import { type BillReading, loadAiStatus, readWithAi, useAi } from './ai';
+import { PaidOnly } from '@/features/plans/PaidOnly';
+import { type BillReading, loadAiStatus, notOnPlan, readWithAi, useAi } from './ai';
 import type { BillMime } from './native';
 
 type Step = 'starting' | 'offer' | 'reading' | 'done' | 'nothing' | 'failed' | 'quota';
@@ -56,6 +57,7 @@ export function AiCard({
     void (async () => {
       await loadAiStatus().catch(() => undefined);
       if (gone.current || !useAi.getState().status?.available) return;
+      if (notOnPlan(useAi.getState().status)) return;
       const consents = await loadConsents();
       if (gone.current) return;
       setAllowed(!!consents.ai_processing);
@@ -68,6 +70,9 @@ export function AiCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each bill
   }, [file.uri]);
 
+  // Said once, when a bill comes in; not again on every edit
+  if (notOnPlan(status))
+    return saved ? null : <PaidOnly title={t('review.aiPaid')} body={t('review.aiPaidBody')} />;
   if (!status?.available || step === 'starting') return null;
   const left = Math.max(0, (status.limit ?? 0) - (status.used ?? 0));
   const lines: Record<Exclude<Step, 'starting'>, string> = {

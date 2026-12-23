@@ -1,5 +1,6 @@
 // Renewal repeat rules (FR-REN-2, FR-REN-3): every N days, months or years, or one time.
 import { addDays, addMonths } from './dates';
+import type { Translate } from './items';
 import type { RenewalKind } from './ownedTypes';
 
 export type RepeatUnit = 'day' | 'month' | 'year';
@@ -75,4 +76,22 @@ export function readHistory(value: unknown): RenewalDone[] {
     )
     .map((v) => ({ done_on: v.done_on, due_on: v.due_on, amount_paise: v.amount_paise }))
     .sort((a, b) => b.done_on.localeCompare(a.done_on));
+}
+
+export type Urgency = 'urgent' | 'soon' | 'later' | 'past';
+
+/** Red within 2 days or late, amber within 30, green after */
+export function urgencyOf(daysLeft: number): Urgency {
+  if (daysLeft < 0) return 'past';
+  if (daysLeft <= 2) return 'urgent';
+  if (daysLeft <= 30) return 'soon';
+  return 'later';
+}
+
+/** "monthly", "every 6 months", "every year", "one time" */
+export function repeatText(repeat: Repeat | null, t: Translate): string {
+  if (!repeat) return t('repeat.oneTime');
+  const key =
+    repeat.unit === 'day' ? 'everyDay' : repeat.unit === 'month' ? 'everyMonth' : 'everyYear';
+  return t(`repeat.${key}`, { count: repeat.every });
 }

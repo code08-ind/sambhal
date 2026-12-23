@@ -39,7 +39,7 @@ export function FeedbackScreen() {
     );
   const info = deviceInfo();
   const infoLine = [
-    `Sambhal ${info.app_version}`,
+    t('settings.version', { version: info.app_version }),
     info.os_version,
     info.device_model,
     language === 'hi' ? 'हिंदी' : 'English',
