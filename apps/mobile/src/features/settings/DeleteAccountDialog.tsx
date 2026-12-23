@@ -93,19 +93,15 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
               {error}
             </Text>
           ) : null}
-          <View className="flex-row gap-3">
-            <View className="flex-1">
-              <Button label={t('common.cancel')} variant="secondary" block onPress={onClose} />
-            </View>
-            <View className="flex-1">
-              <Button
-                label={t('deleteAccount.confirm')}
-                variant="destructive"
-                block
-                disabled={!ready}
-                onPress={() => void confirm()}
-              />
-            </View>
+          <View className="gap-2">
+            <Button
+              label={t('deleteAccount.confirm')}
+              variant="destructive"
+              block
+              disabled={!ready}
+              onPress={() => void confirm()}
+            />
+            <Button label={t('common.cancel')} variant="secondary" block onPress={onClose} />
           </View>
         </View>
       </View>

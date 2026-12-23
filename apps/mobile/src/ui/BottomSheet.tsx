@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
 import Animated, { Easing, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -45,7 +45,11 @@ export function BottomSheet({
       navigationBarTranslucent
     >
       {/* A modal is drawn outside the app's tree on the web, so it needs the theme's colours itself */}
-      <View style={vars} className="flex-1 justify-end">
+      {/* and the keyboard would cover its foot */}
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={[vars, { flex: 1, justifyContent: 'flex-end' }]}
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
@@ -82,7 +86,7 @@ export function BottomSheet({
             {footer ? <View className="px-4 pt-2">{footer}</View> : null}
           </View>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

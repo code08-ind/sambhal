@@ -17,6 +17,8 @@ export interface DateFieldProps {
   /** 'YYYY-MM-DD' or null when not set */
   value: string | null;
   onChange: (date: string) => void;
+  /** Earliest pickable day; 1950 unless given, so the wheel can't be left on 1800 */
+  min?: string;
   /** Latest pickable day, 'YYYY-MM-DD' (e.g. today for a purchase date) */
   max?: string;
   placeholder?: string;
@@ -33,6 +35,7 @@ export function DateField({
   label,
   value,
   onChange,
+  min = '1950-01-01',
   max,
   placeholder,
   labelAccessory,
@@ -50,6 +53,7 @@ export function DateField({
       DateTimePickerAndroid.open({
         value: current,
         mode: 'date',
+        minimumDate: toDate(value && value < min ? value : min),
         maximumDate: max ? toDate(max) : undefined,
         onValueChange: (_e, date) => onChange(localToday(date)),
       });

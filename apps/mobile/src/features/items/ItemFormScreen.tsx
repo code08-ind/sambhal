@@ -12,6 +12,7 @@ import {
   type Confidence,
   coverageEnd,
   formatDate,
+  isJunk,
   isRealName,
   groupIndian,
   isOnlineStore,
@@ -190,6 +191,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     date?: string;
     price?: string;
     months?: string;
+    brand?: string;
+    store?: string;
   }>({});
 
   // Undefined: as it was; null: taken away. Saved with the rest.
@@ -284,8 +287,12 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     if (warranty === 'custom' && !monthsOk) {
       next.months = t('itemForm.monthsError');
     }
+    if (brand.trim() && isJunk(brand) && brand !== start?.brand) next.brand = t('common.notReal');
+    if (store.trim() && isJunk(store) && store !== start?.store_name)
+      next.store = t('common.notReal');
     setErrors(next);
     if (Object.keys(next).length) {
+      if (next.brand || next.store || next.months) setMore(true);
       toast({ message: t('itemForm.checkMarked'), problem: true });
       return;
     }
@@ -309,6 +316,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
       if (photo) saveItemPhoto(db, start, photo);
       else if (photo === null) removeItemPhoto(db, start);
       doneTap();
+      toast({ message: t('toast.saved') });
       goBack();
       return;
     }
@@ -538,6 +546,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                       label={t('itemForm.brand')}
                       value={brand}
                       onChangeText={setBrand}
+                      error={errors.brand}
+                      maxLength={60}
                       {...hint('brand')}
                     />
                   </View>
@@ -546,6 +556,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                       label={t('itemForm.store')}
                       value={store}
                       onChangeText={setStore}
+                      error={errors.store}
+                      maxLength={80}
                       {...hint('store')}
                     />
                   </View>
@@ -649,7 +661,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                         ))}
                       </View>
                     ) : null}
-                    {warranty && !purchaseDate ? (
+                    {warranty && !purchaseDate && start && !start.purchase_date ? (
                       <Text variant="caption" tone="ink-600">
                         {t('coverageForm.fromPurchase', { date: formatDate(today, language) })}
                       </Text>
@@ -660,6 +672,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                   label={t('itemForm.room')}
                   value={room}
                   onChangeText={setRoom}
+                  maxLength={30}
                   placeholder={t('itemForm.roomPlaceholder')}
                 />
               </>

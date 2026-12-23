@@ -410,7 +410,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
           ))}
 
           {lead && lead.status !== 'expired' && !item.archived_at && item.status === 'active' ? (
-            <>
+            <View className="gap-4">
               {canEdit ? (
                 <ReminderChips
                   title={t('itemDetail.reminders')}
@@ -427,7 +427,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
                   onSave={(ids) => setItemRecipients(db, item.id, ids)}
                 />
               ) : null}
-            </>
+            </View>
           ) : null}
 
           {coverages

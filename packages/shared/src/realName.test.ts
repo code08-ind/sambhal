@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isRealName } from './realName';
+import { isJunk, isRealName } from './realName';
 
 describe('isRealName', () => {
   it.each([
@@ -13,6 +13,9 @@ describe('isRealName', () => {
     'Jwewls',
     'HP Laptop',
     'Amit',
+    'M31',
+    'S24',
+    'घी',
   ])('takes %s', (s) => expect(isRealName(s)).toBe(true));
   it.each([
     '',
@@ -28,3 +31,10 @@ describe('isRealName', () => {
     'zzzzzz bill',
   ])('refuses "%s"', (s) => expect(isRealName(s)).toBe(false));
 });
+
+it.each(['3M', '24x7 Store', 'V', '1mg', 'घी'])('isJunk lets %s through', (s) =>
+  expect(isJunk(s)).toBe(false),
+);
+it.each(['1234567890', '😀😀', 'asdfghjkl', 'zzzz'])('isJunk catches %s', (s) =>
+  expect(isJunk(s)).toBe(true),
+);

@@ -3,7 +3,7 @@
 // step stays, and the steps can still be tapped.
 import { formatDate, formatMoney } from '@sambhal/shared';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -226,6 +226,7 @@ const scenes = { scan: Scan, filled: Filled, remind: Remind, claim: Claim };
 
 export function Demo() {
   const { t } = useUi();
+  const { fontScale } = useWindowDimensions();
   const still = useReducedMotion();
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -243,7 +244,7 @@ export function Demo() {
           accessible
           accessibilityRole="image"
           accessibilityLabel={t('welcome.illustration')}
-          style={{ height: HEIGHT }}
+          style={{ height: HEIGHT * Math.max(1, fontScale) }}
         >
           <Animated.View
             key={now}

@@ -1,4 +1,5 @@
 // Naming the family vault: when it is made, and later from "Rename vault"
+import { isRealName } from '@sambhal/shared';
 import { useState } from 'react';
 import { BottomSheet, Button, TextField, useUi } from '@/ui';
 import type { Result } from './server';
@@ -24,7 +25,7 @@ export function NameSheet({
   const { busy, error, setError, act } = useAct();
   const submit = () => {
     const clean = name.trim();
-    if (!clean) return setError(t('family.error.bad_name'));
+    if (!isRealName(clean)) return setError(t('family.error.bad_name'));
     void act(
       () => save(clean),
       () => onDone(clean),

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInUp, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -23,7 +24,7 @@ export const useToast = create<{
 /** Shows a toast from anywhere: `toast({ message: 'Saved.' })` */
 export const toast = (t: ToastMessage) => useToast.getState().show(t);
 
-const SHOW_MS = 6000;
+const SHOW_MS = 4000; // it lies over the top of the screen, so not for long
 
 /** Toast at the top (06_DESIGN_DOC.md section 5.10): ink, check, message, optional action, close. Announced to screen readers. */
 export function ToastHost() {
@@ -34,16 +35,23 @@ export function ToastHost() {
 
   useEffect(() => {
     if (!current) return;
-    const id = setTimeout(hide, current.action ? SHOW_MS * 1.5 : SHOW_MS);
+    const id = setTimeout(hide, current.action ? SHOW_MS * 2 : SHOW_MS);
     return () => clearTimeout(id);
   }, [current, hide]);
 
+  const still = useReducedMotion();
   if (!current) return null;
   return (
-    <View
+    <Animated.View
+      entering={still ? undefined : FadeInUp.duration(220)}
       pointerEvents="box-none"
-      className="absolute left-0 right-0 px-4"
-      style={{ top: insets.top + 8 }}
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        paddingHorizontal: 16,
+        top: insets.top + 8,
+      }}
     >
       <View
         accessibilityRole="alert"
@@ -86,6 +94,6 @@ export function ToastHost() {
           <X size={20} color={palette.onTabbar} />
         </Pressable>
       </View>
-    </View>
+    </Animated.View>
   );
 }

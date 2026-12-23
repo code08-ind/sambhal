@@ -198,3 +198,22 @@ it('puts a slanted table back into rows', () => {
     ]),
   ).toBe('Description  Amount\nFan  5,762.72\nTotal  6,800.00');
 });
+
+it.each([
+  'Goods insured up to Rupees One Lakh Only',
+  'Scratch card worth Rs Fifty Thousand Only',
+  'Balance Rupees Nineteen Thousand Only',
+])('leaves out a sum in words that is not the price: %s', (line) =>
+  expect(readBill(`Grand Total  ₹18,990.00\n${line}`).total).toEqual({
+    value: 1899000,
+    confidence: 'high',
+  }),
+);
+
+it('takes the thing itself, not the kind of goods beside it', () => {
+  const bill = readBill(
+    'Product  Description  Qty  Amount\nMobiles  realme C55 (Rainforest)  1  10,999.00',
+  );
+  expect(bill.name?.value).toBe('realme C55 (Rainforest)');
+  expect(bill.store?.value).not.toBe('Mobiles');
+});

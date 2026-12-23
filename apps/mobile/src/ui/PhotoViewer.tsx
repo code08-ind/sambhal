@@ -2,9 +2,10 @@
 // about, Back or the cross to close.
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { type GestureResponderEvent, Modal, PanResponder, View } from 'react-native';
+import { Dimensions, type GestureResponderEvent, Modal, PanResponder, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '@/theme/ThemeProvider';
 import { IconButton } from './IconButton';
 import { X } from './icons';
 import { useUi } from './useUi';
@@ -26,6 +27,11 @@ function useZoom() {
     const at = { scale: 1, x: 0, y: 0 };
     const from = { scale: 1, x: 0, y: 0, spread: 0, dx: 0, dy: 0 };
     let tapped = 0;
+    /** Never further than the picture's edge: it can't be lost off the screen */
+    const within = (v: number, side: 'width' | 'height') => {
+      const most = (Dimensions.get('window')[side] * (at.scale - 1)) / 2;
+      return Math.min(most, Math.max(-most, v));
+    };
     const reset = () => {
       Object.assign(at, { scale: 1, x: 0, y: 0 });
       scale.set(withTiming(1));
@@ -41,12 +47,16 @@ function useZoom() {
         if (now) {
           if (!from.spread) Object.assign(from, at, { spread: now });
           at.scale = Math.min(MAX, Math.max(1, (from.scale * now) / from.spread));
+          at.x = within(at.x, 'width');
+          at.y = within(at.y, 'height');
           scale.set(at.scale);
+          x.set(at.x);
+          y.set(at.y);
           Object.assign(from, { dx: g.dx, dy: g.dy, x: at.x, y: at.y });
         } else if (at.scale > 1) {
           if (from.spread) Object.assign(from, at, { spread: 0, dx: g.dx, dy: g.dy });
-          at.x = from.x + g.dx - from.dx;
-          at.y = from.y + g.dy - from.dy;
+          at.x = within(from.x + g.dx - from.dx, 'width');
+          at.y = within(from.y + g.dy - from.dy, 'height');
           x.set(at.x);
           y.set(at.y);
         }
@@ -104,6 +114,7 @@ export function PhotoViewer({
   onClose: () => void;
 }) {
   const { t } = useUi();
+  const { vars } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <Modal
@@ -113,7 +124,8 @@ export function PhotoViewer({
       statusBarTranslucent
       navigationBarTranslucent
     >
-      <View style={{ flex: 1, backgroundColor: '#0B0C0D' }}>
+      {/* Drawn outside the app's tree on the web: the button needs the theme's colours */}
+      <View style={[vars, { flex: 1, backgroundColor: '#0B0C0D' }]}>
         <Picture uri={uri} label={label} />
         <View style={{ position: 'absolute', top: insets.top + 12, right: 16 }}>
           <IconButton icon={X} label={t('common.close')} onPress={onClose} />

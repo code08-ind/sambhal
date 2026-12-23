@@ -1,7 +1,11 @@
 // Accounts from before the name was asked for are named after their email address: Home asks once more
-import { useState } from 'react';
+import { eq } from 'drizzle-orm';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
+import { useDataVersion } from '@/data/changes';
+import { db } from '@/db/client';
+import { profiles } from '@/db/schema';
 import { YourNameSheet } from '@/features/settings/YourNameSheet';
 import { useTheme } from '@/theme/ThemeProvider';
 import { PressCard, Text, useUi } from '@/ui';
@@ -12,7 +16,18 @@ export function AddNameCard() {
   const { palette } = useTheme();
   const userId = useSession((s) => s.session?.user.id ?? null);
   const [open, setOpen] = useState(false);
-  if (!userId) return null;
+  const version = useDataVersion((s) => s.version);
+  // Only once the profile has come from the server: saving before that would make a new one, and put
+  // the account's language, mode and reminder times back to the defaults
+  const here = useMemo(
+    () =>
+      !!userId &&
+      (db.select({ seq: profiles.server_seq }).from(profiles).where(eq(profiles.id, userId)).get()
+        ?.seq ?? 0) > 0,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
+    [userId, version],
+  );
+  if (!userId || !here) return null;
   return (
     <>
       <PressCard

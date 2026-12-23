@@ -282,6 +282,10 @@ const NUMBER_WORDS: Record<string, number> = {
   crores: 1e7,
 };
 
+// Sums in words that aren't the price: insurance, what is left to pay, offers
+const NOT_THE_PRICE =
+  /\btax\b|\b(up\s*to|insur\w*|balance|advance|deposit|worth|win|save|savings?|cashback|discount|exchange|emi)\b/i;
+
 /** One letter read wrongly ("Hundrcd") */
 const nearly = (a: string, b: string) =>
   a.length === b.length && a.length >= 5 && [...a].filter((c, i) => c !== b[i]).length === 1;
@@ -314,7 +318,8 @@ export function amountInWords(lines: readonly string[]): number | null {
   let best: number | null = null;
   lines.forEach((l, i) => {
     const at = /\b(?:rupees|rs\.?|inr)\s+([a-z].*)$/i.exec(l);
-    if (!at || /\btax\b/i.test(l) || /\btax\s*amount\b(?!.*only)/i.test(lines[i - 1] ?? '')) return;
+    if (!at || NOT_THE_PRICE.test(l) || /\btax\s*amount\b(?!.*only)/i.test(lines[i - 1] ?? ''))
+      return;
     const said = /\bonly\b/i.test(at[1]!) ? at[1]! : `${at[1]!} ${lines[i + 1] ?? ''}`;
     const upTo = /^(.*?)\s*\bonly\b/i.exec(said)?.[1];
     if (!upTo) return;
@@ -333,6 +338,10 @@ const BUSINESS =
 const NOT_A_SHOP =
   /invoice|receipt|\bbill\b|gstin|\btax\b|\bdated?\b|phone|mobile\s*no|e-?mail|www\.|@|\bno\b\s*[.:]|original|duplicate|recipient|state\s*name|^\d|:\s*\S*\d/i;
 const BUYER = /\b(buyer|bill(ed)?\s*to|ship(ped)?\s*to|consignee|customer|sold\s*to)\b/i;
+
+/** A kind of goods, not a shop's or a thing's own name */
+const KIND =
+  /^(mobiles?|mobile phones?|phones?|laptops?|electronics?|electricals?|appliances|home appliances|large appliances|furnitures?|televisions?|accessories|sales|stores?|retail)$/i;
 
 /** The shop's name without "M/s" before it or the accounting year after it ("& COMPANY 24-25") */
 const shopName = (s: string) =>
@@ -357,7 +366,8 @@ function thingIn(row: string): string | null {
     )
       words.pop();
     const name = words.join(' ').replace(/[\s,;:.-]+$/, '');
-    if (/[a-z]{3}/i.test(name) && !NOT_A_THING.test(name) && name.length <= 80) return name;
+    if (/[a-z]{3}/i.test(name) && !KIND.test(name) && !NOT_A_THING.test(name) && name.length <= 80)
+      return name;
   }
   return null;
 }
@@ -381,7 +391,10 @@ export function readBill(text: string): BillFields {
     const cells = lines
       .slice(0, buyer > 0 ? Math.min(buyer, 10) : 10)
       .flatMap((l, row) => l.split(/\s{2,}/).map((c) => ({ row, name: shopName(c) })))
-      .filter(({ name }) => /[a-z]{3}/i.test(name) && !NOT_A_SHOP.test(name) && name.length <= 60);
+      .filter(
+        ({ name }) =>
+          /[a-z]{3}/i.test(name) && !KIND.test(name) && !NOT_A_SHOP.test(name) && name.length <= 60,
+      );
     const shop = cells.find((c) => BUSINESS.test(c.name)) ?? cells.find((c) => c.row < 5);
     if (shop) out.store = { value: shop.name, confidence: 'low' };
   }

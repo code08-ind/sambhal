@@ -4,6 +4,8 @@
     "tagline": "Every bill, warranty and renewal. Safely kept."
   },
   "common": {
+    "notReal": "Write a real name, or leave it empty",
+    "notPhone": "Write a phone number, or leave it empty",
     "save": "Save",
     "cancel": "Cancel",
     "back": "Back",

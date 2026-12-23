@@ -448,6 +448,11 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
                 />
               ))}
             </ChipRow>
+            {error ? (
+              <Text variant="caption" tone="expired-700" accessibilityRole="alert">
+                {error}
+              </Text>
+            ) : null}
 
             <Pressable
               accessibilityRole="button"
@@ -488,11 +493,6 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
                 style={[textStyle('body', language, mode), { textAlignVertical: 'top' }]}
               />
             </View>
-            {error ? (
-              <Text variant="caption" tone="expired-700" accessibilityRole="alert">
-                {error}
-              </Text>
-            ) : null}
           </>
         ) : (
           <>
@@ -621,6 +621,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
               if (step === 1) {
                 if (!faults.length && !text.trim()) {
                   setError(t('claim.pickFault'));
+                  toast({ message: t('claim.pickFault'), problem: true });
                   return;
                 }
                 setError(null);

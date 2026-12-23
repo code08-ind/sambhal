@@ -1,6 +1,13 @@
 // Add or edit a service record (Designs/Add service record; FR-ITEM-6). The receipt is kept when the
 // record is saved, with the item's documents.
-import { coverageTitle, formatDate, formatMoney, localToday, parseRupees } from '@sambhal/shared';
+import {
+  coverageTitle,
+  formatDate,
+  formatMoney,
+  isRealName,
+  localToday,
+  parseRupees,
+} from '@sambhal/shared';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -89,10 +96,14 @@ export function ServiceFormScreen({ itemId, recordId }: { itemId: string; record
     const next: typeof errors = {};
     const paise = cost.trim() ? parseRupees(cost) : null;
     if (!date || date > today) next.date = t('service.dateError');
-    if (!what.trim()) next.what = t('service.whatError');
+    if (!isRealName(what) && !(what.trim() && what === existing?.summary))
+      next.what = t('service.whatError');
     if (cost.trim() && paise === null) next.cost = t('itemForm.priceError');
     setErrors(next);
-    if (Object.keys(next).length || !date) return;
+    if (Object.keys(next).length || !date) {
+      toast({ message: t('itemForm.checkMarked'), problem: true });
+      return;
+    }
     doneTap();
     saveService(
       db,
@@ -139,6 +150,7 @@ export function ServiceFormScreen({ itemId, recordId }: { itemId: string; record
                 value={date}
                 onChange={setDate}
                 max={today}
+                min={item.purchase_date ?? undefined}
                 placeholder={t('itemForm.pickDate')}
               />
               {errors.date ? (

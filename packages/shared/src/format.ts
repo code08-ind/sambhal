@@ -36,16 +36,19 @@ export function formatMoney(paise: number): string {
   return `${sign}₹${rupees}${p ? `.${String(p).padStart(2, '0')}` : ''}`;
 }
 
+/** ₹10 crore: more than anything a home has a bill for, so it is a slip of the finger */
+const MOST_PAISE = 10_00_00_000 * 100;
+
 /**
  * What someone typed as a price -> paise, or null if it isn't a price. Accepts '3499', '3,499',
- * '₹3,499', '3499.5' and '1,23,456.78'; rejects negatives and more than 2 decimal places.
+ * '₹3,499', '3499.5' and '1,23,456.78'; rejects negatives, more than 2 decimal places and more than ₹10 crore.
  */
 export function parseRupees(text: string): number | null {
   const clean = text.replace(/[₹,\s]/g, '').replace(/^rs\.?/i, '');
   if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
   const [whole = '0', frac = ''] = clean.split('.');
   const paise = Number(whole) * 100 + Number(frac.padEnd(2, '0'));
-  return Number.isSafeInteger(paise) ? paise : null;
+  return paise <= MOST_PAISE ? paise : null;
 }
 
 /** '09:00' -> '9:00 am' or 'सुबह 9:00', '21:00' -> '9:00 pm' or 'रात 9:00' (Designs/Settings - Reminders) */

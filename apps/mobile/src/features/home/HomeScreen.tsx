@@ -39,11 +39,14 @@ import { attentionSub, attentionTitle, entryIcon } from './entryText';
 
 /**
  * The first name to greet with, or null. A profile made at sign-up is named after the email
- * ("amit.k" or "preview.1797231057"); only a word that looks like a name is used.
+ * ("amit.k" or "preview.1797231057"); only a word that looks like a name is used. A name that someone
+ * `typed` is always used: its first word that isn't an initial ("R. K. Sharma").
  */
-export function greetName(displayName: string | null | undefined): string | null {
-  const first = displayName?.trim().split(/[\s._-]+/)[0] ?? '';
-  if (!first || first.length > 20 || /[\d@]/.test(first)) return null;
+export function greetName(displayName: string | null | undefined, typed = false): string | null {
+  const words = displayName?.trim().split(typed ? /[\s.]+/ : /[\s._-]+/) ?? [];
+  const first = (typed ? words.find((w) => w.length > 1) : null) ?? words[0] ?? '';
+  if (typed && first.length > 20) return `${first.slice(0, 19)}…`;
+  if (!first || (!typed && (first.length > 20 || /[\d@]/.test(first)))) return null;
   return first.charAt(0).toUpperCase() + first.slice(1);
 }
 
@@ -121,6 +124,7 @@ export function HomeScreen() {
   const today = useToday();
   const version = useDataVersion((s) => s.version);
   const userId = useSession((s) => s.session?.user.id ?? null);
+  const email = useSession((s) => s.session?.user.email ?? null);
   const givenName = usePrefs((s) => s.givenName);
   const data = useMemo(() => {
     const items = listItems(db, today);
@@ -130,9 +134,10 @@ export function HomeScreen() {
       ? db.select({ n: profiles.display_name }).from(profiles).where(eq(profiles.id, userId)).get()
           ?.n
       : null;
-    return { items, renewals, entries, name: greetName(givenName ?? name) };
+    const typed = !!givenName || (!!email && !!name && name !== email.split('@')[0]);
+    return { items, renewals, entries, name: greetName(givenName ?? name, typed) };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
-  }, [today, version, userId, givenName]);
+  }, [today, version, userId, email, givenName]);
 
   const summary = homeSummary(data.items);
   const attention = needsAttention(data.entries);

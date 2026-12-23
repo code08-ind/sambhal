@@ -18,7 +18,16 @@ const sections = [
   'review',
 ] as const;
 /** What the claim document says, in the brand's language */
-const claimSections = ['app', 'paper', 'claim', 'docs', 'coverageKind', 'itemDetail'] as const;
+const claimSections = [
+  'app',
+  'paper',
+  'claim',
+  'docs',
+  'coverageKind',
+  'itemDetail',
+  'shareLink',
+  'status',
+] as const;
 type Section = (typeof resources)['en']['translation'];
 export type Words = Pick<Section, (typeof sections)[number]>;
 /** The page's language, and both languages for the message to the brand */

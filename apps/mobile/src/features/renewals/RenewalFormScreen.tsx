@@ -10,6 +10,9 @@ import {
   defaultRepeat,
   formatDate,
   formatMoney,
+  addDays,
+  isJunk,
+  isRealName,
   parseRupees,
   type Repeat,
   type RenewalKind,
@@ -100,7 +103,12 @@ export function RenewalFormScreen({
   const [timing, setTiming] = useState(false);
   const [picker, setPicker] = useState(false);
   const [unlinking, setUnlinking] = useState<'ask' | 'busy' | null>(null);
-  const [errors, setErrors] = useState<{ title?: string; amount?: string; due?: string }>({});
+  const [errors, setErrors] = useState<{
+    title?: string;
+    provider?: string;
+    amount?: string;
+    due?: string;
+  }>({});
 
   if (id && !existing) {
     return (
@@ -145,9 +153,16 @@ export function RenewalFormScreen({
     const name = title.trim() || t(`renewalTitle.${kind}`);
     const paise = amount.trim() ? parseRupees(amount) : null;
     if (amount.trim() && paise === null) next.amount = t('renewalForm.amountError');
+    if (title.trim() && !isRealName(title) && title !== existing?.title)
+      next.title = t('common.notReal');
+    if (provider.trim() && isJunk(provider) && provider !== existing?.provider)
+      next.provider = t('common.notReal');
     if (!due) next.due = t('renewalForm.dueError');
     setErrors(next);
-    if (Object.keys(next).length || !due) return;
+    if (Object.keys(next).length || !due) {
+      toast({ message: t('itemForm.checkMarked'), problem: true });
+      return;
+    }
     const fields = {
       kind,
       title: name,
@@ -260,6 +275,8 @@ export function RenewalFormScreen({
               label={t('renewalForm.provider')}
               value={provider}
               onChangeText={setProvider}
+              maxLength={80}
+              error={errors.provider}
             />
             <TextField
               label={isInsurance(kind) ? t('renewalForm.policyNo') : t('renewalForm.referenceNo')}
@@ -283,15 +300,14 @@ export function RenewalFormScreen({
                   label={t('renewalForm.dueDate')}
                   value={due}
                   onChange={setDue}
+                  required
+                  error={errors.due}
+                  // A renewal from years ago is a slip: what is already late by a year is over
+                  min={existing ? undefined : addDays(today, -365)}
                   placeholder={t('itemForm.pickDate')}
                 />
               </View>
             </View>
-            {errors.due ? (
-              <Text variant="caption" tone="expired-700" accessibilityRole="alert">
-                {errors.due}
-              </Text>
-            ) : null}
           </Card>
 
           {!existing && !item && writable ? (
