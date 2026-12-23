@@ -17,6 +17,8 @@ export interface BottomSheetProps {
   headerAction?: ReactNode;
   /** Pinned under the scrolling content, e.g. "Show 6 items" */
   footer?: ReactNode;
+  /** A round picture above the title */
+  badge?: ReactNode;
   children: ReactNode;
 }
 
@@ -30,6 +32,7 @@ export function BottomSheet({
   title,
   headerAction,
   footer,
+  badge,
   children,
 }: BottomSheetProps) {
   const { t } = useUi();
@@ -70,10 +73,15 @@ export function BottomSheet({
               <View className="h-1 w-10 rounded-pill bg-line" />
             </View>
             {title || !headerAction ? (
-              <View className="flex-row items-center justify-between gap-3 px-4 pb-2 pt-3">
-                <Text accessibilityRole="header" variant="headline" className="flex-1">
-                  {title}
-                </Text>
+              <View
+                className={`flex-row justify-between gap-3 px-4 pb-2 pt-3 ${badge ? 'items-start' : 'items-center'}`}
+              >
+                <View className="flex-1 gap-3">
+                  {badge}
+                  <Text accessibilityRole="header" variant="headline">
+                    {title}
+                  </Text>
+                </View>
                 {headerAction ?? (
                   <IconButton icon={X} label={t('common.close')} onPress={onClose} />
                 )}

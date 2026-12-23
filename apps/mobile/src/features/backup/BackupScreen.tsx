@@ -138,7 +138,7 @@ export function BackupScreen() {
           </View>
           <Bar
             part={limit ? used / limit : 0}
-            full={full?.mine}
+            full={full?.mine || (!!limit && used >= limit)}
             label={t('backup.used', { used: formatBytes(used), limit: formatBytes(limit) })}
           />
           <Text variant="body" tone="ink-600">

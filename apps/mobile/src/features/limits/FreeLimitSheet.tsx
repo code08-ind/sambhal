@@ -11,7 +11,7 @@ import { getItem } from '@/features/items/model';
 import { countsTowardsLimit, liveItemCount } from '@/sync/requeue';
 import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Button, StatusChip, Text, toast, useUi } from '@/ui';
-import { Check, Info } from '@/ui/icons';
+import { Check, CloudOff, Info } from '@/ui/icons';
 
 const useFreeLimit = create<{ itemId: string | null; count: number }>(() => ({
   itemId: null,
@@ -43,7 +43,16 @@ export function FreeLimitSheet() {
     .filter(Boolean)
     .join(' · ');
   return (
-    <BottomSheet visible onClose={close} title={t('freeLimit.title')}>
+    <BottomSheet
+      visible
+      onClose={close}
+      title={t('freeLimit.title')}
+      badge={
+        <View className="h-14 w-14 items-center justify-center rounded-pill bg-expiring-50">
+          <CloudOff size={26} color={palette.expiring700} strokeWidth={1.75} />
+        </View>
+      }
+    >
       <View className="gap-4">
         <Text variant="body" tone="ink-600">
           {t('freeLimit.body', { limit: FREE_ITEM_LIMIT, count })}

@@ -30,16 +30,18 @@ export function OfflineBanner() {
   return (
     <View accessibilityRole="alert" accessibilityLiveRegion="polite" className={CARD}>
       {icon}
-      <Text variant="body" tone="expiring-700" className="flex-1">
-        {t('offline.banner')}
-      </Text>
-      {pending ? (
-        <View className="rounded-pill bg-surface px-3 py-1">
-          <Text variant="label" tone="expiring-700" tabular>
-            {t('offline.pending', { count: pending })}
-          </Text>
-        </View>
-      ) : null}
+      <View className="flex-1 gap-2">
+        <Text variant="body" tone="expiring-700">
+          {t('offline.banner')}
+        </Text>
+        {pending ? (
+          <View className="self-start rounded-pill bg-surface px-3 py-1">
+            <Text variant="label" tone="expiring-700" tabular>
+              {t('offline.pending', { count: pending })}
+            </Text>
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
