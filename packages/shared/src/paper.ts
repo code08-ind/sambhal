@@ -19,7 +19,7 @@ const CSS = `
 .paper .sheet>tbody>tr>td{padding:0 40px;vertical-align:top}
 .paper .top td{padding:0 0 12px;vertical-align:middle;border-bottom:2px solid #0F6B3A}
 .paper .top .mark{width:50px}.paper .top .name{font-size:19px;font-weight:700;color:#0F6B3A;line-height:1.2}
-.paper .top .tag{color:#5B5F66;font-size:10px}.paper .top .ref{text-align:right;color:#5B5F66;font-size:10px}
+.paper .top .tag{color:#5B5F66;font-size:10px}.paper .top .ref{text-align:right;white-space:nowrap;color:#5B5F66;font-size:10px}
 .paper .top .ref b{color:#111214}
 .paper h1{font-size:21px;line-height:1.25;margin:18px 0 2px;font-weight:700}
 .paper .sub{color:#5B5F66;margin:0}

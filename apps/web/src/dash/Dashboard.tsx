@@ -235,7 +235,7 @@ function SignedIn({
               className="flex min-h-11 items-center gap-2 rounded-pill px-2 text-label font-semibold text-ink-600"
             >
               <LogOut size={18} aria-hidden />
-              {d.logOut}
+              <span className="max-sm:sr-only">{d.logOut}</span>
             </button>
           </div>
         </header>
@@ -250,11 +250,13 @@ function SignedIn({
                   type="button"
                   onClick={() => go('items', item?.id)}
                   aria-label={t('common.back')}
-                  className="flex h-11 w-11 items-center justify-center rounded-pill bg-surface"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-surface"
                 >
                   <ArrowLeft size={20} aria-hidden />
                 </button>
-                <h1 className="text-[26px] font-semibold leading-tight">{title}</h1>
+                <h1 className="min-w-0 flex-1 text-[22px] font-semibold leading-tight sm:text-[26px]">
+                  {title}
+                </h1>
               </>
             )}
             {listing && data ? (

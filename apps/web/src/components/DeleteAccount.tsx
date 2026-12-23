@@ -196,10 +196,10 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
                   {t.failed}
                 </p>
               ) : null}
-              <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-5">
+              <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
                 <a
                   href={href(lang, '')}
-                  className="flex min-h-12 items-center rounded-pill border border-line px-6 text-label font-semibold"
+                  className="flex min-h-12 items-center justify-center rounded-pill border border-line px-6 text-label font-semibold"
                 >
                   {t.cancel}
                 </a>

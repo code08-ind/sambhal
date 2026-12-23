@@ -55,7 +55,7 @@ export function Gate({
   const [step, setStep] = useState<Step>({ is: 'loading' });
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<'wrong' | 'failed' | null>(null);
 
   const look = useCallback(async (): Promise<Step> => {
     const member = await db.rpc('admin_is_member');
@@ -95,15 +95,15 @@ export function Gate({
         code,
       });
       if (wrong) {
-        setError(wrong.code?.startsWith('mfa_') ? g.wrong : t.failed);
+        setError(wrong.code?.startsWith('mfa_') ? 'wrong' : 'failed');
         setCode('');
       } else {
         const { error: refused } = await db.rpc('admin_enter');
-        if (refused) setError(t.failed);
+        if (refused) setError('failed');
         else onIn();
       }
     } catch {
-      setError(t.failed);
+      setError('failed');
     }
     setBusy(false);
   };
@@ -139,7 +139,9 @@ export function Gate({
             />
             <p className="text-label text-ink-600">
               {g.byHand}{' '}
-              <code className="select-all break-all font-semibold text-ink-900">{step.key}</code>
+              <code className="block select-all break-all font-semibold text-ink-900">
+                {step.key}
+              </code>
             </p>
           </>
         ) : null}
@@ -170,7 +172,7 @@ export function Gate({
         </div>
         {error ? (
           <p role="alert" className="text-body text-expired-700">
-            {error}
+            {error === 'wrong' ? g.wrong : t.failed}
           </p>
         ) : null}
         <button type="submit" disabled={busy || code.length !== 6} className={`${primary} w-full`}>

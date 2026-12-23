@@ -82,11 +82,11 @@ export function Waitlist() {
       {data ? (
         <section className={`${card} relative flex flex-col gap-4 overflow-x-auto`}>
           {data.length ? (
-            <table className="w-full min-w-[560px]">
+            <table className="w-full sm:min-w-[560px]">
               <thead>
                 <tr className="border-b border-line">
                   <th className={th}>{w.email}</th>
-                  <th className={th}>{w.language}</th>
+                  <th className={`${th} max-sm:hidden`}>{w.language}</th>
                   <th className={th}>{w.joined}</th>
                   <th className={th}>
                     <span className="sr-only">{w.remove}</span>
@@ -97,7 +97,7 @@ export function Waitlist() {
                 {data.map((p) => (
                   <tr key={p.email}>
                     <td className={`${td} break-all`}>{p.email}</td>
-                    <td className={td}>{language(p.language)}</td>
+                    <td className={`${td} max-sm:hidden`}>{language(p.language)}</td>
                     <td className={`${td} whitespace-nowrap tabular-nums text-ink-600`}>
                       {dayOf(p.created_at, lang)}
                     </td>

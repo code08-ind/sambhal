@@ -73,6 +73,7 @@ function Table({
   // With an item open there is less room: fewer columns until the window is very wide
   const wide = openId ? 'hidden 2xl:table-cell' : 'hidden lg:table-cell';
   const medium = openId ? 'hidden xl:table-cell' : 'hidden md:table-cell';
+  const store = openId ? wide : medium;
   const th = 'px-4 py-3 text-left text-caption font-semibold text-ink-600';
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-1 dark:shadow-none">
@@ -81,7 +82,7 @@ function Table({
         <thead>
           <tr>
             <th className={th}>{d.item}</th>
-            <th className={`${th} ${medium}`}>{t('itemDetail.store')}</th>
+            <th className={`${th} ${store}`}>{t('itemDetail.store')}</th>
             <th className={`${th} ${wide}`}>{t('itemDetail.bought')}</th>
             <th className={`${th} ${medium}`}>{d.coverage}</th>
             <th className={`${th} hidden sm:table-cell`}>{t('items.status')}</th>
@@ -109,7 +110,7 @@ function Table({
                 </div>
                 <div className="pb-1 pl-[52px] sm:hidden">{status(i)}</div>
               </td>
-              <td className={`px-4 py-2 [overflow-wrap:anywhere] ${medium}`}>
+              <td className={`px-4 py-2 [overflow-wrap:anywhere] ${store}`}>
                 {i.store_name ?? '–'}
               </td>
               <td className={`whitespace-nowrap px-4 py-2 text-ink-600 ${wide}`}>
@@ -169,7 +170,7 @@ export function ItemsView({
   }
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2 max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 sm:flex-wrap max-sm:[&>*]:shrink-0">
         <Pick
           label={t('items.status')}
           value={f.status}

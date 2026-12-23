@@ -95,7 +95,7 @@ export function ServiceNumbers() {
                           {c.brand}
                         </button>
                       </td>
-                      <td className={td}>
+                      <td className={`${td} min-w-44`}>
                         {c.city ? [c.city, c.name].filter(Boolean).join(', ') : n.allIndia}
                       </td>
                       <td className={`${td} whitespace-nowrap tabular-nums`}>

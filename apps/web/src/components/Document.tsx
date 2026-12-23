@@ -34,7 +34,7 @@ export function Document({ lang, page }: { lang: Lang; page: 'privacy' | 'terms'
       <div className="grid items-start gap-6 md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
         <nav
           aria-label={doc.title}
-          className="-mx-5 flex gap-2 overflow-x-auto px-5 md:sticky md:top-24 md:mx-0 md:flex-col md:gap-1 md:px-0"
+          className="flex flex-wrap gap-2 md:sticky md:top-24 md:flex-col md:flex-nowrap md:gap-1"
         >
           {menu.map(([to, label]) => (
             <Link

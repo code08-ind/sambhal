@@ -55,7 +55,7 @@ function Piece({ lang, index }: { lang: Lang; index: number }): ReactNode {
         className="flex items-center gap-3 rounded-md border border-line bg-surface px-4 py-3 text-label"
       >
         <FileText size={18} className="shrink-0 text-brand-700" />
-        <span className="min-w-0 flex-1 truncate">{f}</span>
+        <span className="min-w-0 flex-1 leading-snug">{f}</span>
         <span className="flex h-5 w-5 items-center justify-center rounded-pill bg-covered-50 text-covered-600">
           <Check size={13} strokeWidth={3} />
         </span>
@@ -132,7 +132,7 @@ function Piece({ lang, index }: { lang: Lang; index: number }): ReactNode {
           className="flex items-center gap-3 border-t border-line px-4 py-2.5 text-label"
         >
           <Icon size={18} className="text-brand-700" />
-          <span className="min-w-0 flex-1 truncate">{name}</span>
+          <span className="min-w-0 flex-1 leading-snug">{name}</span>
           {who}
         </div>
       ))}

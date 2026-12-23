@@ -56,11 +56,11 @@ export function Warranties() {
       {!data || failed ? <Waiting failed={failed} reload={reload} /> : null}
       {data ? (
         <section className={`${card} relative overflow-x-auto`}>
-          <table className="w-full min-w-[720px]">
+          <table className="w-full sm:min-w-[720px]">
             <thead>
               <tr className="border-b border-line">
                 {[w.kind, w.brand, w.part, w.months, w.source].map((x) => (
-                  <th key={x} className={th}>
+                  <th key={x} className={`${th} ${x === w.source ? 'max-sm:hidden' : ''}`}>
                     {x}
                   </th>
                 ))}
@@ -86,7 +86,9 @@ export function Warranties() {
                     <td className={td}>{r.brand ?? w.any}</td>
                     <td className={td}>{r.part_name ?? w.whole}</td>
                     <td className={`${td} tabular-nums`}>{r.months}</td>
-                    <td className={`${td} break-words text-ink-600`}>{r.source_note}</td>
+                    <td className={`${td} break-words text-ink-600 max-sm:hidden`}>
+                      {r.source_note}
+                    </td>
                     <td className="text-right">
                       <button
                         type="button"
@@ -162,7 +164,8 @@ function EditRow({
     }
   };
   const cell = (k: 'brand' | 'part_name' | 'months' | 'source_note', label: string, hint = '') => (
-    <td className="py-2 pr-3 align-top">
+    <label className="flex flex-col gap-1">
+      <span className="text-caption text-ink-600">{label}</span>
       <input
         aria-label={label}
         placeholder={hint}
@@ -174,33 +177,37 @@ function EditRow({
           if (e.key === 'Enter' && !busy) void save();
           if (e.key === 'Escape') onClose();
         }}
-        className={`${box} ${k === 'months' ? 'w-20' : 'min-w-28'}`}
+        className={`${box} ${'w-full min-w-0'}`}
       />
-    </td>
+    </label>
   );
   return (
     <>
       <tr>
-        <td className="py-2 pr-3 align-top">
-          <select
-            aria-label={w.kind}
-            autoFocus
-            value={v.category}
-            onChange={(e) => setV({ ...v, category: e.target.value })}
-            className={`${box} min-w-40`}
-          >
-            {Object.entries(w.kinds).map(([k, words]) => (
-              <option key={k} value={k}>
-                {words}
-              </option>
-            ))}
-          </select>
+        <td colSpan={6} className="py-3">
+          <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr_80px_1.6fr]">
+            <label className="flex flex-col gap-1">
+              <span className="text-caption text-ink-600">{w.kind}</span>
+              <select
+                aria-label={w.kind}
+                autoFocus
+                value={v.category}
+                onChange={(e) => setV({ ...v, category: e.target.value })}
+                className={`${box} w-full min-w-0`}
+              >
+                {Object.entries(w.kinds).map(([k, words]) => (
+                  <option key={k} value={k}>
+                    {words}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {cell('brand', w.brand, w.any)}
+            {cell('part_name', w.part, w.whole)}
+            {cell('months', w.months)}
+            {cell('source_note', w.source)}
+          </div>
         </td>
-        {cell('brand', w.brand, w.any)}
-        {cell('part_name', w.part, w.whole)}
-        {cell('months', w.months)}
-        {cell('source_note', w.source)}
-        <td />
       </tr>
       <tr className="!border-t-0">
         <td colSpan={6} className="pb-3">

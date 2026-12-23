@@ -36,8 +36,12 @@
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
+p,
+li {
+  text-wrap: pretty;
+}
 .hero-title {
-  font-size: clamp(42px, 6.4vw, 84px);
+  font-size: clamp(38px, 6.4vw, 84px);
   line-height: 1;
 }
 .section-title {
