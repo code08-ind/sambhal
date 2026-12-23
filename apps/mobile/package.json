@@ -82,12 +82,14 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
+    "@babel/plugin-transform-react-jsx": "^7.29.17",
     "@eslint/compat": "^2.1.1",
     "@testing-library/react-native": "^14.1.1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "babel-plugin-inline-import": "3.0.0",
+    "babel-preset-expo": "~58.0.30",
     "better-sqlite3": "13.2.0",
     "drizzle-kit": "0.31.11",
     "eslint-config-expo": "^58.0.4",

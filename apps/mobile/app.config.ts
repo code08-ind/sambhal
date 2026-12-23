@@ -10,6 +10,10 @@ const SITE_HOST = 'sambhal.roznio.com';
 // Set once the EAS project exists (`eas init`); kept out of the repo until then.
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
 
+// Firebase's google-services.json, for notifications from the server: a file variable on EAS. Without it
+// the app builds, and gets no notifications from the server.
+const GOOGLE_SERVICES_FILE = process.env.GOOGLE_SERVICES_JSON;
+
 /**
  * The same words in every plugin that can ask: `false` in any of them takes the microphone away from
  * all of them (expo-image-picker blocks RECORD_AUDIO on Android).
@@ -31,6 +35,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: APP_ID,
+    ...(GOOGLE_SERVICES_FILE ? { googleServicesFile: GOOGLE_SERVICES_FILE } : {}),
     // Family invites (/j/CODE). Android opens them in the app once the website has
     // /.well-known/assetlinks.json with the signing key's fingerprint; until then, in the browser.
     intentFilters: [
