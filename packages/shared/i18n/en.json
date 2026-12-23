@@ -778,8 +778,6 @@
     "aiQuota": "This month's AI readings are used up.",
     "aiLeft_one": "{{count}} AI reading left this month",
     "aiLeft_other": "{{count}} AI readings left this month",
-    "aiMore_one": "This bill has {{count}} more thing. Add it separately.",
-    "aiMore_other": "This bill has {{count}} more things. Add them separately.",
     "aiParts": "Also on this bill",
     "aiPart": "{{part}} warranty, {{length}}",
     "months_one": "{{count}} month",
@@ -787,7 +785,12 @@
     "aiImprove": "Improve with AI",
     "aiImproveBody": "Reads the saved bill and fills in what's empty. Check it, then save.",
     "aiPaid": "AI fills this in on a paid plan",
-    "aiPaidBody": "On Plus and Family, AI reads the bill for you. On Free, check what the phone read and fill in the rest."
+    "aiPaidBody": "On Plus and Family, AI reads the bill for you. On Free, check what the phone read and fill in the rest.",
+    "warrantyRead": "Your bill says {{length}}. Please check.",
+    "others_one": "{{count}} more thing on this bill",
+    "others_other": "{{count}} more things on this bill",
+    "othersBody": "Tick what you want to save too. It gets the same shop and date.",
+    "otherNote": "On the same bill as {{name}}."
   },
   "duplicate": {
     "title": "You've already saved this bill",

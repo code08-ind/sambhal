@@ -27,7 +27,6 @@ export function AiCard({
   const { palette } = useTheme();
   const status = useAi((s) => s.status);
   const [step, setStep] = useState<Step>('starting');
-  const [more, setMore] = useState(0);
   const [allowed, setAllowed] = useState(false);
   const gone = useRef(false);
 
@@ -38,7 +37,6 @@ export function AiCard({
     if (res.outcome === 'ok') {
       const { fields } = res;
       const any = fields.items.length || fields.store_name || fields.total_paise;
-      setMore(Math.max(0, fields.items.length - 1));
       setStep(any ? 'done' : 'nothing');
       onRead(fields);
     } else if (res.outcome === 'consent_off') {
@@ -117,11 +115,6 @@ export function AiCard({
       ) : null}
       {step === 'failed' ? (
         <Button label={t('review.aiAgain')} variant="tonal" size="M" onPress={() => void read()} />
-      ) : null}
-      {step === 'done' && more && !saved ? (
-        <Text variant="body" tone="ink-600">
-          {t('review.aiMore', { count: more })}
-        </Text>
       ) : null}
       {step === 'offer' || step === 'done' ? (
         <Text variant="caption" tone="ink-600">

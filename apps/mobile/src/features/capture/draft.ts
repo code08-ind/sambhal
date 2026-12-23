@@ -21,7 +21,7 @@ import {
   findDocumentBySha,
 } from './documents';
 import * as native from './native';
-import { readPdfText } from './pdfText';
+import { pdfPictures, readPdfText } from './pdfText';
 
 export interface Duplicate {
   documentId: string;
@@ -78,7 +78,17 @@ async function finish(
   const pages = base.mime === 'application/pdf' ? countPdfPages(data) : 1;
   const texts: string[] = [];
   if (pictures.length) for (const p of pictures) texts.push(await native.readImageText(p));
-  else texts.push(await readPdfText(data));
+  else {
+    const words = await readPdfText(data);
+    if (words.trim()) texts.push(words);
+    // A scan sent as a PDF: its pages are pictures
+    else
+      for (const [i, picture] of (await pdfPictures(data)).entries()) {
+        const uri = native.writeCache(`page-${i}.jpg`, picture);
+        texts.push(await native.readImageText(uri));
+        native.dropFile(uri);
+      }
+  }
   const text = texts.join('\n').trim();
   const fields = readBillPages(texts);
   const hit = findDocumentBySha(db, vaultId, sha);

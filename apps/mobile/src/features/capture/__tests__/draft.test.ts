@@ -1,5 +1,6 @@
 import { countPdfPages } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
+import { PDFDocument, PDFName } from 'pdf-lib';
 import { documents, local_files, outbox } from '@/db/schema';
 import { getItem, listItems } from '@/features/items/model';
 import { memoryDb } from '@/test/memoryDb';
@@ -14,6 +15,8 @@ jest.mock('../native', () => ({
   pagesToPdf: jest.fn(async () => 'file:///cache/print/scan.pdf'),
   readImageText: jest.fn(async () => ''),
   sha256: jest.fn(async () => 'a'.repeat(64)),
+  writeCache: jest.fn((name: string) => `file:///cache/${name}`),
+  dropFile: jest.fn(),
   fileInfo: jest.fn(() => ({
     bytes: 140233,
     data: new TextEncoder().encode('%PDF /Type /Pages /Type /Page /Type /Page'),
@@ -60,6 +63,23 @@ describe('capture', () => {
       total: { value: 3299000 },
       brand: { value: 'LG' },
     });
+  });
+
+  it('reads the pictures in a scanned PDF', async () => {
+    const pdf = await PDFDocument.create();
+    const image = pdf.context.stream(new Uint8Array([0xff, 0xd8]), {
+      Subtype: 'Image',
+      Width: 1600,
+      Filter: 'DCTDecode',
+    });
+    pdf.addPage().node.setXObject(PDFName.of('Im0'), pdf.context.register(image));
+    m.fileInfo.mockReturnValueOnce({ bytes: 900, data: await pdf.save() });
+    m.readImageText.mockResolvedValue(CROMA);
+    const file = { uri: 'file:///s.pdf', mime: 'application/pdf' as const, name: 's.pdf' };
+    const draft = await captureFile(memoryDb(), VAULT, file, 'share');
+    expect(m.readImageText).toHaveBeenCalledWith('file:///cache/page-0.jpg');
+    expect(m.dropFile).toHaveBeenCalledWith('file:///cache/page-0.jpg');
+    expect(draft).toMatchObject({ read: 'read', fields: { total: { value: 3299000 } } });
   });
 
   it('saves the shop’s GSTIN with the item, and calls a warranty card one', async () => {

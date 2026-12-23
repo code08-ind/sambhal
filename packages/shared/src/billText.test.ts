@@ -34,8 +34,13 @@ describe('readBill', () => {
       date: { value: '2026-11-28', confidence: 'high' },
       total: { value: 3299000, confidence: 'high' },
       gstin: { value: '27AAACI5524J1ZK', confidence: 'high' },
-      brand: { value: 'LG', confidence: 'low' },
+      brand: { value: 'LG', confidence: 'high' },
       name: { value: 'LG Washing Machine FHM1408BDL', confidence: 'low' },
+      model: { value: 'FHM1408BDL', confidence: 'low' },
+      things: {
+        value: [{ name: 'LG Washing Machine FHM1408BDL', paise: 3299000, model: 'FHM1408BDL' }],
+        confidence: 'low',
+      },
     });
   });
 
@@ -49,7 +54,7 @@ TOTAL:
 ₹3,499.00
 amazon.in`);
     expect(f.store).toEqual({ value: 'Amazon', confidence: 'high' });
-    expect(f.date?.value).toBe('2025-01-03');
+    expect(f.date?.value).toBe('2025-01-04'); // the invoice's, not the order's
     expect(f.total).toEqual({ value: 349900, confidence: 'high' });
     expect(f.brand?.value).toBe('Prestige');
   });
@@ -127,6 +132,14 @@ describe('readBillPages', () => {
       total: { value: 3299000, confidence: 'high' },
     });
     expect(readBillPages([])).toEqual({});
+  });
+  it('takes the things from every page', () => {
+    const head = 'Description  Qty  Amount';
+    const f = readBillPages([
+      `Croma\n${head}\nLG Microwave Oven  1  9,000.00`,
+      `${head}\nUsha Table Fan  1  2,000.00\nGrand Total  11,000.00`,
+    ]);
+    expect(f.things?.value.map((t) => t.name)).toEqual(['LG Microwave Oven', 'Usha Table Fan']);
   });
 });
 

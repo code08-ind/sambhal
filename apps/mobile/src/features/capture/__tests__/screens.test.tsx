@@ -1,3 +1,4 @@
+import { readBill } from '@sambhal/shared';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { pickToday } from '@/test/pickToday';
@@ -91,6 +92,39 @@ beforeEach(async () => {
 });
 
 describe('Check details', () => {
+  it('fills the model, serial number and warranties, and saves the other things ticked', async () => {
+    const text = `Croma
+Invoice Date: 28 Nov 2026
+Description  Qty  Amount
+LG Double Door Refrigerator GL-S292RDSX  1  30,000.00
+Serial No: 411PRXY0A123
+Usha Table Fan  1  2,000.00
+Warranty 1 year, compressor 10 years
+Grand Total  32,000.00`;
+    const draft = draftFrom({ fields: readBill(text, TODAY), text });
+    await render(<ItemFormScreen draft={draft} />);
+    expect(screen.getByLabelText('Price (₹)')).toHaveDisplayValue('30,000');
+    expect(screen.getByDisplayValue('GL-S292RDSX')).toBeOnTheScreen();
+    expect(screen.getByDisplayValue('411PRXY0A123')).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: '1 year' })).toBeChecked();
+    expect(screen.getByText('Your bill says 1 year. Please check.')).toBeOnTheScreen();
+    expect(screen.getByText('1 more thing on this bill')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Usha Table Fan, ₹2,000' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+    const saved = listItems(mockDb, TODAY);
+    expect(saved).toHaveLength(2);
+    const fridge = saved.find((i) => /LG/.test(i.name))!;
+    expect(fridge).toMatchObject({ model: 'GL-S292RDSX', serial_no: '411PRXY0A123' });
+    expect(getItem(mockDb, fridge.id, TODAY)?.coverages).toHaveLength(2);
+    expect(saved.find((i) => /Usha/.test(i.name))).toMatchObject({
+      price_paise: 200000,
+      store_name: 'Croma',
+      purchase_date: '2026-11-28',
+      notes: `On the same bill as ${fridge.name}.`,
+    });
+  });
+
   it('starts from what was read on the bill and saves the bill with the item', async () => {
     const draft = draftFrom({
       fields: {

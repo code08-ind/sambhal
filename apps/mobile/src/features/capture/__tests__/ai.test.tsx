@@ -124,7 +124,7 @@ describe('AI reading', () => {
     expect(screen.getByLabelText('Store')).toHaveDisplayValue('Croma');
     expect(screen.getByLabelText('Price (₹)')).toHaveDisplayValue('32,990');
     expect(screen.getAllByText('Please check').length).toBeGreaterThan(0);
-    expect(screen.getByText('This bill has 1 more thing. Add it separately.')).toBeOnTheScreen();
+    expect(screen.getByText('1 more thing on this bill')).toBeOnTheScreen();
     expect(screen.getByText('2 AI readings left this month')).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Motor warranty, 10 years' })).toBeChecked();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));

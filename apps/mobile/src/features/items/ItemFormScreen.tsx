@@ -9,6 +9,7 @@ import { doneTap } from '@/lib/haptics';
 import { goBack } from '@/lib/nav';
 import {
   type BillFields,
+  type Bought,
   type Confidence,
   coverageEnd,
   formatDate,
@@ -24,7 +25,8 @@ import { router } from 'expo-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useToday } from '@/data/changes';
+import { dataChanged, useToday } from '@/data/changes';
+import { saveRow } from '@/sync/local';
 import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
 import { type BillReading, SURE } from '@/features/capture/ai';
@@ -133,13 +135,18 @@ export function savedToast(
 /** How many things the phone read on the bill were changed before saving (for the usage counts) */
 const corrected = (
   { fields }: CaptureDraft,
-  saved: Pick<ItemFields, 'store_name' | 'purchase_date' | 'price_paise' | 'brand'>,
+  saved: Pick<
+    ItemFields,
+    'store_name' | 'purchase_date' | 'price_paise' | 'brand' | 'model' | 'serial_no'
+  >,
 ) =>
   [
     [fields.store, saved.store_name],
     [fields.date, saved.purchase_date],
-    [fields.total, saved.price_paise],
+    [fields.price ?? fields.total, saved.price_paise],
     [fields.brand, saved.brand],
+    [fields.model, saved.model],
+    [fields.serial, saved.serial_no],
   ].filter(([read, kept]) => read && (read as { value: unknown }).value !== kept).length;
 
 export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: CaptureDraft }) {
@@ -165,10 +172,11 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   const [filled, setFilled] = useState(false);
   const [hints, setHints] = useState<Hints>(() =>
     Object.fromEntries(
-      Object.entries({ ...bill, ...(said?.name ? { name: said.name } : {}) }).map(([k, f]) => [
-        k,
-        f.confidence,
-      ]),
+      Object.entries({
+        ...bill,
+        ...(bill?.price ? { total: bill.price } : {}),
+        ...(said?.name ? { name: said.name } : {}),
+      }).map(([k, f]) => [k, f.confidence]),
     ),
   );
   const hint = useBillHint(hints, byVoice);
@@ -180,19 +188,24 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   );
   const [categoryPicked, setCategoryPicked] = useState(editing);
   const [brand, setBrand] = useState(start?.brand ?? bill?.brand?.value ?? '');
-  const [model, setModel] = useState(start?.model ?? '');
-  const [serial, setSerial] = useState(start?.serial_no ?? '');
+  const [model, setModel] = useState(start?.model ?? bill?.model?.value ?? '');
+  const [serial, setSerial] = useState(start?.serial_no ?? bill?.serial?.value ?? '');
   const [store, setStore] = useState(start?.store_name ?? bill?.store?.value ?? '');
   const [room, setRoom] = useState(start?.room ?? '');
   const [purchaseDate, setPurchaseDate] = useState<string | null>(
     start?.purchase_date ?? bill?.date?.value ?? null,
   );
   const [deliveryDate, setDeliveryDate] = useState<string | null>(start?.delivery_date ?? null);
-  const [price, setPrice] = useState(rupeesText(start?.price_paise ?? bill?.total?.value ?? null));
-  const [warranty, setWarranty] = useState<Warranty>(
-    said?.months === 12 || said?.months === 24 ? said.months : said?.months ? 'custom' : null,
+  const [price, setPrice] = useState(
+    rupeesText(start?.price_paise ?? (bill?.price ?? bill?.total)?.value ?? null),
   );
-  const [customMonths, setCustomMonths] = useState(String(said?.months ?? ''));
+  // Said, or promised on the bill itself
+  const monthsRead = said?.months ?? bill?.months?.value;
+  const [warrantyRead] = useState<Warranty>(
+    monthsRead === 12 || monthsRead === 24 ? monthsRead : monthsRead ? 'custom' : null,
+  );
+  const [warranty, setWarranty] = useState<Warranty>(warrantyRead);
+  const [customMonths, setCustomMonths] = useState(String(monthsRead ?? ''));
   const [more, setMore] = useState(true);
   const [errors, setErrors] = useState<{
     name?: string;
@@ -212,8 +225,14 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
 
   const [similar, setSimilar] = useState<{ fields: ItemFields; match: SimilarItem } | null>(null);
 
-  // Warranties on one part, found by AI reading; saved with the item unless unticked
-  const [parts, setParts] = useState<{ part: string; months: number; on: boolean }[]>([]);
+  // Warranties on one part, read on the bill; saved with the item unless unticked
+  const [parts, setParts] = useState<{ part: string; months: number; on: boolean }[]>(
+    () => bill?.parts?.value.map((p) => ({ ...p, on: true })) ?? [],
+  );
+  // The other things on the bill: saved as items of their own when ticked
+  const [others, setOthers] = useState<(Bought & { on: boolean })[]>(
+    () => bill?.things?.value.slice(1).map((b) => ({ ...b, on: false })) ?? [],
+  );
 
   // What the form holds now, for when the AI answers: it must not undo what the user typed meanwhile
   const [atStart] = useState({ name, brand, model, serial, store, purchaseDate, price });
@@ -268,16 +287,27 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
 
     const whole = reading.warranty.find((w) => !w.part_name);
     if (whole) {
-      setWarranty(
-        (now) => now ?? (whole.months === 12 || whole.months === 24 ? whole.months : 'custom'),
+      setWarranty((now) =>
+        now === warrantyRead
+          ? whole.months === 12 || whole.months === 24
+            ? whole.months
+            : 'custom'
+          : now,
       );
-      setCustomMonths((now) => now || String(whole.months));
+      setCustomMonths((now) => (!now || now === String(monthsRead) ? String(whole.months) : now));
     }
-    setParts(
-      reading.warranty.flatMap((w) =>
-        w.part_name ? [{ part: w.part_name, months: w.months, on: true }] : [],
-      ),
+    const onParts = reading.warranty.flatMap((w) =>
+      w.part_name ? [{ part: w.part_name, months: w.months, on: true }] : [],
     );
+    if (onParts.length) setParts(onParts);
+    if (reading.items.length)
+      setOthers((now) =>
+        now.some((o) => o.on)
+          ? now
+          : reading.items
+              .slice(1)
+              .map((o) => ({ name: o.name, paise: o.price_paise, model: o.model, on: false })),
+      );
   }
 
   const onName = (v: string) => {
@@ -383,8 +413,29 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
         },
       );
     }
+    let last = id;
+    for (const o of others.filter((x) => x.on)) {
+      last = createItem(
+        db,
+        vault,
+        {
+          name: o.name,
+          category: guessCategory(o.name) ?? 'other',
+          model: o.model,
+          store_name: store,
+          store_gstin: gstin,
+          purchase_date: bought,
+          price_paise: o.paise,
+        },
+        undefined,
+        draft?.source,
+      );
+      // The bill's file belongs to one item
+      saveRow(db, 'items', { id: last, notes: t('review.otherNote', { name: name.trim() }) });
+    }
+    if (last !== id) dataChanged();
     doneTap();
-    if (!tellIfOverLimit(id, t('freeLimit.title'))) {
+    if (!tellIfOverLimit(last, t('freeLimit.title'))) {
       savedToast(t, language, store, warrantyEnd, id);
     }
     router.replace({ pathname: '/items/[id]', params: { id } });
@@ -626,6 +677,11 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                         onPress={() => setWarranty(warranty === 'custom' ? null : 'custom')}
                       />
                     </ChipRow>
+                    {bill?.months && warranty === warrantyRead ? (
+                      <Text variant="caption" tone="ink-600">
+                        {t('review.warrantyRead', { length: lengthOf(bill.months.value) })}
+                      </Text>
+                    ) : null}
                     {usual ? (
                       <View className="items-start gap-2 rounded-md bg-surface-2 p-4">
                         <Text variant="body" tone="ink-600">
@@ -693,6 +749,26 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
             ) : null}
           </Section>
 
+          {!editing && others.length ? (
+            <Section>
+              <View className="gap-1">
+                <Text variant="title">{t('review.others', { count: others.length })}</Text>
+                <Text variant="body" tone="ink-600">
+                  {t('review.othersBody')}
+                </Text>
+              </View>
+              <View>
+                {others.map((o, i) => (
+                  <Checkbox
+                    key={i}
+                    label={o.paise ? `${o.name}, ₹${rupeesText(o.paise)}` : o.name}
+                    checked={o.on}
+                    onChange={(on) => setOthers(others.map((x, n) => (n === i ? { ...x, on } : x)))}
+                  />
+                ))}
+              </View>
+            </Section>
+          ) : null}
           {editing && existing ? (
             <Section>
               <Text variant="title">{t('itemForm.coverages')}</Text>
