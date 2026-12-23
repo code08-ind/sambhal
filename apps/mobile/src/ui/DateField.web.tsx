@@ -9,6 +9,7 @@ export interface DateFieldProps {
   label: string;
   value: string | null;
   onChange: (date: string) => void;
+  min?: string;
   max?: string;
   placeholder?: string;
   labelAccessory?: ReactNode;
@@ -21,6 +22,7 @@ export function DateField({
   label,
   value,
   onChange,
+  min = '1950-01-01',
   max,
   labelAccessory,
   warn,
@@ -41,6 +43,7 @@ export function DateField({
         type: 'date',
         'aria-label': label,
         value: value ?? '',
+        min,
         max,
         // Typing gets past `max`, which only limits the browser's own calendar
         onChange: (e: { target: { value: string } }) =>

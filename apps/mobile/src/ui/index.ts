@@ -19,6 +19,6 @@ export * from './Checkbox';
 export * from './Stepper';
 export * from './TimeField';
 export * from './GradientCard';
-export { GrowUp, PressCard, Rise, Stagger } from './motion';
+export { GrowUp, PressCard, Rise, Stagger, type TabEvents, TabIn } from './motion';
 export * from './Loader';
 export * from './PhotoViewer';

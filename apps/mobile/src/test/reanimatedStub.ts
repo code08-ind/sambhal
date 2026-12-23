@@ -20,6 +20,7 @@ const stub = {
   default: { View },
   FadeIn: chain,
   FadeInDown: chain,
+  FadeInUp: chain,
   FadeOut: chain,
   SlideInDown: chain,
   Easing: { out: () => (t: number) => t, cubic: (t: number) => t, linear: (t: number) => t },

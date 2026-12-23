@@ -27,6 +27,32 @@ export function Rise({ order = 0, children }: { order?: number; children: ReactN
   );
 }
 
+export interface TabEvents {
+  addListener(event: 'transitionStart' | 'focus', then: () => void): () => void;
+}
+
+/** A tab's screen rises into place when its tab is chosen, but not on coming back to it from a page */
+export function TabIn({ navigation, children }: { navigation: TabEvents; children: ReactNode }) {
+  const still = useReducedMotion();
+  const y = useSharedValue(0);
+  useEffect(() => {
+    if (still) return;
+    const settle = () => y.set(withTiming(0, { duration: 240, easing: Easing.out(Easing.cubic) }));
+    const chosen = navigation.addListener('transitionStart', () => {
+      y.set(14);
+      settle();
+    });
+    // Whatever stopped the movement half-way, the screen is in its place when it is seen again
+    const seen = navigation.addListener('focus', settle);
+    return () => {
+      chosen();
+      seen();
+    };
+  }, [navigation, still, y]);
+  const style = useAnimatedStyle(() => ({ flex: 1, transform: [{ translateY: y.get() }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
 /** The parts of a screen, coming in one after another */
 export function Stagger({ children }: { children: ReactNode }) {
   return Children.toArray(children).map((child, i) => (

@@ -25,11 +25,14 @@ import { type PageWords, translator } from './words';
 
 export function ClaimKit({
   item,
+  customer,
   words,
   db,
   ui,
 }: {
   item: Item;
+  /** Who signs it */
+  customer: { name: string | null; phone: string | null; email: string | null };
   words: PageWords['claim'];
   /** Null until there is file storage */
   db: SupabaseClient | null;
@@ -69,6 +72,7 @@ export function ClaimKit({
   const paper = kitPaper(
     facts,
     {
+      customer,
       maker: makerOf(item),
       pricePaise: item.price_paise,
       warranty:

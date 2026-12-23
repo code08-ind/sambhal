@@ -338,6 +338,12 @@ function SignedIn({
               <ClaimKit
                 key={item.id}
                 item={item}
+                customer={{
+                  // A profile nobody has named is called after the email address
+                  name: data?.name && data.name !== user.email?.split('@')[0] ? data.name : null,
+                  phone: user.phone ? `+${user.phone}` : null,
+                  email: user.email ?? null,
+                }}
                 words={words.claim}
                 db={withFiles ? db : null}
                 ui={ui}
