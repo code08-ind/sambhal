@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { report } from '@/lib/monitoring';
+import { LoadingScreen } from '@/ui/Loader';
 import { useDeviceMigrations } from './client';
 
 /** Waits for the device database to be ready (migrations applied) before showing the app */
@@ -23,11 +24,7 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
     );
   }
   if (!success) {
-    return (
-      <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator accessibilityLabel="Loading" />
-      </View>
-    );
+    return <LoadingScreen />;
   }
   return children;
 }

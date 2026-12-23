@@ -19,13 +19,14 @@ describe('WelcomeScreen', () => {
     expect(screen.getByRole('header')).toHaveTextContent(
       'Every bill, warranty and renewal. Safely kept.',
     );
-    expect(screen.getByText('723 days left')).toBeOnTheScreen();
     expect(
       screen.getByRole('image', {
-        name: 'A fridge, a washing machine and a phone. Warranty: 723 days left.',
+        name: /^How Sambhal works/,
       }),
     ).toBeOnTheScreen();
-    expect(screen.getByText('Share with family')).toBeOnTheScreen();
+    expect(screen.getByText('Snap the bill')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Claim with proof' }));
+    expect(screen.getByText('Everything in one PDF.')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Get started' })).toBeOnTheScreen();
   });
 
@@ -36,7 +37,7 @@ describe('WelcomeScreen', () => {
     await render(<WelcomeScreen />);
     await fireEvent.press(screen.getByRole('radio', { name: 'हिं' }));
     expect(screen.getByText('शुरू करें')).toBeOnTheScreen();
-    expect(screen.getByText('723 दिन बाकी')).toBeOnTheScreen();
+    expect(screen.getByText('बिल की फ़ोटो लें')).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: 'हिं' })).toBeChecked();
   });
 });

@@ -119,7 +119,7 @@ export function VerifyScreen({
       void recordSignUpNotice();
       // New account: set it up (Choose mode, What do you own, Allow notifications)
       prefs.setSetupDone(false);
-      resetTo('/onboarding/mode');
+      resetTo('/onboarding/name');
     } else {
       // Returning: take mode and theme from the account once its profile has synced
       prefs.setSetupDone(true);

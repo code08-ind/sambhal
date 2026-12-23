@@ -141,7 +141,8 @@ export function SettingsScreen() {
   const phone = session?.user.phone ? formatPhone(session.user.phone) : '';
   const contact = email || phone;
   const showMethods = phoneOn || !email || phone !== '';
-  const shown = name ?? email.split('@')[0] ?? '';
+  const givenName = usePrefs((s) => s.givenName);
+  const shown = givenName ?? name ?? email.split('@')[0] ?? '';
 
   // Signed in: also save to the profile, so the choice follows the account to other phones
   const andSave =

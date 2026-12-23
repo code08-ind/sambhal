@@ -3,6 +3,7 @@
 // fetched here already, so that it is on the phone when it is needed offline.
 import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
+import { AddNameCard } from '@/features/home/AddNameCard';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAddSheet } from '@/features/capture/actions';
 import { useHelperPhone } from '@/features/family/helperPhone';
@@ -41,6 +42,7 @@ export function SimpleHomeScreen({
           {name ? t('simple.greeting', { name }) : t('home.hello')}
         </Text>
         <OfflineBanner />
+        {name ? null : <AddNameCard />}
         <NoticeCard />
         <ToReviewCard />
         <Stagger>

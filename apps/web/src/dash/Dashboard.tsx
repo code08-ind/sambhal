@@ -1,6 +1,7 @@
 'use client';
 // The web dashboard (FR-WEB-2 to 5; Designs/Web - Items, Add item, Log in, Get the app). One static
 // page that signs in and reads in the browser; ?view= and ?item= say what is open.
+import { Loader } from '@/components/Loader';
 import { localToday } from '@sambhal/shared';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { ArrowLeft, LogOut, Package, Plus, Search, Smartphone } from 'lucide-react';
@@ -45,11 +46,7 @@ export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
   }, [db]);
 
   if (db && session === undefined) {
-    return (
-      <p role="status" className="p-8 text-body text-ink-600">
-        {t.dash.loading}
-      </p>
-    );
+    return <Loader label={t.dash.loading} className="min-h-screen" />;
   }
   if (db && session) {
     return <SignedIn key={session.user.id} db={db} user={session.user} lang={lang} words={words} />;
@@ -308,9 +305,7 @@ function SignedIn({
             </div>
           ) : !data ? (
             failed ? null : (
-              <p role="status" className="p-5 text-body text-ink-600">
-                {d.loading}
-              </p>
+              <Loader label={d.loading} />
             )
           ) : view === 'new' || (view === 'edit' && item?.canEdit) ? (
             <div className="p-5">

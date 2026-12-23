@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { pickToday } from '@/test/pickToday';
 import { useSession } from '@/auth/session';
 import { vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
@@ -135,6 +136,7 @@ describe('Check details', () => {
     const draft = draftFrom({ fields: { store: { value: 'Amazon', confidence: 'high' } } });
     await render(<ItemFormScreen draft={draft} />);
     await fireEvent.changeText(screen.getByLabelText('Item name'), 'boAt Airdopes 141');
+    await pickToday();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     const toast = useToast.getState().toast;
     expect(toast?.message).toBe('Saved. Amazon orders have a return window.');

@@ -23,27 +23,34 @@
     "family": "Family",
     "add": "Add new bill or warranty"
   },
-  "launch": {
-    "motto": "सब संभाल के रखें।",
-    "tagline": "Every bill, warranty and renewal - safely kept.",
-    "getStarted": "Get started",
-    "haveAccount": "Already a member?",
-    "logIn": "Log in",
-    "chipCovered": "Covered",
-    "chipDays": "723 days",
-    "chipRenews": "Renews 16 Dec"
-  },
   "welcome": {
-    "title": "Every bill, warranty and renewal. Safely kept.",
     "body": "Add a bill in seconds. We remind you before anything expires.",
-    "benefitScan": "Scan or forward bills",
-    "benefitReminders": "Reminders before expiry",
-    "benefitFamily": "Share with family",
     "getStarted": "Get started",
     "haveAccount": "I already have an account",
     "logIn": "Log in",
     "language": "Language",
-    "illustration": "A fridge, a washing machine and a phone. Warranty: 723 days left."
+    "illustration": "How Sambhal works: a bill is read, its details are filled in, a reminder comes in time, and a claim is ready.",
+    "headline": "Every bill, warranty and renewal.",
+    "accent": "Safely kept.",
+    "step": {
+      "scan": "Snap the bill",
+      "filled": "It’s filled in",
+      "remind": "Hear in time",
+      "claim": "Claim with proof"
+    },
+    "stepBody": {
+      "scan": "Paper, PDF or a forwarded order.",
+      "filled": "Shop, date, price and warranty.",
+      "remind": "A reminder before anything runs out.",
+      "claim": "Everything in one PDF."
+    },
+    "demo": {
+      "thing": "LG Washing Machine",
+      "total": "Total",
+      "bill": "Bill",
+      "serial": "Model and serial number",
+      "dates": "Warranty dates"
+    }
   },
   "onboarding": {
     "step": "Step {{step}} of {{total}}",
@@ -84,7 +91,9 @@
     "notifyQuiet": "Only useful reminders. Quiet between 9 pm and 8 am.",
     "notifyAllow": "Allow notifications",
     "notifyLater": "Not now",
-    "channelReminders": "Reminders"
+    "channelReminders": "Reminders",
+    "nameTitle": "What should we call you?",
+    "nameBody": "Sambhal greets you by this name. It also goes on your claims."
   },
   "status": {
     "covered": "Covered",
@@ -136,7 +145,9 @@
     "startForwardHint": "Send bills to Sambhal's chat",
     "startRenewal": "Add a renewal",
     "startRenewalHint": "Car insurance, PUC",
-    "protected_zero": "things protected"
+    "protected_zero": "things protected",
+    "addName": "Add your name",
+    "addNameHint": "So Sambhal can greet you, and put it on claims"
   },
   "items": {
     "title": "Items",
@@ -498,12 +509,11 @@
   },
   "itemForm": {
     "addTitle": "Add item",
-    "addSubtitle": "Only the name is needed. Add the rest later.",
+    "addSubtitle": "Fields marked * are needed.",
     "editTitle": "Edit item",
     "name": "What is it?",
     "nameEdit": "Name",
-    "required": "Required",
-    "nameError": "Please enter what it is",
+    "nameError": "Write what it is, like \"LG Fridge\"",
     "namePlaceholder": "e.g. Havells Room Heater",
     "moreDetails": "More details (optional)",
     "brand": "Brand",
@@ -527,7 +537,10 @@
     "addCoverage": "Add coverage",
     "suggest": "Things like this often come with {{length}}. Check the bill or warranty card.",
     "suggestBrand": "{{brand}} often gives {{length}}. Check the bill or warranty card.",
-    "useSuggested": "Use {{length}}"
+    "useSuggested": "Use {{length}}",
+    "dateError": "Pick the date you bought it",
+    "checkMarked": "Please fill in the marked fields.",
+    "requiredA11y": "Needed"
   },
   "itemDetail": {
     "bought": "Bought",
@@ -1076,8 +1089,7 @@
     "cantOpen": "Couldn't open that app on this phone.",
     "kitFailed": "Couldn't make the PDF. Try again.",
     "emailSubject": "Warranty claim: {{name}}",
-    "kitTitle": "Warranty claim",
-    "kitFooter": "Made with Sambhal. Bills and warranty card follow this page.",
+    "kitTitle": "Warranty claim request",
     "msgHello": "Hello {{brand}} Support,",
     "msgHello_none": "Hello,",
     "msgItem": "my {{name}}{{ids}}",
@@ -1170,7 +1182,34 @@
     "months_one": "{{count}} month",
     "months_other": "{{count}} months",
     "kitSkipped_one": "{{count}} file couldn't be added. It may be damaged or have a password. Send it separately.",
-    "kitSkipped_other": "{{count}} files couldn't be added. They may be damaged or have a password. Send them separately."
+    "kitSkipped_other": "{{count}} files couldn't be added. They may be damaged or have a password. Send them separately.",
+    "pdf": {
+      "to": "To: {{brand}} Customer Care",
+      "customer": "Customer",
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email",
+      "product": "Product",
+      "brand": "Brand",
+      "boughtOn": "Purchase date",
+      "shop": "Bought from",
+      "gstin": "Shop’s GSTIN",
+      "price": "Price paid",
+      "warranty": "Warranty",
+      "kind": "Type",
+      "from": "Starts on",
+      "until": "Ends on",
+      "left": "Time left",
+      "policy": "Policy or contract number",
+      "problem": "Problem reported",
+      "request": "Request",
+      "ask": "Please inspect the product and repair it under warranty, or replace it if it can’t be repaired. Please share a complaint number and the date of the visit.",
+      "message": "Message",
+      "attached": "Attached",
+      "photo": "Photo of the problem (above)",
+      "true": "The details above are true to the best of my knowledge.",
+      "signature": "Signature"
+    }
   },
   "search": {
     "placeholder": "Search items, bills, renewals",
@@ -1189,7 +1228,8 @@
     "noResults": "Nothing found for \"{{q}}\"",
     "noResultsHint": "Try the brand, store or serial number, or fewer words.",
     "addInstead": "Add it now",
-    "start": "Search by name, brand, store, serial number or words on the bill."
+    "start": "Search by name, brand, store, serial number or words on the bill.",
+    "startTitle": "Find anything you’ve saved"
   },
   "appLock": {
     "title": "App lock",
@@ -1246,14 +1286,28 @@
     "archived": "Include archived items",
     "export": "Export",
     "failed": "Couldn't make the file. Try again.",
-    "pdfTitle": "Sambhal: my items and renewals",
-    "pdfMade": "Made on {{date}}",
+    "pdfTitle": "My items and renewals",
     "items": "Items ({{count}})",
     "coverage": "Coverage",
     "fileName": "Sambhal export",
     "family": "Include family vault items",
     "missing_one": "{{count}} file is not on this phone and is left out",
-    "missing_other": "{{count}} files are not on this phone and are left out"
+    "missing_other": "{{count}} files are not on this phone and are left out",
+    "owner": "Prepared for {{name}}",
+    "tItems": "Items",
+    "tValue": "Total value",
+    "tCovered": "Covered now",
+    "tSoon": "Ending in 30 days",
+    "colItem": "Item",
+    "colBought": "Bought",
+    "colCover": "Warranty and cover",
+    "service": "Service history",
+    "date": "Date",
+    "work": "Work done",
+    "cost": "Cost",
+    "noCover": "None saved",
+    "archivedMark": "Archived",
+    "nothing": "Nothing saved yet."
   },
   "help": {
     "title": "Help",
@@ -1361,7 +1415,14 @@
     "plans": "See plans",
     "notNow": "Not now",
     "plusLine": "Plus · ₹599/year · unlimited items",
-    "plansSoon": "Plans come with the Play Store launch."
+    "plansSoon": "Plans come with the Play Store launch.",
+    "used": "Free plan backup",
+    "ofLimit": "{{count}} of {{limit}} items",
+    "left_one": "Room for {{count}} more item.",
+    "left_other": "Room for {{count}} more items.",
+    "fullNow": "Backup is full. New items stay on this phone only.",
+    "over_one": "{{count}} item is on this phone only.",
+    "over_other": "{{count}} items are on this phone only."
   },
   "forwarding": {
     "cardTitle": "Forward bills to Sambhal",
@@ -1937,11 +1998,18 @@
     "take": "Take a photo",
     "choose": "Choose from this phone",
     "remove": "Remove photo",
-    "failed": "Couldn't get the photo. Check that Sambhal may use the camera, or choose one from this phone."
+    "failed": "Couldn't get the photo. Check that Sambhal may use the camera, or choose one from this phone.",
+    "open": "Open the photo"
   },
   "notice": {
     "ok": "OK",
     "more": "Read more",
     "cantOpen": "Couldn't open the page"
+  },
+  "paper": {
+    "tag": "Bills, warranties and renewals, safely kept",
+    "date": "Date",
+    "reference": "Reference",
+    "made": "Made with Sambhal"
   }
 }

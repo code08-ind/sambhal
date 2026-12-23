@@ -102,7 +102,7 @@ describe('Enter the code', () => {
       token: '482136',
       type: 'email',
     });
-    expect(router.replace).toHaveBeenCalledWith('/onboarding/mode');
+    expect(router.replace).toHaveBeenCalledWith('/onboarding/name');
     expect(usePrefs.getState().setupDone).toBe(false);
     // Proof of the notice they agreed to
     expect(mockInsert).toHaveBeenCalledWith(
@@ -220,7 +220,7 @@ describe('Phone sign-in', () => {
       token: '471209',
       type: 'sms',
     });
-    expect(router.replace).toHaveBeenCalledWith('/onboarding/mode');
+    expect(router.replace).toHaveBeenCalledWith('/onboarding/name');
   });
 
   it('goes back to email from the code screen', async () => {

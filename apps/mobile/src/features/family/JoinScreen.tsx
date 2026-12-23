@@ -2,11 +2,11 @@
 import { track } from '@/lib/track';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { resetTo } from '@/lib/nav';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, GradientCard, Text, toast, useUi } from '@/ui';
+import { Button, Card, GradientCard, Text, toast, useUi, Loader } from '@/ui';
 import { Bell, Lock, ReceiptIndianRupee, ShieldCheck, UserCheck } from '@/ui/icons';
 import { AvatarStack } from './Avatar';
 import { firstName } from './model';
@@ -43,7 +43,7 @@ export function JoinScreen({ code }: { code: string }) {
             <Button label={t('family.notNow')} variant="ghost" block onPress={home} />
           </>
         ) : (
-          <ActivityIndicator color={palette.ink900} />
+          <Loader label={t('messages.loading')} size={48} />
         )}
       </SafeAreaView>
     );

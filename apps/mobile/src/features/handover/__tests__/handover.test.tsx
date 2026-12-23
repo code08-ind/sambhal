@@ -117,7 +117,8 @@ it('writes out the details, and nothing private', async () => {
     '27 Nov 2028 (1 year 11 months left)',
     'Motor (part warranty)',
     'Drum &lt;cleaned&gt;',
-    'LG Care · ₹450',
+    'LG Care',
+    '₹450',
     'Name &amp; address hidden',
   ])
     expect(html).toContain(s);

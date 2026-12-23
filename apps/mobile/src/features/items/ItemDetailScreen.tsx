@@ -23,6 +23,7 @@ import {
   Card,
   CoverageBars,
   IconButton,
+  PhotoViewer,
   StatusChip,
   Text,
   toast,
@@ -185,6 +186,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
   const cover = detail?.item.cover_document_id ?? null;
   const photo = useItemPhoto(cover);
   const [photoSheet, setPhotoSheet] = useState(false);
+  const [viewing, setViewing] = useState(false);
   // An older item's photo may be only in the backup
   useEffect(() => {
     if (cover && !photo) void bringHere([cover]);
@@ -266,7 +268,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
             )}
           </View>
 
-          <View className={`${photo ? 'h-36' : 'h-28'} overflow-hidden rounded-xl bg-surface`}>
+          <View className={`${photo ? 'h-44' : 'h-28'} overflow-hidden rounded-xl bg-surface`}>
             <View
               className="flex-1 items-center justify-center"
               accessibilityElementsHidden
@@ -289,6 +291,14 @@ export function ItemDetailScreen({ id }: { id: string }) {
                 </View>
               ) : null}
             </View>
+            {photo ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('photo.open')}
+                onPress={() => setViewing(true)}
+                className="absolute inset-0"
+              />
+            ) : null}
             {canEdit && !cover ? (
               <View className="absolute bottom-3 right-3">
                 <IconButton
@@ -542,6 +552,14 @@ export function ItemDetailScreen({ id }: { id: string }) {
         />
       ) : null}
 
+      {photo ? (
+        <PhotoViewer
+          uri={photo}
+          label={item.name}
+          visible={viewing}
+          onClose={() => setViewing(false)}
+        />
+      ) : null}
       <PhotoSheet
         visible={photoSheet}
         onClose={() => setPhotoSheet(false)}

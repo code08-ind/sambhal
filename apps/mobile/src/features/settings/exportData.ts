@@ -1,10 +1,20 @@
 // Export my data (Designs/Export data; FR-SHR-1): a CSV for spreadsheets and a readable PDF summary
 // of items, coverages and renewals, made on the phone from its own copy. The full backup with
 // bill files is exportBackup.ts.
-import { formatDate, formatMoney } from '@sambhal/shared';
+import {
+  coverageTitle,
+  esc,
+  formatDate,
+  formatMoney,
+  paperHtml,
+  paperSection,
+  paperTable,
+  paperTotals,
+} from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import type { TFunction } from 'i18next';
 import type { Db } from '@/db/types';
+import { homeSummary } from '@/features/home/agenda';
 import { getItem, listItems } from '@/features/items/model';
 import { serviceFor } from '@/features/service/model';
 import { listRenewals } from '@/features/renewals/model';
@@ -125,41 +135,124 @@ export function buildCsv(db: Db, today: string, o: ExportOptions): string {
   return `\uFEFF${[head, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`;
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
 export function buildPdfHtml(
   db: Db,
   today: string,
   o: ExportOptions,
   t: TFunction,
   language: Language,
+  owner: string | null = null,
 ): string {
   const d = (x: string | null) => (x ? formatDate(x, language) : '');
+  const money = (p: number | null) => (p === null ? '' : formatMoney(p));
+  const soft = (parts: (string | null | undefined)[]) => {
+    const line = parts.filter(Boolean).join(' · ');
+    return line ? `<div class="soft">${esc(line)}</div>` : '';
+  };
   const items = listItems(db, today)
     .filter((i) => i.vault_id !== o.withoutVault)
     .filter((i) => o.includeArchived || !i.archived_at);
-  const itemRows = items
-    .map((i) => {
-      const lead = i.lead;
-      return `<tr><td>${esc(i.name)}</td><td>${esc(i.store_name ?? '')}</td><td>${d(i.purchase_date)}</td><td>${i.price_paise !== null ? formatMoney(i.price_paise) : ''}</td><td>${lead ? `${esc(t(`coverageKind.${lead.kind}`))} · ${d(lead.ends_on)}` : ''}</td></tr>`;
-    })
-    .join('');
-  const renewalRows = listRenewals(db, today)
+  const sum = homeSummary(items);
+  const services: string[][] = [];
+  const rows = items.map((i, n) => {
+    const covers = getItem(db, i.id, today)?.coverages ?? [];
+    for (const s of serviceFor(db, i.id))
+      services.push([
+        esc(d(s.happened_on)),
+        `<b>${esc(i.name)}</b>`,
+        `${esc(s.summary)}${soft([s.provider, s.under_warranty ? t('service.underWarranty') : null])}`,
+        esc(money(s.cost_paise)),
+      ]);
+    return [
+      String(n + 1),
+      `<b>${esc(i.name)}</b>${soft([
+        t(`items.category.${i.category}`),
+        i.room,
+        i.archived_at ? t('exportData.archivedMark') : null,
+      ])}${soft([
+        i.model && t('claim.msgModel', { model: i.model }),
+        i.serial_no && t('claim.msgSerial', { serial: i.serial_no }),
+      ])}`,
+      `${esc(d(i.purchase_date))}${soft([i.store_name])}`,
+      covers.length
+        ? covers
+            .map(
+              (c) =>
+                `<div>${esc(coverageTitle(c, t))}</div>${soft([
+                  `${d(c.starts_on)} - ${d(c.ends_on)}`,
+                  t(`status.${c.status}`),
+                  c.provider,
+                  c.policy_no,
+                ])}`,
+            )
+            .join('')
+        : `<span class="soft">${esc(t('exportData.noCover'))}</span>`,
+      esc(money(i.price_paise)),
+    ];
+  });
+  const renewals = listRenewals(db, today)
     .filter((r) => r.vault_id !== o.withoutVault)
-    .map(
-      (r) =>
-        `<tr><td>${esc(r.title)}</td><td>${esc(r.provider ?? '')}</td><td>${d(r.due_on)}</td><td>${r.amount_paise !== null ? formatMoney(r.amount_paise) : ''}</td><td>${esc(repeatText(r.repeat, t))}</td></tr>`,
-    )
-    .join('');
-  return `<html><head><meta charset="utf-8"/><style>
-body{font-family:'Noto Sans Devanagari','Inter',sans-serif;color:#111214;padding:32px;font-size:12px}
-h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:24px 0 8px}p{color:#5B5F66;margin:0}
-table{border-collapse:collapse;width:100%}th{text-align:left;color:#5B5F66;font-weight:600}
-th,td{border-bottom:1px solid #E6E6E3;padding:6px 4px;vertical-align:top}</style></head><body>
-<h1>${esc(t('exportData.pdfTitle'))}</h1><p>${esc(t('exportData.pdfMade', { date: d(today) }))}</p>
-<h2>${esc(t('exportData.items', { count: items.length }))}</h2>
-<table><tr><th>${esc(t('claim.item'))}</th><th>${esc(t('itemDetail.store'))}</th><th>${esc(t('itemDetail.bought'))}</th><th>${esc(t('itemDetail.price'))}</th><th>${esc(t('exportData.coverage'))}</th></tr>${itemRows}</table>
-<h2>${esc(t('renewals.title'))}</h2>
-<table><tr><th>${esc(t('renewalForm.name'))}</th><th>${esc(t('renewalForm.provider'))}</th><th>${esc(t('renewalForm.dueDate'))}</th><th>${esc(t('renewalForm.amount'))}</th><th>${esc(t('renewalForm.repeats'))}</th></tr>${renewalRows}</table>
-</body></html>`;
+    .map((r) => [
+      `<b>${esc(r.title)}</b>${soft([r.provider, r.reference_no])}`,
+      esc(d(r.due_on)),
+      esc(repeatText(r.repeat, t)),
+      esc(money(r.amount_paise)),
+    ]);
+  return paperHtml(
+    {
+      title: t('exportData.pdfTitle'),
+      sub: owner ? t('exportData.owner', { name: owner }) : undefined,
+      date: d(today),
+      body: [
+        paperTotals([
+          [t('exportData.tItems'), String(items.length)],
+          [t('exportData.tValue'), formatMoney(sum.totalValue)],
+          [t('exportData.tCovered'), String(sum.protectedCount)],
+          [t('exportData.tSoon'), String(sum.expiringSoon)],
+        ]),
+        paperSection(
+          t('exportData.items', { count: items.length }),
+          paperTable(
+            [
+              '#',
+              t('exportData.colItem'),
+              t('exportData.colBought'),
+              t('exportData.colCover'),
+              t('itemDetail.price'),
+            ],
+            rows,
+            [4],
+          ) || `<p class="sub">${esc(t('exportData.nothing'))}</p>`,
+        ),
+        paperSection(
+          t('exportData.service'),
+          paperTable(
+            [
+              t('exportData.date'),
+              t('exportData.colItem'),
+              t('exportData.work'),
+              t('exportData.cost'),
+            ],
+            services,
+            [3],
+          ),
+        ),
+        paperSection(
+          t('renewals.title'),
+          paperTable(
+            [
+              t('renewalForm.name'),
+              t('renewalForm.dueDate'),
+              t('renewalForm.repeats'),
+              t('renewalForm.amount'),
+            ],
+            renewals,
+            [3],
+          ),
+        ),
+      ].join(''),
+    },
+    language,
+    t,
+  );
 }

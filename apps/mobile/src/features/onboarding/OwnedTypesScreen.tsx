@@ -1,4 +1,4 @@
-// What do you own, step 2 of 3 (Designs/What do you own, FR-AUTH-4). The picks are saved on the
+// What do you own, step 3 of 4 (Designs/What do you own, FR-AUTH-4). The picks are saved on the
 // profile and used later to suggest items and renewal reminders.
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -102,7 +102,7 @@ export function OwnedTypesScreen() {
   return (
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="grow px-4 pb-6">
-        <OnboardingHeader step={2} onSkip={next} />
+        <OnboardingHeader step={3} onSkip={next} />
         <Text accessibilityRole="header" variant="display" className="mt-6">
           {t('onboarding.ownTitle')}
         </Text>

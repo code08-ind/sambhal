@@ -206,7 +206,7 @@ describe('Claim warranty screens', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Share PDF' }));
     expect(m.photoData).toHaveBeenCalledWith('file:///fault.jpg');
     expect(m.buildKitPdf).toHaveBeenCalledWith(
-      expect.stringContaining('<img src="data:image/jpeg;base64,AAAA"/>'),
+      expect.stringContaining('<img class="photo" src="data:image/jpeg;base64,AAAA"/>'),
       [],
       expect.any(String),
     );

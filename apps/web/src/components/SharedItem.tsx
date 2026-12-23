@@ -1,6 +1,7 @@
 'use client';
 // A thing somebody shared by link (/s/TOKEN; public/_redirects; FR-SHR-3). Anyone may open it. The
 // server sends only what the owner chose (shared_item, *_share_links.sql).
+import { Loader } from '@/components/Loader';
 import {
   asCategory,
   claimCoverageOf,
@@ -223,9 +224,7 @@ export function SharedItem({ lang, words }: { lang: Lang; words: SharedWords }) 
         {seen.is === 'open' ? (
           <Thing item={seen.item} lang={lang} words={words} />
         ) : seen.is === 'loading' ? (
-          <p role="status" className="py-16 text-center text-body-l text-ink-600">
-            {s.loading}
-          </p>
+          <Loader label={s.loading} />
         ) : seen.is === 'ended' ? (
           <Message icon={<Link2Off size={32} aria-hidden />} title={s.endedTitle} body={s.ended}>
             <a href={href(lang, '')} className={outline}>

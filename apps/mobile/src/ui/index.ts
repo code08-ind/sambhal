@@ -20,3 +20,5 @@ export * from './Stepper';
 export * from './TimeField';
 export * from './GradientCard';
 export { GrowUp, PressCard, Rise, Stagger } from './motion';
+export * from './Loader';
+export * from './PhotoViewer';

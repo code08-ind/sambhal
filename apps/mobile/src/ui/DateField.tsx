@@ -23,6 +23,10 @@ export interface DateFieldProps {
   labelAccessory?: ReactNode;
   /** Amber "Please check" state (see TextField) */
   warn?: string | null;
+  /** Shown under the field, in red */
+  error?: string | null;
+  /** Shows a * after the label */
+  required?: boolean;
 }
 
 export function DateField({
@@ -33,6 +37,8 @@ export function DateField({
   placeholder,
   labelAccessory,
   warn,
+  error,
+  required,
 }: DateFieldProps) {
   const { t, language, simple } = useUi();
   const [iosOpen, setIosOpen] = useState(false);
@@ -58,23 +64,32 @@ export function DateField({
     <View className="gap-1.5">
       <View className="min-h-5 flex-row items-center justify-between gap-2">
         <Text variant="label" numberOfLines={1} className="min-w-0 shrink">
-          {label}
+          {required ? `${label} *` : label}
         </Text>
         {warn ? null : labelAccessory}
       </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${shown}`}
-        accessibilityHint={warn ?? undefined}
+        accessibilityHint={error ?? warn ?? (required ? t('itemForm.requiredA11y') : undefined)}
         onPress={open}
         style={{ minHeight: simple ? 64 : 48 }}
-        className={`justify-center rounded-md border-2 bg-surface-2 px-3.5 active:opacity-80 ${warn ? 'border-expiring-dot' : 'border-transparent'}`}
+        className={`justify-center rounded-md border-2 bg-surface-2 px-3.5 active:opacity-80 ${error ? 'border-expired-dot' : warn ? 'border-expiring-dot' : 'border-transparent'}`}
       >
         <Text variant="body" tone={value ? 'ink-900' : 'ink-600'} tabular>
           {shown}
         </Text>
       </Pressable>
-      {warn ? (
+      {error ? (
+        <Text
+          variant="caption"
+          tone="expired-700"
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+        >
+          {error}
+        </Text>
+      ) : warn ? (
         <Text variant="caption" weight="500" tone="expiring-700">
           {warn}
         </Text>

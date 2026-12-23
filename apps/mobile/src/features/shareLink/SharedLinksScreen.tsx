@@ -2,12 +2,12 @@
 import { asCategory, formatDate, localToday } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ItemIcon } from '@/features/items/ItemIcon';
 import { goBack } from '@/lib/nav';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, IconButton, Text, toast, useUi } from '@/ui';
+import { Button, Card, IconButton, Text, toast, useUi, Loader } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
 import { listLinks, type Reason, type SharedLink, stopLink } from './server';
 
@@ -67,7 +67,7 @@ export function SharedLinksScreen() {
           </Card>
         ) : !links ? (
           <View className="h-40 items-center justify-center">
-            <ActivityIndicator color={palette.ink900} />
+            <Loader label={t('messages.loading')} size={48} />
           </View>
         ) : (
           <>

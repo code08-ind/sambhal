@@ -4,6 +4,7 @@ import i18n from '@/lib/i18n';
 import { askForNotifications } from '@/notifications/permission';
 import { usePrefs } from '@/prefs/store';
 import { AllowNotificationsScreen } from '../AllowNotificationsScreen';
+import { YourNameScreen } from '../YourNameScreen';
 import { ChooseModeScreen } from '../ChooseModeScreen';
 import { finishSetup } from '../finish';
 import { OwnedTypesScreen } from '../OwnedTypesScreen';
@@ -26,11 +27,26 @@ beforeEach(async () => {
   await inLanguage('en');
 });
 
+describe('Your name', () => {
+  it('asks for a real name before going on', async () => {
+    await render(<YourNameScreen />);
+    const field = screen.getByLabelText('Your name');
+    await fireEvent.changeText(field, '1234');
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Write your name.');
+    expect(router.push).not.toHaveBeenCalled();
+    await fireEvent.changeText(field, '  Asha   Verma ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    expect(usePrefs.getState().givenName).toBe('Asha Verma');
+    expect(router.push).toHaveBeenCalledWith('/onboarding/mode');
+  });
+});
+
 describe('Choose mode', () => {
-  it('shows step 1 of 3 with Standard picked', async () => {
+  it('shows step 2 of 4 with Standard picked', async () => {
     await render(<ChooseModeScreen />);
     expect(screen.getByRole('header')).toHaveTextContent('How do you want Sambhal to look?');
-    expect(screen.getByRole('progressbar', { name: 'Step 1 of 3' })).toBeOnTheScreen();
+    expect(screen.getByRole('progressbar', { name: 'Step 2 of 4' })).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: /^Standard/ })).toBeChecked();
     expect(screen.getByRole('radio', { name: /^Simple/ })).not.toBeChecked();
   });

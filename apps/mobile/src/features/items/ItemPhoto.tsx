@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BottomSheet, Button, Card, Text, useUi } from '@/ui';
+import { BottomSheet, Button, Card, PhotoViewer, Text, useUi } from '@/ui';
 import { Camera, Image as ImageIcon, Trash2 } from '@/ui/icons';
 import { ActionRow } from './ItemActionsSheet';
 import { ItemIcon } from './ItemIcon';
@@ -99,14 +99,15 @@ export function PhotoField({
   const { t } = useUi();
   const { name: theme, palette } = useTheme();
   const [open, setOpen] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const label = t(uri ? 'photo.change' : 'photo.add');
   return (
     <>
       <Card className="flex-row items-center gap-4">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={label}
-          onPress={() => setOpen(true)}
+          accessibilityLabel={uri ? t('photo.open') : label}
+          onPress={() => (uri ? setViewing(true) : setOpen(true))}
           className={`h-20 w-20 items-center justify-center overflow-hidden rounded-lg bg-surface-2 ${uri ? '' : 'border-2 border-dashed border-line-strong'}`}
         >
           {uri ? (
@@ -135,6 +136,9 @@ export function PhotoField({
           />
         </View>
       </Card>
+      {uri ? (
+        <PhotoViewer uri={uri} label={name} visible={viewing} onClose={() => setViewing(false)} />
+      ) : null}
       <PhotoSheet
         visible={open}
         onClose={() => setOpen(false)}

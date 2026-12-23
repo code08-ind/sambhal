@@ -14,6 +14,8 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style' | 'ref'> {
   labelAccessory?: ReactNode;
   /** Amber "Please check" state for a value read with low confidence (not an error) */
   warn?: string | null;
+  /** Shows a * after the label */
+  required?: boolean;
   /** Fixed text inside the field, left of what is typed: "+91" for a mobile number */
   prefix?: string;
 }
@@ -25,12 +27,13 @@ export function TextField({
   labelAccessory,
   warn,
   prefix,
+  required,
   onFocus,
   onBlur,
   ref,
   ...rest
 }: TextFieldProps) {
-  const { language, mode, simple } = useUi();
+  const { t, language, mode, simple } = useUi();
   const { palette } = useTheme();
   const [focused, setFocused] = useState(false);
   const border = error
@@ -45,7 +48,7 @@ export function TextField({
     <View className="gap-1.5">
       <View className="min-h-5 flex-row items-center justify-between gap-2">
         <Text variant="label" numberOfLines={1} className="min-w-0 shrink">
-          {label}
+          {required ? `${label} *` : label}
         </Text>
         {warn ? null : labelAccessory}
       </View>
@@ -64,7 +67,7 @@ export function TextField({
           maxLength={200}
           {...rest}
           accessibilityLabel={label}
-          accessibilityHint={error ?? warn ?? undefined}
+          accessibilityHint={error ?? warn ?? (required ? t('itemForm.requiredA11y') : undefined)}
           placeholderTextColor={palette.ink400}
           onFocus={(e) => {
             setFocused(true);

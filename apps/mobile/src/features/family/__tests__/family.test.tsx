@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
+import { pickToday } from '@/test/pickToday';
 import { useSession } from '@/auth/session';
 import { dataChanged } from '@/data/changes';
 import { coverages, items, renewals, vault_members } from '@/db/schema';
@@ -507,6 +508,7 @@ describe('Items in the family vault', () => {
     seedFamily(mockDb);
     await render(<ItemFormScreen />);
     await fireEvent.changeText(screen.getByLabelText(/What is it/), 'Geyser');
+    await pickToday();
     await fireEvent.press(screen.getByRole('radio', { name: 'Garg family' }));
     await fireEvent.press(button('Save'));
     expect(mockDb.select().from(items).get()?.vault_id).toBe(FAMILY);

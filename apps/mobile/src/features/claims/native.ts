@@ -9,7 +9,7 @@ import {
 } from 'expo-image-picker';
 import { printToFileAsync } from 'expo-print';
 import { shareAsync } from 'expo-sharing';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, type PDFPage, rgb, StandardFonts } from 'pdf-lib';
 import { Linking } from 'react-native';
 
 /** A photo of the fault: the camera, or the gallery if the camera isn't allowed. Null if cancelled. */
@@ -55,6 +55,8 @@ export async function buildKitPdf(
     for (const p of await out.copyPages(src, src.getPageIndices())) out.addPage(p);
   };
   await add(new File(cover.uri).bytesSync());
+  // Numbered: our own pages and the photos, which have room for it. A bill's PDF is left as it is.
+  const numbered = out.getPages();
   let skipped = 0;
   for (const f of files) {
     try {
@@ -71,15 +73,32 @@ export async function buildKitPdf(
       const w = img.width * s;
       const h = img.height * s;
       page.drawImage(img, { x: (A4.width - w) / 2, y: (A4.height - h) / 2, width: w, height: h });
+      numbered.push(page);
     } catch {
       skipped++; // left out rather than failing the kit
     }
   }
+  await numberPages(out, numbered);
   const dest = new File(Paths.cache, `${name.replace(/[^\w\- ]+/g, '').trim() || 'Claim kit'}.pdf`);
   if (dest.exists) dest.delete();
   dest.create();
   dest.write(await out.save());
   return { uri: dest.uri, skipped };
+}
+
+async function numberPages(pdf: PDFDocument, pages: readonly PDFPage[]) {
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const all = pdf.getPages();
+  for (const page of pages) {
+    const text = `Sambhal  |  ${all.indexOf(page) + 1} / ${all.length}`;
+    page.drawText(text, {
+      x: page.getWidth() - 40 - font.widthOfTextAtSize(text, 8),
+      y: 13,
+      size: 8,
+      font,
+      color: rgb(0.36, 0.37, 0.4),
+    });
+  }
 }
 
 async function asJpeg(uri: string): Promise<string> {

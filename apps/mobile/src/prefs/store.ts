@@ -36,6 +36,8 @@ interface Prefs {
   ownedTypes: OwnedType[];
   /** The notification permission has been asked for once (FR-AUTH-5) */
   notificationsAsked: boolean;
+  /** Typed on "What should we call you?", until the profile has it */
+  givenName: string | null;
   profileSync: ProfileSync;
   /** The phone's time zone as last saved to the profile */
   timeZone: string | null;
@@ -55,6 +57,7 @@ interface Prefs {
   setSetupDone: (done: boolean) => void;
   setOwnedTypes: (types: OwnedType[]) => void;
   setNotificationsAsked: () => void;
+  setGivenName: (name: string | null) => void;
   setProfileSync: (next: ProfileSync) => void;
   setTimeZone: (zone: string) => void;
   /** On sign-out: forget what belongs to the account, keep the phone's display choices */
@@ -72,6 +75,7 @@ export const usePrefs = create<Prefs>()(
       setupDone: false,
       ownedTypes: [],
       notificationsAsked: false,
+      givenName: null,
       profileSync: null,
       timeZone: null,
       appLock: { enabled: false, after: 5, hideInRecents: true },
@@ -88,6 +92,7 @@ export const usePrefs = create<Prefs>()(
       setSetupDone: (setupDone) => set({ setupDone }),
       setOwnedTypes: (ownedTypes) => set({ ownedTypes }),
       setNotificationsAsked: () => set({ notificationsAsked: true }),
+      setGivenName: (givenName) => set({ givenName }),
       setProfileSync: (profileSync) => set({ profileSync }),
       setTimeZone: (timeZone) => set({ timeZone }),
       resetAccount: () =>
@@ -95,6 +100,7 @@ export const usePrefs = create<Prefs>()(
           accountId: null,
           setupDone: false,
           ownedTypes: [],
+          givenName: null,
           profileSync: null,
           timeZone: null,
           consents: {},

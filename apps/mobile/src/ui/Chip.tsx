@@ -13,7 +13,7 @@ export interface ChipProps {
   role?: 'radio' | 'checkbox';
 }
 
-/** Choice chip (section 5.4): grey when off; ink with a check when on. Wraps in rows. */
+/** Choice chip (section 5.4): grey when off; ink when on, with a check when several can be. Wraps in rows. */
 export function Chip({ label, selected, onPress, role = 'checkbox' }: ChipProps) {
   const { simple } = useUi();
   const { palette } = useTheme();
@@ -27,7 +27,9 @@ export function Chip({ label, selected, onPress, role = 'checkbox' }: ChipProps)
       style={{ minHeight: simple ? 56 : 36 }}
       className={`max-w-full flex-row items-center justify-center gap-1.5 rounded-pill px-3.5 ${selected ? 'bg-primary' : 'bg-surface-2'} active:opacity-80`}
     >
-      {selected ? <Check size={14} color={palette.onPrimary} strokeWidth={2.5} /> : null}
+      {selected && role === 'checkbox' ? (
+        <Check size={14} color={palette.onPrimary} strokeWidth={2.5} />
+      ) : null}
       <Text
         variant="label"
         weight="600"

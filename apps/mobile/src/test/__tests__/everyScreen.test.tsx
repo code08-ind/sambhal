@@ -230,7 +230,7 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
 const OWN = new Set(
   `lg washing machine croma samsung fridge boat airdopes amazon voltas ac vijay sales honda city mh ab acko ack
   car insurance puc certificate ro purifier service health policy star amit garg gmail com kent netflix passport
-  fhm bdl kwxy sambhal whatsapp pdf csv zip plus qr english excel google sheets delete amc id tv am pm ios web
+  gupta electronics fhm bdl kwxy sambhal whatsapp pdf csv zip plus qr english excel google sheets delete amc id tv am pm ios web
   android meta google maps wi fi gb mb kb jpeg abcde fghjk ai apple inr gst upi havells pin family floater en mock sms you example`.split(
     /\s+/,
   ),

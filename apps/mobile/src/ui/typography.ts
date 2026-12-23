@@ -8,13 +8,20 @@ export type Weight = '400' | '500' | '600';
 
 /** Font family names registered in app/_layout.tsx (useFonts) */
 export const fontFamilies: Record<Language, Record<Weight, string>> = {
-  en: { '400': 'Inter_400Regular', '500': 'Inter_500Medium', '600': 'Inter_600SemiBold' },
+  en: { '400': 'DMSans_400Regular', '500': 'DMSans_500Medium', '600': 'DMSans_600SemiBold' },
   hi: {
     '400': 'NotoSansDevanagari_400Regular',
     '500': 'NotoSansDevanagari_500Medium',
     '600': 'NotoSansDevanagari_600SemiBold',
   },
 };
+
+/** Page titles and big numbers, as the website's headings. One weight is enough for them. */
+export const headingFamilies: Record<Language, string> = {
+  en: 'AnekLatin_600SemiBold',
+  hi: 'AnekDevanagari_600SemiBold',
+};
+const HEADINGS: readonly TypeVariant[] = ['metricXl', 'metricL', 'display', 'title'];
 
 /**
  * Size, line height, tracking and font for a type token (06_DESIGN_DOC.md sections 3.2 to 3.4):
@@ -38,7 +45,7 @@ export function textStyle(
   let w = (weight ?? t.weight) as Weight;
   if (simple && w === '400') w = '500';
   return {
-    fontFamily: fontFamilies[language][w],
+    fontFamily: HEADINGS.includes(variant) ? headingFamilies[language] : fontFamilies[language][w],
     fontSize: size,
     lineHeight: line,
     letterSpacing: language === 'hi' ? hindi.tracking : Math.round(t.size * t.tracking * 100) / 100,

@@ -47,6 +47,15 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@expo-google-fonts/anek-devanagari':
+        specifier: ^0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/anek-latin':
+        specifier: ^0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/dm-sans':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@expo-google-fonts/inter':
         specifier: 0.4.3
         version: 0.4.3
@@ -1378,6 +1387,15 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@expo-google-fonts/anek-devanagari@0.4.1':
+    resolution: {integrity: sha512-CSVWJXqRqts4iOrV/wQPSFWTq4Jk7SbicY9RWiix8XMBTK2Mm7fNUNzoBY9Z4jzc0OhemfLDigmP2yZsE6gwPg==}
+
+  '@expo-google-fonts/anek-latin@0.4.2':
+    resolution: {integrity: sha512-y8/+TOD13/XwYIkqFK6mUUZFmdKPnSPYHXsy3OQsnyM2RN5IufVMCIBrE5oNLuL9zLdXFwfPm11F9LA5e5Kf1g==}
+
+  '@expo-google-fonts/dm-sans@0.4.2':
+    resolution: {integrity: sha512-e/fLH5aCJzkEenz7axvEn8N7IJAKhUwNjIxS75h9j+Ip1M9S7d22M19gJN3A7QW4egVkBJRyQh1hQFhngQn9yA==}
 
   '@expo-google-fonts/inter@0.4.3':
     resolution: {integrity: sha512-wXmsU0xo/mE4B6MblYXLa0QAXbSnkHXqqaX31sXVbI2ZH9A+dMX7zukR+a0UeU3s46GdUt9ehZtsqKsJoDoptw==}
@@ -8469,6 +8487,12 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@expo-google-fonts/anek-devanagari@0.4.1': {}
+
+  '@expo-google-fonts/anek-latin@0.4.2': {}
+
+  '@expo-google-fonts/dm-sans@0.4.2': {}
 
   '@expo-google-fonts/inter@0.4.3': {}
 

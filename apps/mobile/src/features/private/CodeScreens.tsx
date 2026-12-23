@@ -1,6 +1,6 @@
 // Extra private - Recovery code and Check the code (Stitch Batch 8). The code exists only in memory
 // until Finish; then the server keeps the key locked with it, and this phone keeps the key.
-import { formatDate, localDay } from '@sambhal/shared';
+import { esc, formatDate, localDay, paperHtml } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -63,17 +63,29 @@ function Gone() {
 }
 
 /** The code on paper: large, in groups, with what it is for */
-function paperHtml(code: string, who: string, t: ReturnType<typeof useUi>['t'], date: string) {
-  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+function codePaper(
+  code: string,
+  who: string,
+  t: ReturnType<typeof useUi>['t'],
+  date: string,
+  language: ReturnType<typeof useUi>['language'],
+) {
   const lines = codeGroups(code);
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(t('private.pdfTitle'))}</title></head>
-<body style="font-family: Inter, 'Noto Sans Devanagari', Arial, sans-serif; padding: 48px; color: #111214">
-<h1 style="font-size: 24px">${esc(t('private.pdfTitle'))}</h1>
-<p style="font-size: 15px; line-height: 1.5">${esc(t('private.pdfBody'))}</p>
-<p style="font-family: Menlo, Consolas, monospace; font-size: 30px; letter-spacing: 4px; line-height: 1.6; margin: 32px 0">
-${[0, 2, 4].map((i) => `${lines[i]} &nbsp; ${lines[i + 1]}`).join('<br>')}</p>
-<p style="font-size: 13px; color: #5b5f66">${esc(t('private.pdfAccount', { who }))}<br>${esc(t('private.pdfMade', { date }))}</p>
-</body></html>`;
+  return paperHtml(
+    {
+      title: t('private.pdfTitle'),
+      sub: t('private.pdfAccount', { who }),
+      date,
+      body: `<p style="font-size:13px">${esc(t('private.pdfBody'))}</p>
+<p style="font-family:Menlo,Consolas,monospace;font-size:28px;letter-spacing:4px;line-height:1.6;margin:28px 0">${[
+        0, 2, 4,
+      ]
+        .map((i) => `${lines[i]} &nbsp; ${lines[i + 1]}`)
+        .join('<br>')}</p>`,
+    },
+    language,
+    t,
+  );
 }
 
 export function RecoveryCodeScreen() {
@@ -92,11 +104,12 @@ export function RecoveryCodeScreen() {
   if (!draft) return <Gone />;
   const groups = codeGroups(draft.code);
   const html = () =>
-    paperHtml(
+    codePaper(
       draft.code,
       user?.email || user?.phone || '',
       t,
       formatDate(localDay(new Date().toISOString()), language),
+      language,
     );
 
   return (

@@ -272,7 +272,10 @@ async function enterCode(page: Page, email: string, used: string[] = []) {
   await codeBox.fill(await latestCode(email, used));
 }
 
-export async function skipOnboarding(page: Page, waitForHome = true) {
+export async function skipOnboarding(page: Page, waitForHome = true, name = 'Asha Verma') {
+  await expect(page).toHaveURL(/onboarding\/name/);
+  await field(page, /^(Your name|आपका नाम)$/).fill(name);
+  await button(page, /^(Continue|आगे बढ़ें|जारी रखें)$/).click();
   await expect(page).toHaveURL(/onboarding\/mode/);
   await button(page, 'Skip').click();
   await expect(page).toHaveURL(/onboarding\/own/);
@@ -319,7 +322,7 @@ export function twoYearPurchase(daysLeft: number) {
   return { bought, ends, daysLeft: daysBetween(t, ends) };
 }
 
-/** Types an item in through the form. `bought` is optional (the form defaults to today). */
+/** Types an item in through the form. `bought`: today when not given. */
 export async function addItem(
   page: Page,
   o: { name: string; years?: 1 | 2; bought?: Date; store?: string },
@@ -327,7 +330,7 @@ export async function addItem(
   await addMenu(page, /^Type it in/);
   await field(page, /What is it/).fill(o.name);
   if (o.store) await field(page, 'Store').fill(o.store);
-  if (o.bought) await field(page, 'Purchase date').fill(ymd(o.bought));
+  await field(page, /^Purchase date/).fill(ymd(o.bought ?? today()));
   if (o.years) await radio(page, `${o.years} year${o.years > 1 ? 's' : ''}`).click();
   await button(page, 'Save', true).click();
   await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/);
@@ -534,7 +537,7 @@ export async function addItemTo(
   await addMenu(page, /^Type it in/);
   await field(page, /What is it/).fill(o.name);
   if (o.store) await field(page, 'Store').fill(o.store);
-  if (o.date) await field(page, 'Purchase date').fill(o.date);
+  await field(page, /^Purchase date/).fill(o.date ?? ymd(today()));
   if (o.price) await field(page, /^Price/).fill(o.price);
   if (o.years) await radio(page, `${o.years} year${o.years > 1 ? 's' : ''}`).click();
   if (o.vault) await radio(page, o.vault, true).click();

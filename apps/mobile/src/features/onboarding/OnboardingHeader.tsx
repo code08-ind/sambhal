@@ -2,10 +2,10 @@ import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Text, useUi } from '@/ui';
 
-export const STEPS = 3;
+export const STEPS = 4;
 
-/** Three progress segments (filled up to `step`) and Skip, as on Choose mode, What do you own, Allow notifications */
-export function OnboardingHeader({ step, onSkip }: { step: number; onSkip: () => void }) {
+/** Four progress segments (filled up to `step`) and Skip, as on Choose mode, What do you own, Allow notifications */
+export function OnboardingHeader({ step, onSkip }: { step: number; onSkip?: () => void }) {
   const { t } = useUi();
   const { name } = useTheme();
   return (
@@ -24,15 +24,19 @@ export function OnboardingHeader({ step, onSkip }: { step: number; onSkip: () =>
           />
         ))}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onSkip}
-        className="min-h-12 min-w-12 items-end justify-center"
-      >
-        <Text variant="body" weight="500" tone={name === 'dark' ? 'brand-600' : 'ink-600'}>
-          {t('onboarding.skip')}
-        </Text>
-      </Pressable>
+      {onSkip ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onSkip}
+          className="min-h-12 min-w-12 items-end justify-center"
+        >
+          <Text variant="body" weight="500" tone={name === 'dark' ? 'brand-600' : 'ink-600'}>
+            {t('onboarding.skip')}
+          </Text>
+        </Pressable>
+      ) : (
+        <View className="min-h-12" />
+      )}
     </View>
   );
 }

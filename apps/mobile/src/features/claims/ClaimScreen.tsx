@@ -3,7 +3,9 @@
 // message in English or Hindi), then send it by WhatsApp, email, a call or a shared PDF.
 import { doneTap } from '@/lib/haptics';
 import { goBack } from '@/lib/nav';
-import { addDays, formatDate } from '@sambhal/shared';
+import { addDays, coverageTitle, formatDate, warrantyLeft } from '@sambhal/shared';
+import i18n from '@/lib/i18n';
+import { myDetails } from '@/features/settings/myDetails';
 import type { Language } from '@sambhal/shared/i18n';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -344,7 +346,28 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
     setError(null);
     try {
       const { uri, skipped } = await buildKitPdf(
-        kitCoverHtml(facts(msgLang), message, msgLang, withPhoto && (await photoData(withPhoto))),
+        kitCoverHtml(
+          facts(msgLang),
+          {
+            customer: myDetails(),
+            maker: makerOf(item),
+            gstin: item.store_gstin,
+            pricePaise: item.price_paise,
+            warranty: coverage && {
+              kind: coverageTitle(coverage, i18n.getFixedT(msgLang)),
+              from: coverage.starts_on,
+              left: warrantyLeft(coverage, today, i18n.getFixedT(msgLang), true),
+              provider: coverage.provider,
+              number: coverage.policy_no,
+            },
+            photo: withPhoto && (await photoData(withPhoto)),
+            attached: chosenDocs.map((d) => t(`docs.kind.${d.kind}`, { lng: msgLang })),
+            reference: `${today.slice(2).replaceAll('-', '')}-${item.id.slice(-4).toUpperCase()}`,
+            today,
+          },
+          message,
+          msgLang,
+        ),
         [...chosenDocs.map((d) => ({ uri: d.localUri!, mime: d.mime_type }))],
         `${brand} claim ${item.name}`,
       );

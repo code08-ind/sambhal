@@ -10,6 +10,7 @@ import { Button, Card, IconButton, SwitchRow, Text, toast, useUi } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
 import { bringHere } from '@/features/backup/engine';
 import { backupFiles } from './exportBackup';
+import { myDetails } from './myDetails';
 import { buildCsv, buildPdfHtml } from './exportData';
 import { shareCsv, sharePdfHtml, shareZip } from './exportNative';
 
@@ -42,7 +43,8 @@ export function ExportScreen() {
         const missing = files.length - here.length;
         if (missing) toast({ message: t('exportData.missing', { count: missing }), problem: true });
       } else if (format === 'csv') await shareCsv(buildCsv(db, today, options), name);
-      else await sharePdfHtml(buildPdfHtml(db, today, options, t, language), name);
+      else
+        await sharePdfHtml(buildPdfHtml(db, today, options, t, language, myDetails().name), name);
     } catch {
       toast({ message: t('exportData.failed'), problem: true });
     } finally {

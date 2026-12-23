@@ -12,6 +12,7 @@ import {
   type Confidence,
   coverageEnd,
   formatDate,
+  isRealName,
   groupIndian,
   isOnlineStore,
   localToday,
@@ -184,7 +185,12 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   );
   const [customMonths, setCustomMonths] = useState(String(said?.months ?? ''));
   const [more, setMore] = useState(true);
-  const [errors, setErrors] = useState<{ name?: string; price?: string; months?: string }>({});
+  const [errors, setErrors] = useState<{
+    name?: string;
+    date?: string;
+    price?: string;
+    months?: string;
+  }>({});
 
   // Undefined: as it was; null: taken away. Saved with the rest.
   const [photo, setPhoto] = useState<NewPhoto | null>();
@@ -268,7 +274,9 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
 
   function save(anyway = false) {
     const next: typeof errors = {};
-    if (!name.trim()) next.name = t('itemForm.nameError');
+    // What was saved before these rules can still be edited
+    if (!isRealName(name) && !(start && name === start.name)) next.name = t('itemForm.nameError');
+    if (!purchaseDate && !(start && !start.purchase_date)) next.date = t('itemForm.dateError');
     const paise = price.trim() ? parseRupees(price) : null;
     if (price.trim() && paise === null) next.price = t('itemForm.priceError');
     const months: number | null = warranty === 'custom' ? Number(customMonths) : warranty;
@@ -277,7 +285,10 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
       next.months = t('itemForm.monthsError');
     }
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      toast({ message: t('itemForm.checkMarked'), problem: true });
+      return;
+    }
 
     const extra = parts.filter((p) => p.on);
     const bought = purchaseDate ?? (months || extra.length ? today : null); // a warranty needs a start
@@ -402,7 +413,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
           <View className="flex-row items-center gap-4 pt-4">
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
             <View className="flex-1">
-              <Text accessibilityRole="header" variant="headline">
+              <Text accessibilityRole="header" variant="title">
                 {title}
               </Text>
               {subtitle ? (
@@ -440,24 +451,15 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
 
           <Section>
             <View>
-              {!editing && !draft ? (
-                <Text
-                  variant="caption"
-                  weight="600"
-                  tone="brand-600"
-                  className="absolute right-0 top-0"
-                >
-                  {t('itemForm.required')}
-                </Text>
-              ) : null}
               <TextField
                 label={
                   editing
                     ? t('itemForm.nameEdit')
                     : draft
                       ? t('review.itemName')
-                      : `${t('itemForm.name')} *`
+                      : t('itemForm.name')
                 }
+                required
                 value={name}
                 onChangeText={onName}
                 placeholder={draft ? t('review.namePlaceholder') : t('itemForm.namePlaceholder')}
@@ -484,6 +486,31 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                   />
                 ))}
               </ChipRow>
+            </View>
+            <View className="flex-row gap-3">
+              <View className="flex-1">
+                <DateField
+                  {...hint('date')}
+                  required
+                  label={t('itemForm.purchaseDate')}
+                  error={errors.date}
+                  value={purchaseDate}
+                  onChange={setPurchaseDate}
+                  max={today}
+                  placeholder={t('itemForm.pickDate')}
+                />
+              </View>
+              <View className="flex-1">
+                <TextField
+                  label={t('itemForm.price')}
+                  value={price}
+                  onChangeText={setPrice}
+                  keyboardType="decimal-pad"
+                  error={errors.price}
+                  placeholder="3,499"
+                  {...hint('total')}
+                />
+              </View>
             </View>
           </Section>
 
@@ -545,29 +572,6 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                     </View>
                   </View>
                 ) : null}
-                <View className="flex-row gap-3">
-                  <View className="flex-1">
-                    <DateField
-                      {...hint('date')}
-                      label={t('itemForm.purchaseDate')}
-                      value={purchaseDate}
-                      onChange={setPurchaseDate}
-                      max={today}
-                      placeholder={t('itemForm.pickDate')}
-                    />
-                  </View>
-                  <View className="flex-1">
-                    <TextField
-                      label={t('itemForm.price')}
-                      value={price}
-                      onChangeText={setPrice}
-                      keyboardType="decimal-pad"
-                      error={errors.price}
-                      placeholder="3,499"
-                      {...hint('total')}
-                    />
-                  </View>
-                </View>
                 {editing ? (
                   <DateField
                     label={t('itemForm.deliveryDate')}

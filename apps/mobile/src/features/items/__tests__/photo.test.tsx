@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { eq } from 'drizzle-orm';
+import { pickToday } from '@/test/pickToday';
 import { documents, items, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import * as native from '@/features/capture/native';
@@ -117,7 +118,8 @@ describe('an item’s photo', () => {
   it('is taken on Add item and saved with it', async () => {
     m.pickPhoto.mockResolvedValue({ uri: 'file:///x.jpg', mime: 'image/jpeg', name: 'photo.jpg' });
     await render(<ItemFormScreen />);
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Havells Room Heater');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Havells Room Heater');
+    await pickToday();
     await fireEvent.press(screen.getAllByRole('button', { name: 'Add photo' })[0]!);
     await fireEvent.press(screen.getByRole('button', { name: 'Take a photo' }));
     expect(m.pickPhoto).toHaveBeenCalledWith('camera');

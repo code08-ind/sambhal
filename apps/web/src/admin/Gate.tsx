@@ -1,6 +1,7 @@
 'use client';
 // Who may come in: the account's own code by email, then six digits from an authenticator app
 // (Designs/Admin - Two-step code). The database checks both again at every question.
+import { Loader } from '@/components/Loader';
 import type { Factor, Session, SupabaseClient } from '@supabase/supabase-js';
 import { ShieldCheck } from 'lucide-react';
 import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from 'react';
@@ -198,11 +199,7 @@ export function Gate({
       </div>
     );
   } else {
-    inside = (
-      <p role="status" className="text-body text-ink-600">
-        {t.loading}
-      </p>
-    );
+    inside = <Loader label={t.loading} className="py-6" />;
   }
 
   return (

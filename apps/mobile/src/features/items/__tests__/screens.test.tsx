@@ -1,6 +1,7 @@
 import { coverageEnd } from '@sambhal/shared';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { pickToday } from '@/test/pickToday';
 import { useSession } from '@/auth/session';
 import { useAddSheet } from '@/features/capture/actions';
 import { eq } from 'drizzle-orm';
@@ -209,14 +210,21 @@ describe('Items list', () => {
 });
 
 describe('Add item', () => {
-  it('needs only the name, and guesses the category from it', async () => {
+  it('needs a real name and the date, and guesses the category', async () => {
     await render(<ItemFormScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Please enter what it is');
+    expect(screen.getAllByRole('alert').map((a) => a.props.children)).toEqual([
+      'Write what it is, like "LG Fridge"',
+      'Pick the date you bought it',
+    ]);
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'asdfgh');
+    await pickToday();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(listItems(mockDb, TODAY)).toHaveLength(0);
 
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Havells Room Heater');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Havells Room Heater');
     expect(screen.getByRole('radio', { name: 'Other' })).toBeChecked();
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Samsung fridge');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Samsung fridge');
     expect(screen.getByRole('radio', { name: 'Appliances' })).toBeChecked();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
@@ -228,9 +236,10 @@ describe('Add item', () => {
     });
   });
 
-  it('saves the price and a 2-year warranty from the purchase date (today if none)', async () => {
+  it('saves the price and a 2-year warranty from the purchase date', async () => {
     await render(<ItemFormScreen />);
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Havells Room Heater');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Havells Room Heater');
+    await pickToday();
     await fireEvent.changeText(screen.getByLabelText('Price (₹)'), '₹3,499');
     await fireEvent.press(screen.getByRole('radio', { name: '2 years' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
@@ -245,7 +254,8 @@ describe('Add item', () => {
 
   it('explains a price it cannot read', async () => {
     await render(<ItemFormScreen />);
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Heater');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Heater');
+    await pickToday();
     await fireEvent.changeText(screen.getByLabelText('Price (₹)'), 'about 3k');
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Enter the price in rupees, like 3,499');

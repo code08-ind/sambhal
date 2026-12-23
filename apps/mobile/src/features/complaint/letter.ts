@@ -1,7 +1,7 @@
 // The complaint letter (FR-CLM-7). The facts (product, numbers, dates) and the name are always put in
 // here, on the phone. The middle comes from the AI (ai-complaint-draft) or, without it, from the plain
 // letter below.
-import { formatDate } from '@sambhal/shared';
+import { esc, formatDate, paperFacts, paperHtml, paperSection } from '@sambhal/shared';
 import { brandOf } from '@/features/claims/kit';
 import type { Language } from '@sambhal/shared/i18n';
 import { and, eq, isNull } from 'drizzle-orm';
@@ -159,9 +159,6 @@ export function timelineRows(db: Db, c: Case, language: Language): [string, stri
     ]);
 }
 
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 /** The letter as the PDF's first page; the papers follow it */
 export function letterHtml(
   letter: { to: string; date: string; subject: string; body: string },
@@ -169,25 +166,17 @@ export function letterHtml(
   language: Language,
 ): string {
   const t = i18n.getFixedT(language);
-  return `<html><head><meta charset="utf-8"/><style>
-body{font-family:'Noto Sans Devanagari','Inter',sans-serif;color:#111214;padding:48px;font-size:14px;line-height:1.6}
-p{margin:0 0 14px;white-space:pre-wrap}h2{font-size:16px;margin:32px 0 8px}
-table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #E6E6E3;padding:8px 0;vertical-align:top}
-td:first-child{color:#5B5F66;width:30%}tr{page-break-inside:avoid}
-</style></head><body>
-<p>${esc(letter.date)}</p><p>${esc(letter.to)}</p><p><b>${esc(letter.subject)}</b></p>
-${letter.body
-  .split(/\n{2,}/)
-  .map((p) => `<p>${esc(p)}</p>`)
-  .join('')}
-${
-  rows.length
-    ? `<h2>${esc(t('complaint.timeline'))}</h2><table>${rows
-        .map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`)
-        .join('')}</table>`
-    : ''
-}
-</body></html>`;
+  const paragraphs = [letter.to, ...letter.body.split(/\n{2,}/)];
+  return paperHtml(
+    {
+      date: letter.date,
+      body: `<div class="letter">${paragraphs
+        .map((p, i) => `<p>${esc(p)}</p>${i ? '' : `<p><b>${esc(letter.subject)}</b></p>`}`)
+        .join('')}</div>${paperSection(t('complaint.timeline'), paperFacts(rows))}`,
+    },
+    language,
+    t,
+  );
 }
 
 /** The AI's middle, or why there is none (the plain letter is used then) */

@@ -1,4 +1,4 @@
-// Allow notifications, step 3 of 3 (Designs/Allow notifications, FR-AUTH-5). Explains reminders first,
+// Allow notifications, step 4 of 4 (Designs/Allow notifications, FR-AUTH-5). Explains reminders first,
 // then shows the system prompt only if the user taps Allow. Every way out ends onboarding.
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, View } from 'react-native';
@@ -29,7 +29,7 @@ export function AllowNotificationsScreen() {
   return (
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="grow px-4 pb-6">
-        <OnboardingHeader step={3} onSkip={finishSetup} />
+        <OnboardingHeader step={4} onSkip={finishSetup} />
         <Image
           accessibilityIgnoresInvertColors
           source={require('../../../assets/onboarding/reminders.jpg')}

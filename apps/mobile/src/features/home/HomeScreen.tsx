@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { createElement, useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { usePrefs } from '@/prefs/store';
 import { useSession } from '@/auth/session';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
@@ -29,6 +30,7 @@ import {
 import { ChevronRight, Search, Settings } from '@/ui/icons';
 import { NoticeCard } from '@/features/notices/NoticeCard';
 import { OfflineBanner } from '@/features/shell/OfflineBanner';
+import { AddNameCard } from './AddNameCard';
 import { SimpleHomeScreen } from '@/features/simple/SimpleHomeScreen';
 import { useOffline, usePendingIds } from '@/sync/offline';
 import { EmptyHome } from './EmptyHome';
@@ -119,6 +121,7 @@ export function HomeScreen() {
   const today = useToday();
   const version = useDataVersion((s) => s.version);
   const userId = useSession((s) => s.session?.user.id ?? null);
+  const givenName = usePrefs((s) => s.givenName);
   const data = useMemo(() => {
     const items = listItems(db, today);
     const renewals = listRenewals(db, today);
@@ -127,9 +130,9 @@ export function HomeScreen() {
       ? db.select({ n: profiles.display_name }).from(profiles).where(eq(profiles.id, userId)).get()
           ?.n
       : null;
-    return { items, renewals, entries, name: greetName(name) };
+    return { items, renewals, entries, name: greetName(givenName ?? name) };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
-  }, [today, version, userId]);
+  }, [today, version, userId, givenName]);
 
   const summary = homeSummary(data.items);
   const attention = needsAttention(data.entries);
@@ -164,6 +167,7 @@ export function HomeScreen() {
       >
         {header}
         <OfflineBanner />
+        {data.name ? null : <AddNameCard />}
         <NoticeCard />
         <ToReviewCard />
         {empty ? (
@@ -189,9 +193,11 @@ export function HomeScreen() {
                         {t('home.protected', { count: summary.protectedCount })}
                       </Text>
                     </View>
-                    <Text variant="body" tone="on-brand" tabular>
-                      {t('home.totalValue', { value: formatMoney(summary.totalValue) })}
-                    </Text>
+                    {summary.totalValue ? (
+                      <Text variant="body" tone="on-brand" tabular>
+                        {t('home.totalValue', { value: formatMoney(summary.totalValue) })}
+                      </Text>
+                    ) : null}
                   </View>
                   <Bars />
                 </View>

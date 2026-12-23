@@ -115,6 +115,7 @@ export { default as User } from 'lucide-react-native/icons/user';
 export { default as UserCheck } from 'lucide-react-native/icons/user-check';
 export { default as UserMinus } from 'lucide-react-native/icons/user-minus';
 export { default as UserPlus } from 'lucide-react-native/icons/user-plus';
+export { default as UserRound } from 'lucide-react-native/icons/user-round';
 export { default as Users } from 'lucide-react-native/icons/users';
 export { default as Volume2 } from 'lucide-react-native/icons/volume-2';
 export { default as WashingMachine } from 'lucide-react-native/icons/washing-machine';

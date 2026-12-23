@@ -75,9 +75,11 @@ export function applyProfileSync(db: Db, userId: string): 'pushed' | 'done' | 'w
     language: now.language ?? row.language,
     reminder_defaults: { ...row.reminder_defaults, owned_types: now.ownedTypes },
     ...newZone,
+    ...(now.givenName ? { display_name: now.givenName } : {}),
   };
   const changed =
     !!newZone.time_zone ||
+    (!!now.givenName && now.givenName !== row.display_name) ||
     wanted.ui_mode !== row.ui_mode ||
     wanted.theme !== row.theme ||
     wanted.language !== row.language ||
@@ -85,6 +87,7 @@ export function applyProfileSync(db: Db, userId: string): 'pushed' | 'done' | 'w
       JSON.stringify(now.ownedTypes);
 
   now.setProfileSync(null);
+  now.setGivenName(null);
   if (!changed) return 'done';
   saveRow(db, 'profiles', { id: userId, ...wanted });
   return 'pushed';

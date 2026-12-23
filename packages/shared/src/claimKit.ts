@@ -1,5 +1,6 @@
 // The claim kit's words (FR-CLM-3): the message to the brand
-import { formatDate } from './format';
+import { formatDate, formatMoney } from './format';
+import { esc, type Paper, paperFacts, paperSection } from './paper';
 import type { Language } from './i18n';
 import { BRANDS } from './billText';
 import type { Translate } from './items';
@@ -78,17 +79,97 @@ export function claimMessage(f: KitFacts, language: Language, t: Translate): str
     .trim();
 }
 
-/** The kit's cover page: what each fact is called, and the fact. Facts that aren't known are left out. */
-export function kitRows(f: KitFacts, language: Language, t: Translate): [string, string][] {
-  const rows: [string, string | null][] = [
-    [t('claim.item'), f.name],
-    [t('claim.model'), f.model],
-    [t('claim.serial'), f.serial],
-    [
-      t('claim.bought'),
-      f.boughtOn ? [formatDate(f.boughtOn, language), f.store].filter(Boolean).join(' · ') : null,
-    ],
-    [t('claim.coveredUntil'), f.coveredUntil ? formatDate(f.coveredUntil, language) : null],
-  ];
-  return rows.filter((r): r is [string, string] => !!r[1]);
+/** What the claim document says besides the message's facts. All of it may be missing. */
+export interface KitMore {
+  /** The person's own details, as their profile has them */
+  customer?: { name?: string | null; phone?: string | null; email?: string | null };
+  /** The maker, when it is known ("" when only the shop is) */
+  maker?: string;
+  gstin?: string | null;
+  pricePaise?: number | null;
+  warranty?: {
+    kind: string;
+    from: string | null;
+    left: string | null;
+    provider?: string | null;
+    number?: string | null;
+  } | null;
+  /** The problem's photo, as a data: address */
+  photo?: string | null;
+  /** What follows the first page ("Invoice", "Warranty card") */
+  attached?: readonly string[];
+  reference?: string;
+  /** 'YYYY-MM-DD' */
+  today: string;
+}
+
+/** The claim as a document: who, what, the warranty, the problem, the request, and what is attached */
+export function kitPaper(
+  f: KitFacts,
+  more: KitMore,
+  message: string,
+  language: Language,
+  t: Translate,
+): Paper {
+  const day = (d: string | null | undefined) => (d ? formatDate(d, language) : null);
+  const w = more.warranty;
+  const attached = [more.photo ? t('claim.pdf.photo') : null, ...(more.attached ?? [])].filter(
+    (a): a is string => !!a,
+  );
+  return {
+    title: t('claim.kitTitle'),
+    sub: [f.brand ? t('claim.pdf.to', { brand: f.brand }) : null, f.name]
+      .filter(Boolean)
+      .join(' · '),
+    date: formatDate(more.today, language),
+    reference: more.reference,
+    body: [
+      paperSection(
+        t('claim.pdf.customer'),
+        paperFacts([
+          [t('claim.pdf.name'), more.customer?.name],
+          [t('claim.pdf.phone'), more.customer?.phone],
+          [t('claim.pdf.email'), more.customer?.email],
+        ]),
+      ),
+      paperSection(
+        t('claim.pdf.product'),
+        paperFacts([
+          [t('claim.item'), f.name],
+          [t('claim.pdf.brand'), more.maker],
+          [t('claim.model'), f.model],
+          [t('claim.serial'), f.serial],
+          [t('claim.pdf.boughtOn'), day(f.boughtOn)],
+          [t('claim.pdf.shop'), f.store],
+          [t('claim.pdf.gstin'), more.gstin],
+          [t('claim.pdf.price'), more.pricePaise == null ? null : formatMoney(more.pricePaise)],
+        ]),
+      ),
+      paperSection(
+        t('claim.pdf.warranty'),
+        f.coveredUntil
+          ? paperFacts([
+              [t('claim.pdf.kind'), [w?.kind, w?.provider].filter(Boolean).join(' · ')],
+              [t('claim.pdf.policy'), w?.number],
+              [t('claim.pdf.from'), day(w?.from)],
+              [t('claim.pdf.until'), day(f.coveredUntil)],
+              [t('claim.pdf.left'), w?.left],
+            ])
+          : '',
+      ),
+      paperSection(
+        t('claim.pdf.problem'),
+        f.fault.trim() || more.photo
+          ? `${f.fault.trim() ? `<div class="box">${esc(f.fault.trim())}</div>` : ''}${more.photo ? `<img class="photo" src="${more.photo}"/>` : ''}`
+          : '',
+      ),
+      paperSection(t('claim.pdf.request'), `<div>${esc(t('claim.pdf.ask'))}</div>`),
+      paperSection(t('claim.pdf.message'), `<div class="box">${esc(message)}</div>`),
+      paperSection(
+        t('claim.pdf.attached'),
+        attached.length ? `<ol>${attached.map((a) => `<li>${esc(a)}</li>`).join('')}</ol>` : '',
+      ),
+      `<div class="sign"><p class="sub">${esc(t('claim.pdf.true'))}</p><table style="margin-top:36px"><tr><td><div class="line">${esc([t('claim.pdf.signature'), more.customer?.name].filter(Boolean).join(': '))}</div></td><td><div class="line">${esc(t('paper.date'))}</div></td></tr></table></div>`,
+    ].join(''),
+  };
 }

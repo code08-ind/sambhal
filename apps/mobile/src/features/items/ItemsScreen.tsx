@@ -7,6 +7,7 @@ import { TabList } from '@/features/shell/TabScreen';
 import { Button, Card, DropdownChip, IconButton, SegmentedControl, Text, useUi } from '@/ui';
 import { Package, Plus, SlidersHorizontal } from '@/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
+import { LimitMeter } from '@/features/limits/LimitMeter';
 import { FiltersSheet } from './FiltersSheet';
 import { ItemCard } from './ItemCard';
 import {
@@ -150,6 +151,11 @@ export function ItemsScreen() {
         }
         below={
           <>
+            {items.length ? (
+              <View className="mt-2">
+                <LimitMeter />
+              </View>
+            ) : null}
             {!shown.length && active.length ? (
               <Card className="mt-3 items-center gap-4">
                 <Text variant="bodyL" className="text-center">

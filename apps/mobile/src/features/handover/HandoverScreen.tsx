@@ -91,7 +91,7 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
     try {
       const files = canAttach ? docs.filter((d) => picked.includes(d.id)) : [];
       const { uri, skipped } = await buildKitPdf(
-        handoverHtml(h, hideName, t),
+        handoverHtml(h, hideName, t, today, language),
         files.map((d) => ({ uri: d.localUri!, mime: d.mime_type })),
         t('handover.fileName', { name: item.name }),
       );

@@ -1,9 +1,8 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { goBack } from '@/lib/nav';
-import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, IconButton, Text, toast, useUi } from '@/ui';
+import { Button, Card, IconButton, Text, toast, useUi, Loader } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
 import { changeMessages, loadMessages, type MessageStatus, useMessages } from './model';
 
@@ -19,7 +18,6 @@ export function MessagePage({
   ) => ReactNode;
 }) {
   const { t } = useUi();
-  const { palette } = useTheme();
   const status = useMessages((s) => s.status);
   const [failed, setFailed] = useState(false);
   const load = () =>
@@ -58,7 +56,7 @@ export function MessagePage({
           </Card>
         ) : (
           <View className="h-40 items-center justify-center">
-            <ActivityIndicator color={palette.ink900} accessibilityLabel={t('messages.loading')} />
+            <Loader label={t('messages.loading')} size={48} />
           </View>
         )}
       </ScrollView>

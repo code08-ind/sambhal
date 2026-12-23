@@ -1,5 +1,6 @@
 'use client';
 // Small pieces the panel's screens share
+import { Loader } from '@/components/Loader';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import {
@@ -104,12 +105,7 @@ export function Heading({
 /** Loading, or why there is nothing */
 export function Waiting({ failed, reload }: { failed: boolean; reload: () => Promise<void> }) {
   const { t } = usePanel();
-  if (!failed)
-    return (
-      <p role="status" className="text-body text-ink-600">
-        {t.loading}
-      </p>
-    );
+  if (!failed) return <Loader label={t.loading} />;
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Problem>{t.failed}</Problem>

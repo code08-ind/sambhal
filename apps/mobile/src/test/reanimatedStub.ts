@@ -18,9 +18,11 @@ for (const step of ['duration', 'delay', 'easing']) chain[step] = () => chain;
 const stub = {
   __esModule: true,
   default: { View },
+  FadeIn: chain,
   FadeInDown: chain,
+  FadeOut: chain,
   SlideInDown: chain,
-  Easing: { out: () => (t: number) => t, cubic: (t: number) => t },
+  Easing: { out: () => (t: number) => t, cubic: (t: number) => t, linear: (t: number) => t },
   Extrapolation: { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' },
   interpolate,
   useSharedValue: <T>(initial: T) => {
@@ -36,6 +38,7 @@ const stub = {
   useAnimatedStyle: <T>(build: () => T) => build(),
   useReducedMotion: () => false,
   withDelay: <T>(_ms: number, animation: T) => animation,
+  withRepeat: <T>(animation: T) => animation,
   withSpring: <T>(to: T) => to,
   withTiming: <T>(to: T) => to,
 };

@@ -13,11 +13,11 @@ jest.mock('@/lib/supabase', () => ({ supabase: { auth: {} } }));
 const signedIn = { session: { user: { id: 'u1' } } as never, ready: true };
 
 describe('Start', () => {
-  it('opens Launch on a new install', async () => {
+  it('opens Welcome on a new install', async () => {
     useSession.setState({ session: null, ready: true });
     usePrefs.setState({ onboarded: false });
     await render(<Start />);
-    expect(screen.getByText('to /launch')).toBeOnTheScreen();
+    expect(screen.getByText('to /welcome')).toBeOnTheScreen();
   });
 
   it('opens Welcome when signed out after the first visit', async () => {
@@ -31,7 +31,7 @@ describe('Start', () => {
     useSession.setState(signedIn);
     usePrefs.setState({ setupDone: false });
     await render(<Start />);
-    expect(screen.getByText('to /onboarding/mode')).toBeOnTheScreen();
+    expect(screen.getByText('to /onboarding/name')).toBeOnTheScreen();
   });
 
   it('opens Home once set up', async () => {

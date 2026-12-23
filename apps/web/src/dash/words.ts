@@ -17,23 +17,27 @@ const sections = [
   'common',
   'review',
 ] as const;
+/** What the claim document says, in the brand's language */
+const claimSections = ['app', 'paper', 'claim', 'docs', 'coverageKind', 'itemDetail'] as const;
 type Section = (typeof resources)['en']['translation'];
 export type Words = Pick<Section, (typeof sections)[number]>;
 /** The page's language, and both languages for the message to the brand */
 export interface PageWords {
   page: Words;
-  claim: Record<Lang, Pick<Words, 'claim' | 'docs'>>;
+  claim: Record<Lang, Pick<Section, (typeof claimSections)[number]>>;
 }
+
+const claimWords = (lang: Lang) =>
+  Object.fromEntries(
+    claimSections.map((s) => [s, resources[lang].translation[s]]),
+  ) as unknown as PageWords['claim'][Lang];
 
 /** Runs while the pages are built, so a page carries only the words it needs */
 export function pickWords(lang: Lang): PageWords {
   const all = resources[lang].translation;
   return {
     page: Object.fromEntries(sections.map((s) => [s, all[s]])) as unknown as Words,
-    claim: {
-      en: { claim: resources.en.translation.claim, docs: resources.en.translation.docs },
-      hi: { claim: resources.hi.translation.claim, docs: resources.hi.translation.docs },
-    },
+    claim: { en: claimWords('en'), hi: claimWords('hi') },
   };
 }
 

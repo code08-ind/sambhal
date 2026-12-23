@@ -1,5 +1,6 @@
 // Your name: it starts as the first part of the email, and the family sees it. Saved on the phone
 // and synced, so it works offline.
+import { isRealName } from '@sambhal/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { db } from '@/db/client';
@@ -22,7 +23,7 @@ export function YourNameSheet({
   const [error, setError] = useState<string | null>(null);
   const save = () => {
     const clean = name.trim().replace(/\s+/g, ' ');
-    if (!clean) return setError(t('settings.nameError'));
+    if (!isRealName(clean)) return setError(t('settings.nameError'));
     if (clean !== start) {
       saveRow(db, 'profiles', { id: userId, display_name: clean });
       dataChanged();
