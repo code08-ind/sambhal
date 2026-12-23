@@ -43,7 +43,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
 | [ ] At launch: limit creating a family vault to the Family plan (`can_own_family` in the database) | Before charging users | 4. v1 launch | 02_DB_DESIGN.md 12.5 |
 | [x] Confirm the domain, and with it the app ID: `sambhal.roznio.com` and `com.roznio.sambhal` (`roznio.com` bought 23 Dec). Bills are forwarded to `name@roznio.com`. The designs still show `sambhal.in`, which isn't ours | Beta | 3. Closed beta | Project Notes, 23 Dec |
-| [ ] Trademark and company name search for "Roznio" (IP India classes 9, 35 and 42, also by sound; MCA). Rozana, an Indian shopping company, sounds close | Before the first store upload | 3. Closed beta | Project Notes, 23 Dec |
+| [x] Trademark search for "Roznio" and "Rozana" (IP India): done by the owner on 23 Dec, who is fine with the name | Before the first store upload | 3. Closed beta | Project Notes, 23 Dec |
 | [ ] Legal review of the privacy policy, terms and account deletion text (a full draft in both languages is in `apps/web/src/legal.ts`; also name the grievance officer) | Beta | 3. Closed beta | `apps/web/src/legal.ts` |
 
 ## Screens designed (249 in Stitch)

@@ -558,4 +558,4 @@ Not tried by hand in this round, but covered by the end-to-end tests: documents,
 - Email the app sends (codes, monthly summary) should come from `sambhal.roznio.com`, so that one app's reputation doesn't hurt another's.
 - No address is written in the screens: they come from settings. `EXPO_PUBLIC_SITE_URL` and the GitHub variable `SITE_URL` stay empty until the website is published, or links would open nothing.
 - The designs and prompts still show `sambhal.in`. Left as they are: the app never copies an address from them.
-- Not checked yet: "Roznio" in the trademark and company registers. A web search found no business with the name; Rozana (rural shopping, India) sounds close.
+- The name: a web search found no business called Roznio; Rozana (rural shopping, India) sounds close. The owner searched the trademark register (IP India) on 23 December and is fine with the name.
