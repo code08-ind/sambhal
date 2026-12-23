@@ -77,7 +77,7 @@ const en = {
     title: 'Simple pricing',
     beta: 'Everything is free during the beta. Paid plans start later, and we’ll tell you before they do.',
     plans: [
-      { name: 'Free', price: '₹0', about: '100 items backed up' },
+      { name: 'Free', price: '₹0', about: '10 items backed up' },
       { name: 'Plus', price: '₹599 a year', about: 'Unlimited items and renewals' },
       { name: 'Family', price: '₹1,099 a year', about: 'Plus for up to 6 people' },
     ],
@@ -229,7 +229,7 @@ const en = {
     openSaved: 'Open the saved one',
     saveAnyway: 'Save anyway',
     saveErrors: {
-      limit: 'The Free plan backs up 100 items, and this vault has reached that.',
+      limit: 'The Free plan backs up 10 items, and this vault has reached that.',
       forbidden: 'You can’t change things in this vault any more.',
       deleted: 'This item was deleted on another device.',
       failed: 'Not saved. Check your internet and try again.',
@@ -333,7 +333,7 @@ const hi: Text = {
     title: 'आसान प्लान',
     beta: 'बीटा के दौरान सब कुछ मुफ़्त है। पेड प्लान बाद में शुरू होंगे, और उससे पहले हम आपको बताएँगे।',
     plans: [
-      { name: 'फ़्री', price: '₹0', about: '100 चीज़ों का बैकअप' },
+      { name: 'फ़्री', price: '₹0', about: '10 चीज़ों का बैकअप' },
       { name: 'Plus', price: '₹599 प्रति साल', about: 'जितनी चाहें उतनी चीज़ें और रिन्यूअल' },
       { name: 'फ़ैमिली', price: '₹1,099 प्रति साल', about: '6 लोगों तक के लिए Plus' },
     ],
@@ -482,7 +482,7 @@ const hi: Text = {
     openSaved: 'सेव की हुई चीज़ खोलें',
     saveAnyway: 'फिर भी सेव करें',
     saveErrors: {
-      limit: 'फ़्री प्लान में 100 चीज़ों का बैकअप मिलता है, और इस वॉल्ट में उतनी हो चुकी हैं।',
+      limit: 'फ़्री प्लान में 10 चीज़ों का बैकअप मिलता है, और इस वॉल्ट में उतनी हो चुकी हैं।',
       forbidden: 'अब आप इस वॉल्ट में बदलाव नहीं कर सकते।',
       deleted: 'यह चीज़ किसी दूसरे डिवाइस पर हटा दी गई है।',
       failed: 'सेव नहीं हुआ। इंटरनेट जाँचें और फिर कोशिश करें।',

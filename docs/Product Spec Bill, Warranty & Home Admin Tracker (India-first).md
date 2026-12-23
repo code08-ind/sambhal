@@ -104,7 +104,7 @@ The free tier must be useful by itself, so people trust the app and tell others.
 | Share | Resale handover: share a bill and remaining warranty with a buyer | Yes | Yes | Yes |
 | Family | Shared family vault and roles | Join one vault | Join one vault | Owner, up to 6 members |
 | Family | Simple Mode for elders, managed by a family member | Yes | Yes | Yes |
-| Storage | Cloud backup and sync across devices | 100 items | 5 GB | 20 GB shared |
+| Storage | Cloud backup and sync across devices | 10 items | 5 GB | 20 GB shared |
 | Security | App lock with fingerprint or face, encrypted storage | Yes | Yes | Yes |
 | Ads | No ads, ever | Yes | Yes | Yes |
 

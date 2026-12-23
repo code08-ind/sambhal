@@ -229,15 +229,15 @@ test('says so when the free plan is full', async ({ newApp, account }) => {
   const email = account();
   await makeAccount(email);
   sql(
-    `insert into public.items (vault_id, name) select ${lit(vaultId(email))}, 'Thing ' || n from generate_series(1, 100) n`,
+    `insert into public.items (vault_id, name) select ${lit(vaultId(email))}, 'Thing ' || n from generate_series(1, 10) n`,
   );
   const page = await newApp({ viewport: desktop });
   await logIn(page, email);
-  await expect(page.getByText('100 items')).toBeVisible();
+  await expect(page.getByText('10 items')).toBeVisible();
   await page.getByRole('button', { name: 'Add item' }).click();
   await page.getByLabel(/What is it/).fill('One more');
   await page.getByRole('button', { name: 'Save item' }).click();
-  await expect(page.getByText(/backs up 100 items/)).toBeVisible();
+  await expect(page.getByText(/backs up 10 items/)).toBeVisible();
   await expect(page.getByLabel(/What is it/)).toHaveValue('One more');
 });
 

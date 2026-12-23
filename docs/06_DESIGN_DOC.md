@@ -504,7 +504,7 @@ Every Standard feature stays reachable under "My things" → item → actions, a
 | **Claim tracking** | Vertical timeline: Claim kit sent → Technician visited → Resolved (or Rejected); complaint number with copy; notes; "Add update" and "Mark resolved". |
 | **Privacy and consents** | Separate switches for AI reading of bills, bill forwarding (email and WhatsApp) and usage analytics, each with a plain-language line; Export my data; Delete account ("Erased within 30 days"). |
 | **Settings - App lock** | "Lock Sambhal" switch; unlock with fingerprint or face (phone PIN as fallback) or phone PIN only; lock after Right away / 1 / 5 (default) / 15 minutes; hide screen in recent apps; note that the phone PIN always unlocks (FR-AUTH-6). |
-| **Free limit reached** | Sheet shown when a Free user saves item 101: "Saved on this phone only", the item with a "Not backed up" chip, what still works (reminders on this phone), what happens next, See plans / Not now. Items over the limit keep a "Not backed up" chip on their card (03_API_DESIGN.md section 4.1). |
+| **Free limit reached** | Sheet shown when a Free user saves item 11: "Saved on this phone only", the item with a "Not backed up" chip, what still works (reminders on this phone), what happens next, See plans / Not now. Items over the limit keep a "Not backed up" chip on their card (03_API_DESIGN.md section 4.1). |
 
 ## 7. Accessibility
 

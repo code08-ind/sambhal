@@ -148,7 +148,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | Telling people in the app (Breach plan, privacy policy) | Done; new | `migrations/20261222200000_notices.sql`, `features/notices` | |
 | Extra-private things | Done | `features/private` | Reviewed separately, with a new recovery code. The list of private things: `private/ListScreen.tsx` (23 Dec) |
 | File backup | Waits (account) | `features/backup`, `functions/files-*` | R2 |
-| Free limit of 100 things | Done | `migrations/20261220100000_sync_merge.sql`, `features/limits` | |
+| Free limit of 10 things | Done | `migrations/20261223140000_free_ten_items.sql`, `features/limits` | |
 | Free limit of 10 renewals (`renewals.limit`) | Missing | Not enforced | See "Needs the owner" |
 | Proof of consent kept (Database section 9) | Partial | It is erased with the account | See "Needs the owner" |
 | `ai_jobs` deleted after 12 months (Database section 9) | Done | `purge()` in `20261222121000_erasure.sql` | |

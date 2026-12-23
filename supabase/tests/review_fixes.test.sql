@@ -17,9 +17,9 @@ select is(public.sync_push(jsonb_build_array(jsonb_build_object('table', 'profil
   'profiles', 'sync still saves the profile');
 
 select lives_ok($$insert into public.items (vault_id, name, category)
-  select v.id, 'Thing ' || n, 'other' from v, generate_series(1, 100) n$$, '100 items fit');
+  select v.id, 'Thing ' || n, 'other' from v, generate_series(1, 10) n$$, '10 items fit');
 select throws_ok($$insert into public.items (vault_id, name, category) select id, 'One more', 'other' from v$$,
-  '54000', null, 'item 101 does not');
+  '54000', null, 'item 11 does not');
 select is(public.sync_push(jsonb_build_array(jsonb_build_object('table', 'items', 'op', 'upsert', 'base_seq', 0,
   'row', jsonb_build_object('id', gen_random_uuid(), 'vault_id', (select id from v), 'name', 'One more', 'category', 'other'))))
   ->'rejected'->0->>'code', 'plan_required', 'and sync says why');

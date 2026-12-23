@@ -212,16 +212,16 @@ describe('Free limit', () => {
     return id;
   };
 
-  it('explains item 101 once, then only mentions it', async () => {
-    expect(tellIfOverLimit(add(100), 'x')).toBe(false);
+  it('explains item 11 once, then only mentions it', async () => {
+    expect(tellIfOverLimit(add(10), 'x')).toBe(false);
     const over = add(1);
     await render(<FreeLimitSheet />);
     await act(async () => {
       expect(tellIfOverLimit(over, 'x')).toBe(true);
     });
-    expect(screen.getByText(/backs up 100 items. This is item 101/)).toBeOnTheScreen();
+    expect(screen.getByText(/backs up 10 items. This is item 11/)).toBeOnTheScreen();
     await fireEvent.press(button('Not now'));
-    expect(screen.queryByText(/This is item 101/)).toBeNull();
+    expect(screen.queryByText(/This is item 11/)).toBeNull();
     expect(tellIfOverLimit(add(1), 'On this phone only')).toBe(true);
     expect(useToast.getState().toast?.message).toBe('On this phone only');
   });

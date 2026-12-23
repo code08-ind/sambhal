@@ -409,7 +409,7 @@
     "profile": "Your account",
     "plan": "Plan",
     "planFree": "Free",
-    "planHint": "Free: 100 items backed up. Plus and Family plans come with the store launch.",
+    "planHint": "Free: 10 items backed up. Plus and Family plans come with the store launch.",
     "remindersRow": "Reminders and quiet hours",
     "appLock": "App lock",
     "privacy": "Privacy and consents",
@@ -438,7 +438,7 @@
   },
   "auth": {
     "signUpTitle": "Create your account",
-    "signUpBody": "Free for up to 100 items. No password needed.",
+    "signUpBody": "Free for up to 10 items. No password needed.",
     "logInTitle": "Welcome back",
     "logInBody": "Log in to see your bills and reminders.",
     "email": "Email",

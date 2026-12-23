@@ -391,7 +391,7 @@ describe('sync engine', () => {
 
   it('logs a rejection and keeps the row on the phone', async () => {
     const db = memoryDb();
-    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Item 101' });
+    saveRow(db, 'items', { id: 'a', vault_id: V1, name: 'Item 11' });
     const { api } = fakeApi({
       push: [
         {
@@ -402,7 +402,7 @@ describe('sync engine', () => {
               table: 'items',
               id: 'a',
               code: 'plan_required',
-              message: 'The free plan backs up 100 items',
+              message: 'The free plan backs up 10 items',
             },
           ],
         },
@@ -414,7 +414,7 @@ describe('sync engine', () => {
       kind: 'rejected',
       code: 'plan_required',
     });
-    expect(db.select().from(items).get()?.name).toBe('Item 101');
+    expect(db.select().from(items).get()?.name).toBe('Item 11');
     expect(db.select().from(outbox).all()).toHaveLength(0);
   });
 

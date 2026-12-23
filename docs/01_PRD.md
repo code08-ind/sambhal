@@ -94,8 +94,8 @@ Design rule: if Sunita can add a bill and find it again without help, the app is
 
 | Entitlement key | Free | Plus | Family |
 | --- | --- | --- | --- |
-| `items.cloud_limit` | 100 items | Unlimited | Unlimited |
-| `storage.bytes` | Within 100 items | 5 GB | 20 GB shared |
+| `items.cloud_limit` | 10 items | Unlimited | Unlimited |
+| `storage.bytes` | Within 10 items | 5 GB | 20 GB shared |
 | `renewals.limit` | 10 | Unlimited | Unlimited |
 | `inbound.monthly` (forwarded bills, email and WhatsApp together) | 10 | Unlimited | Unlimited |
 | `ai.extract.monthly` | 5 | Unlimited, fair use (300) | Unlimited, fair use (300 per member) |
