@@ -1,7 +1,7 @@
 // Buying, renewing and stopping a plan, against a pretend Razorpay with the answers of its documentation
 import { assert, assertEquals } from '@std/assert';
 import { createClient } from '@supabase/supabase-js';
-import { PRICES, type RazorpayConfig, signed, stop } from '../_shared/razorpay.ts';
+import { mayBuy, PRICES, type RazorpayConfig, signed, stop } from '../_shared/razorpay.ts';
 import { handle as subscription } from '../subscription/index.ts';
 import { handle as webhook } from '../webhook-razorpay/index.ts';
 import { signIn } from './signIn.ts';
@@ -14,6 +14,20 @@ Deno.test('prices are the ones the website and the app show', async () => {
   const file = new URL('../../../packages/shared/src/plans.ts', import.meta.url);
   const { PLAN_PRICES } = await import(file.href);
   assertEquals(PRICES, { plus: PLAN_PRICES.plus, family: PLAN_PRICES.family });
+});
+
+Deno.test('who may buy', () => {
+  const who = (live: boolean, testers: string[], email: string | null) =>
+    mayBuy({ keyId: '', keySecret: '', webhookSecret: '', live, testers }, email);
+  assertEquals(who(false, [], 'a@x.in'), false);
+  assertEquals(who(false, ['a@x.in'], 'A@x.in'), true);
+  // Live keys, still being tried
+  assertEquals(who(true, ['a@x.in'], 'b@x.in'), false);
+  assertEquals(who(true, ['a@x.in'], null), false);
+  assertEquals(who(true, ['a@x.in'], 'a@x.in'), true);
+  // Open to everybody
+  assertEquals(who(true, [], 'b@x.in'), true);
+  assertEquals(who(true, [], null), true);
 });
 
 Deno.test('payments', async (t) => {

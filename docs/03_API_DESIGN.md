@@ -421,7 +421,7 @@ Built 23 December 2026 (`_shared/razorpay.ts`). Off until `RAZORPAY_KEY_ID` and 
 - `POST { "action": "confirm", "subscription_id", "payment_id", "signature" }`: checks the signature, that the subscription is the caller's, and asks Razorpay.
 - `POST { "action": "cancel" }`: no more charges; the plan stays until the end of the time paid for.
 - `POST /webhook-razorpay`: `X-Razorpay-Signature` is HMAC-SHA256 of the body. Events: every `subscription.*`. What the notice says is not used: Razorpay is asked for the subscription, so notices that are late, repeated or out of order do no harm. A problem answers 500 and Razorpay sends it again.
-- With test keys only the people in `RAZORPAY_TEST_EMAILS` can buy, because anybody can pay with a test card.
+- While `RAZORPAY_TEST_EMAILS` has anybody in it, only they can buy, with live keys too. With live keys, emptying it sells to everybody; with test keys nobody else ever can, because anybody can pay with a test card.
 - Only a charge that went through (`paid_count` went up) moves the end date. A failed renewal leaves the plan on for four days, while Razorpay tries again.
 - Everyone in a family vault has Plus while its owner pays for Family (`current_plan`).
 - Deleting an account stops its renewals first; if Razorpay can't be reached, nothing is deleted and the person is asked to try again.

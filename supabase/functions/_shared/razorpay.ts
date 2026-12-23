@@ -18,7 +18,10 @@ export interface RazorpayConfig {
   webhookSecret: string;
   /** False with test keys: no real money moves */
   live: boolean;
-  /** Who may buy with test keys. Anybody can pay with a test card, so nobody else sees the plans. */
+  /**
+   * When there are any, only they may buy, with live keys too: for trying it before everybody can. With test
+   * keys nobody else ever may, because anybody can pay with a test card.
+   */
   testers: string[];
 }
 
@@ -40,7 +43,7 @@ export function razorpayConfig(): RazorpayConfig | null {
 }
 
 export const mayBuy = (config: RazorpayConfig, email: string | null | undefined) =>
-  config.live || (!!email && config.testers.includes(email.toLowerCase()));
+  config.testers.length ? !!email && config.testers.includes(email.toLowerCase()) : config.live;
 
 export interface Subscription {
   id: string;
