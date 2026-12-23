@@ -76,11 +76,11 @@ export function ReadySheet({
   return (
     <BottomSheet visible onClose={onClose} title={t('shareLink.readyTitle')}>
       <View className="gap-4">
-        <View className="flex-row items-center gap-4">
+        <View className="items-center gap-3">
           <View className="h-12 w-12 items-center justify-center rounded-pill bg-covered-50">
             <Check size={24} color={palette.covered600} />
           </View>
-          <Text variant="body" tone="ink-600" className="flex-1">
+          <Text variant="body" tone="ink-600" className="text-center">
             {t('shareLink.readyBody', {
               date: formatDate(localToday(new Date(link.expires_at)), language),
             })}
@@ -127,7 +127,7 @@ export function ReadySheet({
           <Button label={t('shareLink.share')} block onPress={() => void share()} />
           <Button
             label={t('shareLink.stopSharing')}
-            variant="destructive"
+            variant="danger"
             block
             loading={busy}
             onPress={() => void stop()}

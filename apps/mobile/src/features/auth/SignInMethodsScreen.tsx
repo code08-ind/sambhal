@@ -142,7 +142,7 @@ function MethodRow({
   return (
     <View
       style={{ minHeight: simple ? 72 : 64 }}
-      className={`flex-row items-center gap-4 py-2 ${last ? '' : 'border-b border-line'}`}
+      className={`flex-row flex-wrap items-center gap-x-4 py-2 ${last ? '' : 'border-b border-line'}`}
     >
       <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
         <Icon size={22} color={palette.ink900} strokeWidth={1.75} />
@@ -153,12 +153,13 @@ function MethodRow({
         accessibilityLabel={`${label}, ${value ?? t('signIn.notAdded')}`}
       >
         <Text variant="bodyL">{label}</Text>
-        <Text variant="body" tone="ink-600" numberOfLines={1} selectable={value !== null}>
+        <Text variant="body" tone="ink-600" numberOfLines={2} selectable={value !== null}>
           {value ?? t('signIn.notAdded')}
         </Text>
       </View>
       {value ? (
-        <View className="flex-row items-center gap-1">
+        // Under the address, which needs the whole width
+        <View className="basis-full flex-row items-center justify-end gap-1">
           {onChange ? <RowLink label={t('signIn.change')} name={label} onPress={onChange} /> : null}
           {onRemove ? (
             <RowLink label={t('signIn.remove')} name={label} onPress={onRemove} danger />

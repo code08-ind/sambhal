@@ -2,7 +2,7 @@ import { formatDate } from '@sambhal/shared';
 import { createElement } from 'react';
 import { View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { PressCard, StatusChip, Text, useTight, useUi } from '@/ui';
+import { PressCard, StatusChip, Text, useLarge, useUi } from '@/ui';
 import { datePill, renewalChip, renewalIcon, renewalSubtitle } from './look';
 import type { RenewalNow } from './model';
 
@@ -20,7 +20,7 @@ export function RenewalCard({
   doneView?: boolean;
 }) {
   const { t, language } = useUi();
-  const tight = useTight();
+  const large = useLarge();
   const { name, palette } = useTheme();
   const sub = renewalSubtitle(r, t);
   const chip = doneView ? null : renewalChip(r, t, language);
@@ -30,7 +30,7 @@ export function RenewalCard({
       : null;
   const pill = datePill(r.due_on, today, language);
   const due = doneView ? null : (
-    <View className="rounded-pill bg-surface-2 px-3 py-1.5">
+    <View className="rounded-pill bg-surface-2 px-2.5 py-1">
       <Text variant="label" weight="600" tone="ink-600" tabular>
         {pill}
       </Text>
@@ -48,7 +48,7 @@ export function RenewalCard({
         .filter(Boolean)
         .join(', ')}
       onPress={onPress}
-      className={`flex-row items-center gap-4 rounded-lg bg-surface p-4 ${name === 'highContrast' ? 'border border-ink-900' : ''}`}
+      className={`flex-row items-center gap-3 rounded-lg bg-surface p-4 ${name === 'highContrast' ? 'border border-ink-900' : ''}`}
     >
       <View
         className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2"
@@ -62,14 +62,14 @@ export function RenewalCard({
           {r.title}
         </Text>
         {sub ? (
-          <Text variant="body" tone="ink-600" numberOfLines={1}>
+          <Text variant="body" tone="ink-600" numberOfLines={2}>
             {sub}
           </Text>
         ) : null}
-        {chip || (tight && due) ? (
+        {chip || (large && due) ? (
           <View className="mt-1 flex-row flex-wrap items-center gap-2">
             {chip ? <StatusChip status={chip.status} label={chip.label} /> : null}
-            {tight ? due : null}
+            {large ? due : null}
           </View>
         ) : null}
         {done ? (
@@ -78,7 +78,7 @@ export function RenewalCard({
           </Text>
         ) : null}
       </View>
-      {tight ? null : due}
+      {large ? null : due}
     </PressCard>
   );
 }

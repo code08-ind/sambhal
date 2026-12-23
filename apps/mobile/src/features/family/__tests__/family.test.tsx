@@ -334,7 +334,7 @@ describe('Member', () => {
       'vault_member_update',
       { v: FAMILY, member: SUNITA, new_role: 'admin' },
     ]);
-    await fireEvent.press(screen.getByRole('radio', { name: 'हिन्दी' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'हिंदी' }));
     await waitFor(() =>
       expect(mockServer.calls.at(-1)).toEqual([
         'helped_settings',

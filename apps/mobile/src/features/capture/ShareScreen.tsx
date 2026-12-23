@@ -3,7 +3,7 @@
 // (step 4); the vault is chosen on Check details.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Platform, ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { db } from '@/db/client';
 import { useFamily } from '@/features/family/useFamily';
@@ -82,7 +82,14 @@ export function ShareScreen() {
               <View className="h-11 w-11 items-center justify-center rounded-md bg-expired-50">
                 <FileText size={26} color={palette.expired700} />
               </View>
-              <Text variant="headline" className="flex-1" numberOfLines={2}>
+              <Text
+                variant="headline"
+                className="min-w-0 flex-1"
+                numberOfLines={2}
+                ellipsizeMode="middle"
+                // A file's name is one long word
+                style={Platform.OS === 'web' ? ({ overflowWrap: 'anywhere' } as object) : null}
+              >
                 {file.name}
               </Text>
             </View>

@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { useAddSheet } from '@/features/capture/actions';
 import { TabList } from '@/features/shell/TabScreen';
 import { Button, Card, DropdownChip, IconButton, SegmentedControl, Text, useUi } from '@/ui';
-import { Package, Plus, SlidersHorizontal } from '@/ui/icons';
+import { Package, Plus, SlidersHorizontal, Search } from '@/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { LimitMeter } from '@/features/limits/LimitMeter';
 import { FiltersSheet } from './FiltersSheet';
@@ -108,6 +108,11 @@ export function ItemsScreen() {
                 onPress={() => setSheet(true)}
               />
             ) : null}
+            <IconButton
+              icon={Search}
+              label={t('home.search')}
+              onPress={() => router.push('/search')}
+            />
             <IconButton icon={Plus} label={t('items.add')} onPress={addItem} />
           </>
         }

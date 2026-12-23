@@ -152,7 +152,7 @@ export function MemberScreen({ id }: { id: string }) {
               }
               options={[
                 { value: 'en', label: 'English' },
-                { value: 'hi', label: 'हिन्दी' },
+                { value: 'hi', label: 'हिंदी' },
               ]}
             />
             <SwitchRow

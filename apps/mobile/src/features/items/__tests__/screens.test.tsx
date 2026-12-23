@@ -334,7 +334,7 @@ describe('Edit item', () => {
     await render(<ItemFormScreen itemId={washer} />);
     expect(screen.getByLabelText('Name')).toHaveDisplayValue('LG Washing Machine');
     expect(screen.getByLabelText('Price (₹)')).toHaveDisplayValue('32,990');
-    expect(screen.getByText('Warranty · Covered until 27 Nov 2028')).toBeOnTheScreen();
+    expect(screen.getByText('Covered until 27 Nov 2028')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('Serial'), 'sn123');
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(getItem(mockDb, washer, TODAY)?.item).toMatchObject({

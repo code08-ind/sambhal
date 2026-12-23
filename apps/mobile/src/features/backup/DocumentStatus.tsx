@@ -41,7 +41,7 @@ export function DocumentStatus({ state }: { state: BillState }) {
   const { palette } = useTheme();
   if (state.is === 'safe') return <CloudCheck size={18} color={palette.covered600} />;
   return (
-    <View className="max-w-[45%] flex-row items-center gap-1.5">
+    <View className="max-w-full flex-row items-center gap-1.5">
       {state.is === 'moving' ? (
         <Ring part={state.part} />
       ) : state.is === 'remote' ? (

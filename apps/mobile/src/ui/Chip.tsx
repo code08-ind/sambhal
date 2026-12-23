@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Check, ChevronDown } from './icons';
+import { useOnCard } from './onCard';
 import { Text } from './Text';
 import { useUi } from './useUi';
 
@@ -17,6 +18,7 @@ export interface ChipProps {
 export function Chip({ label, selected, onPress, role = 'checkbox' }: ChipProps) {
   const { simple } = useUi();
   const { palette } = useTheme();
+  const off = useOnCard() ? 'bg-surface-2' : 'bg-surface';
   return (
     <Pressable
       accessibilityRole={role}
@@ -25,7 +27,7 @@ export function Chip({ label, selected, onPress, role = 'checkbox' }: ChipProps)
       onPress={onPress}
       hitSlop={4}
       style={{ minHeight: simple ? 56 : 36 }}
-      className={`max-w-full flex-row items-center justify-center gap-1.5 rounded-pill px-3.5 ${selected ? 'bg-primary' : 'bg-surface-2'} active:opacity-80`}
+      className={`max-w-full flex-row items-center justify-center gap-1.5 rounded-pill px-3.5 ${selected ? 'bg-primary' : off} active:opacity-80`}
     >
       {selected && role === 'checkbox' ? (
         <Check size={14} color={palette.onPrimary} strokeWidth={2.5} />

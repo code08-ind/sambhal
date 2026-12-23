@@ -33,18 +33,20 @@ export function JoinScreen({ code }: { code: string }) {
 
   if (!invite) {
     return (
-      <SafeAreaView className="flex-1 justify-center gap-4 px-4">
-        {error ? (
-          <>
-            <Text variant="title" accessibilityRole="alert" className="text-center">
-              {error}
-            </Text>
-            <Button label={t('family.tryAgain')} block onPress={() => void load()} />
-            <Button label={t('family.notNow')} variant="ghost" block onPress={home} />
-          </>
-        ) : (
-          <Loader label={t('messages.loading')} size={48} />
-        )}
+      <SafeAreaView className="flex-1">
+        <View className="flex-1 justify-center gap-4 px-4">
+          {error ? (
+            <>
+              <Text variant="title" accessibilityRole="alert" className="text-center">
+                {error}
+              </Text>
+              <Button label={t('family.tryAgain')} block onPress={() => void load()} />
+              <Button label={t('family.notNow')} variant="ghost" block onPress={home} />
+            </>
+          ) : (
+            <Loader label={t('messages.loading')} size={48} />
+          )}
+        </View>
       </SafeAreaView>
     );
   }

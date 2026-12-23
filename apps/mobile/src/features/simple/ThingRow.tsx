@@ -54,7 +54,7 @@ export function ThingRow({ item, onPress }: { item: ItemSummary; onPress: () => 
       accessibilityRole="button"
       accessibilityLabel={`${item.name}, ${cover.text}`}
       onPress={onPress}
-      className={`min-h-[88px] flex-row items-center gap-4 rounded-lg bg-surface p-4 ${name === 'highContrast' ? 'border border-ink-900' : ''}`}
+      className={`min-h-[88px] flex-row items-center gap-3 rounded-lg bg-surface p-3.5 ${name === 'highContrast' ? 'border border-ink-900' : ''}`}
     >
       <View className="h-11 w-11 items-center justify-center rounded-md bg-surface-2">
         <ItemIcon
@@ -65,15 +65,17 @@ export function ThingRow({ item, onPress }: { item: ItemSummary; onPress: () => 
         />
       </View>
       <View className="flex-1 gap-1">
-        <Text variant="headline">{item.name}</Text>
-        <View className="flex-row items-center gap-2">
-          {cover.dot ? <View className={`h-2.5 w-2.5 rounded-pill ${cover.dot}`} /> : null}
+        <Text variant="headline" numberOfLines={3}>
+          {item.name}
+        </Text>
+        <View className="flex-row items-start gap-2">
+          {cover.dot ? <View className={`mt-1.5 h-2.5 w-2.5 rounded-pill ${cover.dot}`} /> : null}
           <Text variant="label" weight="600" tone={cover.tone} className="flex-1">
             {cover.text}
           </Text>
         </View>
       </View>
-      <ChevronRight size={24} color={palette.ink600} />
+      <ChevronRight size={20} color={palette.ink600} />
     </PressCard>
   );
 }

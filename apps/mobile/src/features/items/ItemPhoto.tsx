@@ -106,7 +106,7 @@ export function PhotoField({
       <Card className="flex-row items-center gap-4">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={uri ? t('photo.open') : label}
+          accessibilityLabel={uri ? t('photo.open') : t('photo.hint')}
           onPress={() => (uri ? setViewing(true) : setOpen(true))}
           className={`h-20 w-20 items-center justify-center overflow-hidden rounded-lg bg-surface-2 ${uri ? '' : 'border-2 border-dashed border-line-strong'}`}
         >

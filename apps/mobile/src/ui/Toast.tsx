@@ -64,27 +64,29 @@ export function ToastHost() {
         ) : (
           <CircleCheck size={22} color={palette.coveredDot} />
         )}
-        <Text variant="body" className="flex-1" style={{ color: palette.onTabbar }}>
-          {current.message}
-        </Text>
-        {current.action ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              hide();
-              current.action?.onPress();
-            }}
-            className="min-h-11 justify-center px-2"
-          >
-            <Text
-              variant="label"
-              weight="600"
-              style={{ color: palette.onTabbar, textDecorationLine: 'underline' }}
+        <View className="flex-1">
+          <Text variant="body" style={{ color: palette.onTabbar }}>
+            {current.message}
+          </Text>
+          {current.action ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                hide();
+                current.action?.onPress();
+              }}
+              className="min-h-9 justify-center self-start"
             >
-              {current.action.label}
-            </Text>
-          </Pressable>
-        ) : null}
+              <Text
+                variant="label"
+                weight="600"
+                style={{ color: palette.onTabbar, textDecorationLine: 'underline' }}
+              >
+                {current.action.label}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}

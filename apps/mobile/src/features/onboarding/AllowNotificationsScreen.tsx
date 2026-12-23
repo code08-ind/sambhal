@@ -56,7 +56,7 @@ export function AllowNotificationsScreen() {
           ))}
         </View>
         <Text variant="caption" tone="ink-600" className="mt-4 text-center">
-          {t('onboarding.notifyQuiet')}
+          {t('onboarding.notifyQuiet').replace(/(\d) (am|pm)/g, '$1\u00a0$2')}
         </Text>
 
         <View className="min-h-8 flex-1" />

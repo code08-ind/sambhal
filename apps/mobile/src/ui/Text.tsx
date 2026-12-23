@@ -1,4 +1,4 @@
-import { Text as RNText, type TextProps } from 'react-native';
+import { Platform, Text as RNText, type TextProps } from 'react-native';
 import { textStyle, type TypeVariant, type Weight } from './typography';
 import { useUi } from './useUi';
 
@@ -36,6 +36,13 @@ export interface AppTextProps extends TextProps {
   className?: string;
 }
 
+// A title is broken into even lines, so that no single word is left on the last one
+const HEADINGS = new Set<TypeVariant>(['display', 'title', 'headline']);
+const webWrap = {
+  even: { textWrap: 'balance' } as object,
+  tidy: { textWrap: 'pretty' } as object,
+};
+
 /** All text in the app goes through this, so font, Hindi spacing and Simple Mode sizes are always right */
 export function Text({
   variant = 'body',
@@ -49,10 +56,12 @@ export function Text({
   const { language, mode } = useUi();
   return (
     <RNText
+      textBreakStrategy={HEADINGS.has(variant) ? 'balanced' : 'highQuality'}
       {...rest}
       className={`${toneClass[tone]} ${className ?? ''}`}
       style={[
         textStyle(variant, language, mode, weight),
+        Platform.OS === 'web' ? (HEADINGS.has(variant) ? webWrap.even : webWrap.tidy) : null,
         tabular ? { fontVariant: ['tabular-nums'] } : null,
         style,
       ]}

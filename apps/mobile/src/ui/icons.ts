@@ -44,6 +44,7 @@ export { default as FileText } from 'lucide-react-native/icons/file-text';
 export { default as FileUp } from 'lucide-react-native/icons/file-up';
 export { default as FolderOpen } from 'lucide-react-native/icons/folder-open';
 export { default as Gauge } from 'lucide-react-native/icons/gauge';
+export { default as Gem } from 'lucide-react-native/icons/gem';
 export { default as Gift } from 'lucide-react-native/icons/gift';
 export { default as HandHeart } from 'lucide-react-native/icons/hand-heart';
 export { default as Headset } from 'lucide-react-native/icons/headset';

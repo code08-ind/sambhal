@@ -105,9 +105,9 @@ export function InviteSheet({ family, onClose }: { family: Family; onClose: () =
           </View>
         )
       ) : (
-        <View className="gap-4 pb-2">
-          <View className="items-center gap-2 rounded-lg border border-line p-4">
-            <QrCode value={inviteLink(invite.code)} size={176} label={t('family.scanWith')} />
+        <View className="gap-3 pb-2">
+          <View className="items-center gap-2 rounded-lg border border-line p-3">
+            <QrCode value={inviteLink(invite.code)} size={128} label={t('family.scanWith')} />
             <Text variant="body" tone="ink-600">
               {t('family.scanWith')}
             </Text>

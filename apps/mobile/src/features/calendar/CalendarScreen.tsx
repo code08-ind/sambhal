@@ -24,7 +24,7 @@ import {
   IconButton,
   SegmentedControl,
   Text,
-  useTight,
+  useLarge,
   useTabBarSpace,
   useUi,
 } from '@/ui';
@@ -50,7 +50,7 @@ export function monthGrid(month: string): (string | null)[] {
 
 function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
   const { t, language } = useUi();
-  const tight = useTight();
+  const large = useLarge();
   const { palette } = useTheme();
   const title = e.renewal
     ? t('calendar.renewal', { title: e.renewal.title })
@@ -102,7 +102,7 @@ function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
           ? 'bg-covered-50'
           : 'bg-surface-2';
   const when = (
-    <View className={`rounded-pill px-3 py-1.5 ${pillClass}`}>
+    <View className={`rounded-pill px-2.5 py-1 ${pillClass}`}>
       <Text variant="label" weight="600" tone={pillTone} tabular>
         {pill}
       </Text>
@@ -113,7 +113,7 @@ function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
       accessibilityRole="button"
       accessibilityLabel={[title, sub, formatDate(e.date, language)].filter(Boolean).join(', ')}
       onPress={() => router.push(e.url as never)}
-      className="flex-row items-center gap-4 rounded-lg bg-surface p-4"
+      className="flex-row items-center gap-3 rounded-lg bg-surface p-4"
     >
       <View className={`h-11 w-11 items-center justify-center rounded-pill ${iconBg}`}>
         {createElement(entryIcon(e), { size: 24, color: palette.ink900, strokeWidth: 1.75 })}
@@ -123,13 +123,13 @@ function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
           {title}
         </Text>
         {sub ? (
-          <Text variant="body" tone="ink-600" numberOfLines={1}>
+          <Text variant="body" tone="ink-600" numberOfLines={2}>
             {sub}
           </Text>
         ) : null}
-        {tight ? <View className="mt-1 flex-row">{when}</View> : null}
+        {large ? <View className="mt-1 flex-row">{when}</View> : null}
       </View>
-      {tight ? null : when}
+      {large ? null : when}
     </PressCard>
   );
 }

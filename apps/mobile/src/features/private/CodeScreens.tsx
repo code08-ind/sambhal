@@ -89,7 +89,7 @@ function codePaper(
 }
 
 export function RecoveryCodeScreen() {
-  const { t, language } = useUi();
+  const { simple, t, language } = useUi();
   const { palette } = useTheme();
   const { draft, itemId } = useSetUp();
   const user = useSession((s) => s.session?.user);
@@ -134,8 +134,8 @@ export function RecoveryCodeScreen() {
             </Text>
           ))}
         </Card>
-        <View className="flex-row gap-3">
-          <View className="flex-1">
+        <View className={simple ? 'gap-2' : 'flex-row gap-3'}>
+          <View className={simple ? '' : 'flex-1'}>
             <Button
               label={t('private.savePdf')}
               variant="secondary"
@@ -144,7 +144,7 @@ export function RecoveryCodeScreen() {
               onPress={() => void savePdf(html(), t('private.pdfTitle')).catch(() => undefined)}
             />
           </View>
-          <View className="flex-1">
+          <View className={simple ? '' : 'flex-1'}>
             <Button
               label={t('private.print')}
               variant="secondary"

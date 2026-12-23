@@ -107,20 +107,28 @@ export function SharedLinksScreen() {
                       </Text>
                     </View>
                   </View>
-                  <Button
-                    label={t(l.works ? 'shareLink.stop' : 'shareLink.again')}
-                    accessibilityHint={t(l.works ? 'shareLink.stopLabel' : 'shareLink.againLabel', {
-                      name: l.name,
-                    })}
-                    variant={l.works ? 'destructive' : 'tonal'}
-                    size="M"
-                    loading={stopping === l.id}
-                    onPress={() =>
-                      l.works
-                        ? void stop(l.id)
-                        : router.push({ pathname: '/items/[id]/share', params: { id: l.item_id } })
-                    }
-                  />
+                  <View className="items-end border-t border-line pt-2">
+                    <Button
+                      label={t(l.works ? 'shareLink.stop' : 'shareLink.again')}
+                      accessibilityHint={t(
+                        l.works ? 'shareLink.stopLabel' : 'shareLink.againLabel',
+                        {
+                          name: l.name,
+                        },
+                      )}
+                      variant={l.works ? 'danger' : 'ghost'}
+                      size="S"
+                      loading={stopping === l.id}
+                      onPress={() =>
+                        l.works
+                          ? void stop(l.id)
+                          : router.push({
+                              pathname: '/items/[id]/share',
+                              params: { id: l.item_id },
+                            })
+                      }
+                    />
+                  </View>
                 </Card>
               );
             })}

@@ -31,7 +31,7 @@ import { requestProfilePush } from '@/prefs/profile';
 import { type ThemeChoice, type UiMode, usePrefs } from '@/prefs/store';
 import { useReminderSettings } from '@/reminders/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BottomSheet, Card, IconButton, SegmentedControl, Text, toast, useUi } from '@/ui';
+import { BottomSheet, Card, IconButton, Text, toast, useUi } from '@/ui';
 import {
   ArrowLeft,
   Bell,
@@ -56,6 +56,7 @@ import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { NotBackedUpCard } from './NotBackedUpCard';
 import { RowGroup, SettingsRow } from './SettingsRow';
 import { SignOutSection } from './SignOutSection';
+import { ThemePicker } from './ThemePicker';
 import { YourNameSheet } from './YourNameSheet';
 
 type Sheet = 'language' | 'mode' | 'theme' | null;
@@ -190,7 +191,7 @@ export function SettingsScreen() {
                 <Text variant="headline" numberOfLines={1}>
                   {shown}
                 </Text>
-                <Text variant="body" tone="ink-600" numberOfLines={1}>
+                <Text variant="label" tone="ink-600" numberOfLines={2}>
                   {contact}
                 </Text>
               </View>
@@ -382,15 +383,7 @@ export function SettingsScreen() {
         title={t('settings.chooseTheme')}
       >
         <View className="gap-3">
-          <SegmentedControl<ThemeChoice>
-            label={t('settings.theme')}
-            value={theme}
-            onChange={andSave(setTheme)}
-            options={(['system', 'light', 'dark', 'highContrast'] as const).map((v) => ({
-              value: v,
-              label: themeLabel[v],
-            }))}
-          />
+          <ThemePicker value={theme} onChange={andSave(setTheme)} names={themeLabel} />
           <Text variant="caption" tone="ink-600">
             {t('settings.highContrastHint')}
           </Text>

@@ -30,6 +30,7 @@ import {
   Text,
   TextField,
   toast,
+  useLarge,
   useUi,
 } from '@/ui';
 import { ArrowLeft, ArrowRightLeft, Ellipsis, Pencil, Trash2 } from '@/ui/icons';
@@ -156,6 +157,7 @@ function MarkRenewedSheet({
 
 export function RenewalDetailScreen({ id }: { id: string }) {
   const { t, language } = useUi();
+  const large = useLarge();
   const today = useToday();
   const version = useDataVersion((s) => s.version);
   const settings = useReminderSettings();
@@ -293,8 +295,8 @@ export function RenewalDetailScreen({ id }: { id: string }) {
       </ScrollView>
 
       {!finished ? (
-        <View className="flex-row gap-3 px-4 pb-2 pt-3">
-          <View className="flex-1">
+        <View className={`${large ? 'flex-col-reverse gap-2' : 'flex-row gap-3'} px-4 pb-2 pt-3`}>
+          <View className={large ? '' : 'flex-1'}>
             <Button
               label={t('renewal.snooze')}
               variant="secondary"
@@ -307,7 +309,7 @@ export function RenewalDetailScreen({ id }: { id: string }) {
             />
           </View>
           {canEdit ? (
-            <View className="flex-1">
+            <View className={large ? '' : 'flex-1'}>
               <Button label={t('renewal.markRenewed')} block onPress={() => setSheet('renew')} />
             </View>
           ) : null}

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-
 import Animated, { Easing, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
+import { OnCardProvider } from './onCard';
 import { IconButton } from './IconButton';
 import { X } from './icons';
 import { Text } from './Text';
@@ -81,7 +82,7 @@ export function BottomSheet({
               <View className="h-4" />
             )}
             <ScrollView contentContainerClassName="px-4 pb-4" keyboardShouldPersistTaps="handled">
-              {children}
+              <OnCardProvider value={true}>{children}</OnCardProvider>
             </ScrollView>
             {footer ? <View className="px-4 pt-2">{footer}</View> : null}
           </View>

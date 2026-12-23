@@ -222,7 +222,10 @@ export function AskScreen({ itemId }: { itemId: string }) {
                   .join(', ')
               : t('ask.typedTerms');
             return (
-              <View key={n} className="gap-1 border-l-4 border-brand-600 pl-4">
+              <View
+                key={n}
+                className={`gap-1 border-l-4 pl-4 ${a.verdict === 'not_covered' ? 'border-expired-dot' : 'border-brand-600'}`}
+              >
                 <Text variant="body" tone="ink-600">
                   {`“${q.text.replace(/^["“]|["”]$/g, '')}”`}
                 </Text>
@@ -421,12 +424,19 @@ export function AskScreen({ itemId }: { itemId: string }) {
               onChangeText={setTyped}
               editable={!listening}
               multiline
+              // The browser's box is two lines high unless told; a phone's grows by itself
+              {...(Platform.OS === 'web'
+                ? { rows: Math.min(5, Math.ceil(question.length / 26) || 1) }
+                : null)}
               maxLength={MAX_QUESTION}
               accessibilityLabel={t('ask.field')}
               placeholder={t(listening ? 'ask.listening' : 'ask.field')}
               placeholderTextColor={palette.ink400}
-              className="max-h-32 flex-1 py-3 text-ink-900"
-              style={[textStyle('body', language, mode), { minHeight: simple ? 56 : 48 }]}
+              className="max-h-32 min-w-0 flex-1 py-3.5 text-ink-900"
+              style={[
+                textStyle('body', language, mode),
+                { minHeight: simple ? 56 : 48, textAlignVertical: 'center' },
+              ]}
             />
             {speaks ? (
               <Pressable

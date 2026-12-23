@@ -7,6 +7,7 @@ import { AddNameCard } from '@/features/home/AddNameCard';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAddSheet } from '@/features/capture/actions';
 import { useHelperPhone } from '@/features/family/helperPhone';
+import { firstName } from '@/features/family/model';
 import { useFamily } from '@/features/family/useFamily';
 import { ToReviewCard } from '@/features/forwarding/ForwardCard';
 import type { AgendaEntry } from '@/features/home/agenda';
@@ -15,7 +16,7 @@ import { NoticeCard } from '@/features/notices/NoticeCard';
 import { OfflineBanner } from '@/features/shell/OfflineBanner';
 import { useTheme } from '@/theme/ThemeProvider';
 import { StatusChip, Text, useTabBarSpace, useUi, Stagger } from '@/ui';
-import { Camera, ChevronRight, CircleHelp, Layers, Wrench } from '@/ui/icons';
+import { Camera, ChevronRight, CircleHelp, Layers, Phone, Wrench } from '@/ui/icons';
 import { BigButton } from './BigButton';
 
 const SHOWN = 3;
@@ -31,7 +32,8 @@ export function SimpleHomeScreen({
   const { palette } = useTheme();
   const space = useTabBarSpace();
   const { family } = useFamily();
-  useHelperPhone(family, family?.me);
+  const phone = useHelperPhone(family, family?.me);
+  const helper = family?.me.helper?.name;
   return (
     <SafeAreaView edges={['top']} className="flex-1">
       <ScrollView
@@ -59,8 +61,9 @@ export function SimpleHomeScreen({
           />
           <BigButton icon={Wrench} label={t('help.broke')} onPress={() => router.push('/broke')} />
           <BigButton
-            icon={CircleHelp}
+            icon={phone ? Phone : CircleHelp}
             label={t('simple.help')}
+            hint={phone && helper ? t('family.callHelper', { name: firstName(helper) }) : undefined}
             onPress={() => router.navigate('/help')}
           />
 
@@ -89,10 +92,14 @@ export function SimpleHomeScreen({
                         {e.item.name}
                       </Text>
                     ) : null}
-                    {e.daysLeft > 0 ? (
+                    {e.daysLeft >= 0 ? (
                       <StatusChip
                         status={urgent ? 'expired' : 'expiring'}
-                        label={t('status.daysLeft', { count: e.daysLeft })}
+                        label={
+                          e.daysLeft
+                            ? t('status.daysLeft', { count: e.daysLeft })
+                            : t('calendar.today')
+                        }
                       />
                     ) : null}
                   </View>

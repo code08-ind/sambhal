@@ -1,10 +1,11 @@
 // Home before anything is saved (Designs/Home - Empty): the hero at 0, a drawn bill, and three ways
 // to start. "Forward" offers WhatsApp once it is available (email joins with FR-CAP-6).
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useAddSheet } from '@/features/capture/actions';
-import { useForwarding } from '@/features/forwarding/model';
+import { loadForwardingStatus, useForwarding } from '@/features/forwarding/model';
 import { useTheme } from '@/theme/ThemeProvider';
 import { PressCard, GradientCard, Text, useUi, Stagger } from '@/ui';
 import { CalendarPlus, Camera, ChevronRight, type LucideIcon, MessageCircle } from '@/ui/icons';
@@ -87,6 +88,8 @@ function Start({
 export function EmptyHome() {
   const { t } = useUi();
   const whatsapp = useForwarding((s) => s.status?.available === true);
+  // Asked for here: the row must not wait until Settings has been opened once
+  useEffect(() => void loadForwardingStatus().catch(() => false), []);
   const add = () => useAddSheet.getState().show();
   return (
     <Stagger>

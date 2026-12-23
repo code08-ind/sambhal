@@ -227,10 +227,10 @@ export function RenewalFormScreen({
                   accessibilityLabel={t(`renewalKind.${k}`)}
                   accessibilityState={{ checked: on }}
                   onPress={() => changeKind(k)}
-                  className={`min-h-12 w-[48.5%] flex-row items-center gap-2 rounded-pill px-4 ${on ? 'bg-primary' : 'bg-surface'} ${theme === 'highContrast' && !on ? 'border border-ink-900' : ''}`}
+                  className={`min-h-12 w-[48.5%] flex-row items-center gap-1.5 rounded-pill px-2.5 ${on ? 'bg-primary' : 'bg-surface'} ${theme === 'highContrast' && !on ? 'border border-ink-900' : ''}`}
                 >
                   {createElement(kindIcon[k], {
-                    size: 18,
+                    size: 16,
                     color: on ? palette.onPrimary : palette.ink900,
                     strokeWidth: 1.75,
                   })}

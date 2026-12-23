@@ -12,13 +12,20 @@ export function useUi() {
   return { t, language, mode, simple: mode === 'simple' };
 }
 
+/** Larger letters than usual: Simple Mode, "Make text bigger" or the phone's own setting */
+export function useLarge(): boolean {
+  const { simple } = useUi();
+  const bigger = usePrefs((s) => s.textBoost > 0);
+  const { fontScale } = useWindowDimensions();
+  return simple || bigger || fontScale > 1.15;
+}
+
 /**
  * Not much room beside things: a small phone, larger text, or Simple Mode. What stands at the end of a
  * row (a date, a value) then goes under the words, which would otherwise be cut to a few letters.
  */
 export function useTight(): boolean {
-  const { simple } = useUi();
-  const bigger = usePrefs((s) => s.textBoost > 0);
-  const { width, fontScale } = useWindowDimensions();
-  return simple || bigger || width < 380 || fontScale > 1.15;
+  const large = useLarge();
+  const { width } = useWindowDimensions();
+  return large || width < 380;
 }

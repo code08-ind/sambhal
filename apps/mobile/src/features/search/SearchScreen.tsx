@@ -77,14 +77,16 @@ function ItemHit({ item, query }: { item: ItemSummary; query: string }) {
       <View className="flex-1 gap-1">
         <Highlighted text={item.name} query={query} />
         {sub ? (
-          <Text variant="body" tone="ink-600" numberOfLines={1}>
+          <Text variant="body" tone="ink-600" numberOfLines={2}>
             {sub}
           </Text>
         ) : null}
+        {item.lead && status && !item.inactive ? (
+          <View className="mt-1 flex-row">
+            <StatusChip status={item.lead.status} label={status} />
+          </View>
+        ) : null}
       </View>
-      {item.lead && status && !item.inactive ? (
-        <StatusChip status={item.lead.status} label={status} />
-      ) : null}
     </Pressable>
   );
 }
@@ -191,11 +193,13 @@ export function SearchScreen() {
             <Text variant="body" tone="ink-600" className="text-center">
               {t('search.noResultsHint')}
             </Text>
-            <Button
-              label={t('search.addInstead')}
-              variant="tonal"
-              onPress={() => useAddSheet.getState().show()}
-            />
+            <View>
+              <Button
+                label={t('search.addInstead')}
+                variant="tonal"
+                onPress={() => useAddSheet.getState().show()}
+              />
+            </View>
           </View>
         ) : (
           <>

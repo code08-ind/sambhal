@@ -57,7 +57,12 @@ export function SimilarSheet({
               key={c.title}
               className={`flex-1 gap-2 rounded-lg border p-4 ${c.saved ? 'border-covered-600 bg-covered-50' : 'border-line bg-surface-2'}`}
             >
-              <Text variant="label" tone={c.saved ? 'covered-600' : 'ink-600'}>
+              <Text
+                variant="label"
+                tone={c.saved ? 'covered-600' : 'ink-600'}
+                // Two lines in both, so the rows beneath stand level
+                style={{ minHeight: 36 }}
+              >
                 {c.title}
               </Text>
               {c.rows.map((r, i) => {

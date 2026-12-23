@@ -43,7 +43,7 @@ export function SwitchTrack({ value }: { value: boolean }) {
   const { name } = useTheme();
   return (
     <View
-      className={`h-7 w-[46px] justify-center rounded-pill px-1 ${value ? 'items-end bg-brand-600' : `items-start bg-surface-2 ${name === 'highContrast' ? 'border border-ink-900' : 'border border-line'}`}`}
+      className={`h-7 w-[46px] justify-center rounded-pill px-1 ${value ? 'items-end bg-brand-600' : `items-start ${name === 'highContrast' ? 'border border-ink-900 bg-surface-2' : 'bg-line-strong'}`}`}
     >
       <View className="h-5 w-5 rounded-pill bg-white" style={{ elevation: 1 }} />
     </View>

@@ -77,10 +77,11 @@ export function TextField({
             setFocused(false);
             onBlur?.(e);
           }}
-          className={`min-w-0 flex-1 self-stretch text-ink-900 ${prefix ? 'pl-2 pr-3.5' : 'px-3.5'}`}
+          className={`min-w-0 flex-1 self-stretch text-ink-900 ${prefix ? 'pl-2 pr-3.5' : 'px-3.5'} ${rest.multiline ? 'py-3' : ''}`}
           // The box around it shows focus; the browser's own ring would draw a second one (web preview)
           style={[
             textStyle('body', language, mode),
+            rest.multiline ? { textAlignVertical: 'top' as const } : null,
             Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
           ]}
         />

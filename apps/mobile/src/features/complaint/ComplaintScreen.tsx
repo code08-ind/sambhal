@@ -355,6 +355,9 @@ function Complaint({ c }: { c: Case }) {
                 <TextField
                   label={t('complaint.subject')}
                   value={letter.subject}
+                  multiline
+                  numberOfLines={2}
+                  submitBehavior="blurAndSubmit"
                   onChangeText={(subject) => {
                     setLetter({ ...letter, subject });
                     setChanged(true);

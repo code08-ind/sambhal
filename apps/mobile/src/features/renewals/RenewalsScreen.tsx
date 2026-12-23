@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePrefs } from '@/prefs/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Chip, IconButton, SegmentedControl, Text, useUi } from '@/ui';
-import { ArrowLeft, CalendarPlus, Plus } from '@/ui/icons';
+import { ArrowLeft, CalendarPlus, Plus, Search } from '@/ui/icons';
 import { monthHeading } from './look';
 import { groupRenewals, type RenewalTab, renewalsForTab } from './model';
 import { RenewalCard } from './RenewalCard';
@@ -78,12 +78,19 @@ export function RenewalsScreen() {
       <ScrollView contentContainerClassName="px-4 pb-12">
         <View className="flex-row items-center justify-between pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
-          <IconButton
-            icon={Plus}
-            label={t('renewals.add')}
-            onPress={() => addRenewal()}
-            variant="primary"
-          />
+          <View className="flex-row gap-2">
+            <IconButton
+              icon={Search}
+              label={t('home.search')}
+              onPress={() => router.push('/search')}
+            />
+            <IconButton
+              icon={Plus}
+              label={t('renewals.add')}
+              onPress={() => addRenewal()}
+              variant="primary"
+            />
+          </View>
         </View>
         <Text accessibilityRole="header" variant="display" className="mb-4 mt-5">
           {t('renewals.title')}

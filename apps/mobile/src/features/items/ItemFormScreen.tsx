@@ -155,6 +155,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   const bill = draft?.fields;
   const said = draft?.said;
   const byVoice = draft?.source === 'voice';
+  /** The AI read what the phone couldn't */
+  const [filled, setFilled] = useState(false);
   const [hints, setHints] = useState<Hints>(() =>
     Object.fromEntries(
       Object.entries({ ...bill, ...(said?.name ? { name: said.name } : {}) }).map(([k, f]) => [
@@ -228,6 +230,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   function fillFrom(reading: BillReading) {
     aiRead.current = true;
     const thing = reading.items[0];
+    setFilled(true);
     const found: Hints = {};
     const put = <K extends keyof typeof atStart>(
       field: K,
@@ -398,7 +401,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   const subtitle = byVoice
     ? t('voice.check')
     : draft
-      ? draft.read === 'read'
+      ? draft.read === 'read' || filled
         ? t('review.readOk')
         : draft.read === 'nothing'
           ? t('review.readNothing')
@@ -425,7 +428,10 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                 {title}
               </Text>
               {subtitle ? (
-                <Text variant="body" tone={draft?.read === 'nothing' ? 'expired-700' : 'ink-600'}>
+                <Text
+                  variant="body"
+                  tone={draft?.read === 'nothing' && !filled ? 'expired-700' : 'ink-600'}
+                >
                   {subtitle}
                 </Text>
               ) : null}
@@ -434,7 +440,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
 
           {draft && !byVoice ? (
             <BillPreview
-              draft={draft}
+              draft={filled && draft.read === 'nothing' ? { ...draft, read: 'read' } : draft}
               onRetake={() => {
                 useCapture.getState().set(null);
                 goBack();
@@ -694,9 +700,16 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                   }
                   className="min-h-12 flex-row items-center justify-between gap-3"
                 >
-                  <Text variant="body" className="flex-1">
-                    {`${c.kind === 'part_warranty' && c.part_name ? t('itemDetail.part', { part: c.part_name }) : t(`coverageKind.${c.kind}`)} · ${t('coverage.coveredUntil', { date: formatDate(c.ends_on, language) })}`}
-                  </Text>
+                  <View className="flex-1 py-1">
+                    <Text variant="body">
+                      {c.kind === 'part_warranty' && c.part_name
+                        ? t('itemDetail.part', { part: c.part_name })
+                        : t(`coverageKind.${c.kind}`)}
+                    </Text>
+                    <Text variant="caption" tone="ink-600" tabular>
+                      {t('coverage.coveredUntil', { date: formatDate(c.ends_on, language) })}
+                    </Text>
+                  </View>
                   <ChevronRight size={20} color={palette.ink600} />
                 </Pressable>
               ))}

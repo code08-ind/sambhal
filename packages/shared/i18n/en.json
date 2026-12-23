@@ -142,7 +142,7 @@
     "protected_other": "things protected",
     "hello": "Namaste",
     "startScan": "Scan a bill",
-    "startScanHint": "Snap a paper invoice or upload PDF",
+    "startScanHint": "Take a photo or add a PDF",
     "startForward": "Forward on WhatsApp",
     "startForwardHint": "Send bills to Sambhal's chat",
     "startRenewal": "Add a renewal",

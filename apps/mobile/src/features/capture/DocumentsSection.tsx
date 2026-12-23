@@ -90,10 +90,13 @@ export function DocumentsSection({
               className={`min-h-14 flex-1 flex-row items-center gap-3 ${readOnly ? 'pr-3' : ''}`}
             >
               <Icon size={22} color={palette.ink900} strokeWidth={1.75} />
-              <Text variant="body" className="flex-1" numberOfLines={2}>
-                {label}
-              </Text>
-              {state ? <DocumentStatus state={state} /> : null}
+              <View className="min-w-0 flex-1 gap-0.5 py-2">
+                <Text variant="body" numberOfLines={2}>
+                  {label}
+                </Text>
+                {state && state.is !== 'safe' ? <DocumentStatus state={state} /> : null}
+              </View>
+              {state?.is === 'safe' ? <DocumentStatus state={state} /> : null}
               {locked ? <Lock size={18} color={palette.ink600} /> : null}
             </Pressable>
             {readOnly ? null : (

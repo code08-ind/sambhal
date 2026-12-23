@@ -39,6 +39,7 @@ import { syncNow } from '@/sync/runner';
 import { MoveSheet } from '@/features/family/MoveSheet';
 import { setItemRecipients } from '@/features/family/model';
 import { RecipientsCard } from '@/features/family/Recipients';
+import { documentsFor } from '@/features/capture/documents';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
 import { loadAskStatus, useAsk } from '@/features/ask/model';
 import { claimsForItem, isOpen } from '@/features/claims/model';
@@ -65,7 +66,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   const width = simple ? 'min-w-full' : value.length > 11 ? 'min-w-[45%]' : 'min-w-24';
   return (
     // A long amount gets half the row, so it isn't broken in the middle
-    <View className={`flex-1 gap-1 rounded-lg bg-surface px-3 py-4 ${width}`}>
+    <View className={`flex-1 gap-1 rounded-lg bg-surface px-2.5 py-3.5 ${width}`}>
       <Text variant="label" tone="ink-600">
         {label}
       </Text>
@@ -343,7 +344,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
           )}
 
           {stats.length ? (
-            <View className="flex-row flex-wrap gap-3">
+            <View className="flex-row flex-wrap gap-2">
               {stats.map((s) => (
                 <Stat key={s.label} {...s} />
               ))}
@@ -367,6 +368,8 @@ export function ItemDetailScreen({ id }: { id: string }) {
           {canEdit && item.status === 'active' && !item.archived_at ? (
             <Button
               label={t('itemDetail.claim')}
+              // With no warranty yet, adding one comes first
+              variant={lead ? 'primary' : 'secondary'}
               block
               onPress={() =>
                 router.push({ pathname: '/items/[id]/claim', params: { id: item.id } })
@@ -445,12 +448,15 @@ export function ItemDetailScreen({ id }: { id: string }) {
             </Card>
           ) : null}
 
-          <DocumentsSection
-            owner={{ kind: 'item', id: item.id, name: item.name }}
-            readOnly={!canEdit}
-            locked={isPrivate}
-            coverId={photo ? cover : null}
-          />
+          {canEdit ||
+          documentsFor(db, { kind: 'item', id: item.id }).some((d) => d.id !== cover) ? (
+            <DocumentsSection
+              owner={{ kind: 'item', id: item.id, name: item.name }}
+              readOnly={!canEdit}
+              locked={isPrivate}
+              coverId={photo ? cover : null}
+            />
+          ) : null}
 
           {isPrivate ? (
             <Card className="bg-surface-2">

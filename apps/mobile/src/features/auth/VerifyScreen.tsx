@@ -156,15 +156,17 @@ export function VerifyScreen({
         <View className="mt-3 flex-row flex-wrap items-center gap-x-1">
           <Text variant="body" tone="ink-600">
             {confirmFor
-              ? t('signIn.confirmOld', { email: shown })
+              ? t('signIn.confirmOld', { email: `\n${shown}` })
               : phone
                 ? t('auth.sentToPhone', { phone: shown })
-                : t('auth.sentTo', { email: shown })}
+                : // On a line of its own, so the address isn't broken at a dot or a dash
+                  t('auth.sentTo', { email: `\n${shown}` })}
           </Text>
           <Pressable
             accessibilityRole="link"
             onPress={() => goBack()}
-            className="min-h-12 justify-center"
+            hitSlop={6}
+            className="min-h-10 justify-center"
           >
             <Text variant="body" weight="600" tone="brand-600">
               {t('auth.change')}

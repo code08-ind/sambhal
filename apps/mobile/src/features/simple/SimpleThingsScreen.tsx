@@ -32,6 +32,7 @@ function Things({ onPick, editable }: { onPick: (id: string) => void; editable?:
       )}
       <BigButton
         brand
+        centred
         icon={Camera}
         label={t('simple.addBill')}
         onPress={() => useAddSheet.getState().show()}
