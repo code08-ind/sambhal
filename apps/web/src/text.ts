@@ -22,6 +22,7 @@ const en = {
     made: '© 2026 Sambhal · Made in India',
     privacy: 'Privacy policy',
     terms: 'Terms of use',
+    refunds: 'Cancelling and refunds',
     support: 'Support',
     feedback: 'Send feedback',
     delete: 'Delete account',
@@ -75,8 +76,16 @@ const en = {
     beta: 'Everything is free during the beta. Paid plans start later, and we’ll tell you before they do.',
     plans: [
       { name: 'Free', price: '₹0', about: '10 items backed up' },
-      { name: 'Plus', price: '₹599 a year', about: 'Unlimited items and renewals' },
-      { name: 'Family', price: '₹1,099 a year', about: 'Plus for up to 6 people' },
+      {
+        name: 'Plus',
+        price: '₹999 a year',
+        about: 'or ₹129 a month · unlimited items and renewals',
+      },
+      {
+        name: 'Family',
+        price: '₹1,999 a year',
+        about: 'or ₹249 a month · Plus for up to 6 people',
+      },
     ],
   },
   version: 'Version {v} · Last updated {date}',
@@ -122,7 +131,7 @@ const en = {
       'You’re signed out on every phone straight away.',
       'Your items, bills, reminders and files are erased within 30 days. Backups are gone within 35 days.',
       'You leave your family vault. What you shared there stays with the family.',
-      'A paid plan isn’t cancelled for you. Cancel it in Google Play or the App Store first.',
+      'A paid plan won’t renew again. The time left on it ends with the account.',
     ],
     logIn: 'First, log in',
     signedInAs: 'Logged in as {email}',
@@ -199,6 +208,31 @@ const en = {
     tooMany: 'We’re getting a lot of messages right now. Please try again in an hour.',
   },
   dash: {
+    buy: {
+      howOften: 'Pay every',
+      which: 'Plan',
+      pay: 'Pay {price}',
+      opening: 'Opening the payment…',
+      small:
+        '{price}, taken automatically each time until you cancel. Pay by UPI or card, through Razorpay. The app turns the plan on when you log in there.',
+      test: 'Test mode: use a test card. No real money is taken.',
+      said: {
+        on: 'Paid. Your plan is on, here and in the app.',
+        waiting: 'Payment received. Your plan turns on by itself in a few minutes.',
+        failed: 'The payment couldn’t be opened. Check your internet and try again.',
+        already: 'You already have a plan. Cancel it first; when it ends you can take another.',
+      },
+      stop: 'Cancel plan',
+      stopTitle: 'Cancel your plan?',
+      stopBody:
+        'Nothing more is taken. Your plan stays on until {date}, then the Free plan starts. What you saved stays on your phone.',
+      keep: 'Keep it',
+      stopped: 'Cancelled. Nothing more will be taken.',
+      stopFailed: 'That didn’t work, so your plan isn’t cancelled. Try again.',
+      failedBefore:
+        'Your last payment didn’t go through. Razorpay tries again for a few days, and emails you a link to pay another way.',
+      unknown: 'Your plan couldn’t be checked. Reload the page to try again.',
+    },
     title: 'Your items',
     nav: 'Dashboard',
     pages: {
@@ -211,7 +245,6 @@ const en = {
       account: 'Your account',
       save: 'Save',
       plan: 'Your plan',
-      planNote: 'Plans are changed in the app.',
       exportHint: 'All your things, warranties and renewals, for Excel or Google Sheets.',
       exportButton: 'Download spreadsheet',
       exportInApp: 'The PDF summary and the full backup with bills are in the app.',
@@ -295,8 +328,7 @@ const en = {
       'No warranty is running for this item, so the message doesn’t mention one. You can still ask for a paid repair.',
     appTitle: 'Some things work in the app',
     uploadInstead: 'Upload a PDF instead',
-    appBody:
-      'Use your phone to scan bills, get reminders, share with your family and manage your plan.',
+    appBody: 'Use your phone to scan bills, get reminders and share with your family.',
   },
   crash: {
     title: 'This page stopped working',
@@ -333,6 +365,7 @@ const hi: Text = {
     made: '© 2026 संभाल · भारत में निर्मित',
     privacy: 'प्राइवेसी पॉलिसी',
     terms: 'उपयोग की शर्तें',
+    refunds: 'रद्द करना और रिफ़ंड',
     support: 'सहायता',
     feedback: 'प्रतिक्रिया भेजें',
     delete: 'अकाउंट हटाएँ',
@@ -381,8 +414,16 @@ const hi: Text = {
     beta: 'बीटा के दौरान सब कुछ मुफ़्त है। पेड प्लान बाद में शुरू होंगे, और उससे पहले हम आपको बताएँगे।',
     plans: [
       { name: 'फ़्री', price: '₹0', about: '10 चीज़ों का बैकअप' },
-      { name: 'Plus', price: '₹599 प्रति साल', about: 'जितनी चाहें उतनी चीज़ें और रिन्यूअल' },
-      { name: 'फ़ैमिली', price: '₹1,099 प्रति साल', about: '6 लोगों तक के लिए Plus' },
+      {
+        name: 'Plus',
+        price: '₹999 प्रति साल',
+        about: 'या ₹129 प्रति महीना · जितनी चाहें उतनी चीज़ें और रिन्यूअल',
+      },
+      {
+        name: 'फ़ैमिली',
+        price: '₹1,999 प्रति साल',
+        about: 'या ₹249 प्रति महीना · 6 लोगों तक के लिए Plus',
+      },
     ],
   },
   version: 'संस्करण {v} · अंतिम अपडेट {date}',
@@ -427,7 +468,7 @@ const hi: Text = {
       'आप हर फ़ोन से तुरंत साइन आउट हो जाते हैं।',
       'आपकी चीज़ें, बिल, रिमाइंडर और फ़ाइलें 30 दिनों में मिटा दी जाती हैं। बैकअप 35 दिनों में हट जाते हैं।',
       'आप अपने परिवार वॉल्ट से बाहर हो जाते हैं। वहाँ शेयर की गई चीज़ें परिवार के पास रहती हैं।',
-      'पेड प्लान अपने आप रद्द नहीं होता। पहले इसे Google Play या App Store में रद्द करें।',
+      'पेड प्लान आगे रिन्यू नहीं होगा। उसका बचा हुआ समय अकाउंट के साथ ख़त्म हो जाता है।',
     ],
     logIn: 'पहले लॉग इन करें',
     signedInAs: '{email} से लॉग इन',
@@ -502,6 +543,31 @@ const hi: Text = {
     tooMany: 'अभी बहुत संदेश आ रहे हैं। एक घंटे बाद फिर कोशिश करें।',
   },
   dash: {
+    buy: {
+      howOften: 'कब-कब भुगतान',
+      which: 'प्लान',
+      pay: '{price} चुकाएँ',
+      opening: 'भुगतान खुल रहा है…',
+      small:
+        '{price}, रद्द करने तक हर बार अपने आप कटेगा। भुगतान Razorpay से, UPI या कार्ड से। ऐप में लॉग इन करते ही प्लान चालू हो जाएगा।',
+      test: 'टेस्ट मोड: टेस्ट कार्ड इस्तेमाल करें। असली पैसा नहीं कटेगा।',
+      said: {
+        on: 'भुगतान हो गया। आपका प्लान यहाँ और ऐप में चालू है।',
+        waiting: 'भुगतान मिल गया। आपका प्लान कुछ मिनट में अपने आप चालू हो जाएगा।',
+        failed: 'भुगतान नहीं खुल पाया। इंटरनेट जाँचें और फिर कोशिश करें।',
+        already: 'आपके पास पहले से एक प्लान है। पहले उसे रद्द करें; ख़त्म होने पर दूसरा ले सकते हैं।',
+      },
+      stop: 'प्लान रद्द करें',
+      stopTitle: 'प्लान रद्द करें?',
+      stopBody:
+        'आगे कोई पैसा नहीं कटेगा। प्लान {date} तक चालू रहेगा, फिर फ़्री प्लान शुरू होगा। आपका सहेजा हुआ सब कुछ फ़ोन पर रहेगा।',
+      keep: 'रहने दें',
+      stopped: 'रद्द हो गया। आगे कोई पैसा नहीं कटेगा।',
+      stopFailed: 'यह नहीं हो पाया, इसलिए प्लान रद्द नहीं हुआ है। फिर कोशिश करें।',
+      failedBefore:
+        'आपका पिछला भुगतान नहीं हो पाया। Razorpay कुछ दिन फिर कोशिश करता है, और दूसरे तरीके से चुकाने का लिंक ईमेल करता है।',
+      unknown: 'आपका प्लान नहीं देखा जा सका। पेज फिर से खोलें।',
+    },
     title: 'आपकी चीज़ें',
     nav: 'डैशबोर्ड',
     pages: {
@@ -514,7 +580,6 @@ const hi: Text = {
       account: 'आपका अकाउंट',
       save: 'सेव करें',
       plan: 'आपका प्लान',
-      planNote: 'प्लान ऐप में बदला जाता है।',
       exportHint: 'आपकी सारी चीज़ें, वारंटी और रिन्यूअल, एक्सेल या गूगल शीट्स के लिए।',
       exportButton: 'स्प्रेडशीट डाउनलोड करें',
       exportInApp: 'पीडीएफ़ और बिलों के साथ पूरा बैकअप ऐप में है।',

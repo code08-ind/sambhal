@@ -46,7 +46,7 @@ Today is **5 Dec 2026**.
 | Manual entry example | Havells Room Heater, Croma, 4 Dec 2026, ₹3,499, 2-year warranty, Bedroom (a new item, not in the 38) |
 | Claim | Kit sent 1 Dec 2026 on WhatsApp, technician visited 4 Dec, complaint LG-SR-88231 |
 | Totals | 38 things, ₹4,82,300; 29 covered, 3 expiring, 6 expired |
-| Plans | Free ₹0 (10 items), Plus ₹79/month or ₹599/year, Family ₹129/month or ₹1,099/year (up to 6 people) |
+| Plans | Free ₹0 (10 items), Plus ₹129/month or ₹999/year, Family ₹249/month or ₹1,999/year (up to 6 people); raised 23 December 2026 |
 | Quiet hours | 9 pm – 8 am |
 
 ## Issues found and fixed during design review
@@ -594,3 +594,11 @@ Not tried by hand in this round, but covered by the end-to-end tests: documents,
 - **Also:** swipe actions, the shrinking title, and sliding switches. "Remove animations" on the phone still stops them.
 - **Added on the website:** Export my data on Delete account (spreadsheet), Download as PDF on privacy and terms (the browser's print window), and Upload a PDF instead on Get the app (only when file storage is on).
 - **Different on purpose:** Home has three header buttons, as Settings is there; the vault for a shared bill is chosen on the next screen; App locked has no PIN link, as the phone's own prompt offers the PIN.
+
+## Paid plans with Razorpay (23 December 2026)
+
+- Asked for by Aryan: Razorpay, and new prices (Plus ₹999, Family ₹1,999 a year; ₹129 and ₹249 a month).
+- One plan at a time. To change, cancel it and buy the other when it ends. An upgrade in the middle of a period is left out for now.
+- The refund rule on the website (all of it back within 7 days of the first payment) is a proposal: Aryan and a lawyer should agree to it before plans are sold.
+- Still open while everything is free in the beta: `can_own_family()` lets anybody make a family vault. When plans are sold, decide what happens to the families made before.
+- Before real money: Razorpay's identity check, live keys, a webhook in live mode, and the "free during the beta" lines on the website and in the terms.

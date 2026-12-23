@@ -8,12 +8,19 @@ import { fill, text } from '@/text';
 import { PrintButton } from './PrintButton';
 import { IconTile, panel } from './ui';
 
-export function Document({ lang, page }: { lang: Lang; page: 'privacy' | 'terms' | 'support' }) {
+export function Document({
+  lang,
+  page,
+}: {
+  lang: Lang;
+  page: 'privacy' | 'terms' | 'refunds' | 'support';
+}) {
   const t = text[lang];
   const doc: Doc = legal[lang][page];
   const menu = [
     ['privacy', t.footer.privacy],
     ['terms', t.footer.terms],
+    ['refunds', t.footer.refunds],
     ['support', t.footer.support],
     ['feedback', t.footer.feedback],
     ['delete-account', t.footer.delete],

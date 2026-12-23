@@ -4,15 +4,17 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
+import { paid, usePlan } from '@/features/plans/model';
 import { liveItemCount } from '@/sync/requeue';
 import { Card, Text, useUi } from '@/ui';
 
 export function LimitMeter() {
   const { t } = useUi();
+  const onPlan = usePlan((s) => paid(s.status));
   const version = useDataVersion((s) => s.version);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
   const count = useMemo(() => liveItemCount(db), [version]);
-  if (!count) return null;
+  if (!count || onPlan) return null;
   const used = Math.min(count, FREE_ITEM_LIMIT);
   const over = count - used;
   const near = FREE_ITEM_LIMIT - used <= 2;

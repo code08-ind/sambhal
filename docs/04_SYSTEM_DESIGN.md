@@ -54,7 +54,7 @@ flowchart LR
   subgraph EXT["Outside services"]
     AI[AI vision model]
     PUSH[Expo push<br/>FCM / APNs]
-    RC[RevenueCat<br/>Play Billing / App Store]
+    RC[Razorpay<br/>UPI and cards, on the website]
     GH[GitHub Actions]
   end
 
@@ -90,7 +90,7 @@ flowchart LR
 | Email Worker | Receives forwarded bills, stores raw email and attachments, calls the inbound webhook | No |
 | WhatsApp Cloud API (Meta) | Sambhal's WhatsApp number; delivers users' messages to `webhook-whatsapp` and sends the replies | No |
 | Next.js site | Home page, legal pages, web dashboard | No |
-| RevenueCat | Store purchases and subscription state | Yes (mirrored to `entitlements`) |
+| Razorpay | Payments and subscription state | Yes (mirrored to `subscriptions` and `entitlements`) |
 | Expo push | Delivers push notifications to FCM and APNs | No |
 | GitHub Actions | CI, nightly backup, scheduled health checks | No |
 
@@ -184,10 +184,10 @@ flowchart TD
 
 ### 3.7 Purchases
 
-1. The app shows the paywall from RevenueCat offerings (Plus and Family, monthly and yearly).
-2. The store handles payment; RevenueCat validates the receipt.
-3. RevenueCat calls `/webhook-revenuecat`; `entitlements` updates; the app refreshes `/me`.
-4. The app also reads entitlements from the RevenueCat SDK directly, so features unlock even before the webhook lands.
+1. The website's Settings show Plus and Family, monthly and yearly.
+2. Razorpay's own window takes the payment; card and UPI details never reach our page or server.
+3. Razorpay calls `/webhook-razorpay`; the server asks Razorpay how the subscription stands and updates `entitlements`.
+4. The app asks `/subscription` with every sync, keeps a copy for offline, and backs up what was over the free limit once a plan is on.
 
 ## 4. Data protection
 
@@ -314,5 +314,5 @@ The Supabase free plan allows 2 active projects, which covers staging and produc
 | Email bills | Forwarding address | Gmail API access needs a yearly third-party security assessment |
 | WhatsApp bills | Users message Sambhal's own WhatsApp Business number (Cloud API) | WhatsApp is where most Indian bills and order messages already arrive; user-started chats cost little or nothing; no access to the user's chats is needed |
 | Sync | Custom (`server_seq` cursor + outbox) | Simple, free, fits the data model; PowerSync can replace it later |
-| Purchases | App only, through RevenueCat | One payment path to build and test |
+| Purchases | Website only, through Razorpay (23 Dec 2026) | UPI AutoPay in rupees, and one payment path to build and test |
 | Publisher | Individual account | No company for now; adds Google Play's 12-tester, 14-day test |

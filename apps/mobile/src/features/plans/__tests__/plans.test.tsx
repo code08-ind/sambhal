@@ -1,0 +1,112 @@
+// The plan as the server says it is: what the screens show, and the free limit gone while one is on
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { useSession } from '@/auth/session';
+import { vaults } from '@/db/schema';
+import type { Db } from '@/db/types';
+import { createItem } from '@/features/items/model';
+import { tellIfOverLimit } from '@/features/limits/FreeLimitSheet';
+import { LimitMeter } from '@/features/limits/LimitMeter';
+import { memoryDb } from '@/test/memoryDb';
+import { VAULT } from '@/test/renewalSeed';
+import { itemLimit, loadPlan, type PlanStatus, usePlan } from '../model';
+import { PlansScreen } from '../PlansScreen';
+import { YourPlanScreen } from '../YourPlanScreen';
+
+let mockDb: Db;
+jest.mock('@/db/client', () => ({
+  get db() {
+    return mockDb;
+  },
+}));
+let mockAnswer: object | null = null;
+jest.mock('@/lib/functions', () => ({
+  callFunction: async (path: string) =>
+    path === 'subscription' && mockAnswer ? { ok: true, json: async () => mockAnswer } : null,
+}));
+jest.mock('@/sync/runner', () => ({ syncNow: jest.fn(async () => undefined) }));
+
+const USER = '11111111-1111-4111-8111-111111111111';
+const plus: PlanStatus = {
+  plan: 'plus',
+  from_family: false,
+  period: 'year',
+  paid_until: '2027-12-23T10:00:00Z',
+  renews: true,
+  payment_failed: false,
+};
+let n = 0;
+const makeId = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
+
+beforeEach(() => {
+  n = 0;
+  mockAnswer = null;
+  usePlan.getState().clear();
+  useSession.setState({ session: { user: { id: USER } } as never });
+  mockDb = memoryDb();
+  mockDb
+    .insert(vaults)
+    .values({
+      id: VAULT,
+      kind: 'personal',
+      name: 'Me',
+      owner_id: USER,
+      created_at: 'x',
+      updated_at: 'x',
+      server_seq: 1,
+    })
+    .run();
+});
+
+test('a new plan is noticed once, and lifts the limit; no answer changes nothing', async () => {
+  expect(itemLimit()).toBe(10);
+  mockAnswer = { ...plus, available: true };
+  expect(await loadPlan()).toBe(true);
+  expect(await loadPlan()).toBe(false);
+  expect(itemLimit()).toBeGreaterThan(1_000_000);
+  mockAnswer = null; // offline
+  expect(await loadPlan()).toBe(false);
+  expect(usePlan.getState().status?.plan).toBe('plus');
+  mockAnswer = { ...plus, plan: 'free' };
+  await loadPlan();
+  expect(itemLimit()).toBe(10);
+});
+
+test('the free limit is neither shown nor told while a plan is on', async () => {
+  let last = '';
+  for (let i = 0; i < 12; i++) {
+    last = createItem(mockDb, VAULT, { name: `Thing ${i}`, category: 'other' }, makeId);
+  }
+  usePlan.setState({ status: plus });
+  expect(tellIfOverLimit(last, 'over')).toBe(false);
+  await render(<LimitMeter />);
+  expect(screen.queryByText('10 of 10')).toBeNull();
+});
+
+test('Your plan: when it renews, ends, comes from the family, or could not be paid', async () => {
+  usePlan.setState({ status: plus });
+  const { rerender } = await render(<YourPlanScreen />);
+  expect(screen.getByText('Renews on 23 Dec 2027')).toBeTruthy();
+  expect(screen.getByText('Unlimited items')).toBeTruthy();
+  await act(async () =>
+    usePlan.setState({ status: { ...plus, renews: false, payment_failed: true } }),
+  );
+  await rerender(<YourPlanScreen />);
+  expect(screen.getByText('Ends on 23 Dec 2027')).toBeTruthy();
+  expect(screen.getByText(/didn’t go through/)).toBeTruthy();
+  await act(async () =>
+    usePlan.setState({ status: { ...plus, from_family: true, paid_until: null } }),
+  );
+  await rerender(<YourPlanScreen />);
+  expect(screen.getByText('From your family’s plan')).toBeTruthy();
+});
+
+test('the plans show the new prices, and nothing to buy here', async () => {
+  await render(<PlansScreen />);
+  expect(screen.getByText('₹999/year')).toBeTruthy();
+  expect(screen.getByText('₹1,999/year')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Monthly'));
+  expect(screen.getByText('₹129/month')).toBeTruthy();
+  expect(screen.getByText('₹249/month')).toBeTruthy();
+  expect(screen.getByText('Plans can’t be bought in the app')).toBeTruthy();
+  expect(screen.queryByText('Continue')).toBeNull();
+});

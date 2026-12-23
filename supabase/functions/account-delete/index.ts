@@ -5,6 +5,7 @@
 import { logProblem, serve } from '../_shared/log.ts';
 import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
+import { razorpayConfig, running, stop } from '../_shared/razorpay.ts';
 import { adminClient, userClient } from '../_shared/supabase.ts';
 
 const body = z.object({ confirm: z.literal('DELETE') });
@@ -30,6 +31,20 @@ export async function handler(req: Request): Promise<Response> {
 
   const admin = adminClient();
   const now = new Date();
+
+  // Nobody may be charged for an account that is going. If that can't be stopped, nothing is deleted yet
+  // and they are asked to try again.
+  const payments = razorpayConfig();
+  if (payments) {
+    try {
+      for (const s of await running(payments, admin, userId)) {
+        if (!s.cancel_at_end) await stop(payments, admin, s.id);
+      }
+    } catch {
+      logProblem(requestId, 'account-delete could not stop a subscription');
+      return fail('internal', requestId);
+    }
+  }
 
   const steps = [
     // The family keeps its vault: ownership passes on before the user leaves it

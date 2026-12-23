@@ -1,20 +1,13 @@
-// Plans and prices (01_PRD.md section 6), in paise. Payment comes with the Play Store (FR-SET-5);
-// the store's own prices are shown then.
+// Plans and prices (01_PRD.md section 6), in paise. They are sold on the website, never here: Google Play
+// wants its own payment for anything sold inside an app.
+import { PLAN_PRICES, yearlySaving } from '@sambhal/shared';
+
 export type Period = 'monthly' | 'yearly';
 export const plans = ['free', 'plus', 'family'] as const;
 export type Plan = (typeof plans)[number];
 
-export const prices: Record<Plan, Record<Period, number>> = {
-  free: { monthly: 0, yearly: 0 },
-  plus: { monthly: 7900, yearly: 59900 },
-  family: { monthly: 12900, yearly: 109900 },
-};
+export const price = (plan: Plan, period: Period): number =>
+  plan === 'free' ? 0 : PLAN_PRICES[plan][period === 'yearly' ? 'year' : 'month'];
 
 /** What a year costs less than twelve months, in whole percent */
-export const saving = (plan: Plan) =>
-  prices[plan].monthly
-    ? Math.round((1 - prices[plan].yearly / (prices[plan].monthly * 12)) * 100)
-    : 0;
-
-/** Turned on with the Play Store payment; until then nothing can be bought and the screens say so */
-export const PAYMENT_OPEN = false;
+export const saving = (plan: Plan) => (plan === 'free' ? 0 : yearlySaving(plan));

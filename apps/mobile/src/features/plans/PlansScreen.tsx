@@ -6,9 +6,10 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { goBack } from '@/lib/nav';
 import { track } from '@/lib/track';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, GradientCard, SegmentedControl, Stagger, Text, toast, useUi } from '@/ui';
+import { Card, GradientCard, SegmentedControl, Stagger, Text, useUi } from '@/ui';
 import { Check, Info, Star, X } from '@/ui/icons';
-import { PAYMENT_OPEN, type Period, type Plan, plans, prices, saving } from './prices';
+import { usePlan } from './model';
+import { type Period, type Plan, plans, price as priceOf, saving } from './prices';
 
 const has: Record<Plan, string[]> = {
   free: ['backup10', 'reminders', 'claims'],
@@ -29,7 +30,7 @@ function PlanCard({
 }) {
   const { t, simple } = useUi();
   const { palette } = useTheme();
-  const paise = prices[plan][period];
+  const paise = priceOf(plan, period);
   const price = paise
     ? t(period === 'yearly' ? 'plans.perYear' : 'plans.perMonth', { price: formatMoney(paise) })
     : formatMoney(0);
@@ -80,7 +81,8 @@ export function PlansScreen() {
   const { palette } = useTheme();
   const insets = useSafeAreaInsets();
   const [period, setPeriod] = useState<Period>('yearly');
-  const [plan, setPlan] = useState<Plan>('plus');
+  const now = usePlan((s) => s.status?.plan) ?? 'free';
+  const [plan, setPlan] = useState<Plan>(now === 'free' ? 'plus' : now);
   // What was offered first, once per visit
   useEffect(() => track('paywall_viewed', { plan: 'plus', period: 'yearly' }), []);
   return (
@@ -139,25 +141,22 @@ export function PlansScreen() {
                 </View>
               ))}
             </Card>
-            {PAYMENT_OPEN ? null : (
-              <View className="flex-row items-start gap-3 rounded-lg bg-expiring-50 p-4">
-                <Info size={20} color={palette.expiring700} />
-                <View className="flex-1 gap-0.5">
-                  <Text variant="body" weight="600" tone="expiring-700">
-                    {t('plans.soonTitle')}
-                  </Text>
-                  <Text variant="label" tone="expiring-700">
-                    {t('plans.soon')}
-                  </Text>
-                </View>
+            {plan === now ? (
+              <Text variant="body" weight="600" tone="covered-600" className="text-center">
+                {t('plans.onFree')}
+              </Text>
+            ) : null}
+            <View className="flex-row items-start gap-3 rounded-lg bg-surface-2 p-4">
+              <Info size={20} color={palette.ink600} />
+              <View className="flex-1 gap-0.5">
+                <Text variant="body" weight="600">
+                  {t('plans.notHereTitle')}
+                </Text>
+                <Text variant="label" tone="ink-600">
+                  {t('plans.notHere')}
+                </Text>
               </View>
-            )}
-            <Button
-              label={t(plan === 'free' ? 'plans.onFree' : 'plans.continue')}
-              block
-              disabled={plan === 'free'}
-              onPress={() => toast({ message: `${t('plans.soonTitle')}. ${t('plans.soon')}` })}
-            />
+            </View>
           </Stagger>
         </View>
       </ScrollView>

@@ -10,7 +10,7 @@ export interface Doc {
   short?: string[];
   sections: { title: string; text?: string[]; list?: string[] }[];
 }
-type LegalPage = 'privacy' | 'terms' | 'support';
+type LegalPage = 'privacy' | 'terms' | 'refunds' | 'support';
 
 const UPDATED = '2026-12-23';
 
@@ -147,7 +147,8 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'Plans and price',
         text: [
-          'Everything is free during the beta. When paid plans start, you choose whether to buy one; the price, renewal and how to cancel are shown first, and Google Play or the App Store takes the payment.',
+          'Everything is free during the beta. When paid plans start, you choose whether to buy one on this website; the price, renewal and how to cancel are shown first.',
+          'A plan renews by itself, every month or every year, until you cancel it. Razorpay takes the payment; we never see your card number or UPI PIN. If a price changes, we tell you before it applies to you. Cancelling and refunds has its own page.',
         ],
       },
       {
@@ -172,6 +173,40 @@ const en: Record<LegalPage, Doc> = {
         title: 'Law and changes',
         text: [
           'Indian law applies. If these terms change in a way that matters, we will tell you in the app first.',
+        ],
+      },
+    ],
+  },
+  refunds: {
+    title: 'Cancelling and refunds',
+    description: 'How to cancel a paid Sambhal plan, and when you get your money back.',
+    version: '1',
+    updated: UPDATED,
+    sections: [
+      {
+        title: 'Cancelling',
+        text: [
+          'Log in on this website, open Settings, then Your plan, and choose Cancel plan. It takes effect at once and nothing more is taken. Your plan stays on until the end of the time you paid for.',
+        ],
+      },
+      {
+        title: 'Your money back',
+        text: [
+          'If you’re not happy with a new plan, write to us within 7 days of your first payment and we return all of it. The plan then ends.',
+          'We also return a payment that was taken twice, or taken after you cancelled, whenever you tell us.',
+          'Otherwise, time you don’t use isn’t refunded.',
+        ],
+      },
+      {
+        title: 'How to ask',
+        text: [
+          'Write to us from your account’s email address, with the date and amount of the payment. We answer within 7 days. Refunds go back the way you paid, usually within 5 to 7 working days after we approve them.',
+        ],
+      },
+      {
+        title: 'What happens to your things',
+        text: [
+          'When a plan ends you are on the Free plan. Everything you saved stays on your phone, and what is already backed up stays backed up.',
         ],
       },
     ],
@@ -355,7 +390,8 @@ const hi: Record<LegalPage, Doc> = {
       {
         title: 'प्लान और कीमत',
         text: [
-          'बीटा के दौरान सब कुछ मुफ़्त है। पेड प्लान शुरू होने पर खरीदना या न खरीदना आपकी मर्ज़ी है; कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है, और भुगतान Google Play या App Store लेता है।',
+          'बीटा के दौरान सब कुछ मुफ़्त है। पेड प्लान शुरू होने पर इस वेबसाइट से खरीदना या न खरीदना आपकी मर्ज़ी है; कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है।',
+          'प्लान हर महीने या हर साल अपने आप रिन्यू होता है, जब तक आप रद्द न करें। भुगतान Razorpay लेता है; आपका कार्ड नंबर या UPI पिन हमें कभी नहीं दिखता। कीमत बदलने पर आप पर लागू होने से पहले बताया जाएगा। रद्द करने और रिफ़ंड का अलग पेज है।',
         ],
       },
       {
@@ -378,6 +414,40 @@ const hi: Record<LegalPage, Doc> = {
         title: 'कानून और बदलाव',
         text: [
           'भारतीय कानून लागू होता है। अगर इन शर्तों में कोई ज़रूरी बदलाव होता है, तो हम पहले आपको ऐप में बताएँगे।',
+        ],
+      },
+    ],
+  },
+  refunds: {
+    title: 'रद्द करना और रिफ़ंड',
+    description: 'संभाल का पेड प्लान कैसे रद्द करें, और पैसा कब वापस मिलता है।',
+    version: '1',
+    updated: UPDATED,
+    sections: [
+      {
+        title: 'रद्द करना',
+        text: [
+          'इस वेबसाइट पर लॉग इन करें, सेटिंग्स में आपका प्लान खोलें और प्लान रद्द करें चुनें। यह तुरंत लागू होता है और आगे कोई पैसा नहीं कटता। जितने समय का भुगतान किया है, प्लान तब तक चालू रहता है।',
+        ],
+      },
+      {
+        title: 'पैसा वापस',
+        text: [
+          'नया प्लान पसंद न आए तो पहले भुगतान के 7 दिन के अंदर हमें लिखें, हम पूरा पैसा लौटा देंगे। फिर प्लान ख़त्म हो जाता है।',
+          'दो बार कटा या रद्द करने के बाद कटा पैसा भी हम लौटाते हैं, जब भी आप बताएँ।',
+          'इसके अलावा, बचे हुए समय का पैसा वापस नहीं होता।',
+        ],
+      },
+      {
+        title: 'कैसे माँगें',
+        text: [
+          'अपने अकाउंट के ईमेल पते से हमें भुगतान की तारीख और रकम लिखें। हम 7 दिन के अंदर जवाब देते हैं। मंज़ूरी के बाद पैसा उसी तरीके से लौटता है जिससे आपने चुकाया था, आमतौर पर 5 से 7 कामकाजी दिनों में।',
+        ],
+      },
+      {
+        title: 'आपकी चीज़ों का क्या होगा',
+        text: [
+          'प्लान ख़त्म होने पर आप फ़्री प्लान पर आ जाते हैं। आपका सहेजा हुआ सब कुछ फ़ोन पर रहता है, और जिसका बैकअप हो चुका है वह बना रहता है।',
         ],
       },
     ],

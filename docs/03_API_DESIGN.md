@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | **PostgREST** (supabase-js) | Web dashboard; app for simple reads | Direct table reads and writes, always under row-level security |
 | **Edge Functions** (`/functions/v1/*`) | App, web, workers | Anything that needs server logic: sync, signed URLs, AI, invites, billing, export, deletion |
-| **Webhooks in** | RevenueCat, Cloudflare Email Worker, WhatsApp Cloud API | Subscription changes, forwarded bills |
+| **Webhooks in** | Razorpay, Cloudflare Email Worker, WhatsApp Cloud API | Subscription changes, forwarded bills |
 | **Scheduled functions** | Supabase cron (`pg_cron` + `pg_net`) | Daily reminders, purge, usage resets |
 
 The phone app writes through **sync** (section 4), never row by row, so offline edits and online edits follow one path.
@@ -412,12 +412,19 @@ Reasons: `already_in_family`, `bad_name`, `bad_role`, `duplicate_file`, `forbidd
 
 ## 10. Webhooks in
 
-### 10.1 `POST /webhook-revenuecat`
+### 10.1 Paid plans: `GET`/`POST /subscription` and `POST /webhook-razorpay`
 
-- Auth: shared secret in the `Authorization` header, compared in constant time.
-- Handles `INITIAL_PURCHASE`, `RENEWAL`, `PRODUCT_CHANGE`, `CANCELLATION`, `EXPIRATION`, `BILLING_ISSUE`.
-- Updates `entitlements` and stores the event ID to ignore duplicates.
-- A Family purchase creates the family vault if the user has none.
+Built 23 December 2026 (`_shared/razorpay.ts`). Off until `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are set; the webhook also needs `RAZORPAY_WEBHOOK_SECRET`.
+
+- `GET /subscription` (signed in): `{ "plan", "from_family", "period", "paid_until", "amount_paise", "renews", "payment_failed", "available", "test" }`. The app and the website both use it.
+- `POST { "action": "start", "plan": "plus"|"family", "period": "month"|"year" }`: `{ "outcome": "ok", "subscription_id", "key_id" }` for Razorpay's window, or `already`. The price is the server's; the caller can't send one.
+- `POST { "action": "confirm", "subscription_id", "payment_id", "signature" }`: checks the signature, that the subscription is the caller's, and asks Razorpay.
+- `POST { "action": "cancel" }`: no more charges; the plan stays until the end of the time paid for.
+- `POST /webhook-razorpay`: `X-Razorpay-Signature` is HMAC-SHA256 of the body. Events: every `subscription.*`. What the notice says is not used: Razorpay is asked for the subscription, so notices that are late, repeated or out of order do no harm. A problem answers 500 and Razorpay sends it again.
+- With test keys only the people in `RAZORPAY_TEST_EMAILS` can buy, because anybody can pay with a test card.
+- Only a charge that went through (`paid_count` went up) moves the end date. A failed renewal leaves the plan on for four days, while Razorpay tries again.
+- Everyone in a family vault has Plus while its owner pays for Family (`current_plan`).
+- Deleting an account stops its renewals first; if Razorpay can't be reached, nothing is deleted and the person is asked to try again.
 
 ### 10.2 `POST /webhook-inbound` (from the Cloudflare Email Worker; FR-CAP-6)
 

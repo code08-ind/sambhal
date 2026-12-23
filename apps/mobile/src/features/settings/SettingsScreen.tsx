@@ -18,6 +18,7 @@ import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
 import { formatBytes } from '@/features/backup/model';
 import { useBackup } from '@/features/backup/store';
+import { usePlan } from '@/features/plans/model';
 import {
   canForward,
   forwardingOn,
@@ -114,6 +115,7 @@ export function SettingsScreen() {
   const { theme, uiMode, setTheme, setUiMode, appLock } = usePrefs();
   const reminders = useReminderSettings();
   const forwarding = useForwarding((s) => s.status);
+  const plan = usePlan((s) => s.status?.plan) ?? 'free';
   useEffect(() => {
     if (signedIn) void loadForwardingStatus().catch(() => false);
   }, [signedIn]);
@@ -291,7 +293,7 @@ export function SettingsScreen() {
               <SettingsRow
                 icon={Sparkles}
                 label={t('settings.plan')}
-                value={t('settings.planFree')}
+                value={t(`plans.${plan}`)}
                 onPress={() => router.push('/settings/plan')}
               />
               <SettingsRow

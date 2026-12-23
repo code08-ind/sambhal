@@ -7,7 +7,9 @@ import { text } from './text';
 export function pageMeta(lang: Lang, page: PageName): Metadata {
   const t = text[lang];
   const doc =
-    page === 'privacy' || page === 'terms' || page === 'support' ? legal[lang][page] : null;
+    page === 'privacy' || page === 'terms' || page === 'refunds' || page === 'support'
+      ? legal[lang][page]
+      : null;
   const title =
     page === ''
       ? t.homeTitle

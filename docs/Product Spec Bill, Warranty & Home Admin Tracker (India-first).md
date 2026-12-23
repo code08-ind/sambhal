@@ -113,8 +113,8 @@ The free tier must be useful by itself, so people trust the app and tell others.
 | Plan | Monthly | Yearly |
 | --- | --- | --- |
 | Free | ₹0 | ₹0 |
-| Plus | ₹79 | ₹599 |
-| Family (up to 6 people) | ₹129 | ₹1,099 |
+| Plus | ₹129 | ₹999 |
+| Family (up to 6 people) | ₹249 | ₹1,999 |
 
 There is no lifetime plan, because AI and storage keep costing money for every user. Yearly is 37% below monthly for Plus and 29% below for Family, to push people toward yearly. The Play Store and App Store take a commission and GST is added on top, so confirm net revenue before launch. Launch offer: Plus free for the first 1,000 users for 6 months, in return for feedback.
 
@@ -236,7 +236,7 @@ The phone holds a full copy of the user's data. The server adds backup, family s
 | File storage | Cloudflare R2 from the start | Supabase Free holds only 1 GB of files; R2 charges no egress fees |
 | Email ingestion | [Cloudflare Email Routing and Email Workers](https://developers.cloudflare.com/email-routing/llms-full.txt), postal-mime parser | Free inbound email handled in code |
 | AI | Gemini Flash-Lite-class vision model, called only from the server | Cheap per bill; API keys never ship in the app |
-| Payments | RevenueCat over Google Play Billing and App Store purchases | Handles subscriptions, renewals and receipts |
+| Payments | Razorpay, on the website (it was RevenueCat with the app stores until 23 Dec 2026) | Handles subscriptions, renewals and receipts |
 | Builds and releases | EAS Build, EAS Submit, EAS Update ([free plan](https://expo.dev/pricing.md) to start) | No Mac needed for iOS builds |
 | Monitoring | Sentry for crashes, PostHog for product analytics (free tiers) | Find bugs and drop-off points |
 | Testing | Jest, React Native Testing Library, Maestro for end-to-end flows | Tests each main flow before release |

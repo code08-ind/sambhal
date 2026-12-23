@@ -1444,7 +1444,7 @@
     "lose": "If you lose this phone, items that aren't backed up are lost too",
     "plans": "See plans",
     "notNow": "Not now",
-    "plusLine": "Plus · ₹599/year · unlimited items",
+    "plusLine": "Plus · ₹999/year · unlimited items",
     "used": "Free plan backup",
     "ofLimit": "{{count}} of {{limit}} items",
     "left_one": "Room for {{count}} more item.",
@@ -2095,10 +2095,7 @@
       "six": "One family vault for 6 people",
       "storage20": "20 GB to share"
     },
-    "continue": "Continue",
     "onFree": "You're on this plan",
-    "soonTitle": "Payment isn't open yet",
-    "soon": "Plans can be bought when Sambhal is on the Play Store. Nothing is charged until then.",
     "yours": "Your plan",
     "active": "Active plan",
     "freePrice": "Free · ₹0",
@@ -2109,6 +2106,13 @@
     "ofStorage": "{{used}} of {{limit}}",
     "forwarded": "Forwarded bills this month",
     "see": "See plans",
-    "keeps": "If a paid plan ends, everything you saved stays on your phone."
+    "keeps": "If a paid plan ends, everything you saved stays on your phone.",
+    "notHereTitle": "Plans can’t be bought in the app",
+    "notHere": "If you have a paid plan, log in with the same account and it turns on by itself.",
+    "renewsOn": "Renews on {{date}}",
+    "endsOn": "Ends on {{date}}",
+    "fromFamily": "From your family’s plan",
+    "payFailed": "The last payment didn’t go through. It will be tried again.",
+    "unlimitedItems": "Unlimited items"
   }
 }

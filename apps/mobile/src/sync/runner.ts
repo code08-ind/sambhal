@@ -20,6 +20,7 @@ import { registerPhone } from '@/notifications/push';
 import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
 import { prepareBills, sealLateRows, syncCodec } from '@/features/private/model';
+import { itemLimit, loadPlan } from '@/features/plans/model';
 import { AccountChangedError, createSyncEngine, type SyncEngine } from './engine';
 import { deviceId } from './device';
 import { useBackOnline } from './offline';
@@ -49,6 +50,7 @@ function getEngine(): SyncEngine {
     deviceId: deviceId(),
     account: () => useSession.getState().session?.user.id ?? null,
     codec: syncCodec(db),
+    itemLimit,
     api: createHttpSyncApi({
       functionsUrl: functionsUrl(),
       apiKey: config.supabaseKey,
@@ -86,6 +88,10 @@ export async function syncNow(): Promise<void> {
     void refreshServiceCentres().catch(() => undefined);
     // Bills forwarded on WhatsApp, waiting for review (FR-CAP-10)
     void syncForwarded().catch((e) => report(e, 'forwarded bills'));
+    // The plan, and on a new one what was over the free limit (FR-SET-5)
+    void loadPlan()
+      .then((turnedOn) => (turnedOn ? syncNow() : undefined))
+      .catch(() => undefined);
     // Bill files, up and down (file backup)
     void runBackup().catch((e) => report(e, 'file backup'));
     failures = 0;

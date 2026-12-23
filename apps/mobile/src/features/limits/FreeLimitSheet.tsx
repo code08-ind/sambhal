@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import { db } from '@/db/client';
 import { ItemIcon } from '@/features/items/ItemIcon';
 import { getItem } from '@/features/items/model';
+import { paid, usePlan } from '@/features/plans/model';
 import { countsTowardsLimit, liveItemCount } from '@/sync/requeue';
 import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Button, StatusChip, Text, toast, useUi } from '@/ui';
@@ -20,7 +21,7 @@ const useFreeLimit = create<{ itemId: string | null; count: number }>(() => ({
 
 /** Call after saving a new item. True when it is over the limit (and the user has been told). */
 export function tellIfOverLimit(itemId: string, toastText: string): boolean {
-  if (!countsTowardsLimit(db, itemId)) return false;
+  if (paid(usePlan.getState().status) || !countsTowardsLimit(db, itemId)) return false;
   const count = liveItemCount(db);
   if (count <= FREE_ITEM_LIMIT) return false;
   if (count === FREE_ITEM_LIMIT + 1) useFreeLimit.setState({ itemId, count });

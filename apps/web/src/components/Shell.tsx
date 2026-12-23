@@ -85,6 +85,7 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
       t.footer.legal,
       [href(lang, 'privacy'), t.footer.privacy],
       [href(lang, 'terms'), t.footer.terms],
+      [href(lang, 'refunds'), t.footer.refunds],
     ],
   ] as [string, ...[string, string][]][];
   return (

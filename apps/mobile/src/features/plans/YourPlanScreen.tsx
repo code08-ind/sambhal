@@ -1,6 +1,5 @@
-// Your plan (Designs/Manage plan). Everybody is on Free until the Play Store payment is there
-// (prices.ts); "Manage in Play Store" and "Restore purchases" come with it.
-import { FREE_ITEM_LIMIT } from '@sambhal/shared';
+// Your plan (Designs/Manage plan). It is bought, changed and stopped on the website (prices.ts).
+import { FREE_ITEM_LIMIT, formatDate } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -12,9 +11,11 @@ import { useBackup } from '@/features/backup/store';
 import { canForward, loadForwardingStatus, useForwarding } from '@/features/forwarding/model';
 import { goBack } from '@/lib/nav';
 import { liveItemCount } from '@/sync/requeue';
+import { syncNow } from '@/sync/runner';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, GradientCard, IconButton, Stagger, Text, useUi } from '@/ui';
 import { ArrowLeft, Star } from '@/ui/icons';
+import { loadPlan, paid, usePlan } from './model';
 
 function Meter({ label, value, part }: { label: string; value: string; part: number }) {
   const { name } = useTheme();
@@ -39,12 +40,28 @@ function Meter({ label, value, part }: { label: string; value: string; part: num
 }
 
 export function YourPlanScreen() {
-  const { t } = useUi();
+  const { t, language } = useUi();
+  const status = usePlan((s) => s.status);
+  const onPlan = paid(status);
   useDataVersion((s) => s.version);
   const storage = useBackup((s) => s.status);
   const forwarding = useForwarding((s) => s.status);
-  useEffect(() => void loadForwardingStatus().catch(() => false), []);
-  const used = Math.min(liveItemCount(db), FREE_ITEM_LIMIT);
+  useEffect(() => {
+    void loadForwardingStatus().catch(() => false);
+    void loadPlan()
+      .then((turnedOn) => (turnedOn ? syncNow() : undefined))
+      .catch(() => undefined);
+  }, []);
+  const count = liveItemCount(db);
+  const used = Math.min(count, FREE_ITEM_LIMIT);
+  const until = status?.paid_until ? formatDate(status.paid_until.slice(0, 10), language) : null;
+  const when = !onPlan
+    ? t('plans.freeForever')
+    : status?.from_family
+      ? t('plans.fromFamily')
+      : until
+        ? t(status?.renews ? 'plans.renewsOn' : 'plans.endsOn', { date: until })
+        : t('plans.freeForever');
   return (
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
@@ -63,18 +80,32 @@ export function YourPlanScreen() {
               </Text>
             </View>
             <Text variant="display" tone="on-brand">
-              {t('plans.freePrice')}
+              {t(onPlan ? `plans.${status!.plan}` : 'plans.freePrice')}
             </Text>
             <Text variant="body" tone="on-brand">
-              {t('plans.freeForever')}
+              {when}
             </Text>
           </GradientCard>
+          {status?.payment_failed ? (
+            <Text variant="body" tone="expiring-700">
+              {t('plans.payFailed')}
+            </Text>
+          ) : null}
           <Card className="gap-4">
-            <Meter
-              label={t('plans.items')}
-              value={t('plans.ofItems', { used, limit: FREE_ITEM_LIMIT })}
-              part={used / FREE_ITEM_LIMIT}
-            />
+            {onPlan ? (
+              <View className="flex-row flex-wrap items-baseline justify-between gap-x-3">
+                <Text variant="headline">{t('plans.unlimitedItems')}</Text>
+                <Text variant="body" tone="ink-600" tabular>
+                  {count}
+                </Text>
+              </View>
+            ) : (
+              <Meter
+                label={t('plans.items')}
+                value={t('plans.ofItems', { used, limit: FREE_ITEM_LIMIT })}
+                part={used / FREE_ITEM_LIMIT}
+              />
+            )}
             {storage?.available && storage.limit ? (
               <Meter
                 label={t('plans.storage')}

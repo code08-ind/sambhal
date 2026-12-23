@@ -16,6 +16,7 @@ export const pages = [
   '',
   'privacy',
   'terms',
+  'refunds',
   'support',
   'delete-account',
   'feedback',

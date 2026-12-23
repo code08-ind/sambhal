@@ -845,3 +845,7 @@ On the phone, migration `0008_private_marks.sql`: `seal_n` (the newest count see
 ### 12.18 A helper's phone number (23 December 2026)
 
 `20261223120000_helper_phones.sql`; pgTAP: `supabase/tests/helper_phones.test.sql`. `helper_phones` holds the number a helper chose to show the person they help ("Call Amit", FR-FAM-5), one for each person helped. It is not a column of `vault_members`, because every member's phone gets a copy of those rows: only the helper and the person helped can read it, and it isn't part of sync. A trigger on `vault_members` deletes it however the help ends.
+
+### Paid plans (23 December 2026, `20261223200000_payments.sql`)
+
+`subscriptions` (one row for each checkout opened; kept without the person after an account is erased) and `payment_plans` (Razorpay's id for each price). Both are for the server only. `subscription_apply` notes what Razorpay says, `plan_refresh` works out `entitlements` from it, and `plan_status` is what the screens show. A plan given by hand in `entitlements` (any `source` but `razorpay`) is left alone until its owner buys one.

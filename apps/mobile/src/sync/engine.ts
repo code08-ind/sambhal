@@ -77,6 +77,8 @@ export function createSyncEngine(options: {
   account?: () => string | null;
   /** Seals extra-private rows on the way out and opens them on the way in (features/private) */
   codec?: RowCodec;
+  /** Items the plan backs up; the free plan's number when missing */
+  itemLimit?: () => number;
 }): SyncEngine {
   const { db, api, deviceId } = options;
   /** A server row as it is to be stored: opened, and checked against the phone's own copy */
@@ -642,7 +644,7 @@ export function createSyncEngine(options: {
     held = new Set();
     waiting = new Set();
     state();
-    requeueUnbacked(db, now);
+    requeueUnbacked(db, now, options.itemLimit?.());
     // Push until the outbox is empty (or 10 batches, to bound one run)
     let failed: unknown = null;
     for (let i = 0; i < 10; i++) {

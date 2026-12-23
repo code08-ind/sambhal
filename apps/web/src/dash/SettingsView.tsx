@@ -1,12 +1,7 @@
 'use client';
 // Settings (Designs/Settings), what makes sense away from the phone: the name, the plan, consents,
 // a copy of the data, help and deleting the account (FR-SET-1 to 6, FR-SHR-1).
-import {
-  type ConsentPurpose,
-  consentPurposes,
-  FREE_ITEM_LIMIT,
-  NOTICE_VERSION,
-} from '@sambhal/shared';
+import { type ConsentPurpose, consentPurposes, NOTICE_VERSION } from '@sambhal/shared';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { ChevronRight, Download } from 'lucide-react';
 import Link from 'next/link';
@@ -17,6 +12,7 @@ import { text } from '@/text';
 import { type Data, type Item, push } from './data';
 import { exportCsv } from './exportCsv';
 import type { Ui } from './parts';
+import { PlanCard } from './PlanCard';
 import { Switch } from './Switch';
 
 const card =
@@ -28,7 +24,7 @@ export function SettingsView({
   data,
   items,
   refresh,
-  ui: { t, lang, today },
+  ui,
 }: {
   db: SupabaseClient;
   user: User;
@@ -37,6 +33,7 @@ export function SettingsView({
   refresh: () => Promise<void>;
   ui: Ui;
 }) {
+  const { t, lang, today } = ui;
   const all = text[lang];
   const p = all.dash.pages;
   const [said, setSaid] = useState<{ ok: boolean; at: 'name' | 'consent'; words: string } | null>(
@@ -63,31 +60,18 @@ export function SettingsView({
 
   // Null until they are read: a switch must not show a guess
   const [consents, setConsents] = useState<Partial<Record<ConsentPurpose, boolean>> | null>(null);
-  const [plan, setPlan] = useState<'free' | 'plus' | 'family' | null>(null);
   useEffect(() => {
     void (async () => {
-      const [rows, ent] = await Promise.all([
-        db
-          .from('consents')
-          .select('purpose, granted, created_at')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false }),
-        db.from('entitlements').select('plan, expires_at').eq('user_id', user.id).maybeSingle(),
-      ]);
-      if (!rows.error) {
-        const latest: Partial<Record<ConsentPurpose, boolean>> = {};
-        for (const r of rows.data as { purpose: ConsentPurpose; granted: boolean }[])
-          latest[r.purpose] ??= r.granted;
-        setConsents(latest);
-      }
-      if (!ent.error) {
-        const e = ent.data as {
-          plan: 'free' | 'plus' | 'family';
-          expires_at: string | null;
-        } | null;
-        const live = e && (!e.expires_at || Date.parse(e.expires_at) > Date.now());
-        setPlan(live ? e.plan : 'free');
-      }
+      const rows = await db
+        .from('consents')
+        .select('purpose, granted, created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false });
+      if (rows.error) return;
+      const latest: Partial<Record<ConsentPurpose, boolean>> = {};
+      for (const r of rows.data as { purpose: ConsentPurpose; granted: boolean }[])
+        latest[r.purpose] ??= r.granted;
+      setConsents(latest);
     })();
   }, [db, user.id]);
   async function choose(purpose: ConsentPurpose, granted: boolean) {
@@ -122,7 +106,6 @@ export function SettingsView({
         {said.words}
       </p>
     ) : null;
-  const used = Math.min(data.backedUp, FREE_ITEM_LIMIT);
   const links: [PageName, string][] = [
     ['support', p.help],
     ['feedback', all.feedback.title],
@@ -161,31 +144,7 @@ export function SettingsView({
             {[user.email, user.phone ? `+${user.phone}` : null].filter(Boolean).join(' · ')}
           </p>
         </section>
-        {plan ? (
-          <section className={card}>
-            <h2 className="text-headline font-semibold">{p.plan}</h2>
-            <p className="text-[24px] font-semibold leading-tight">
-              {t(plan === 'free' ? 'plans.freePrice' : `plans.${plan}`)}
-            </p>
-            {plan === 'free' ? (
-              <div className="flex flex-col gap-2">
-                <p className="flex justify-between gap-3 text-body">
-                  {t('plans.items')}
-                  <span className="tabular-nums text-ink-600">
-                    {t('plans.ofItems', { used, limit: FREE_ITEM_LIMIT })}
-                  </span>
-                </p>
-                <div aria-hidden className="h-2 overflow-hidden rounded-pill bg-surface-2">
-                  <div
-                    className="h-2 rounded-pill bg-brand-600"
-                    style={{ width: `${(used / FREE_ITEM_LIMIT) * 100}%` }}
-                  />
-                </div>
-              </div>
-            ) : null}
-            <p className="text-label font-normal text-ink-600">{p.planNote}</p>
-          </section>
-        ) : null}
+        <PlanCard db={db} user={user} backedUp={data.backedUp} className={card} ui={ui} />
         <section className={card}>
           <h2 className="text-headline font-semibold">{t('exportData.title')}</h2>
           <p className="text-body text-ink-600">{p.exportHint}</p>

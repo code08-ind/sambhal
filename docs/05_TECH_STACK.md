@@ -21,7 +21,7 @@ Versions: use the **latest stable release at project start** for every package a
 | Files | Cloudflare R2 (S3-compatible API, signed URLs) |
 | Email intake | Cloudflare Email Routing + Email Worker + `postal-mime` |
 | AI | Gemini Flash-Lite-class vision model through a server-side adapter (swappable) |
-| Payments | RevenueCat over Google Play Billing and App Store purchases |
+| Payments | Razorpay, on the website (it was RevenueCat with the app stores until 23 Dec 2026) |
 | Push | Expo push service (FCM and APNs) |
 | Monitoring | Sentry, PostHog (opt-in), Supabase logs |
 | CI/CD | GitHub Actions, EAS Workflows, Wrangler |
@@ -55,7 +55,7 @@ Versions: use the **latest stable release at project start** for every package a
 | Security | `expo-secure-store`, `expo-local-authentication` | Tokens in Keychain/Keystore; biometric app lock |
 | Localisation | `expo-localization`, `i18next`, `react-i18next` | `en` and `hi` JSON files in `packages/shared/i18n` |
 | Haptics | `expo-haptics` | Light feedback on save and claim actions |
-| Purchases | `react-native-purchases` (RevenueCat) | Paywall from RevenueCat offerings |
+| Purchases | None in the app | Sold on the website through Razorpay's checkout |
 | Supabase | `@supabase/supabase-js` | Auth and `/functions` calls |
 | Errors | `@sentry/react-native` | Source maps uploaded from EAS |
 | Analytics | `posthog-react-native` | Only after analytics consent |
@@ -179,13 +179,13 @@ Actions are pinned to a commit, and `scripts/workflows.test.mjs` checks it in CI
 | --- | --- | --- |
 | Google Play Console | Personal developer account | n/a |
 | Apple Developer Program | Individual | n/a |
-| Expo / EAS | Personal | EAS secrets (Sentry DSN, RevenueCat keys, Supabase anon key) |
-| Supabase | Free plan, 2 projects | Function secrets (service role, R2 keys, AI key, HMAC secret, RevenueCat webhook secret) |
+| Expo / EAS | Personal | EAS secrets (Sentry DSN, Supabase anon key) |
+| Supabase | Free plan, 2 projects | Function secrets (service role, R2 keys, AI key, HMAC secret, Razorpay keys and webhook secret) |
 | Cloudflare | Free plan | Worker secrets (HMAC secret), R2 tokens |
-| RevenueCat | Free until its revenue threshold | Webhook secret |
+| Razorpay | A fee on each payment | Key id, key secret, webhook secret |
 | GitHub | Private repository | Actions secrets (backup DB role, `age` public key, Wrangler token) |
 
-The Supabase anon key and RevenueCat public keys are safe in the app; everything else is server-only.
+The Supabase anon key is safe in the app; everything else is server-only.
 
 ## 11. Monthly cost at launch
 
@@ -210,7 +210,7 @@ Upgrade triggers and the move to Supabase Pro are in 04_SYSTEM_DESIGN.md section
 | Custom sync | PowerSync, WatermelonDB sync | Extra cost or complexity; can switch later because the data model already uses a sequence cursor |
 | R2 | Supabase Storage | 1 GB free limit; egress fees |
 | Cloudflare Workers | Vercel | Vercel's free plan forbids commercial use |
-| RevenueCat | Direct store APIs | Receipt validation and subscription state are hard to get right alone |
+| Razorpay, on the website (23 Dec 2026) | RevenueCat with the app stores; Paddle | UPI AutoPay in rupees; Paddle's fixed fee is too much at our prices |
 
 ## 13. Versions in use
 
