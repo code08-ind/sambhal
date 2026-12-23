@@ -554,8 +554,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
             </Pressable>
             {more ? (
               <>
-                <View className={pair}>
-                  <View className={half}>
+                <View className="gap-4">
+                  <View>
                     <TextField
                       label={t('itemForm.brand')}
                       value={brand}
@@ -565,7 +565,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                       {...hint('brand')}
                     />
                   </View>
-                  <View className={half}>
+                  <View>
                     <TextField
                       label={t('itemForm.store')}
                       value={store}
