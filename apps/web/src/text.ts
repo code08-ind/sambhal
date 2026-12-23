@@ -16,6 +16,7 @@ const en = {
     logIn: 'Log in',
   },
   language: 'Language',
+  theme: 'Light or dark',
   footer: {
     label: 'Legal and help',
     made: '© 2026 Sambhal · Made in India',
@@ -320,6 +321,7 @@ const hi: Text = {
     logIn: 'लॉग इन',
   },
   language: 'भाषा',
+  theme: 'लाइट या डार्क',
   footer: {
     label: 'कानूनी जानकारी और मदद',
     made: '© 2026 संभाल · भारत में निर्मित',

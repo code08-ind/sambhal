@@ -586,3 +586,4 @@ Not tried by hand in this round, but covered by the end-to-end tests: documents,
 - **Family on the website:** everything but joining. An invite opens the app.
 - **Feedback screenshot on the website** is only offered when the build knows the storage (`NEXT_PUBLIC_FILES_URL`).
 - The privacy policy names Google sign-in, so `NOTICE_VERSION` is '2026-12-v3'.
+- **Light or dark on the website:** a switch in the header. The page follows the computer until somebody chooses; the choice is kept in the browser (`localStorage`, `theme`), and a small script in the page's head applies it before anything is drawn. On phones the header shows only the other language, to make room.

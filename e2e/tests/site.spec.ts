@@ -130,3 +130,25 @@ test('deletes an account without the app, after handing over the family vault', 
       and v.id in (select vault_id from public.vault_members where user_id = ${id(second)})`),
   ).toBe('t');
 });
+
+test('light or dark: follows the computer until chosen, then stays', async ({ newApp }) => {
+  const page = await newApp({ viewport: { width: 320, height: 700 } });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const look = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const [light, dark] = ['rgb(243, 243, 241)', 'rgb(15, 16, 17)'];
+  await page.goto(`${SITE}/support`);
+  expect(await look()).toBe(dark);
+  await page.getByRole('button', { name: 'Light or dark' }).click();
+  expect(await look()).toBe(light);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
+  // Another page, in Hindi, keeps it
+  await page.goto(`${SITE}/hi/app`);
+  await expect(page.locator('#email')).toBeVisible();
+  expect(await look()).toBe(light);
+  await page.getByRole('button', { name: 'लाइट या डार्क' }).click();
+  expect(await look()).toBe(dark);
+});

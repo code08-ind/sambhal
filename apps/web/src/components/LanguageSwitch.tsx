@@ -3,7 +3,10 @@ import { usePathname } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
 import type { Lang } from '@/site';
 
-/** The same page in the other language. Plain links: the two languages have their own <html lang>. */
+/**
+ * The same page in the other language. Plain links: the two languages have their own <html lang>.
+ * On a phone only the other language shows, to leave room in the header.
+ */
 export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
   // The address bar, not the route: an invite link is /j/CODE there, but the page was built as /join.
   // Null while the page starts up. React keeps the built links even where they differ, so `key` below
@@ -30,7 +33,7 @@ export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
           lang={o.code}
           aria-label={o.name}
           aria-current={o.code === lang ? 'true' : undefined}
-          className={`flex min-h-11 min-w-11 items-center justify-center rounded-pill px-2 text-label font-semibold ${o.code === lang ? 'bg-primary text-on-primary' : 'text-ink-600'}`}
+          className={`flex min-h-11 min-w-11 items-center justify-center rounded-pill px-2 text-label font-semibold ${o.code === lang ? 'bg-primary text-on-primary max-[439px]:hidden' : 'text-ink-600'}`}
         >
           {o.short}
         </a>

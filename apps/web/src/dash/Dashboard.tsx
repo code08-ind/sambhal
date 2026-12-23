@@ -22,6 +22,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CodeLogIn } from '@/components/CodeLogIn';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Logo, SkipLink } from '@/components/Shell';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { Dashboard as Window } from '@/components/home/Dashboard';
 import { Stores } from '@/components/Stores';
 import type { AuthProblem } from '@/auth';
@@ -106,7 +107,10 @@ export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
             <Link href={href(lang, '')} className="lg:invisible">
               <Logo lang={lang} />
             </Link>
-            <LanguageSwitch lang={lang} label={t.language} />
+            <div className="flex items-center gap-2">
+              <ThemeSwitch lang={lang} />
+              <LanguageSwitch lang={lang} label={t.language} />
+            </div>
           </div>
           <div className="m-auto flex w-full max-w-[440px] flex-col gap-5 rounded-lg border border-line bg-surface p-6 shadow-1 sm:p-8">
             <h1 className="sr-only">{t.dash.logInTitle}</h1>
@@ -271,7 +275,8 @@ function SignedIn({
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-3">
-            <div className="lg:self-start">
+            <div className="flex items-center gap-2 lg:self-start">
+              <ThemeSwitch lang={lang} />
               <LanguageSwitch lang={lang} label={text[lang].language} />
             </div>
             <div className="hidden min-w-0 border-t border-line px-2 pt-4 lg:block">

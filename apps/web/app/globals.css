@@ -8,6 +8,12 @@
 :root {
   color-scheme: light dark;
 }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
 
 /* One green on the website: links and marks match the logo (the app's tokens lean towards teal) */
 :root:root:root {
@@ -16,11 +22,16 @@
   --color-brand-700: 24 104 57;
 }
 @media (prefers-color-scheme: dark) {
-  :root:root:root {
+  :root:root:root:not([data-theme='light']) {
     --color-brand-50: 36 53 44;
     --color-brand-600: 92 203 126;
     --color-brand-700: 92 203 126;
   }
+}
+:root:root:root[data-theme='dark'] {
+  --color-brand-50: 36 53 44;
+  --color-brand-600: 92 203 126;
+  --color-brand-700: 92 203 126;
 }
 
 @layer base {

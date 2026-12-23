@@ -3,6 +3,14 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./app/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
+  // The theme somebody chose (ThemeSwitch), else the computer's
+  darkMode: [
+    'variant',
+    [
+      '@media (prefers-color-scheme: dark) { &:not([data-theme="light"] *) }',
+      '&:is([data-theme="dark"] *)',
+    ],
+  ],
   presets: [require('@sambhal/tokens/tailwind-preset').default],
   theme: {
     extend: {

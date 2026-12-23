@@ -8,6 +8,8 @@ import { text } from '@/text';
 import { BillMark } from './home/art';
 import { LanguageSwitch } from './LanguageSwitch';
 import { Monitoring } from './Monitoring';
+import { ThemeSwitch } from './ThemeSwitch';
+import { THEME_START } from './themeStart';
 
 const body = DM_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-body' });
 const anek = Anek_Latin({ subsets: ['latin'], variable: '--font-anek' });
@@ -37,8 +39,13 @@ export function Html({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
     <html
       lang={lang}
+      // The script below adds data-theme before React starts
+      suppressHydrationWarning
       className={`${body.variable} ${noto.variable} ${anek.variable} ${anekHindi.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_START }} />
+      </head>
       <body className="flex min-h-screen flex-col bg-canvas text-ink-900 antialiased">
         {children}
         <Monitoring />
@@ -106,6 +113,7 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
             ))}
           </nav>
           <div className="flex items-center gap-1 sm:gap-3">
+            <ThemeSwitch lang={lang} />
             <LanguageSwitch lang={lang} label={t.language} />
             <Link
               href={href(lang, 'app')}
