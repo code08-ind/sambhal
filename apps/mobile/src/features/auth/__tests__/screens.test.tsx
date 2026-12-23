@@ -162,15 +162,15 @@ describe('Phone sign-in', () => {
   it('shows only email until the server has SMS', async () => {
     usePhoneSignIn.setState({ on: false });
     await render(<EmailEntryScreen mode="signUp" />);
-    expect(screen.queryByRole('radio', { name: 'Phone' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'WhatsApp' })).toBeNull();
     expect(screen.getByLabelText('Email')).toBeOnTheScreen();
   });
 
   it('sends an SMS code to a +91 number, as typed or pasted', async () => {
     await render(<EmailEntryScreen mode="signUp" />);
-    await fireEvent.press(screen.getByRole('radio', { name: 'Phone' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'WhatsApp' }));
     expect(
-      screen.getByText("We'll send a 6-digit code by SMS. Your network's charges may apply."),
+      screen.getByText("We'll send a 6-digit code on WhatsApp to this number."),
     ).toBeOnTheScreen();
     expect(screen.getByText('+91')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('Mobile number'), '098765 43210');
@@ -273,7 +273,7 @@ describe('Ways to sign in', () => {
   it('adds an email: code to the new address, then back to the list', async () => {
     await render(<EmailEntryScreen mode="add" initialMethod="email" />);
     expect(screen.getByRole('header')).toHaveTextContent('Add your email');
-    expect(screen.queryByRole('radio', { name: 'Phone' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'WhatsApp' })).toBeNull();
     await fireEvent.changeText(screen.getByLabelText('Email'), 'Amit.K@gmail.com ');
     await fireEvent.press(screen.getByRole('button', { name: 'Send me a code' }));
     expect(mockUpdateUser).toHaveBeenCalledWith({ email: 'amit.k@gmail.com' });

@@ -45,7 +45,9 @@ export function authErrorKey(
   if (code === 'email_address_invalid' || code === 'validation_failed') return 'errorEmail';
   if (code === 'phone_exists') return 'errorPhoneTaken';
   if (code === 'email_exists') return 'errorEmailTaken';
-  if (code === 'sms_send_failed') return 'errorSms';
+  // 422 without a code of its own: our sender's answer (functions/auth-send-code)
+  if (code === 'sms_send_failed' || (code === 'unknown' && error?.status === 422))
+    return 'errorSms';
   if (code === 'phone_provider_disabled') return 'errorPhoneOff';
   return 'errorNetwork';
 }

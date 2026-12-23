@@ -41,6 +41,27 @@ export function whatsappRemindersOn(): { config: WhatsAppConfig; template: strin
   return config && template ? { config, template } : null;
 }
 
+export interface CodeConfig {
+  token: string;
+  phoneNumberId: string;
+  template: string;
+}
+
+/**
+ * Log-in codes. Needs less than whatsappConfig, so it works before the webhook is set up. Null until
+ * WHATSAPP_CODE_TEMPLATE names the template: category Authentication, "Copy code" button, in English (en) and
+ * Hindi (hi). Meta writes its words.
+ */
+export function codeConfig(): CodeConfig | null {
+  const env = (name: string) => Deno.env.get(`WHATSAPP_${name}`)?.trim() ?? '';
+  const config = {
+    token: env('TOKEN'),
+    phoneNumberId: env('PHONE_NUMBER_ID'),
+    template: env('CODE_TEMPLATE'),
+  };
+  return Object.values(config).every(Boolean) ? config : null;
+}
+
 const GRAPH = 'https://graph.facebook.com/v27.0';
 const TIMEOUT_MS = 10_000;
 const FILE_TIMEOUT_MS = 60_000;
@@ -327,6 +348,46 @@ export async function sendReminder(
     return [131026, 131047, 131050].includes(code ?? 0) ? 'refused' : 'retry';
   } catch {
     return 'retry';
+  }
+}
+
+/** Sends a log-in code. Null when WhatsApp took it, else what went wrong, for the log. */
+export async function sendCode(
+  config: CodeConfig,
+  to: { phone: string; code: string; lang: 'en' | 'hi' },
+  fetcher: Fetch = fetch,
+): Promise<string | null> {
+  const parameters = [{ type: 'text', text: to.code }];
+  try {
+    const res = await fetcher(`${GRAPH}/${config.phoneNumberId}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${config.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to: to.phone,
+        type: 'template',
+        template: {
+          name: config.template,
+          language: { code: to.lang },
+          components: [
+            { type: 'body', parameters },
+            // The "Copy code" button is a "url" one to the API
+            { type: 'button', sub_type: 'url', index: '0', parameters },
+          ],
+        },
+      }),
+      // The auth server gives up after 5 seconds
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      await res.body?.cancel();
+      return null;
+    }
+    const body = (await res.json().catch(() => null)) as { error?: { code?: number } } | null;
+    return `${res.status} ${body?.error?.code ?? ''}`.trim();
+  } catch (e) {
+    return e instanceof Error ? e.name : 'unknown';
   }
 }
 

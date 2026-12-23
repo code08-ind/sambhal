@@ -22,15 +22,15 @@ const NUMBER = '919876543210';
 const CODE = '123456';
 const UNUSED = '9876500003';
 
-test('make an account with a phone number, add an email, and log in to the website by SMS', async ({
+test('make an account with a phone number, add an email, and log in to the website with it', async ({
   newApp,
   account,
 }) => {
   deletePhoneAccount(NUMBER);
   const page = await newApp();
   await page.goto('/sign-up');
-  await radio(page, 'Phone').click();
-  await expect(text(page, /6-digit code by SMS/)).toBeVisible();
+  await radio(page, 'WhatsApp').click();
+  await expect(text(page, /6-digit code on WhatsApp/)).toBeVisible();
   await field(page, 'Mobile number').fill('98765 43210');
   await button(page, 'Send me a code').click();
   await expect(text(page, 'Sent to +91 98765 43210')).toBeVisible();
@@ -86,7 +86,7 @@ test('Log in with a number that has no account offers to make one', async ({
   const page = await newApp();
   await page.goto('/log-in');
   deletePhoneAccount(`91${UNUSED}`);
-  await radio(page, 'Phone').click();
+  await radio(page, 'WhatsApp').click();
   await field(page, 'Mobile number').fill(UNUSED);
   await button(page, 'Send me a code').click();
   await expect(text(page, /no account with this number yet/)).toBeVisible();

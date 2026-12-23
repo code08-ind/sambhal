@@ -450,7 +450,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Extra private: the encryption read again with fresh eyes and what it found fixed, and what stays readable said in the privacy policy, 22 Dec (03_API_DESIGN.md section 14; Project Notes).
 - [ ] Extra private, before launch: try it on two real phones (Keychain, Keystore, printing, screenshots, the recovery code PDF).
 - [x] Phone number sign-in (FR-AUTH-7), 21 Dec: the three Batch 7 screens (Email or Phone on Create account and Log in, the SMS code, Settings > Ways to sign in), adding an email to a phone account or a phone to an email account, and log-in by phone on the website. Off until a hosted project has an SMS sender; on locally with test numbers.
-- [ ] Phone sign-in, once SMS cost is covered: an SMS sender, DLT registration of the sender and text, and the settings in 03_API_DESIGN.md section 3; then try it on a real phone (Android code autofill) with Jio, Airtel and Vi numbers.
+- [x] Phone codes on WhatsApp instead of SMS (cheaper, no DLT), 23 Dec: `auth-send-code`, limits on how many are sent, new wording. Tried locally against the real auth server with a stand-in for Meta.
+- [ ] Turn phone sign-in on: Meta app, number and approved code template, and the settings in 03_API_DESIGN.md section 3; then try it on a real phone.
 - [ ] Move to Supabase Pro when the upgrade triggers in 04_SYSTEM_DESIGN.md section 6 are hit.
 
 ### After launch (ongoing)

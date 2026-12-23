@@ -475,6 +475,8 @@
   "functions": {
     // Called by Meta, which has no Supabase token; the function checks Meta's signature instead
     "webhook-whatsapp": { "verify_jwt": false },
+    // Called by the auth server with log-in codes for WhatsApp; the function checks its signature
+    "auth-send-code": { "verify_jwt": false },
     // Called by our Email Worker; signed with a shared secret
     "webhook-inbound": { "verify_jwt": false },
     // Called by Razorpay; the function checks its signature

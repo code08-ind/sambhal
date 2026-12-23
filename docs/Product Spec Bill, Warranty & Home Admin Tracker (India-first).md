@@ -241,7 +241,7 @@ The phone holds a full copy of the user's data. The server adds backup, family s
 | Monitoring | Sentry for crashes, PostHog for product analytics (free tiers) | Find bugs and drop-off points |
 | Testing | Jest, React Native Testing Library, Maestro for end-to-end flows | Tests each main flow before release |
 
-**Login:** Google sign-in and email one-time codes are free. Phone OTP needs an SMS provider (such as MSG91) and costs money per SMS, so add it once revenue covers it. Languages: i18next with English and Hindi text files from day one; every screen is tested in both, and a native speaker checks the Hindi.
+**Login:** Google sign-in and email one-time codes are free. Phone codes go out on WhatsApp, about ₹0.14 each, not SMS (dearer, and needs DLT registration). Languages: i18next with English and Hindi text files from day one; every screen is tested in both, and a native speaker checks the Hindi.
 
 ### Website and web dashboard
 

@@ -33,7 +33,7 @@ const WHY = 'the local auth server has no test code for this number (supabase/co
 
 async function sendCode(page: Page, path: '/sign-up' | '/log-in', typed: string) {
   await page.goto(path);
-  await radio(page, 'Phone').click();
+  await radio(page, 'WhatsApp').click();
   await field(page, 'Mobile number').fill(typed);
   await button(page, 'Send me a code').click();
   await expect(page.getByRole('textbox', { name: /6-digit/ })).toBeVisible();

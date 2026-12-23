@@ -18,7 +18,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-AUTH-4 Owned things | Done | `features/onboarding/OwnedTypesScreen.tsx`, `packages/shared/src/ownedTypes.ts` | |
 | FR-AUTH-5 Permissions | Done | `AllowNotificationsScreen.tsx`; the camera is asked for on the first scan | See it on a phone |
 | FR-AUTH-6 App lock | Done | `features/settings/AppLockGate.tsx`, `prefs/store.ts` (5 minutes) | "Phone PIN only" dropped: the phone decides (`Progress.md`) |
-| FR-AUTH-7 Phone code | Waits (account) | `auth/phoneCode.ts`; hidden until the auth server has SMS | An SMS sender and DLT registration |
+| FR-AUTH-7 Phone code | Waits (account) | `auth/phoneCode.ts`; `auth-send-code`; hidden until the auth server has Phone on | Meta's WhatsApp account and an approved code template |
 | First-run screens in the design document (6.0) | Done | `features/launch`, `welcome`, `onboarding` | |
 
 ## Adding bills
