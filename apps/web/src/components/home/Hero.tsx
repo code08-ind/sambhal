@@ -73,7 +73,7 @@ export function Hero({ lang, children }: { lang: Lang; children: ReactNode }) {
               <Phone lang={lang} step={step} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 pt-3 lg:grid-cols-4">
+          <div data-reveal className="grid grid-cols-2 gap-3 pt-3 lg:grid-cols-4">
             {story.steps.map((s, i) => (
               <button
                 key={s.title}
@@ -126,7 +126,7 @@ export function Hero({ lang, children }: { lang: Lang; children: ReactNode }) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[900px] px-5 pt-14">
+      <div data-reveal className="mx-auto max-w-[900px] px-5 pt-14">
         <p className="pb-5 text-center text-label text-ink-600">{tracks.title}</p>
         <div className={`${css.marquee} overflow-hidden`}>
           <div className={`${css.run} flex w-max`}>

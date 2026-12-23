@@ -4,26 +4,29 @@
 // isn't also sent as data in inline scripts: each one adds to the security header (scripts/headers.mjs).
 import { Bell, Car, Check, ChevronDown, FileText, Refrigerator, Tv } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { homeText } from '@/homeText';
 import { href, type Lang, site } from '@/site';
 import { text } from '@/text';
 import { Hero } from './home/Hero';
+import { useReveal } from './home/useReveal';
+import { after } from './home/PhoneScenes';
 import css from './home/home.module.css';
 import { SimpleMode } from './home/SimpleMode';
 import { WarrantySlider } from './home/WarrantySlider';
 import { Stores } from './Stores';
 import { Waitlist } from './Waitlist';
 
-const section = 'mx-auto w-full max-w-[1080px] scroll-mt-16 px-5 pt-24 md:pt-36';
+const section = 'mx-auto w-full max-w-[1080px] scroll-mt-0 px-5 pt-24 md:pt-36';
 const card = 'rounded-lg border border-line bg-surface';
 
 function Heading({ id, title, body }: { id: string; title: string; body?: string }) {
   return (
     <div
-      className={`${css.reveal} mx-auto flex max-w-[680px] flex-col items-center gap-4 pb-10 text-center md:pb-14`}
+      data-reveal
+      className="mx-auto flex max-w-[680px] flex-col items-center gap-4 pb-10 text-center md:pb-14"
     >
-      <h2 id={id} className={`section-title font-semibold`}>
+      <h2 id={id} className="section-title font-semibold">
         {title}
       </h2>
       <span aria-hidden className="h-[3px] w-12 rounded-pill bg-brand-start" />
@@ -44,10 +47,12 @@ const Avatar = ({ name, look }: { name: string; look: string }) => (
 function Piece({ lang, index }: { lang: Lang; index: number }): ReactNode {
   const { app, features, window: w } = homeText[lang];
   if (index === 0) {
-    return features.forwards.map((f) => (
+    return features.forwards.map((f, i) => (
       <span
         key={f}
-        className={`${css.reveal} flex items-center gap-3 rounded-md border border-line bg-surface px-4 py-3 text-label`}
+        data-reveal="left"
+        style={after(200 + i * 140)}
+        className="flex items-center gap-3 rounded-md border border-line bg-surface px-4 py-3 text-label"
       >
         <FileText size={18} className="shrink-0 text-brand-700" />
         <span className="min-w-0 flex-1 truncate">{f}</span>
@@ -61,9 +66,11 @@ function Piece({ lang, index }: { lang: Lang; index: number }): ReactNode {
     return [
       { icon: Refrigerator, title: app.alert },
       { icon: Car, title: app.second },
-    ].map(({ icon: Icon, title }) => (
+    ].map(({ icon: Icon, title }, i) => (
       <span
         key={title}
+        data-reveal="drop"
+        style={after(250 + i * 180)}
         className="flex items-center gap-3 rounded-md border border-line bg-surface p-3.5 shadow-1"
       >
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-expiring-50 text-expiring-700">
@@ -84,9 +91,11 @@ function Piece({ lang, index }: { lang: Lang; index: number }): ReactNode {
         <p className="text-label font-semibold">{app.kit}</p>
         <p className="text-micro font-normal text-[#5B5F66]">{app.thing}</p>
         <div className="mt-3 flex flex-col">
-          {app.files.map((f) => (
+          {app.files.map((f, i) => (
             <span
               key={f}
+              data-reveal="left"
+              style={after(200 + i * 120)}
               className="flex items-center gap-2 border-t border-[#E6E6E3] py-2 text-micro"
             >
               <Check size={13} strokeWidth={3} className="text-[#1F7A43]" /> {f}
@@ -134,11 +143,13 @@ function Piece({ lang, index }: { lang: Lang; index: number }): ReactNode {
 export function Home({ lang }: { lang: Lang }) {
   const t = text[lang];
   const h = homeText[lang];
+  const page = useRef<HTMLDivElement>(null);
+  useReveal(page);
   const spans = ['md:col-span-3', 'md:col-span-2', 'md:col-span-2', 'md:col-span-3'];
   const button =
     'flex min-h-12 items-center justify-center rounded-pill px-6 text-label font-semibold';
   return (
-    <div data-wide className="flex flex-col pb-24 md:pb-36">
+    <div ref={page} data-wide className={`${css.page} flex flex-col pb-24 md:pb-36`}>
       <Hero lang={lang}>
         {site.supabaseUrl && site.supabaseKey ? <Waitlist lang={lang} /> : null}
         {site.playUrl || site.appStoreUrl ? (
@@ -150,7 +161,9 @@ export function Home({ lang }: { lang: Lang }) {
 
       <section className={section} aria-labelledby="warranty-title">
         <Heading id="warranty-title" title={h.slider.title} body={h.slider.body} />
-        <WarrantySlider lang={lang} />
+        <div data-reveal="zoom">
+          <WarrantySlider lang={lang} />
+        </div>
       </section>
 
       <section id="features" className={section} aria-labelledby="features-title">
@@ -161,7 +174,9 @@ export function Home({ lang }: { lang: Lang }) {
             return (
               <li
                 key={f.title}
-                className={`${spans[i]} ${css.reveal} flex flex-col gap-6 overflow-hidden p-6 md:p-8 ${
+                data-reveal
+                style={after((i % 2) * 120)}
+                className={`${spans[i]} flex flex-col gap-6 overflow-hidden p-6 md:p-8 ${
                   green
                     ? `${css.band} flex-col justify-between rounded-lg text-white`
                     : `${card} justify-between`
@@ -185,21 +200,27 @@ export function Home({ lang }: { lang: Lang }) {
             );
           })}
         </ul>
-        <div className={`${css.reveal} pt-4`}>
+        <div data-reveal className="pt-4">
           <SimpleMode lang={lang} />
         </div>
       </section>
 
       <section className={section} aria-labelledby="privacy-title">
         <div
+          data-reveal="zoom"
           className={`${css.band} rounded-xl px-5 py-12 text-center text-white md:px-10 md:py-16`}
         >
-          <h2 id="privacy-title" className={`section-title font-semibold`}>
+          <h2 id="privacy-title" className="section-title font-semibold">
             {h.privacy.title}
           </h2>
           <ul className="grid gap-4 pb-6 pt-10 text-left md:grid-cols-3">
-            {h.privacy.list.map((p) => (
-              <li key={p.title} className="flex flex-col gap-2 rounded-lg bg-black/20 p-6">
+            {h.privacy.list.map((p, i) => (
+              <li
+                key={p.title}
+                data-reveal
+                style={after(150 + i * 130)}
+                className="flex flex-col gap-2 rounded-lg bg-black/20 p-6"
+              >
                 <h3 className="text-body-l font-semibold">{p.title}</h3>
                 <p className="text-body">{p.body}</p>
               </li>
@@ -220,6 +241,8 @@ export function Home({ lang }: { lang: Lang }) {
           {t.pricing.plans.map((p, i) => (
             <li
               key={p.name}
+              data-reveal
+              style={after(i * 130)}
               className={`${card} flex flex-col gap-5 p-6 md:p-8 ${i === 1 ? 'border-2 !border-brand-start shadow-1' : ''}`}
             >
               <div>
@@ -256,8 +279,13 @@ export function Home({ lang }: { lang: Lang }) {
       <section className={section} aria-labelledby="faq-title">
         <Heading id="faq-title" title={h.faq.title} />
         <div className="mx-auto flex max-w-[720px] flex-col gap-3">
-          {h.faq.list.map(({ q, a }) => (
-            <details key={q} className={`${css.question} ${card}`}>
+          {h.faq.list.map(({ q, a }, i) => (
+            <details
+              key={q}
+              data-reveal
+              style={after(i * 80)}
+              className={`${css.question} ${card}`}
+            >
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-body font-semibold">
                 {q}
                 <ChevronDown
@@ -282,8 +310,8 @@ export function Home({ lang }: { lang: Lang }) {
       </section>
 
       <section className={`${section} text-center`} aria-labelledby="end-title">
-        <div className={`${css.reveal} flex flex-col items-center gap-5`}>
-          <h2 id="end-title" className={`section-title font-semibold`}>
+        <div data-reveal="zoom" className="flex flex-col items-center gap-5">
+          <h2 id="end-title" className="section-title font-semibold">
             {h.end.title}
           </h2>
           <p className="text-body-l font-normal text-ink-600">{h.end.body}</p>

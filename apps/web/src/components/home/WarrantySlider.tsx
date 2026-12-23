@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { Lang } from '@/site';
 import { homeText } from '@/homeText';
 import css from './home.module.css';
+import { after } from './PhoneScenes';
 
 const START = Date.UTC(2026, 10, 28);
 const DAYS = 730;
@@ -51,7 +52,8 @@ export function WarrantySlider({ lang }: { lang: Lang }) {
           {Array.from({ length: BARS }, (_, i) => (
             <span
               key={i}
-              className={`${css.smooth} flex-1 self-end rounded-[3px] ${i < full ? `h-full ${bar}` : 'h-1/3 bg-line'}`}
+              style={after(200 + i * 22)}
+              className={`${css.smooth} ${css.column} flex-1 self-end rounded-[3px] ${i < full ? `h-full ${bar}` : 'h-1/3 bg-line'}`}
             />
           ))}
         </div>

@@ -79,6 +79,13 @@ select:not([multiple]) {
   background-repeat: no-repeat;
 }
 
+/* The menu glides to the home page's sections */
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-wide]) {
+    scroll-behavior: smooth;
+  }
+}
+
 /* The home page has bands across the whole window; the other pages keep their column */
 #main:has(> [data-wide]) {
   max-width: none;
