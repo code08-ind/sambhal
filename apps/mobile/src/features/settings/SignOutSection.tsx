@@ -30,7 +30,7 @@ export function SignOutSection() {
   async function confirm() {
     setBusy(true);
     if (pending === 0) {
-      await syncNow();
+      await syncNow({ leaving: true });
       await runBackup().catch(() => undefined);
       setOnlyHere(countOnlyHere());
       const left = pendingCount(db);

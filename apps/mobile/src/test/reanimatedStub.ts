@@ -20,6 +20,7 @@ const stub = {
   default: { FlatList, ScrollView, View },
   FadeIn: chain,
   FadeInDown: chain,
+  ZoomIn: chain,
   FadeInUp: chain,
   FadeOut: chain,
   FadeOutUp: chain,

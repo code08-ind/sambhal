@@ -1,4 +1,5 @@
 import { recordSignUpNotice } from '@/features/settings/account';
+import { showGreeting } from '@/features/welcome/Greeting';
 import { resetTo } from '@/lib/nav';
 import { usePrefs } from '@/prefs/store';
 
@@ -15,6 +16,7 @@ export function enter(isNew: boolean): void {
     // Returning: take mode and theme from the account once its profile has synced
     prefs.setSetupDone(true);
     prefs.setProfileSync('pull');
+    showGreeting();
     resetTo('/home');
   }
 }

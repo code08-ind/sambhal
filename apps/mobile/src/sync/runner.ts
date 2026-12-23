@@ -63,8 +63,15 @@ function getEngine(): SyncEngine {
   return engine;
 }
 
-/** Runs one sync now (also used after a local change, to back it up quickly) */
-export async function syncNow(): Promise<void> {
+// Signing out: also for a sync that began before and ends together with the last one
+let goingOut = false;
+
+/**
+ * Runs one sync now (also used after a local change, to back it up quickly). `leaving`: the last one before
+ * signing out, so nothing is asked for that would only be thrown away.
+ */
+export async function syncNow({ leaving = false } = {}): Promise<void> {
+  goingOut = leaving;
   const session = useSession.getState().session;
   if (!session || useSyncStatus.getState().upgradeRequired) return;
   useSyncStatus.setState({ running: true });
@@ -89,9 +96,10 @@ export async function syncNow(): Promise<void> {
     // Bills forwarded on WhatsApp, waiting for review (FR-CAP-10)
     void syncForwarded().catch((e) => report(e, 'forwarded bills'));
     // The plan, and on a new one what was over the free limit (FR-SET-5)
-    void loadPlan()
-      .then((turnedOn) => (turnedOn ? syncNow() : undefined))
-      .catch(() => undefined);
+    if (!goingOut)
+      void loadPlan()
+        .then((turnedOn) => (turnedOn ? syncNow() : undefined))
+        .catch(() => undefined);
     // Bill files, up and down (file backup)
     void runBackup().catch((e) => report(e, 'file backup'));
     failures = 0;
