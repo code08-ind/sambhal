@@ -29,7 +29,7 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'What we keep',
         list: [
-          'Your account: email address, phone number if you sign in with one, the name you choose, language and display settings.',
+          'Your account: email address, phone number if you sign in with one or give it to a family member you help, the name you choose, language and display settings.',
           'What you add: bills and warranty cards, item details, prices, dates, renewals, claims and notes.',
           'Your family vault, if you join one: who is in it and what is shared there.',
           'Bills you forward by email or WhatsApp. For WhatsApp, also the number you link.',
@@ -59,7 +59,7 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'Who can see it',
         text: [
-          'You, and the people in your family vault for what is shared there. They also see your name and email. Your own things stay private.',
+          'You, and the people in your family vault for what is shared there. They also see your name and email. If you help a family member in Simple Mode and add your phone number, only that person sees it. Your own things stay private.',
           'Anyone you send a share link to, for that one thing, until the link ends or you stop it. The page never shows your name, address, phone number or bill.',
           'Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email and this website), Meta, if you forward bills or get reminders on WhatsApp, Resend, if you turn on the monthly email, Google, if you turn on AI reading, and Sentry and PostHog (both in the European Union), if you turn on usage analytics. If a page on this website or one of our servers breaks, Sentry also gets a technical report of the error, without your name, email or things. Google reads the bill, or the papers and your question, once, and doesn’t keep them for us or train its AI on them. We don’t keep your questions or the answers either, only whether an answer helped, if you tell us. Reminders sent from our server go through Expo and then Google or Apple to your phone.',
           'Authorities, when the law requires it.',
@@ -267,7 +267,7 @@ const hi: Record<LegalPage, Doc> = {
       {
         title: 'इसे कौन देख सकता है',
         text: [
-          'आप, और परिवार वॉल्ट में शेयर की गई चीज़ों के लिए उसके सदस्य। वे आपका नाम और ईमेल भी देखते हैं। आपकी अपनी चीज़ें प्राइवेट रहती हैं।',
+          'आप, और परिवार वॉल्ट में शेयर की गई चीज़ों के लिए उसके सदस्य। वे आपका नाम और ईमेल भी देखते हैं। अगर आप सिंपल मोड वाले किसी सदस्य की मदद करते हैं और अपना फ़ोन नंबर जोड़ते हैं, तो वह केवल उसी को दिखता है। आपकी अपनी चीज़ें प्राइवेट रहती हैं।',
           'जिसे आप किसी चीज़ का लिंक भेजते हैं, वह सिर्फ़ उसी चीज़ को देख सकता है, जब तक लिंक चले या आप उसे बंद न करें। उस पेज पर आपका नाम, पता, फ़ोन नंबर या बिल कभी नहीं दिखता।',
           'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), Meta, अगर आप WhatsApp पर बिल भेजते हैं या रिमाइंडर पाते हैं, Resend, अगर आप मासिक ईमेल चालू करते हैं, Google, अगर आप AI रीडिंग चालू करते हैं, और Sentry और PostHog (दोनों यूरोपीय संघ में), अगर आप इस्तेमाल के आँकड़े चालू करते हैं। अगर इस वेबसाइट का कोई पेज या हमारा कोई सर्वर रुक जाए, तो Sentry को गड़बड़ी की तकनीकी रिपोर्ट भी जाती है, आपके नाम, ईमेल या चीज़ों के बिना। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।',
           'सरकारी अधिकारी, जब कानून के अनुसार ज़रूरी हो।',

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { formatPhone } from '@/auth/phoneCode';
 import { ItemCard } from '@/features/items/ItemCard';
 import { useItems } from '@/features/items/useItems';
 import { goBack } from '@/lib/nav';
@@ -13,6 +14,8 @@ import { ArrowLeft, ChevronRight, UserCheck, UserMinus } from '@/ui/icons';
 import { Avatar } from './Avatar';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useMemberLine } from './FamilyScreen';
+import { useHelperPhone } from './helperPhone';
+import { HelperPhoneSheet } from './HelperPhoneSheet';
 import { firstName, type Role } from './model';
 import { removeMember, setHelpedSettings, updateMember } from './server';
 import { useAct } from './useAct';
@@ -39,9 +42,10 @@ export function MemberScreen({ id }: { id: string }) {
   const line = useMemberLine();
   const quick = useAct({ toastErrors: true });
   const confirm = useAct();
-  const [asking, setAsking] = useState<'remove' | 'owner' | null>(null);
+  const [asking, setAsking] = useState<'remove' | 'owner' | 'phone' | null>(null);
   const index = family?.members.findIndex((m) => m.id === id) ?? -1;
   const member = family?.members[index];
+  const phone = useHelperPhone(family, member);
 
   if (!family || !member) {
     return (
@@ -160,6 +164,21 @@ export function MemberScreen({ id }: { id: string }) {
                 )
               }
             />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setAsking('phone')}
+              className="min-h-14 flex-row items-center gap-3 border-t border-line pt-3"
+            >
+              <View className="flex-1 gap-1">
+                <Text variant="body">
+                  {t('family.phoneTitle', { name: firstName(member.name) })}
+                </Text>
+                <Text variant="label" tone="ink-600" tabular>
+                  {phone ? formatPhone(phone) : t('family.phoneAdd')}
+                </Text>
+              </View>
+              <Chevron />
+            </Pressable>
           </Card>
         ) : null}
 
@@ -186,6 +205,15 @@ export function MemberScreen({ id }: { id: string }) {
         ) : null}
       </ScrollView>
 
+      {asking === 'phone' ? (
+        <HelperPhoneSheet
+          vaultId={family.id}
+          member={{ id, name: firstName(member.name) }}
+          me={firstName(family.me.name)}
+          saved={phone}
+          onClose={() => setAsking(null)}
+        />
+      ) : null}
       {asking === 'remove' ? (
         <ConfirmDialog
           icon={UserMinus}

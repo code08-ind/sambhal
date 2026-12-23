@@ -6,13 +6,14 @@ import { goBack } from '@/lib/nav';
 import * as Speech from 'expo-speech';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Share, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Share, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { agenda, needsAttention } from '@/features/home/agenda';
 import { attentionSub, attentionTitle } from '@/features/home/entryText';
 import { BigButton } from '@/features/simple/BigButton';
+import { useHelperPhone } from '@/features/family/helperPhone';
 import { firstName } from '@/features/family/model';
 import { useFamily } from '@/features/family/useFamily';
 import { usePrefs } from '@/prefs/store';
@@ -23,6 +24,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  Phone,
   Square,
   UserPlus,
   Volume2,
@@ -102,6 +104,8 @@ export function HelpScreen({ tab = false }: { tab?: boolean }) {
   // The family member who looks after this person's settings
   const { family } = useFamily();
   const helper = family?.me.helper ? firstName(family.me.helper.name) : null;
+  const phone = useHelperPhone(family, family?.me);
+  const cantOpen = () => toast({ message: t('claim.cantOpen'), problem: true });
   const qa = [
     ['qAdd', 'aAdd'],
     ['qWarranty', 'aWarranty'],
@@ -127,16 +131,27 @@ export function HelpScreen({ tab = false }: { tab?: boolean }) {
         <BigButton
           brand
           chevron
-          icon={UserPlus}
-          label={helper ? t('family.askHelper', { name: helper }) : t('help.askFamily')}
-          hint={helper ? t('family.askHelperHint') : t('help.askFamilyHint')}
-          onPress={() =>
+          icon={phone ? Phone : UserPlus}
+          label={
             helper
-              ? void Share.share({ message: t('family.askHelperText', { name: helper }) }).catch(
-                  () => toast({ message: t('claim.cantOpen'), problem: true }),
-                )
-              : router.navigate('/family')
+              ? t(phone ? 'family.callHelper' : 'family.askHelper', { name: helper })
+              : t('help.askFamily')
           }
+          hint={t(
+            phone
+              ? 'family.callHelperHint'
+              : helper
+                ? 'family.askHelperHint'
+                : 'help.askFamilyHint',
+          )}
+          onPress={() => {
+            if (phone) void Linking.openURL(`tel:${phone}`).catch(cantOpen);
+            else if (helper)
+              void Share.share({ message: t('family.askHelperText', { name: helper }) }).catch(
+                cantOpen,
+              );
+            else router.navigate('/family');
+          }}
         />
         <BigButton
           chevron

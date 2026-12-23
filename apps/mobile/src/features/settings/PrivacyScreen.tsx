@@ -60,6 +60,21 @@ export function PrivacyScreen() {
           </Text>
           <ChevronRight size={20} color={palette.ink600} />
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/private')}
+          className="min-h-16 flex-row items-center rounded-lg bg-surface px-5 py-4"
+        >
+          <View className="flex-1 gap-1">
+            <Text variant="bodyL" weight="600">
+              {t('private.listTitle')}
+            </Text>
+            <Text variant="body" tone="ink-600">
+              {t('private.listRowHint')}
+            </Text>
+          </View>
+          <ChevronRight size={20} color={palette.ink600} />
+        </Pressable>
         {hasKey ? (
           <Pressable
             accessibilityRole="button"

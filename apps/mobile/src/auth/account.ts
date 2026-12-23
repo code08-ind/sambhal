@@ -9,6 +9,7 @@ import { useBackup } from '@/features/backup/store';
 import { useAi } from '@/features/capture/ai';
 import { deleteKept, deleteMadeFiles } from '@/features/capture/native';
 import { useMessages } from '@/features/messages/store';
+import { clearHelperPhones } from '@/features/family/helperPhoneStore';
 import { clearUnshared } from '@/features/family/unsharedInvite';
 import { useFeedback } from '@/features/feedback/model';
 import { useForwarding } from '@/features/forwarding/model';
@@ -35,6 +36,7 @@ export async function wipePhone(db: Db): Promise<void> {
   useMessages.setState({ status: null });
   useBackup.getState().clear();
   clearUnshared();
+  clearHelperPhones();
   for (const { doc } of listFiles(db))
     if (doc.upload_state === 'uploaded') deleteKept(keptName(doc));
   deleteMadeFiles();

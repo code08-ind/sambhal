@@ -32,6 +32,8 @@ import { CoverageFormScreen } from '@/features/items/CoverageFormScreen';
 import { ItemDetailScreen } from '@/features/items/ItemDetailScreen';
 import { CheckCodeScreen, RecoveryCodeScreen } from '@/features/private/CodeScreens';
 import { IntroScreen } from '@/features/private/IntroScreen';
+import { HelperPhoneSheet } from '@/features/family/HelperPhoneSheet';
+import { PrivateListScreen } from '@/features/private/ListScreen';
 import { OpenScreen } from '@/features/private/OpenScreen';
 import { useSetUp } from '@/features/private/setUpStore';
 import { ItemFormScreen } from '@/features/items/ItemFormScreen';
@@ -158,6 +160,28 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   'Recovery code': () => <RecoveryCodeScreen />,
   'Check the code': () => <CheckCodeScreen />,
   'Open private things': () => <OpenScreen />,
+  'Private things': (i) => {
+    mockDb.update(items).set({ sealed: 'v1.c2VhbGVk' }).where(eq(items.id, i.washer)).run();
+    return <PrivateListScreen />;
+  },
+  'Private things, empty': () => <PrivateListScreen />,
+  'Private things, locked': (i) => {
+    mockDb
+      .update(items)
+      .set({ sealed: 'v1.c2VhbGVk', locked: 1 })
+      .where(eq(items.id, i.washer))
+      .run();
+    return <PrivateListScreen />;
+  },
+  'Your number': () => (
+    <HelperPhoneSheet
+      vaultId="v"
+      member={{ id: 'm', name: 'Amit' }}
+      me="Amit"
+      saved="+919876543210"
+      onClose={jest.fn()}
+    />
+  ),
   'Add coverage': (i) => <CoverageFormScreen itemId={i.washer} />,
   'Service history': (i) => <ServiceHistoryScreen itemId={i.washer} />,
   'Service form': (i) => <ServiceFormScreen itemId={i.washer} />,

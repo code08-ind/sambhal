@@ -15,6 +15,7 @@ import type { Role } from './model';
 const reasons = [
   'already_in_family',
   'bad_name',
+  'bad_phone',
   'duplicate_file',
   'forbidden',
   'invite_expired',
@@ -30,7 +31,7 @@ const reasons = [
 export type Reason = (typeof reasons)[number] | 'not_backed_up' | 'offline' | 'failed';
 export type Result<T> = { ok: true; data: T } | { ok: false; reason: Reason };
 
-async function ask<T>(fn: string, args: Record<string, unknown>): Promise<Result<T>> {
+export async function ask<T>(fn: string, args: Record<string, unknown>): Promise<Result<T>> {
   try {
     const { data, error } = await supabase.rpc(fn, args);
     if (!error) return { ok: true, data: data as T };

@@ -1,10 +1,12 @@
 // Home in Simple Mode (Designs/Simple Mode Home; Design Doc 6.10): four big buttons and what's
-// coming up next. "Help / Call Amit" is "Help" until a family member can look after the account
-// (FR-FAM-5, beta).
+// coming up next. "Help" leads to the Help tab, where "Call Amit" is (FR-FAM-5): the helper's number is
+// fetched here already, so that it is on the phone when it is needed offline.
 import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAddSheet } from '@/features/capture/actions';
+import { useHelperPhone } from '@/features/family/helperPhone';
+import { useFamily } from '@/features/family/useFamily';
 import { ToReviewCard } from '@/features/forwarding/ForwardCard';
 import type { AgendaEntry } from '@/features/home/agenda';
 import { attentionTitle } from '@/features/home/entryText';
@@ -26,6 +28,8 @@ export function SimpleHomeScreen({
 }) {
   const { t } = useUi();
   const { palette } = useTheme();
+  const { family } = useFamily();
+  useHelperPhone(family, family?.me);
   return (
     <SafeAreaView edges={['top']} className="flex-1">
       <ScrollView

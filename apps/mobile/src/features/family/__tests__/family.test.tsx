@@ -28,6 +28,7 @@ import { VAULT } from '@/test/renewalSeed';
 import { useToast } from '@/ui';
 import { EditGate } from '../EditGate';
 import { FamilyScreen } from '../FamilyScreen';
+import { clearHelperPhones, useHelperPhones } from '../helperPhoneStore';
 import { JoinScreen } from '../JoinScreen';
 import { MemberScreen } from '../MemberScreen';
 import { getFamily, initials, recipientsToSave, setItemRecipients } from '../model';
@@ -65,6 +66,7 @@ const mockServer = {
   answers: {} as Record<string, unknown>,
   calls: [] as [string, Record<string, unknown>][],
   waiting: [] as unknown[],
+  phones: [] as unknown[],
 };
 jest.mock('@/lib/supabase', () => ({
   supabase: {
@@ -75,10 +77,11 @@ jest.mock('@/lib/supabase', () => ({
         ? { data: null, error: { code: 'P0001', message: a.message } }
         : { data: a ?? null, error: null };
     },
-    from: () => ({
-      select: () => ({
-        eq: () => ({ order: async () => ({ data: mockServer.waiting, error: null }) }),
-      }),
+    from: (table: string) => ({
+      select: () =>
+        table === 'helper_phones'
+          ? Promise.resolve({ data: mockServer.phones, error: null })
+          : { eq: () => ({ order: async () => ({ data: mockServer.waiting, error: null }) }) },
     }),
   },
 }));
@@ -108,6 +111,8 @@ beforeEach(async () => {
   mockServer.answers = {};
   mockServer.calls = [];
   mockServer.waiting = [];
+  mockServer.phones = [];
+  clearHelperPhones();
   signInAs(AMIT);
   useToast.setState({ toast: null });
   await act(async () => void (await i18n.changeLanguage('en')));
@@ -374,6 +379,69 @@ describe('Member', () => {
     signInAs(SUNITA);
     await render(<HelpScreen tab />);
     expect(button('Ask Amit for help. Send a message')).toBeOnTheScreen();
+  });
+
+  const row = (helper_id: string) => ({
+    vault_id: FAMILY,
+    member_id: SUNITA,
+    helper_id,
+    phone: '+919876543210',
+  });
+
+  it('Help calls the helper who gave a number, also offline', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    seedFamily(mockDb, SUNITA);
+    signInAs(SUNITA);
+    mockServer.phones = [row(AMIT)];
+    const view = await render(<HelpScreen tab />);
+    await fireEvent.press(await screen.findByRole('button', { name: /^Call Amit/ }));
+    expect(open).toHaveBeenLastCalledWith('tel:+919876543210');
+    await view.unmount();
+    mockServer.phones = null as never;
+    await render(<HelpScreen tab />);
+    expect(button(/^Call Amit/)).toBeOnTheScreen();
+  });
+
+  it('never calls a helper from before', async () => {
+    seedFamily(mockDb, SUNITA);
+    signInAs(SUNITA);
+    mockServer.phones = [row(ROHAN)];
+    await render(<HelpScreen tab />);
+    await waitFor(() => expect(useHelperPhones.getState().rows).toHaveLength(1));
+    expect(button(/^Ask Amit for help/)).toBeOnTheScreen();
+  });
+
+  it('a helper adds, checks and removes their number', async () => {
+    seedFamily(mockDb);
+    await render(<MemberScreen id={SUNITA} />);
+    await fireEvent.press(button('Let Sunita call you Add your mobile number'));
+    expect(screen.queryByRole('button', { name: 'Remove my number' })).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Your mobile number'), '12345');
+    await fireEvent.press(button('Save'));
+    expect(screen.getByText('Enter a 10-digit Indian mobile number.')).toBeOnTheScreen();
+    expect(mockServer.calls).toHaveLength(0);
+    mockServer.phones = [row(AMIT)];
+    await fireEvent.changeText(screen.getByLabelText('Your mobile number'), '098765 43210');
+    await fireEvent.press(button('Save'));
+    expect(mockServer.calls.at(-1)).toEqual([
+      'helper_phone_set',
+      { v: FAMILY, member: SUNITA, number: '+919876543210' },
+    ]);
+    mockServer.phones = [];
+    await fireEvent.press(await screen.findByRole('button', { name: /\+91 98765 43210/ }));
+    await fireEvent.press(button('Remove my number'));
+    expect(mockServer.calls.at(-1)).toEqual([
+      'helper_phone_set',
+      { v: FAMILY, member: SUNITA, number: null },
+    ]);
+    await screen.findByText('Add your mobile number');
+  });
+
+  it('only the helper is offered it', async () => {
+    seedFamily(mockDb, ROHAN);
+    signInAs(ROHAN);
+    await render(<MemberScreen id={SUNITA} />);
+    expect(screen.queryByText('Let Sunita call you')).toBeNull();
   });
 });
 
