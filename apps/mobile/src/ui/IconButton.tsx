@@ -17,13 +17,13 @@ export function IconButton({
   /** 'primary': ink fill, for the screen's main action (Designs/Renewals "+"); 'plain': no fill, in a row */
   variant?: 'surface' | 'primary' | 'plain';
 }) {
-  const { palette } = useTheme();
+  const { palette, name } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className={`h-11 w-11 items-center justify-center rounded-pill ${variant === 'primary' ? 'bg-primary' : variant === 'surface' ? 'bg-surface' : ''} active:opacity-80`}
+      className={`h-11 w-11 items-center justify-center rounded-pill ${variant === 'primary' ? 'bg-primary' : variant === 'surface' ? `bg-surface ${name === 'highContrast' ? 'border border-ink-900' : ''}` : ''} active:opacity-80`}
     >
       <Icon
         size={20}

@@ -49,6 +49,8 @@ export interface PlanInput {
   language: Language;
   /** Snoozes: 'renewals:<id>' -> stamp */
   snoozes?: Record<string, string>;
+  /** At most this many; Notifications looks back at all of them */
+  max?: number;
 }
 
 function when(t: TFunction, days: number, kind: string) {
@@ -176,5 +178,5 @@ export function wantedReminders(db: Db, input: PlanInput): WantedReminder[] {
       return rest;
     })
     .sort((a, b) => a.at.localeCompare(b.at))
-    .slice(0, MAX_SCHEDULED);
+    .slice(0, input.max ?? MAX_SCHEDULED);
 }

@@ -49,7 +49,7 @@ function BillCard({
     said.total ? formatMoney(said.total.value) : null,
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join('\u00a0· ');
   const title = bill.title ?? t('forwarding.photo');
   const Channel = bill.channel === 'email' ? Mail : MessageCircle;
   return (
@@ -66,9 +66,9 @@ function BillCard({
         </View>
       </View>
       {bill.file_name && bill.file_name !== title ? (
-        <View className="flex-row items-center gap-2 self-start rounded-pill bg-surface-2 px-3 py-2">
+        <View className="max-w-full flex-row items-center gap-2 self-start rounded-pill bg-surface-2 px-3 py-2">
           <Paperclip size={16} color={palette.ink600} />
-          <Text variant="label" numberOfLines={1} className="shrink">
+          <Text variant="label" numberOfLines={1} ellipsizeMode="middle" className="min-w-0 shrink">
             {bill.file_name}
           </Text>
         </View>
@@ -84,7 +84,7 @@ function BillCard({
       <View className="flex-row justify-end gap-2">
         <Button
           label={t('forwarding.discard')}
-          variant="ghost"
+          variant="quiet"
           size="M"
           disabled={disabled}
           accessibilityHint={title}
@@ -143,6 +143,11 @@ export function ForwardedScreen() {
             {t('forwarding.listTitle')}
           </Text>
         </View>
+        {status?.email?.address && bills.length ? (
+          <Text variant="body" tone="ink-600">
+            {t('forwarding.sentTo', { address: status.email.address })}
+          </Text>
+        ) : null}
         {offline ? (
           <Text variant="body" tone="ink-600">
             {t('forwarding.offline')}

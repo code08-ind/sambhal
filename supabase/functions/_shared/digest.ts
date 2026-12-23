@@ -120,7 +120,7 @@ export function digestEmail(d: Digest, siteUrl: string, stopUrl: string) {
             : (w.kind[e.kind] ?? ''),
           dateText(e.ends_on, lang),
         ),
-        w.left(daysBetween(today, e.ends_on)),
+        w.left(daysBetween(today, e.ends_on)).replaceAll(' ', '\u00a0'),
       ]),
     },
     {
@@ -155,37 +155,37 @@ export function digestEmail(d: Digest, siteUrl: string, stopUrl: string) {
   const font = "font-family:Inter,'Noto Sans Devanagari',Arial,sans-serif";
   const html = `<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<meta name="color-scheme" content="light dark"><title>${esc(title)}</title></head>
+<meta name="color-scheme" content="light only"><title>${esc(title)}</title></head>
 <body style="margin:0;background:#F3F3F1;${font};color:#111214">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td style="padding:0 8px 16px;font-size:18px;font-weight:600;color:#0F6B3A">${w.name}</td></tr>
+<tr><td style="padding:0 8px 16px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="28" height="28" align="center" style="background:#0F6B3A;border-radius:8px;color:#FFFFFF;font-size:17px;line-height:28px;font-weight:700">&#10003;</td><td style="padding-left:10px;font-size:18px;font-weight:600;color:#0F6B3A">${w.name}</td></tr></table></td></tr>
 <tr><td style="background:#FFFFFF;border-radius:20px;padding:28px 24px;color:#111214">
 <h1 style="margin:0 0 8px;font-size:26px;line-height:34px">${esc(title)}</h1>
 <p style="margin:0 0 20px;font-size:16px;line-height:24px;color:#5B5F66">${esc(hello)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${tiles
     .map(
-      ([n, label]) =>
-        `<td width="33%" style="padding:0 4px"><div style="background:#F7F7F5;border-radius:12px;padding:14px 8px;text-align:center"><div style="font-size:24px;font-weight:600">${n}</div><div style="font-size:13px;color:#5B5F66">${esc(label)}</div></div></td>`,
+      ([n, label], i) =>
+        `<td width="32%" valign="top" style="background:#F7F7F5;border-radius:12px;padding:14px 10px"><div style="font-size:24px;font-weight:600;color:${i === 1 && n ? '#8A5300' : '#111214'}">${n}</div><div style="font-size:13px;line-height:18px;color:#5B5F66">${esc(label)}</div></td>`,
     )
-    .join('')}</tr></table>
+    .join('<td width="2%"></td>')}</tr></table>
 ${sections
   .map(
     (s) =>
-      `<h2 style="margin:28px 0 4px;font-size:17px">${esc(s.title)}</h2>
+      `<h2 style="margin:28px 0 8px;font-size:17px">${esc(s.title)}</h2>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${s.rows
         .map(
           ([name, ...rest]) =>
-            `<tr><td style="padding:12px 0;border-bottom:1px solid #E6E6E3;font-size:15px;line-height:22px"><b>${esc(name!)}</b><br><span style="color:#5B5F66">${esc(rest.join(' · '))}</span></td></tr>`,
+            `<tr><td style="background:#F7F7F5;border-radius:12px;padding:12px 14px;font-size:15px;line-height:22px"><b>${esc(name!)}</b><br><span style="color:#5B5F66">${esc(rest.join(' · '))}</span></td></tr>`,
         )
         .join(
-          '',
+          '<tr><td height="8" style="font-size:0;line-height:8px">&nbsp;</td></tr>',
         )}</table>${s.total > s.rows.length ? `<p style="margin:8px 0 0;font-size:14px;color:#5B5F66">${w.more(s.total - s.rows.length)}</p>` : ''}`,
   )
   .join('\n')}
-<p style="margin:28px 0 0"><a href="${esc(links.open)}" style="display:inline-block;background:#111214;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:600;border-radius:999px;padding:14px 28px">${w.open}</a></p>
+<p style="margin:28px 0 0"><a href="${esc(links.open)}" style="display:block;text-align:center;background:#111214;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:600;border-radius:999px;padding:14px 28px">${w.open}</a></p>
 </td></tr>
-<tr><td style="padding:20px 8px;font-size:13px;line-height:20px;color:#5B5F66">${w.why}<br>
+<tr><td align="center" style="padding:20px 8px;font-size:13px;line-height:20px;color:#5B5F66">${w.why}<br>
 <a href="${esc(links.stop)}" style="color:#5B5F66">${w.stop}</a> · <a href="${esc(links.privacy)}" style="color:#5B5F66">${w.privacy}</a></td></tr>
 </table></td></tr></table></body></html>`;
 

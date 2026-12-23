@@ -4,7 +4,7 @@ import { router, usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BottomSheet, Button, Text, toast, useUi } from '@/ui';
+import { BottomSheet, Button, Text, useUi } from '@/ui';
 import { ChevronRight, CloudAlert, FolderOpen, Sparkles } from '@/ui/icons';
 import { formatBytes } from './model';
 import { Bar } from './parts';
@@ -26,7 +26,7 @@ export function StorageFullSheet({ onClose }: { onClose: () => void }) {
       label: t('freeLimit.plans'),
       onPress: () => {
         onClose();
-        toast({ message: t('freeLimit.plansSoon') });
+        router.push('/plans');
       },
       plus: true,
     },

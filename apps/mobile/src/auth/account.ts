@@ -12,6 +12,7 @@ import { useMessages } from '@/features/messages/store';
 import { clearHelperPhones } from '@/features/family/helperPhoneStore';
 import { clearUnshared } from '@/features/family/unsharedInvite';
 import { useFeedback } from '@/features/feedback/model';
+import { useInbox } from '@/features/inbox/store';
 import { useForwarding } from '@/features/forwarding/model';
 import { forgetKey, loadKey } from '@/features/private/key';
 import { openLocked } from '@/features/private/model';
@@ -30,6 +31,7 @@ export async function wipePhone(db: Db): Promise<void> {
   if (notificationsSupported) await cancelAll(db, nativeNotifications).catch(() => undefined);
   useSnoozes.getState().clear();
   useForwarding.getState().clear();
+  useInbox.getState().clear();
   useFeedback.getState().clear();
   useAi.setState({ status: null });
   useAsk.setState({ status: null });

@@ -2,6 +2,7 @@
 // over what the free plan backs up. Later ones get a short toast, and all of them keep a
 // "Not backed up" chip. Lives at the root, over whichever screen comes after saving.
 import { FREE_ITEM_LIMIT, formatDate, formatMoney, localToday } from '@sambhal/shared';
+import { router } from 'expo-router';
 import { View } from 'react-native';
 import { create } from 'zustand';
 import { db } from '@/db/client';
@@ -92,7 +93,7 @@ export function FreeLimitSheet() {
             block
             onPress={() => {
               close();
-              toast({ message: t('freeLimit.plansSoon') });
+              router.push('/plans');
             }}
           />
           <Button label={t('freeLimit.notNow')} variant="secondary" block onPress={close} />

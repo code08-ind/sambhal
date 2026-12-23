@@ -13,6 +13,7 @@ export { default as BellRing } from 'lucide-react-native/icons/bell-ring';
 export { default as Bike } from 'lucide-react-native/icons/bike';
 export { default as BookUser } from 'lucide-react-native/icons/book-user';
 export { default as Bug } from 'lucide-react-native/icons/bug';
+export { default as CalendarClock } from 'lucide-react-native/icons/calendar-clock';
 export { default as CalendarDays } from 'lucide-react-native/icons/calendar-days';
 export { default as CalendarIcon } from 'lucide-react-native/icons/calendar';
 export { default as CalendarPlus } from 'lucide-react-native/icons/calendar-plus';
@@ -85,6 +86,7 @@ export { default as ReceiptIndianRupee } from 'lucide-react-native/icons/receipt
 export { default as Recycle } from 'lucide-react-native/icons/recycle';
 export { default as Refrigerator } from 'lucide-react-native/icons/refrigerator';
 export { default as Repeat } from 'lucide-react-native/icons/repeat';
+export { default as RotateCcw } from 'lucide-react-native/icons/rotate-ccw';
 export { default as RotateCw } from 'lucide-react-native/icons/rotate-cw';
 export { default as ScanFace } from 'lucide-react-native/icons/scan-face';
 export { default as ScanLine } from 'lucide-react-native/icons/scan-line';

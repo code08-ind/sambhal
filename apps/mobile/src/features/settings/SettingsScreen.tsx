@@ -31,7 +31,7 @@ import { requestProfilePush } from '@/prefs/profile';
 import { type ThemeChoice, type UiMode, usePrefs } from '@/prefs/store';
 import { useReminderSettings } from '@/reminders/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BottomSheet, Card, IconButton, Text, toast, useUi } from '@/ui';
+import { BottomSheet, Card, IconButton, Text, useUi } from '@/ui';
 import {
   ArrowLeft,
   Bell,
@@ -292,7 +292,7 @@ export function SettingsScreen() {
                 icon={Sparkles}
                 label={t('settings.plan')}
                 value={t('settings.planFree')}
-                onPress={() => toast({ message: t('settings.planHint') })}
+                onPress={() => router.push('/settings/plan')}
               />
               <SettingsRow
                 icon={CircleHelp}

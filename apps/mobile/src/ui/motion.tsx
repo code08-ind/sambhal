@@ -1,5 +1,6 @@
 // The app's movement (06_DESIGN_DOC.md section 4.5). Everything stands still when the phone's
 // "remove animations" is on.
+import { useTheme } from '@/theme/ThemeProvider';
 import { Children, type ComponentProps, type ReactNode, useEffect } from 'react';
 import { Pressable, type PressableProps, View } from 'react-native';
 import Animated, {
@@ -70,8 +71,12 @@ export function PressCard({
   children,
   onPressIn,
   onPressOut,
+  className,
   ...rest
 }: Omit<PressableProps, 'children'> & { children: ReactNode; className?: string }) {
+  const { name } = useTheme();
+  // High contrast: a white card has an outline, as Card does
+  const line = name === 'highContrast' && className?.includes('bg-') ? 'border border-ink-900' : '';
   const still = useReducedMotion();
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -82,6 +87,7 @@ export function PressCard({
     <Animated.View style={style}>
       <Pressable
         {...rest}
+        className={`${className ?? ''} ${line}`}
         onPressIn={(e) => {
           to(0.97, 100);
           onPressIn?.(e);

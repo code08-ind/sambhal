@@ -27,9 +27,10 @@ import {
   useUi,
   Stagger,
 } from '@/ui';
-import { ChevronRight, Search, Settings } from '@/ui/icons';
+import { Bell, ChevronRight, Search, Settings } from '@/ui/icons';
 import { NoticeCard } from '@/features/notices/NoticeCard';
 import { OfflineBanner } from '@/features/shell/OfflineBanner';
+import { useNotices } from '@/features/inbox/useNotices';
 import { AddNameCard } from './AddNameCard';
 import { SimpleHomeScreen } from '@/features/simple/SimpleHomeScreen';
 import { useOffline, usePendingIds } from '@/sync/offline';
@@ -123,6 +124,7 @@ export function HomeScreen() {
   const pending = usePendingIds();
   const today = useToday();
   const version = useDataVersion((s) => s.version);
+  const { fresh } = useNotices();
   const userId = useSession((s) => s.session?.user.id ?? null);
   const email = useSession((s) => s.session?.user.email ?? null);
   const givenName = usePrefs((s) => s.givenName);
@@ -150,11 +152,24 @@ export function HomeScreen() {
 
   const header = (
     <View className="flex-row items-center gap-3 pb-1 pt-4">
-      <Text accessibilityRole="header" variant="display" className="flex-1" numberOfLines={2}>
+      <Text
+        accessibilityRole="header"
+        variant="display"
+        className="flex-1"
+        numberOfLines={2}
+        // Three buttons stand beside it: a usual name still fits on one line
+        style={{ fontSize: 21, lineHeight: 28 }}
+      >
         {data.name ? t('home.greeting', { name: data.name }) : t('home.hello')}
       </Text>
       <View className="shrink-0 flex-row gap-2">
         <IconButton icon={Search} label={t('home.search')} onPress={() => router.push('/search')} />
+        <IconButton
+          icon={Bell}
+          label={fresh.size ? t('inbox.openNew', { count: fresh.size }) : t('inbox.open')}
+          badge={fresh.size > 0}
+          onPress={() => router.push('/notifications')}
+        />
         <IconButton
           icon={Settings}
           label={t('settings.open')}

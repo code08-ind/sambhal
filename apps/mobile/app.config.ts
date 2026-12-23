@@ -87,7 +87,8 @@ const config: ExpoConfig = {
       },
     ],
     'expo-font',
-    'expo-notifications',
+    // The mark in white, as Android wants it in the status bar
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#0F6B3A' }],
     [
       'react-native-document-scanner-plugin',
       { cameraPermission: 'Sambhal uses the camera to scan your bills and warranty cards.' },

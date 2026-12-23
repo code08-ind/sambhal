@@ -4,7 +4,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Text, type Tone } from './Text';
 import { useUi } from './useUi';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'destructive' | 'danger';
+export type ButtonVariant =
+  'primary' | 'secondary' | 'tonal' | 'ghost' | 'destructive' | 'danger' | 'quiet';
 export type ButtonSize = 'L' | 'M' | 'S';
 
 // 06_DESIGN_DOC.md section 5.3
@@ -14,6 +15,7 @@ const fill: Record<ButtonVariant, string> = {
   tonal: 'bg-brand-50',
   ghost: '',
   destructive: 'bg-expired-50',
+  quiet: '', // beside the main button, for what is seldom wanted
   danger: '', // the red words alone, where a filled button would shout
 };
 const textTone: Record<ButtonVariant, Tone> = {
@@ -23,6 +25,7 @@ const textTone: Record<ButtonVariant, Tone> = {
   ghost: 'brand-600',
   destructive: 'expired-700',
   danger: 'expired-700',
+  quiet: 'ink-600',
 };
 const height: Record<ButtonSize, number> = { L: 48, M: 44, S: 36 };
 

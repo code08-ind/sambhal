@@ -1,5 +1,8 @@
 // Every main screen opens with the designs' household in English and Hindi, Standard and Simple Mode:
 // no crash, no raw translation key, no English left in Hindi, and every button has a name.
+import { InboxScreen } from '@/features/inbox/InboxScreen';
+import { PlansScreen } from '@/features/plans/PlansScreen';
+import { YourPlanScreen } from '@/features/plans/YourPlanScreen';
 import { act, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { useSession } from '@/auth/session';
@@ -222,6 +225,9 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   Feedback: () => <FeedbackScreen />,
   'Delete account': () => <DeleteAccountDialog onClose={jest.fn()} />,
   'Please update': () => <PleaseUpdateScreen />,
+  Notifications: () => <InboxScreen />,
+  Plans: () => <PlansScreen />,
+  'Your plan': () => <YourPlanScreen />,
   'My things': () => <SimpleThingsScreen />,
   'What broke': () => <WhatBrokeScreen />,
 };
