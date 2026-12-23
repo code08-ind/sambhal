@@ -10,7 +10,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { config } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
 
-export const ANDROID_ID = 'in.sambhal.app';
+export const ANDROID_ID = 'com.roznio.sambhal';
 
 /** -1, 0 or 1, comparing '1.2.10' and '1.2.9' as numbers */
 export function compareVersions(a: string, b: string): number {

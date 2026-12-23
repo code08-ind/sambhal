@@ -131,7 +131,7 @@ If the phone is offline, the item and reminders are saved locally at once. The f
 
 ### 3.2 Forwarded email bill
 
-1. The user forwards an order email to `name@sambhal.yourdomain.com`.
+1. The user forwards an order email to `name@roznio.com`.
 2. Cloudflare Email Routing hands it to the Email Worker (free up to 100,000 events a day).
 3. The Worker parses it with `postal-mime`, stores the raw email and attachments in R2, and calls `/webhook-inbound` with an HMAC signature.
 4. The function checks the sender against the user's verified addresses, consent and quota, then adds it to `forwarded_bills` with its files.

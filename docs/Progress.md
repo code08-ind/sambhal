@@ -33,7 +33,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | --- | --- | --- | --- |
 | [x] Decide whether the RO purifier service counts as a "renewal" on Home: yes, everything on Renewals counts (14 Dec) | MVP step 4 (renewals) | 2. MVP build | `Designs/README.md`, "Still to handle in code" |
 | [ ] Email sender for sign-in codes (SMTP, e.g. Resend or Amazon SES, on the Sambhal domain), and the code email templates (`supabase/templates/code.html`, and `email-change.html` for "Change email address") and 10-minute code expiry set in both hosted projects. Supabase's built-in sender only allows a few emails an hour | First tester sign-ins | 1. Foundations (with the accounts) | 03_API_DESIGN.md section 3 |
-| [ ] Move the domain's DNS to Cloudflare (for bill forwarding) | Beta | 3. Closed beta | 01_PRD.md section 13 |
+| [x] Move the domain's DNS to Cloudflare (for bill forwarding): `roznio.com` was bought there | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] Meta Business account, WhatsApp Business Platform app and a Sambhal phone number (for WhatsApp forwarding, FR-CAP-10) | Beta | 3. Closed beta | 01_PRD.md section 13 |
 | [ ] Designs: Add Sheet with the WhatsApp row, Connect WhatsApp, Settings forwarding rows (prompts in `Designs/README.md`) | Beta | 3. Closed beta | `Designs/README.md` |
 | [ ] App icon and the 8 category illustrations | Play listing, beta | 3. Closed beta | 06_DESIGN_DOC.md section 10 |
@@ -42,7 +42,8 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [ ] Native-speaker review of all Hindi strings | Before v1 | 4. v1 launch | "Handled in development" below |
 | [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
 | [ ] At launch: limit creating a family vault to the Family plan (`can_own_family` in the database) | Before charging users | 4. v1 launch | 02_DB_DESIGN.md 12.5 |
-| [ ] Confirm the domain, and with it the app ID `in.sambhal.app`. Designs use `sambhal.in` (`bills.sambhal.in` forwarding, `privacy@sambhal.in`); the API doc still has `sambhal.yourdomain.com` | Beta | 3. Closed beta | 01_PRD.md section 13, 03_API_DESIGN.md section 9 |
+| [x] Confirm the domain, and with it the app ID: `sambhal.roznio.com` and `com.roznio.sambhal` (`roznio.com` bought 23 Dec). Bills are forwarded to `name@roznio.com`. The designs still show `sambhal.in`, which isn't ours | Beta | 3. Closed beta | Project Notes, 23 Dec |
+| [ ] Trademark and company name search for "Roznio" (IP India classes 9, 35 and 42, also by sound; MCA). Rozana, an Indian shopping company, sounds close | Before the first store upload | 3. Closed beta | Project Notes, 23 Dec |
 | [ ] Legal review of the privacy policy, terms and account deletion text (a full draft in both languages is in `apps/web/src/legal.ts`; also name the grievance officer) | Beta | 3. Closed beta | `apps/web/src/legal.ts` |
 
 ## Screens designed (249 in Stitch)
@@ -215,7 +216,7 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 - TypeScript 6.0, not 7.0: `typescript-eslint` supports up to 6.0.
 - ESLint 9, not 10: Expo's lint config and the accessibility plugin don't support 10 yet.
 - Tailwind 3 in the app and on the web: NativeWind 4 (the stable release) needs Tailwind 3. Move both to Tailwind 4 with NativeWind 5.
-- App ID `in.sambhal.app` (Android package and iOS bundle ID) in `apps/mobile/app.config.ts`. It can't change after the first store upload, so confirm it with the domain.
+- App ID `com.roznio.sambhal` (Android package and iOS bundle ID; `in.sambhal.app` until 23 Dec) in `apps/mobile/app.config.ts`. It can't change after the first store upload.
 - Supabase's CLI now writes `supabase/config.jsonc` (not `config.toml`).
 - Dark values the Design Doc doesn't give, taken from the Stitch notes or the prototype, or chosen and contrast-checked in `packages/tokens/src/tokens.test.ts`: status chip backgrounds, brand tint `#173328`, `ink-400` = `ink-600`, `line-strong` `#8C9097`, `info-600` `#8AB4F8`.
 
@@ -346,13 +347,13 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 **Build and develop (P1 beta scope)**
 - [x] Email forwarding (FR-CAP-6), code and tests, 18 Dec 2026: the Email Worker (`workers/email-inbound`), `webhook-inbound`, the address in Settings - Bill forwarding and on the Add sheet, emailed bills in Forwarded bills. Hidden in the app until it is set up.
-- [ ] Email forwarding, once the domain's DNS is on Cloudflare: the steps in `workers/email-inbound/README.md`, then forward real bills from Gmail and Outlook.
+- [ ] Email forwarding, with the Cloudflare account and the hosted Supabase project: the steps in `workers/email-inbound/README.md`, then forward real bills from Gmail and Outlook.
 - [x] WhatsApp forwarding (FR-CAP-10), code and tests, 15 Dec 2026: `webhook-whatsapp`, `whatsapp-link`, `forwarded-file`, the tables in 02_DB_DESIGN.md 12.4, WhatsApp on the Add sheet, Connect WhatsApp, Forwarded bills, Settings - Bill forwarding, the "to review" card on Home. Hidden in the app until the number exists.
 - [ ] WhatsApp forwarding, once the Meta account and number exist: set the five secrets (`supabase/functions/.env.example`), point Meta's webhook at `webhook-whatsapp` (field `messages`), then try it from a real phone (photo, PDF, order message, a sender with a WhatsApp username).
 - [x] WhatsApp forwarding: the file is stored on arrival once R2 exists, so bills not reviewed within 7 days keep theirs (22 Dec).
 - [ ] WhatsApp forwarding, once server push exists: "New bill from WhatsApp. Review?".
 - [x] Family vault (FR-FAM-1 to 6), 18 Dec 2026: create, rename, invite by code or QR (7 days, one person), join, roles, handing over, moving items and renewals, who gets reminders, helping a Simple Mode member, leaving; Family, Member, Invite, Join and Move screens, the vault filter and the vault choice on Add item. See 02_DB_DESIGN.md 12.5 and Project Notes.
-- [ ] Family vault, once the domain is confirmed: web invite links (`EXPO_PUBLIC_SITE_URL` and the app links in `app.config.ts`).
+- [ ] Family vault, once the website is published: `EXPO_PUBLIC_SITE_URL`, and `/.well-known/assetlinks.json` on the website with the fingerprint of the app's signing key (from EAS, and from Play App Signing), so invite links open in the app. The Android side is in `app.config.ts` (23 Dec); iOS (`associatedDomains`) comes with iOS.
 - [ ] Family vault, once R2 exists: bill files reach the other members, and moving an item copies its uploaded files.
 - [ ] Family vault, on a real phone: scan an invite's QR code.
 - [x] Your name (18 Dec): tap the account card in Settings. It starts as the first part of the email, and family members see it. Not in a design yet.
@@ -364,7 +365,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] AI bill reading, once there is a Google AI key on a project with billing on (free projects may be used to improve Google's products): set `AI_API_KEY`, then try 20 or more real bills, Hindi ones too, and compare with what is printed.
 - [x] Duplicate detection (FR-CAP-9): the exact same file (Phase 2), and the same shop, date and amount, which can be saved anyway (19 Dec).
 - [x] Website (FR-WEB-1), 18 Dec 2026: home page with the waitlist, privacy policy, terms, support, delete account (works without the app, hands over a family vault first) and the page behind invite links, in English and Hindi, light and dark (`apps/web`).
-- [ ] Website, before it is published: the domain, a contact mailbox someone reads, and the legal review. Then `pnpm run deploy` in `apps/web`.
+- [ ] Website, before it is published: the address `sambhal.roznio.com` given to the worker in Cloudflare, a contact mailbox someone reads, and the legal review. Then `pnpm run deploy` in `apps/web`.
 - [ ] Fix what testers report.
 
 **Test**
@@ -461,7 +462,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 ## Next steps
 
-1. **Resume here (23 Dec):** the three-agent review (Code Reviewer, Manual QA, End to End) is done, fixed and merged to `main`; 111 end-to-end tests pass. All screens in Stitch are built and copied to `Designs/`. The owner's five decisions are made (23 Dec, `docs/Coverage.md` "Needs the owner"). The private things list and "Call Amit" (Stitch Batch 9) are built (23 Dec). Next: the accounts (Next steps below), and the first look on a real phone, with the tests the owner put off until then (scanner, app lock, sharing in, notifications) and the narrow-screen fixes of Manual QA. A local Supabase started before 22 Dec needs one restart (`pnpm db:stop`, `pnpm db:start`) for the admin panel's authenticator codes.
+1. **Resume here (23 Dec):** the three-agent review (Code Reviewer, Manual QA, End to End) is done, fixed and merged to `main`; 111 end-to-end tests pass. All screens in Stitch are built and copied to `Designs/`. The owner's five decisions are made (23 Dec, `docs/Coverage.md` "Needs the owner"). The private things list and "Call Amit" (Stitch Batch 9) are built (23 Dec). The domain is `roznio.com` (23 Dec). Next: the accounts (Next steps below), and the first look on a real phone, with the tests the owner put off until then (scanner, app lock, sharing in, notifications) and the narrow-screen fixes of Manual QA. A local Supabase started before 22 Dec needs one restart (`pnpm db:stop`, `pnpm db:start`) for the admin panel's authenticator codes.
 2. Share the prototype with beta testers (share it from its claude.ai page).
 3. Commission the 8 original category illustrations and the app icon (needed before the Play listing in phase 3).
 4. Find a native speaker for the Hindi review (starts in phase 3).

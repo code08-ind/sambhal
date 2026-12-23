@@ -59,7 +59,7 @@ jobs:
           \`\`\`sql
           insert into public.app_releases (platform, latest_version, min_supported_version, notes_en, notes_hi, store_url)
             values ('android', '$version', '0.1.0', '<English>', '<Hindi>',
-                    'https://play.google.com/store/apps/details?id=in.sambhal.app')
+                    'https://play.google.com/store/apps/details?id=com.roznio.sambhal')
             on conflict (platform) do update set latest_version = excluded.latest_version,
               notes_en = excluded.notes_en, notes_hi = excluded.notes_hi,
               store_url = excluded.store_url, released_at = now();

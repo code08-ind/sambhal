@@ -1,9 +1,11 @@
 import type { ExpoConfig } from 'expo/config';
 import { version } from './package.json';
 
-// Android package and iOS bundle ID. They cannot change after the first store upload,
-// so confirm them together with the domain (docs/Progress.md, "Confirm the domain").
-const APP_ID = 'in.sambhal.app';
+// Android package and iOS bundle ID, from the domain roznio.com. They cannot change after the first
+// store upload.
+const APP_ID = 'com.roznio.sambhal';
+/** The website (EXPO_PUBLIC_SITE_URL), whose invite links open in the app */
+const SITE_HOST = 'sambhal.roznio.com';
 
 // Set once the EAS project exists (`eas init`); kept out of the repo until then.
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
@@ -29,6 +31,16 @@ const config: ExpoConfig = {
   },
   android: {
     package: APP_ID,
+    // Family invites (/j/CODE). Android opens them in the app once the website has
+    // /.well-known/assetlinks.json with the signing key's fingerprint; until then, in the browser.
+    intentFilters: [
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        data: [{ scheme: 'https', host: SITE_HOST, pathPrefix: '/j/' }],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+    ],
     // Bills and the database stay on the phone: no copy in Google Drive or over a cable
     allowBackup: false,
     // Drawing over other apps: asked for by the template, never used

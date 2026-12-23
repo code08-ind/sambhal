@@ -399,7 +399,7 @@ Reasons: `already_in_family`, `bad_name`, `bad_role`, `duplicate_file`, `forbidd
   "entitlements": { "items.cloud_limit": null, "ai.extract.monthly": 300, "voice.add": true },
   "usage": { "ai_extract": 12, "inbound": 4, "storage_bytes": 183500800 },
   "consents": { "ai_processing": true, "email_ingest": true, "analytics": false },
-  "inbound_address": "amit.k7x2@sambhal.yourdomain.com",
+  "inbound_address": "amit.k7x2@roznio.com",
   "whatsapp": { "linked_number": "+91 98•••••210", "sambhal_number": "+91 80 0000 0000" },
   "min_app_version": "1.0.0"
 }

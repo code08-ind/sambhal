@@ -185,7 +185,7 @@ Hindi written in development: `notBackedUp.*`, `auth.filesStay`, `capture.tooLar
 ## 18 Dec 2026: Family vaults (FR-FAM-1 to 6)
 
 - Free to create during the beta, because there is no Family plan to buy yet. The plan badge and price in the designs come with paid plans.
-- Invite links: the domain isn't confirmed, and a link to a domain we don't own would hand invite codes to whoever does. So until `EXPO_PUBLIC_SITE_URL` is set, sharing sends a code to type, and the QR code holds the app's own link (`sambhal://j/CODE`). When the domain is confirmed: set it, and add the app links (Android `intentFilters`, iOS `associatedDomains`) for `/j/*` in `apps/mobile/app.config.ts`.
+- Invite links: the domain isn't confirmed, and a link to a domain we don't own would hand invite codes to whoever does. So until `EXPO_PUBLIC_SITE_URL` is set, sharing sends a code to type, and the QR code holds the app's own link (`sambhal://j/CODE`). The domain was confirmed on 23 December (`sambhal.roznio.com`); the setting waits until the website is published.
 - The invite code has 10 characters, not the 4 in the design (`GARG-7Q4K`), which could be guessed.
 - A waiting invite shows as "Invited", not with a name as in the design ("Priya Garg"): a link doesn't say who it is for.
 - **Bill files don't reach other members yet.** Items, warranties, renewals and reminders are shared; the photo or PDF stays on the phone that added it until file storage (R2) exists, and the app says the file is on another phone.
@@ -550,3 +550,12 @@ Not tried by hand in this round, but covered by the end-to-end tests: documents,
 - The number is typed by the helper on the page of the person they help. The phone keeps it for a call offline, so after a helper removes it, it stays on a phone that is offline until that phone is online again.
 - The website's privacy policy says who sees the number, in both languages (for the legal review).
 - Hindi written in development: `private.listRowHint`, `listCount_one`, `ended`, `wasDue`, `today`, `lockedListBody_one`; `family.callHelperHint`, `phoneAdd`, `phoneSaved`, `phoneRemoved`, `error.bad_phone`. The rest are the designs' words.
+
+## 23 Dec 2026: the domain, roznio.com
+
+- The owner bought `roznio.com` (Cloudflare) for a future company, with each app on a subdomain. Sambhal: website `sambhal.roznio.com`, app ID `com.roznio.sambhal`.
+- Bills are forwarded to `name@roznio.com`, not to a subdomain: Cloudflare has no catch-all address on a subdomain, and every user has their own address. They end in random characters, so they can't be mistaken for `privacy@roznio.com`, which gets its own rule.
+- Email the app sends (codes, monthly summary) should come from `sambhal.roznio.com`, so that one app's reputation doesn't hurt another's.
+- No address is written in the screens: they come from settings. `EXPO_PUBLIC_SITE_URL` and the GitHub variable `SITE_URL` stay empty until the website is published, or links would open nothing.
+- The designs and prompts still show `sambhal.in`. Left as they are: the app never copies an address from them.
+- Not checked yet: "Roznio" in the trademark and company registers. A web search found no business with the name; Rozana (rural shopping, India) sounds close.

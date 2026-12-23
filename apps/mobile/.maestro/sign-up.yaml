@@ -1,5 +1,5 @@
 # A new account, up to Home (used by the other flows)
-appId: in.sambhal.app
+appId: com.roznio.sambhal
 ---
 - runScript: scripts/new-email.js
 - runFlow:

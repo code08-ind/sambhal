@@ -1,5 +1,5 @@
 # Family invite (FR-FAM-1): one person makes the vault and an invite, another joins with the code.
-appId: in.sambhal.app
+appId: com.roznio.sambhal
 ---
 - launchApp:
     clearState: true

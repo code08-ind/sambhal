@@ -7,7 +7,7 @@ export const config = {
   supabaseKey: process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '',
   /** From package.json, the one place it is written (app.config.ts reads it too) */
   appVersion: version,
-  /** Sambhal's website, e.g. https://example.com, once the domain is confirmed (docs/Progress.md) */
+  /** Sambhal's website, https://sambhal.roznio.com, once it is published (docs/Progress.md) */
   siteUrl: process.env.EXPO_PUBLIC_SITE_URL ?? '',
   /** Error reports and usage counts, only with consent (monitoring.ts, track.ts); empty: off */
   sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',

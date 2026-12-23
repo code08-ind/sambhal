@@ -31,7 +31,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-CAP-3 Share to Sambhal, iOS | Waits (account) | None | With the iOS build |
 | FR-CAP-4 Reading on the phone | Done, extended (new) | `packages/shared/src/billText.ts`; new: `features/capture/pdfText.ts` reads shop PDFs, and every scanned page is read, not only the first | Hindi-only bills aren't read by the phone's reader |
 | FR-CAP-5 Typing | Done | `features/items/ItemFormScreen.tsx` | |
-| FR-CAP-6 Email forwarding | Waits (domain) | `workers/email-inbound`, `functions/webhook-inbound`, `features/forwarding` | The six steps in the Worker's README |
+| FR-CAP-6 Email forwarding | Waits (account) | `workers/email-inbound`, `functions/webhook-inbound`, `features/forwarding` | The six steps in the Worker's README |
 | FR-CAP-7 AI reading | Waits (account) | `functions/ai-extract`, `features/capture/AiCard.tsx` | An AI key |
 | "Improve with AI" on a bill saved offline (System Design 3.1) | Waits (account); new | `AiCard.tsx` (`saved`), on Edit item. Asks first, fills only what is empty | An AI key |
 | FR-CAP-8 Voice | Done | `features/voice`, `packages/shared/src/spokenText.ts` | See it on a phone |
@@ -69,7 +69,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-REM-3 Without internet | Done | `reminders/ReminderHost.tsx` | See it on a phone |
 | FR-REM-4 Sent by the server | Waits (account) | `functions/cron-reminders` | Expo, FCM, `CRON_SECRET` |
 | FR-REM-5 Quiet hours | Done | `reminders/plan.ts` | |
-| FR-REM-6 Monthly email | Waits (domain, account) | `functions/cron-digest`, `features/messages` | An email sender |
+| FR-REM-6 Monthly email | Waits (account) | `functions/cron-digest`, `features/messages` | An email sender |
 | FR-REM-7 WhatsApp reminders | Waits (account) | `_shared/whatsapp.ts` (`sendReminder`) | Meta, and an approved template |
 | Nightly reminder plan (System Design 3.3) | Changed | Worked out every 15 minutes instead (Database 12.10) | |
 
@@ -92,7 +92,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 
 | Requirement | Status | Evidence | What is left |
 | --- | --- | --- | --- |
-| FR-FAM-1 Vault and invites | Done | `features/family`, `migrations/20261218100000_family.sql` | Links on the web need the domain; the QR scan needs a phone |
+| FR-FAM-1 Vault and invites | Done | `features/family`, `migrations/20261218100000_family.sql` | Links on the web need the website published; the QR scan needs a phone |
 | FR-FAM-2 Roles | Done | The same migration, `tests/family.test.sql` | |
 | FR-FAM-3 Moving things | Done | `MoveSheet.tsx`. A stored file keeps its key (Project Notes) | |
 | FR-FAM-4 Who gets reminders | Done | `Recipients.tsx` | On other phones, needs FR-REM-4 |
@@ -117,13 +117,13 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-SHR-1 PDF and CSV | Done | `features/settings/exportData.ts` | |
 | Full backup (ZIP) with every file | Done; new | `settings/exportBackup.ts`, `lib/zip.ts`; made on the phone | Files only on another phone are listed as missing |
 | FR-SHR-2 Handover | Done | `features/handover` | See the PDF on a phone |
-| FR-SHR-3 Share link | Waits (domain) | `features/shareLink`, `apps/web/app/(en)/s` | `EXPO_PUBLIC_SITE_URL` |
+| FR-SHR-3 Share link | Waits (account) | `features/shareLink`, `apps/web/app/(en)/s` | `EXPO_PUBLIC_SITE_URL` |
 
 ## Website
 
 | Requirement | Status | Evidence | What is left |
 | --- | --- | --- | --- |
-| FR-WEB-1 Public pages | Waits (domain, person) | `apps/web/app` | A contact mailbox, the legal review, store links |
+| FR-WEB-1 Public pages | Waits (account, person) | `apps/web/app` | A contact mailbox, the legal review, store links |
 | FR-WEB-2 Log in and view | Done | `apps/web/src/dash` | |
 | FR-WEB-3 Typing | Done | `dash/ItemForm.tsx` | |
 | FR-WEB-3 Uploading a bill | Waits (account); new | `dash/files.ts`, `BillPicker.tsx` | R2, its CORS rule for the site, `NEXT_PUBLIC_FILES_URL`. It doesn't fill the fields from the bill |

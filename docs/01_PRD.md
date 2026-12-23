@@ -314,6 +314,6 @@ Analytics are opt-in. No bill content, amounts or names are sent.
 ## 13. Open questions
 
 - [ ] Trademark check for "Sambhal" before public launch
-- [ ] Move the portfolio domain's DNS to Cloudflare (needed for bill forwarding)
+- [x] The domain's DNS on Cloudflare (needed for bill forwarding): `roznio.com`, bought there on 23 December 2026
 - [ ] WhatsApp forwarding (FR-CAP-10): a Meta Business account, a WhatsApp Business Platform app (Cloud API, no reseller fees) and a phone number not used in the WhatsApp app; display name "Sambhal" needs Meta's approval. Check Meta's current India pricing before beta (user-started chats and replies within 24 hours were free in 2025)
 - [ ] Chartered accountant advice on income tax and GST before charging users

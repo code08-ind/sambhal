@@ -58,7 +58,7 @@ Final name: **Sambhal**, with the store title "Sambhal: Bills, Warranty & Remind
 Before the public launch, check:
 
 - [ ] Trademark search on the IP India public search portal, classes 9 and 42
-- [ ] Domain: start on a subdomain of your portfolio; consider buying sambhal.in or similar as the app grows
+- [x] Domain: `sambhal.roznio.com`, on the company's domain (bought 23 Dec 2026); consider Sambhal's own domain as the app grows
 - [ ] Handles on Instagram, X and YouTube
 - [ ] Play Store and App Store name search on launch day
 
@@ -86,7 +86,7 @@ The free tier must be useful by itself, so people trust the app and tell others.
 | Capture | Document scanner with edge detection, saved as PDF | Yes | Yes | Yes |
 | Capture | Import photos and PDFs; share from any app | Yes | Yes | Yes |
 | Capture | On-device text reading fills date, store and amount | Yes | Yes | Yes |
-| Capture | Personal forwarding address (name@sambhal.yourdomain.com) for e-bills | 10 bills a month | Unlimited | Unlimited |
+| Capture | Personal forwarding address (name@roznio.com) for e-bills | 10 bills a month | Unlimited | Unlimited |
 | Capture | AI extraction: product, model, serial, warranty period, GST, line items | 5 a month | Unlimited (fair use) | Unlimited (fair use) |
 | Capture | Add by voice in English and Hindi | No | Yes | Yes |
 | Track | Warranty, extended warranty and per-part warranty (for example a compressor) | Yes | Yes | Yes |
@@ -259,16 +259,16 @@ Both are one Next.js app in the same code repository as the phone app. They shar
 
 ### Domain setup
 
-Sambhal starts on a free subdomain of your portfolio. Replace yourdomain.com below with your portfolio's domain.
+Sambhal is on a subdomain of `roznio.com`, the owner's domain for all apps (bought 23 December 2026).
 
 | Address | Use |
 | --- | --- |
-| sambhal.yourdomain.com | Home page, privacy policy, terms, support |
-| sambhal.yourdomain.com/app | Web dashboard |
-| name@sambhal.yourdomain.com | Each user's bill forwarding address |
+| sambhal.roznio.com | Home page, privacy policy, terms, support |
+| sambhal.roznio.com/app | Web dashboard |
+| name@roznio.com | Each user's bill forwarding address |
 
-- [Cloudflare Email Routing works on subdomains](https://developers.cloudflare.com/email-routing/setup/subdomains/), but it is set up per domain, so your portfolio domain's DNS must be managed on Cloudflare.
-- Login cookies stay limited to the Sambhal subdomain, so the portfolio and the app never share sessions.
+- Forwarding addresses are on `roznio.com` itself: Cloudflare Email Routing has a catch-all address only for the main domain, [not for a subdomain](https://developers.cloudflare.com/email-service/configuration/subdomains/). The domain's DNS is on Cloudflare.
+- Login cookies stay limited to the Sambhal subdomain, so other apps on the domain and Sambhal never share sessions.
 - The domain is one setting in the code, never typed into screens or emails. Moving to its own domain later means changing that value and keeping the old forwarding addresses working for at least a year.
 - An own domain looks more trustworthy in a forwarding address and on store listings. Worth buying before the paid launch if budget allows.
 
@@ -309,7 +309,7 @@ AI rules: images are sent only with consent, never used for training (choose an 
 
 ### Email forwarding (instead of Gmail access)
 
-Each user gets an address like `riya.k7x2@sambhal.yourdomain.com`. Cloudflare Email Routing hands each incoming email to a Worker, which parses it and calls a Supabase Edge Function to create a draft. Only emails from the user's own verified addresses are accepted.
+Each user gets an address like `riya.k7x2@roznio.com`. Cloudflare Email Routing hands each incoming email to a Worker, which parses it and calls a Supabase Edge Function to create a draft. Only emails from the user's own verified addresses are accepted.
 
 Why not connect Gmail directly: Google requires apps that handle Gmail data on servers to pass an [annual third-party security assessment](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification), which costs time and money. Forwarding avoids that and gives users more control. Revisit after product-market fit.
 
