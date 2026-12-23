@@ -86,11 +86,14 @@ export function PhotoSheet({
 
 export function PhotoField({
   uri,
+  coming,
   name,
   category,
   onChange,
 }: {
   uri: string | null;
+  /** There is one, but it isn't on this phone yet */
+  coming?: boolean;
   name: string;
   category: Category;
   /** Null: the photo was taken away */
@@ -100,7 +103,7 @@ export function PhotoField({
   const { name: theme, palette } = useTheme();
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState(false);
-  const label = t(uri ? 'photo.change' : 'photo.add');
+  const label = t(uri || coming ? 'photo.change' : 'photo.add');
   return (
     <>
       <Card className="flex-row items-center gap-4">
@@ -122,7 +125,7 @@ export function PhotoField({
           )}
         </Pressable>
         <View className="flex-1 items-start gap-2">
-          {uri ? null : (
+          {uri || coming ? null : (
             <Text variant="body" tone="ink-600">
               {t('photo.hint')}
             </Text>
@@ -143,7 +146,7 @@ export function PhotoField({
         visible={open}
         onClose={() => setOpen(false)}
         onPick={onChange}
-        onRemove={uri ? () => onChange(null) : undefined}
+        onRemove={uri || coming ? () => onChange(null) : undefined}
       />
     </>
   );

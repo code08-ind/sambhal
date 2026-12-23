@@ -358,7 +358,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
                   <Text variant="label" tone="ink-600">
                     {t('ask.tryAsking')}
                   </Text>
-                  {examples(detail, t).map((q) => (
+                  {examples(detail, t, language).map((q) => (
                     <Pressable
                       key={q}
                       accessibilityRole="button"

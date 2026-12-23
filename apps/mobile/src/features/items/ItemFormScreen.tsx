@@ -51,9 +51,11 @@ import {
   Text,
   TextField,
   toast,
+  useLarge,
   useUi,
 } from '@/ui';
 import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, Sparkles } from '@/ui/icons';
+import { useBringHere } from '@/features/backup/useBringHere';
 import { PhotoField } from './ItemPhoto';
 import { guessCategory } from './look';
 import {
@@ -143,6 +145,10 @@ const corrected = (
 export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: CaptureDraft }) {
   const { t, language } = useUi();
   const { palette } = useTheme();
+  // Large text: one field to a row
+  const large = useLarge();
+  const pair = large ? 'gap-4' : 'flex-row gap-3';
+  const half = large ? '' : 'flex-1';
   const today = useToday();
   const { personal, writable } = useFamily();
   const defaults = useWarrantyDefaults((s) => s.rows);
@@ -200,6 +206,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   // Undefined: as it was; null: taken away. Saved with the rest.
   const [photo, setPhoto] = useState<NewPhoto | null>();
   const savedPhoto = useItemPhoto(start?.cover_document_id ?? null);
+  useBringHere(itemId ?? '');
   const photoUri = photo === undefined ? savedPhoto : (photo?.uri ?? null);
   const [gstin, setGstin] = useState(bill?.gstin?.value ?? null);
 
@@ -457,6 +464,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
           {draft ? null : (
             <PhotoField
               uri={photoUri}
+              coming={photo === undefined && !savedPhoto && !!start?.cover_document_id}
               name={name}
               category={category}
               onChange={(p) => setPhoto(p)}
@@ -501,8 +509,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                 ))}
               </ChipRow>
             </View>
-            <View className="flex-row gap-3">
-              <View className="flex-1">
+            <View className={pair}>
+              <View className={half}>
                 <DateField
                   {...hint('date')}
                   required
@@ -514,7 +522,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                   placeholder={t('itemForm.pickDate')}
                 />
               </View>
-              <View className="flex-1">
+              <View className={half}>
                 <TextField
                   label={t('itemForm.price')}
                   value={price}
@@ -546,8 +554,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
             </Pressable>
             {more ? (
               <>
-                <View className="flex-row gap-3">
-                  <View className="flex-1">
+                <View className={pair}>
+                  <View className={half}>
                     <TextField
                       label={t('itemForm.brand')}
                       value={brand}
@@ -557,7 +565,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                       {...hint('brand')}
                     />
                   </View>
-                  <View className="flex-1">
+                  <View className={half}>
                     <TextField
                       label={t('itemForm.store')}
                       value={store}
@@ -569,8 +577,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                   </View>
                 </View>
                 {editing || draft ? (
-                  <View className="flex-row gap-3">
-                    <View className="flex-1">
+                  <View className={pair}>
+                    <View className={half}>
                       <TextField
                         label={t('itemForm.model')}
                         value={model}
@@ -579,7 +587,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                         {...hint('model')}
                       />
                     </View>
-                    <View className="flex-1">
+                    <View className={half}>
                       <TextField
                         label={t('itemForm.serial')}
                         value={serial}

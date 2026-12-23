@@ -13,7 +13,16 @@ import { ItemIcon } from '@/features/items/ItemIcon';
 import { guessCategory } from '@/features/items/look';
 import { goBack } from '@/lib/nav';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, GradientCard, IconButton, SegmentedControl, Text, useUi } from '@/ui';
+import {
+  Button,
+  Card,
+  GradientCard,
+  IconButton,
+  SegmentedControl,
+  Text,
+  useLarge,
+  useUi,
+} from '@/ui';
 import {
   CalendarIcon,
   Check,
@@ -40,6 +49,7 @@ function Detail({ icon, label }: { icon: ReactNode; label: string }) {
 
 export function VoiceScreen() {
   const { t, language: appLanguage } = useUi();
+  const large = useLarge();
   const { palette } = useTheme();
   const today = useToday();
   const still = useReducedMotion();
@@ -123,9 +133,13 @@ export function VoiceScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <View className="flex-row items-center gap-3 px-4 pt-4">
+      <View className="flex-row flex-wrap items-center gap-3 px-4 pt-4">
         <IconButton icon={X} label={t('common.close')} onPress={() => goBack()} />
-        <Text accessibilityRole="header" variant="headline" className="flex-1">
+        <Text
+          accessibilityRole="header"
+          variant="headline"
+          className={large ? 'min-w-[70%] flex-1' : 'flex-1'}
+        >
           {t('voice.title')}
         </Text>
         <SegmentedControl<Language>

@@ -1,5 +1,6 @@
 // "Is this covered?" (FR-CLM-6): which papers can be read, and the question to the server (ai-ask).
 // Off, and not mentioned anywhere, until the server has an AI key.
+import type { Language } from '@sambhal/shared/i18n';
 import type { TFunction } from 'i18next';
 import { db } from '@/db/client';
 import { sendNow } from '@/features/backup/engine';
@@ -51,10 +52,12 @@ export const termsCoverage = (detail: ItemDetail): CoverageNow | null =>
   null;
 
 /** Questions to start with; a part with its own warranty gets one */
-export function examples(detail: ItemDetail, t: TFunction): string[] {
+export function examples(detail: ItemDetail, t: TFunction, language: Language): string[] {
   const part = detail.coverages.find((c) => c.kind === 'part_warranty' && c.part_name)?.part_name;
   return [
-    part ? t('ask.try.part', { part: part.toLocaleLowerCase() }) : t('ask.try.stops'),
+    part
+      ? t('ask.try.part', { part: language === 'hi' ? part : part.toLocaleLowerCase() })
+      : t('ask.try.stops'),
     t('ask.try.visit'),
     t('ask.try.power'),
     t('ask.try.claim'),

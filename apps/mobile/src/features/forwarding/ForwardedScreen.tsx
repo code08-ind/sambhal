@@ -26,6 +26,10 @@ import {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** A long file name keeps its start and its end, on one line */
+const shortFile = (name: string) =>
+  name.length > 30 ? `${name.slice(0, 16)}…${name.slice(-12)}` : name;
+
 function BillCard({
   bill,
   busy,
@@ -50,7 +54,8 @@ function BillCard({
   ]
     .filter(Boolean)
     .join('\u00a0· ');
-  const title = bill.title ?? t('forwarding.photo');
+  // The Hindi heading font pulls an ordinary space after a dot shut
+  const title = (bill.title ?? t('forwarding.photo')).replaceAll('· ', '·\u00a0');
   const Channel = bill.channel === 'email' ? Mail : MessageCircle;
   return (
     <Card className="gap-4">
@@ -65,11 +70,13 @@ function BillCard({
           </Text>
         </View>
       </View>
-      {bill.file_name && bill.file_name !== title ? (
+      {bill.file_name && bill.file_name !== bill.title ? (
         <View className="max-w-full flex-row items-center gap-2 self-start rounded-pill bg-surface-2 px-3 py-2">
-          <Paperclip size={16} color={palette.ink600} />
-          <Text variant="label" numberOfLines={1} ellipsizeMode="middle" className="min-w-0 shrink">
-            {bill.file_name}
+          <View className="shrink-0">
+            <Paperclip size={16} color={palette.ink600} />
+          </View>
+          <Text variant="label" numberOfLines={1} className="min-w-0 shrink">
+            {shortFile(bill.file_name)}
           </Text>
         </View>
       ) : null}

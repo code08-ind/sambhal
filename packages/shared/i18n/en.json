@@ -591,6 +591,8 @@
     "deleteBody": "This removes the item with its bills, warranties, renewals and claims from all your phones. It can't be undone."
   },
   "coverageForm": {
+    "attach": "Attach warranty card (optional)",
+    "attachHint": "Photo or PDF",
     "addTitle": "Add coverage",
     "editTitle": "Edit coverage",
     "partName": "Part name",
@@ -1084,7 +1086,7 @@
     "email": "Email",
     "call": "Call {{brand}}",
     "call_none": "Call customer care",
-    "findNumber": "Find the service number",
+    "findNumber": "Find number",
     "sharePdf": "Share PDF",
     "making": "Making the PDF…",
     "cantOpen": "Couldn't open that app on this phone.",
@@ -1213,6 +1215,7 @@
     }
   },
   "search": {
+    "placeholderShort": "Search your things",
     "placeholder": "Search items, bills, renewals",
     "label": "Search",
     "clear": "Clear search",

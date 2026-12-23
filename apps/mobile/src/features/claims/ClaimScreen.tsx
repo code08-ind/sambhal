@@ -32,6 +32,7 @@ import {
   SwitchRow,
   Text,
   toast,
+  useLarge,
   useUi,
 } from '@/ui';
 import { textStyle } from '@/ui/typography';
@@ -234,17 +235,18 @@ function SendTile({
   onPress: () => void;
 }) {
   const { palette } = useTheme();
+  const large = useLarge();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={sub ? `${label}, ${sub}` : label}
       onPress={onPress}
-      className="min-h-14 flex-1 basis-[45%] gap-2 rounded-lg bg-surface-2 px-3 py-3 active:opacity-80"
+      className={`min-h-16 flex-1 flex-row items-center gap-2.5 rounded-lg bg-surface-2 px-3 py-2.5 active:opacity-80 ${large ? 'basis-full' : 'basis-[45%]'}`}
     >
       <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface">
         <Icon size={20} color={palette.ink900} strokeWidth={1.75} />
       </View>
-      <View>
+      <View className="min-w-0 flex-1">
         <Text variant="body" weight="500" numberOfLines={2}>
           {label}
         </Text>

@@ -1,14 +1,14 @@
 // Items (Designs/Items, Items - Empty, Filters; 06_DESIGN_DOC.md section 6.2).
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useAddSheet } from '@/features/capture/actions';
 import { TabList } from '@/features/shell/TabScreen';
 import { Button, Card, DropdownChip, IconButton, SegmentedControl, Text, useUi } from '@/ui';
-import { Package, Plus, SlidersHorizontal, Search } from '@/ui/icons';
-import { useTheme } from '@/theme/ThemeProvider';
+import { Plus, SlidersHorizontal, Search } from '@/ui/icons';
 import { LimitMeter } from '@/features/limits/LimitMeter';
-import { FiltersSheet } from './FiltersSheet';
+import { useFamily } from '@/features/family/useFamily';
+import { FiltersSheet, vaultFilters } from './FiltersSheet';
 import { ItemCard } from './ItemCard';
 import {
   activeFilterCount,
@@ -24,14 +24,18 @@ import { useItemFilters, useItems } from './useItems';
 const openItem = (id: string) => router.push({ pathname: '/items/[id]', params: { id } });
 const addItem = () => useAddSheet.getState().show();
 
+// An empty shelf (Designs/Items - Empty)
+const shelf = require('../../../assets/shelf.jpg');
+
 function EmptyItems() {
   const { t } = useUi();
-  const { palette } = useTheme();
   return (
     <View className="items-center gap-4 px-4 pt-16">
-      <View className="h-36 w-36 items-center justify-center rounded-xl bg-surface">
-        <Package size={56} color={palette.ink400} strokeWidth={1.5} />
-      </View>
+      <Image
+        source={shelf}
+        accessibilityIgnoresInvertColors
+        style={{ width: 148, height: 148, borderRadius: 28 }}
+      />
       <Text variant="bodyL" tone="ink-600" className="text-center">
         {t('items.emptyTitle')}
       </Text>
@@ -67,6 +71,7 @@ type Row = { key: string; group: ItemGroup } | { key: string; item: ItemSummary 
 
 export function ItemsScreen() {
   const { t } = useUi();
+  const { family } = useFamily();
   const { items } = useItems();
   const { filters, setFilters } = useItemFilters();
   const [sheet, setSheet] = useState(false);
@@ -148,6 +153,12 @@ export function ItemsScreen() {
                   count={filters.rooms.length}
                   onPress={() => setSheet(true)}
                 />
+                {family ? (
+                  <DropdownChip
+                    label={`${t('family.vault')}: ${t(`family.${vaultFilters.find((v) => v.value === filters.vault)!.key}`)}`}
+                    onPress={() => setSheet(true)}
+                  />
+                ) : null}
               </View>
             ) : (
               <EmptyItems />

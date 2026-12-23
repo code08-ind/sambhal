@@ -13,7 +13,7 @@ import { leadLabel } from '@/features/items/look';
 import type { ItemSummary } from '@/features/items/model';
 import { RenewalCard } from '@/features/renewals/RenewalCard';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Chip, ChipRow, Rise, StatusChip, Text, useUi } from '@/ui';
+import { Button, Chip, ChipRow, Rise, StatusChip, Text, useLarge, useUi } from '@/ui';
 import { textStyle } from '@/ui/typography';
 import { ChevronRight, FileText, Search, X } from '@/ui/icons';
 import { highlight, search } from './model';
@@ -93,6 +93,7 @@ function ItemHit({ item, query }: { item: ItemSummary; query: string }) {
 
 export function SearchScreen() {
   const { t, language, mode } = useUi();
+  const large = useLarge();
   const { palette } = useTheme();
   const today = useToday();
   const version = useDataVersion((s) => s.version);
@@ -123,7 +124,7 @@ export function SearchScreen() {
             onChangeText={setQuery}
             autoFocus
             returnKeyType="search"
-            placeholder={t('search.placeholder')}
+            placeholder={t(large ? 'search.placeholderShort' : 'search.placeholder')}
             placeholderTextColor={palette.ink400}
             className="min-h-11 min-w-0 flex-1 text-ink-900"
             style={[

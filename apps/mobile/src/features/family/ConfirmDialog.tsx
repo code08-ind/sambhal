@@ -80,7 +80,7 @@ export function ConfirmDialog({
               <View className="flex-1">
                 <Button
                   label={action}
-                  variant={calm ? 'primary' : 'destructive'}
+                  variant={calm ? 'primary' : 'remove'}
                   block
                   loading={busy}
                   onPress={onConfirm}

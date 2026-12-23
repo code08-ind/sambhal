@@ -16,7 +16,7 @@ import {
   type VaultFilter,
 } from './model';
 
-const vaultFilters: { value: VaultFilter; key: 'me' | 'familyShort' | 'both' }[] = [
+export const vaultFilters: { value: VaultFilter; key: 'me' | 'familyShort' | 'both' }[] = [
   { value: 'me', key: 'me' },
   { value: 'family', key: 'familyShort' },
   { value: 'both', key: 'both' },

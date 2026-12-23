@@ -395,7 +395,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
             >
               <Card className="flex-row items-center gap-3">
                 <View
-                  className={`h-2.5 w-2.5 rounded-pill ${isOpen(c) ? 'bg-expiring-dot' : 'bg-covered-dot'}`}
+                  className={`h-2.5 w-2.5 rounded-pill ${isOpen(c) ? 'bg-expiring-dot' : c.status === 'rejected' ? 'bg-expired-dot' : 'bg-covered-dot'}`}
                 />
                 <Text variant="body" weight="500" className="flex-1">
                   {isOpen(c)

@@ -17,19 +17,10 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useToday } from '@/data/changes';
 import { db } from '@/db/client';
-import {
-  Button,
-  Card,
-  Chip,
-  ChipRow,
-  DateField,
-  IconButton,
-  StatusChip,
-  Text,
-  TextField,
-  useUi,
-} from '@/ui';
-import { ArrowLeft } from '@/ui/icons';
+import { useAddSheet } from '@/features/capture/actions';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Button, Card, Chip, ChipRow, DateField, IconButton, Text, TextField, useUi } from '@/ui';
+import { ArrowLeft, Paperclip } from '@/ui/icons';
 import { ReminderChips } from '@/reminders/ReminderChips';
 import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
 import { useReminderSettings } from '@/reminders/settings';
@@ -53,6 +44,14 @@ function presetFor(kind: FormKind, start: string, end: string): Length {
   return yearPresets.find((y) => coverageEnd(start, y * 12) === end) ?? 'custom';
 }
 
+/** The strip under "Covered until": this many pieces */
+const PIECES = 16;
+const looks = {
+  covered: { bg: 'bg-covered-50', tone: 'covered-600', dot: 'bg-covered-dot' },
+  expiring: { bg: 'bg-expiring-50', tone: 'expiring-700', dot: 'bg-expiring-dot' },
+  expired: { bg: 'bg-expired-50', tone: 'expired-700', dot: 'bg-expired-dot' },
+} as const;
+
 export function CoverageFormScreen({
   itemId,
   coverageId,
@@ -64,6 +63,7 @@ export function CoverageFormScreen({
   kind?: string;
 }) {
   const { t, language } = useUi();
+  const { palette, name: theme } = useTheme();
   const today = useToday();
   const [detail] = useState(() => getItem(db, itemId, localToday()));
   const existing = detail?.coverages.find((c) => c.id === coverageId);
@@ -161,6 +161,10 @@ export function CoverageFormScreen({
     );
     goBack();
   }
+
+  const look = looks[end ? coverageStatus(end, today) : 'covered'];
+  const total = start && end ? Math.max(1, daysBetween(start, end)) : 1;
+  const left = Math.ceil(Math.min(1, Math.max(0, (daysLeft ?? 0) / total)) * PIECES);
 
   const summary =
     end && daysLeft !== null
@@ -327,15 +331,22 @@ export function CoverageFormScreen({
           </Card>
 
           {summary && end ? (
-            <Card className="gap-3" accessibilityLiveRegion="polite">
-              <StatusChip
-                status={coverageStatus(end, today)}
-                label={t(`status.${coverageStatus(end, today)}`)}
-              />
-              <Text variant="bodyL" weight="600" tabular>
+            <View
+              accessibilityLiveRegion="polite"
+              className={`gap-3 rounded-lg p-4 ${look.bg} ${theme === 'highContrast' ? 'border border-ink-900' : ''}`}
+            >
+              <Text variant="bodyL" weight="600" tone={look.tone} tabular>
                 {summary}
               </Text>
-            </Card>
+              <View className="flex-row gap-1" importantForAccessibility="no-hide-descendants">
+                {Array.from({ length: PIECES }, (_, i) => (
+                  <View
+                    key={i}
+                    className={`h-2 flex-1 rounded-pill ${i < left ? look.dot : 'bg-surface'}`}
+                  />
+                ))}
+              </View>
+            </View>
           ) : null}
 
           <ReminderChips
@@ -343,6 +354,24 @@ export function CoverageFormScreen({
             offsets={offsets ?? settings.offsets[coverageGroup(kind)]}
             onEdit={() => setTiming(true)}
           />
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={() =>
+              useAddSheet.getState().show({ kind: 'item', id: item.id, name: item.name })
+            }
+            className="flex-row items-center gap-4 rounded-lg border border-dashed border-line-strong bg-surface p-4 active:opacity-80"
+          >
+            <View className="h-11 w-11 items-center justify-center rounded-md bg-surface-2">
+              <Paperclip size={20} color={palette.ink900} strokeWidth={1.75} />
+            </View>
+            <View className="flex-1">
+              <Text variant="headline">{t('coverageForm.attach')}</Text>
+              <Text variant="body" tone="ink-600">
+                {t('coverageForm.attachHint')}
+              </Text>
+            </View>
+          </Pressable>
 
           {existing ? (
             <Button

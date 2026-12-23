@@ -55,8 +55,10 @@ export function TabBar({ state, emitter, navigateToTab, onAdd }: TabBarProps) {
   const tabs = simple ? simpleTabs : standardTabs;
   const { palette, name } = useTheme();
   const insets = useSafeAreaInsets();
-  // On narrow phones the active tab shows only its icon, or the last one slides under Add
-  const narrow = useWindowDimensions().width < 390 && !simple;
+  // Narrow phones: a tighter pill, or the last tab slides under Add. On the very smallest, no label.
+  const { width: wide } = useWindowDimensions();
+  const narrow = wide < 350 && !simple;
+  const tight = wide < 390 && !simple;
   // The white pill slides to the tab that is picked, once the tabs' places are known
   const still = useReducedMotion();
   const [places, setPlaces] = useState<Record<string, LayoutRectangle>>({});
@@ -126,7 +128,7 @@ export function TabBar({ state, emitter, navigateToTab, onAdd }: TabBarProps) {
                   const { layout } = e.nativeEvent;
                   setPlaces((p) => ({ ...p, [route.key]: layout }));
                 }}
-                className={`${simple ? 'h-12' : 'h-11'} min-w-11 flex-row items-center justify-center gap-2 rounded-pill ${focused ? `px-4 ${place ? '' : 'bg-tabbar-active'}` : 'px-2'}`}
+                className={`${simple ? 'h-12' : 'h-11'} min-w-11 flex-row items-center justify-center rounded-pill ${tight ? 'gap-1.5' : 'gap-2'} ${focused ? `${tight ? 'px-3' : 'px-4'} ${place ? '' : 'bg-tabbar-active'}` : tight ? '' : 'px-2'}`}
               >
                 <Icon
                   size={22}
@@ -137,7 +139,7 @@ export function TabBar({ state, emitter, navigateToTab, onAdd }: TabBarProps) {
                 {(focused && !narrow) || simple ? (
                   <Text
                     variant="label"
-                    maxFontSizeMultiplier={1.2}
+                    maxFontSizeMultiplier={tight ? 1 : 1.2}
                     // Standard size in both modes: three labels must fit side by side
                     style={[
                       textStyle('label', language, 'standard', '600', 0),

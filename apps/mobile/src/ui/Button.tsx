@@ -5,7 +5,7 @@ import { Text, type Tone } from './Text';
 import { useUi } from './useUi';
 
 export type ButtonVariant =
-  'primary' | 'secondary' | 'tonal' | 'ghost' | 'destructive' | 'danger' | 'quiet';
+  'primary' | 'secondary' | 'tonal' | 'ghost' | 'destructive' | 'danger' | 'quiet' | 'remove';
 export type ButtonSize = 'L' | 'M' | 'S';
 
 // 06_DESIGN_DOC.md section 5.3
@@ -15,6 +15,7 @@ const fill: Record<ButtonVariant, string> = {
   tonal: 'bg-brand-50',
   ghost: '',
   destructive: 'bg-expired-50',
+  remove: 'bg-expired-700', // the answer to "are you sure?"
   quiet: '', // beside the main button, for what is seldom wanted
   danger: '', // the red words alone, where a filled button would shout
 };
@@ -26,6 +27,7 @@ const textTone: Record<ButtonVariant, Tone> = {
   destructive: 'expired-700',
   danger: 'expired-700',
   quiet: 'ink-600',
+  remove: 'on-primary',
 };
 const height: Record<ButtonSize, number> = { L: 48, M: 44, S: 36 };
 
@@ -71,7 +73,9 @@ export function Button({
       className={`flex-row items-center justify-center gap-2 rounded-pill px-4 py-2 ${fill[variant]} ${block ? 'self-stretch' : 'self-start'} ${disabled ? 'opacity-40' : ''} active:scale-[0.97] active:opacity-90`}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? palette.onPrimary : palette.ink900} />
+        <ActivityIndicator
+          color={variant === 'primary' || variant === 'remove' ? palette.onPrimary : palette.ink900}
+        />
       ) : (
         <>
           {icon ? <View importantForAccessibility="no">{icon}</View> : null}
