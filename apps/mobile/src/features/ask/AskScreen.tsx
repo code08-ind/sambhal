@@ -110,7 +110,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
   const [rated, setRated] = useState<boolean | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const gone = useRef(false);
-  const voice = useVoice(language, false);
+  const voice = useVoice(language, { atOnce: false, long: false });
   const [speaks] = useState(voiceAvailable);
   const listening = voice.phase === 'listening';
 

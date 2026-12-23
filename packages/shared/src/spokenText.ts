@@ -15,6 +15,14 @@ export interface SpokenFields {
   total?: Found<number>;
   /** Length of the warranty */
   months?: Found<number>;
+  /** Longer warranties on a part: "ten years on the compressor" */
+  parts?: Found<{ part: string; months: number }[]>;
+  model?: Found<string>;
+  serial?: Found<string>;
+  /** Where it is kept: "in the kitchen" */
+  room?: Found<string>;
+  /** 'YYYY-MM-DD', when it came on another day than it was bought */
+  delivery?: Found<string>;
 }
 
 const set = (words: string) => new Set(words.split(/\s+/).map(wordKey));
@@ -43,6 +51,45 @@ const BEFORE_YESTERDAY = set('परसों परसो parso');
 const CURRENCY = set('₹ rs rupee rupees inr रुपये रुपए रुपया रूपये रूपए रुपे रु rupaye rupay bucks');
 const PRICE_BEFORE = set('for at cost costs costing price priced paid worth कीमत दाम');
 const PRICE_AFTER = set('में mein का की ka ki');
+
+/** Parts that have a warranty of their own */
+const PARTS: readonly [string, string][] = [
+  ['Compressor', 'compressor|कंप्रेसर|कम्प्रेसर|कंप्रेशर|कम्प्रेशर'],
+  ['Motor', 'motor|मोटर'],
+  ['Panel', 'panel|display panel|पैनल'],
+  ['Battery', 'battery|बैटरी'],
+  ['Magnetron', 'magnetron|मैग्नेट्रॉन'],
+  ['Tank', 'tank|inner tank|टैंक|टंकी'],
+  ['Heating element', 'heating element|हीटिंग एलिमेंट'],
+  ['PCB', 'pcb|p c b|पीसीबी'],
+  ['Condenser', 'condenser|कंडेंसर'],
+  ['Burner', 'burners|बर्नर'],
+  ['Engine', 'engine|इंजन'],
+  ['Frame', 'frame|फ्रेम'],
+];
+const ROOMS: readonly [string, string][] = [
+  ['Kitchen', 'kitchen|rasoi|किचन|रसोई|रसोईघर'],
+  ['Living room', 'living room|drawing room|hall|लिविंग रूम|ड्राइंग रूम|हॉल|बैठक'],
+  ['Bedroom', 'bedroom|bed room|बेडरूम|बेड रूम|शयनकक्ष'],
+  ['Bathroom', 'bathroom|bath room|बाथरूम'],
+  ['Balcony', 'balcony|बालकनी'],
+  ['Dining room', 'dining room|डाइनिंग रूम'],
+  ['Study', 'study room|स्टडी रूम'],
+  ['Garage', 'garage|गैराज'],
+  ['Office', 'office|ऑफिस|दफ्तर'],
+  ['Store room', 'store room|storeroom|स्टोर रूम'],
+];
+const ON = set('on for of the its my पर की का के ka ki ke par');
+const IN_ROOM = set('in the my our में mein');
+const DELIVERED = set(
+  'delivered delivery arrived installed installation डिलीवरी डिलिवरी डिलीवर इंस्टॉल',
+);
+const BOUGHT = set('bought purchased ordered got खरीदा खरीदी खरीदे लिया ली liya kharida');
+const SERIAL = set('serial imei सीरियल आईएमईआई');
+const MODEL = set('model मॉडल');
+const NUMBER = set('number no num is code it नंबर नम्बर है कोड');
+/** Said between the letters of a code */
+const DASH = set('dash hyphen डैश');
 
 const month = (n: number, words: string) => [...set(words)].map((w) => [w, n] as const);
 const MONTHS = new Map([
@@ -151,6 +198,7 @@ const GENERIC_SHOP = set(
 /** Words around the thing that are never part of its name */
 const STOP = set(`
   i we my our me us he she they you it its is was are were has have had having this that these which who just
+  delivered delivery arrived installation serial number model kept keep keeping put years year on
   also new tomorrow please add save note bought buy buying purchased purchase got get ordered order took taken gifted installed
   from for at on in with by of to and then so the a an around about only approximately cost costs costing
   price priced paid worth came comes coming date dated bill under having home house yes ok okay hi hello um uh
@@ -195,6 +243,9 @@ function split(text: string): Word[] {
   );
 }
 
+const PART_PHRASES = phrases(PARTS);
+const ROOM_PHRASES = phrases(ROOMS);
+
 export function readSpoken(text: string, today: string): SpokenFields {
   const words = split(text);
   const keys = words.map((w) => w.key);
@@ -233,6 +284,37 @@ export function readSpoken(text: string, today: string): SpokenFields {
     return j === i ? null : { months, days, end: j };
   }
 
+  // Model and serial number first: their digits are neither a price nor a year. A code is said in pieces
+  // ("W M 12 34"), and ends at an ordinary word.
+  const codeAfter = (i: number): { value: string; end: number } | null => {
+    let j = i + 1;
+    while (NUMBER.has(keys[j] ?? '')) j++;
+    let value = '';
+    for (; free(j) && value.length < 40; j++) {
+      const { raw, key } = words[j]!;
+      if (DASH.has(key) && value) {
+        value += '-';
+        continue;
+      }
+      const digits = /\d/.test(raw) && /^[\p{L}\d/.-]+$/u.test(raw);
+      // Letters one by one, or all capitals, but not a small word: "a", "in"
+      const letters = /^[A-Z]{1,6}$/.test(raw) || (/^[a-z]$/i.test(raw) && key !== 'a');
+      if (!digits && !letters) break;
+      if (digits && (CURRENCY.has(keys[j + 1] ?? '') || isUnit(keys[j + 1] ?? ''))) break;
+      value += raw.toUpperCase();
+    }
+    value = value.replace(/^-+|-+$/g, '');
+    return /\d/.test(value) && value.length >= 3 ? { value, end: j } : null;
+  };
+  for (let i = 0; i < words.length; i++) {
+    const field = SERIAL.has(keys[i]!) ? 'serial' : MODEL.has(keys[i]!) ? 'model' : null;
+    if (!field || out[field] || !free(i)) continue;
+    const code = codeAfter(i);
+    if (!code) continue;
+    out[field] = found(code.value, 'low'); // letters are easily misheard
+    use(i, code.end);
+  }
+
   // Warranty: the length nearest to the word "warranty" ("2 years warranty", "warranty of 2 years")
   const spans: { start: number; end: number; months: number; days: number }[] = [];
   for (let i = 0; i < words.length; i++) {
@@ -242,6 +324,35 @@ export function readSpoken(text: string, today: string): SpokenFields {
     i = d.end - 1;
   }
   const isAgo = (end: number) => AGO.has(keys[end] ?? '');
+
+  // On a part, before the thing's own: "10 years on the compressor", "compressor warranty 10 years",
+  // "कंप्रेसर पर 10 साल". Only with a warranty in the sentence.
+  const parts: { part: string; months: number }[] = [];
+  if (keys.some((k) => WARRANTY.has(k)))
+    for (let i = 0; i < words.length; i++) {
+      const hit = PART_PHRASES.find(([, p]) => at(i, p));
+      if (!hit) continue;
+      const end = i + hit[1].length;
+      const link = (from: number, to: number) =>
+        to >= from &&
+        to - from <= 4 &&
+        keys.slice(from, to).every((k) => ON.has(k) || WARRANTY.has(k));
+      const usable = spans.filter(
+        (s) => free(s.start) && !isAgo(s.end) && !s.days && Number.isInteger(s.months),
+      );
+      const before = usable.find((s) => link(s.end, i) && s.end < i);
+      const after = usable.find((s) => link(end, s.start));
+      // "10 years on the compressor", but in "1 year warranty, compressor 10 years" the length follows
+      const joined = ON.has(keys[i - 1] ?? '');
+      const near = joined ? (before ?? after) : (after ?? before);
+      if (!near || near.months < 1 || near.months > 600) continue;
+      const [from, to] = near === before ? [near.start, end] : [i, near.end];
+      // The word "warranty" stays for the thing's own length, when that is beside it
+      for (let j = from; j < to; j++) if (!WARRANTY.has(keys[j]!)) use(j, j + 1);
+      if (!parts.some((p) => p.part === hit[0])) parts.push({ part: hit[0], months: near.months });
+    }
+  if (parts.length) out.parts = found(parts, 'low');
+
   keys.forEach((k, w) => {
     if (!WARRANTY.has(k)) return;
     const gap = (s: (typeof spans)[number]) => (s.end <= w ? w - s.end : s.start - w);
@@ -259,9 +370,19 @@ export function readSpoken(text: string, today: string): SpokenFields {
   });
 
   // Day
+  /** "bought yesterday, delivered today": which of the two is nearer before the day */
+  const boughtNear = (i: number) => {
+    const last = (words: ReadonlySet<string>) =>
+      keys.slice(0, i).reduce((at, k, n) => (words.has(k) ? n : at), -1);
+    return last(BOUGHT) > last(DELIVERED) && i - last(BOUGHT) <= 3;
+  };
   const setDate = (date: string, confidence: Confidence, from: number, to: number) => {
     use(from, to);
-    if (!out.date && date <= today) out.date = found(date, confidence);
+    if (date > today) return;
+    const near = [...keys.slice(Math.max(0, from - 3), from), ...keys.slice(to, to + 3)];
+    if (near.some((k) => DELIVERED.has(k)) && !boughtNear(from)) {
+      out.delivery ??= found(date, confidence);
+    } else if (!out.date) out.date = found(date, confidence);
   };
   for (const s of spans) {
     if (!free(s.start) || !isAgo(s.end) || !Number.isInteger(s.months)) continue;
@@ -350,6 +471,20 @@ export function readSpoken(text: string, today: string): SpokenFields {
     out.total = found(Math.round(best.value * 100), best.strength === 1 ? 'low' : 'high');
   }
   words.forEach((w) => CURRENCY.has(w.key) && (w.used = true));
+
+  // Room: "in the kitchen", "किचन में", "for my bedroom"; without such a word it may be part of a name
+  for (let i = 0; i < words.length && !out.room; i++) {
+    const hit = ROOM_PHRASES.find(([, p]) => at(i, p));
+    if (!hit) continue;
+    const end = i + hit[1].length;
+    const inIt =
+      IN_ROOM.has(keys[i - 1] ?? '') ||
+      IN_ROOM.has(keys[end] ?? '') ||
+      (keys[i - 1] === 'for' && !isThing(keys[end] ?? ''));
+    if (!inIt) continue;
+    out.room = found(hit[0], 'low');
+    use(i, end);
+  }
 
   // Shop: one everybody knows, else what follows "from" or comes before "से"
   for (let i = 0; i < words.length && !out.store; i++) {

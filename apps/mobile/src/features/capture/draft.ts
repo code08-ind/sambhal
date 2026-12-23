@@ -51,7 +51,7 @@ export interface CaptureDraft {
   read: 'read' | 'nothing' | 'skipped';
   duplicate: Duplicate | null;
   /** Added by voice: what `fields` has no place for */
-  said?: { name?: Found<string>; months?: number };
+  said?: { name?: Found<string>; months?: number; room?: string; delivery?: string };
   /** Set when it came from Forwarded bills: marked there once saved or discarded */
   forwardedId?: string;
 }

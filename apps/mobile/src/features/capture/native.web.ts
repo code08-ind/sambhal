@@ -161,6 +161,7 @@ export function fileInfo(uri: string): { bytes: number; data: Uint8Array } {
   return { bytes: blobs.get(uri)?.size ?? 0, data: contents.get(uri) ?? new Uint8Array() };
 }
 
+export const ownCopy = (file: PickedFile): PickedFile => file;
 export const keepFile = (uri: string, _name: string): string => uri;
 export const keptFile = (_name: string): string | null => null;
 export const deleteKept = (_name: string): void => undefined;

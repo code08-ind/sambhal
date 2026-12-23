@@ -1,6 +1,6 @@
 // Service centres (Designs/Service centres, Service centres - Not listed): a brand's checked number,
 // its centres in the city if we have any, and the map for the rest.
-import { formatDate, localToday, makerOf } from '@sambhal/shared';
+import { formatDate, localToday, makerOf, shortBrand } from '@sambhal/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -58,7 +58,7 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
   );
   const brands = useMemo(() => brandsWithNumbers(rows, owned), [rows, owned]);
   const [typed, setTyped] = useState(first && !careOf(rows, first) ? first : '');
-  const [picked, setPicked] = useState(first ?? null);
+  const [picked, setPicked] = useState((first && careOf(rows, first)?.brand) || null);
   const [asked, setAsked] = useState<string | null>(null);
   const [city, setCity] = useState<string | null>(null);
   const nearby = useNear((s) => s.available === true);
@@ -274,24 +274,41 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
             />
           </View>
         ) : (
-          <View className="items-center gap-4 px-4 pt-10">
-            <View className="h-20 w-20 items-center justify-center rounded-pill bg-surface-2">
-              <Headset size={36} color={palette.ink600} strokeWidth={1.5} />
-            </View>
-            <Text accessibilityRole="header" variant="title" className="text-center">
-              {missing ? t('centres.noneTitle', { brand: missing }) : t('centres.emptyTitle')}
-            </Text>
-            <Text variant="body" tone="ink-600" className="text-center">
-              {t('centres.onlyChecked')}
-            </Text>
+          <View className={`items-center gap-4 px-4 ${missing ? '' : 'pt-10'}`}>
+            {/* What can help now comes first; the number we lack after it */}
             {missing && nearby ? (
               <View className="w-full gap-3">
                 <Text accessibilityRole="header" variant="headline">
-                  {t('centres.near')}
+                  {t('centres.nearBrand', { brand: missing })}
                 </Text>
                 <NearYou key={missing} brand={missing} go={go} />
               </View>
             ) : null}
+            {missing ? (
+              <View className="w-full gap-2">
+                <Button
+                  label={t('centres.onMap')}
+                  variant="tonal"
+                  block
+                  icon={<MapPin size={20} color={palette.brand700} />}
+                  onPress={() => void go(mapsUrl(`${shortBrand(missing)} service centre near me`))}
+                />
+                <Text variant="caption" tone="ink-600" className="text-center">
+                  {t('centres.mapNote')}
+                </Text>
+              </View>
+            ) : null}
+            {missing ? null : (
+              <View className="h-20 w-20 items-center justify-center rounded-pill bg-surface-2">
+                <Headset size={36} color={palette.ink600} strokeWidth={1.5} />
+              </View>
+            )}
+            <Text accessibilityRole="header" variant="title" className="text-center">
+              {missing ? t('centres.noneTitle', { brand: missing }) : t('centres.emptyTitle')}
+            </Text>
+            <Text variant="body" tone="ink-600" className="text-center">
+              {t(!missing && nearby ? 'centres.typeBrand' : 'centres.onlyChecked')}
+            </Text>
             {missing ? (
               <View className="w-full gap-3">
                 <Button

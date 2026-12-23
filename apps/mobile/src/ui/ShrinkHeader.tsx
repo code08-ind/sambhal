@@ -1,16 +1,8 @@
 // A tab's header (06_DESIGN_DOC.md section 5.1): a large title that shrinks into a 56 dp bar as the page
 // is scrolled, with its buttons always in reach. The page scrolls under it.
-import { type ReactNode, useState } from 'react';
-import { View } from 'react-native';
-import Animated, {
-  Extrapolation,
-  interpolate,
-  type SharedValue,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-} from 'react-native-reanimated';
+import { type ReactNode, useMemo, useState } from 'react';
+import { Animated, Platform, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const COMPACT = 56;
@@ -18,11 +10,19 @@ const COMPACT = 56;
 const SMALL = 0.77;
 const PAD = 32;
 
+/**
+ * React Native's own Animated, run by the phone's native driver, and not Reanimated: on Android that one
+ * commits the whole screen again for every frame of a scroll, which made long lists jerk.
+ */
 export function useShrinkHeader() {
-  const y = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((e) => {
-    y.set(e.contentOffset.y);
-  });
+  const [y] = useState(() => new Animated.Value(0));
+  const onScroll = useMemo(
+    () =>
+      Animated.event([{ nativeEvent: { contentOffset: { y } } }], {
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+    [y],
+  );
   // One line of title beside 48 dp buttons, until it is measured
   const [row, setRow] = useState(48);
   return { y, onScroll, row, setRow, /** Room to leave above the page */ height: row + PAD };
@@ -33,7 +33,7 @@ export function ShrinkHeader({
   title,
   actions,
 }: {
-  header: { y: SharedValue<number>; row: number; setRow: (h: number) => void };
+  header: { y: Animated.Value; row: number; setRow: (h: number) => void };
   title: ReactNode;
   actions?: ReactNode;
 }) {
@@ -45,29 +45,15 @@ export function ShrinkHeader({
   // Only moved, never resized: a new height on each frame makes Android lay the page out again while it
   // scrolls. The box slides up behind the status bar, and what is in it back down by half, so it stays in
   // the middle of the part that is seen. With "remove animations" on, it only scrolls away with the page.
-  const box = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateY: still
-          ? -y.get()
-          : interpolate(y.get(), range, [0, compact - full], Extrapolation.CLAMP),
-      },
-    ],
-  }));
-  const inside = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateY: still
-          ? 0
-          : interpolate(y.get(), range, [0, (full - compact) / 2], Extrapolation.CLAMP),
-      },
-    ],
-  }));
-  const text = useAnimatedStyle(() => ({
-    transform: [
-      { scale: still ? 1 : interpolate(y.get(), range, [1, SMALL], Extrapolation.CLAMP) },
-    ],
-  }));
+  const over = (outputRange: number[]) =>
+    y.interpolate({ inputRange: range, outputRange, extrapolate: 'clamp' });
+  const box = {
+    transform: [{ translateY: still ? Animated.multiply(y, -1) : over([0, compact - full]) }],
+  };
+  const inside = {
+    transform: [{ translateY: still ? 0 : over([0, (full - compact) / 2]) }],
+  };
+  const text = { transform: [{ scale: still ? 1 : over([1, SMALL]) }] };
   return (
     <Animated.View
       style={[

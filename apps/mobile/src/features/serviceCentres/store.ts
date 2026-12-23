@@ -1,5 +1,6 @@
 // Brands' service numbers (service_centres), kept on the phone so they work offline. The server only
 // gives out ones somebody has checked. Not personal: they stay when the account signs out.
+import { shortBrand } from '@sambhal/shared';
 import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -44,7 +45,7 @@ export async function refreshServiceCentres(): Promise<void> {
   if (!error) useServiceCentres.setState({ rows: data as ServiceCentre[], checkedAt: Date.now() });
 }
 
-const plain = (s: string) => s.trim().toLowerCase();
+const plain = (s: string) => shortBrand(s).toLowerCase();
 
 /** The brand's all-India line */
 export const careOf = (rows: readonly ServiceCentre[], brand: string): ServiceCentre | null =>

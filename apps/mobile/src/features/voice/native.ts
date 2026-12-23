@@ -37,17 +37,23 @@ export async function worksOffline(language: Language): Promise<boolean> {
   }
 }
 
-export function listen(language: Language, onDevice: boolean): void {
+/** Android 13 and later, iOS: one session goes on through pauses. Others stop at each, and are started again. */
+export const listensOn = Platform.OS !== 'android' || Number(Platform.Version) >= 33;
+
+/** `on`: through pauses, until `finish`. Otherwise the phone stops after a sentence. */
+export function listen(language: Language, onDevice: boolean, on = listensOn): void {
   Speech.start({
     lang: locales[language],
     interimResults: true,
     maxAlternatives: 1,
-    continuous: false,
+    continuous: on,
     requiresOnDeviceRecognition: onDevice,
     contextualStrings: [...spokenHints],
     iosTaskHint: 'dictation',
     // People stop to think about the price or the date
-    androidIntentOptions: { EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS: 3000 },
+    ...(on
+      ? {}
+      : { androidIntentOptions: { EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS: 3000 } }),
     volumeChangeEventOptions: { enabled: true, intervalMillis: 150 },
   });
 }

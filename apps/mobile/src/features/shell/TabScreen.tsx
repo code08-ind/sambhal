@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
 import { Settings } from '@/ui/icons';
 import type { ReactElement, ReactNode } from 'react';
-import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
-import { View } from 'react-native';
+import { Animated, type FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton, ShrinkHeader, Text, useShrinkHeader, useTabBarSpace, useUi } from '@/ui';
 
 /** Rows drawn at once. A longer list draws the rest while it scrolls. */
 const AT_ONCE = 12;
+
+/** Its own types want every row to hold animated values */
+const List = Animated.FlatList as unknown as typeof FlatList;
 
 type Shrink = ReturnType<typeof useShrinkHeader>;
 
@@ -95,23 +97,20 @@ export function TabList<T>({
 }) {
   const space = useTabBarSpace();
   const header = useShrinkHeader();
-  const still = useReducedMotion();
   return (
     <SafeAreaView edges={['top']} className="flex-1">
       <View className="flex-1">
         <Header title={title} actions={actions} header={header} />
-        <Animated.FlatList
+        <List
           data={rows}
           keyExtractor={keyOf}
           renderItem={({ item }) => renderRow(item)}
           initialNumToRender={AT_ONCE}
           onScroll={header.onScroll}
           scrollEventThrottle={16}
-          // A card that is archived or filtered out: the others close the gap. Not in a long list, where rows
-          // drawn while scrolling would slide into place too.
-          itemLayoutAnimation={
-            still || rows.length > AT_ONCE ? undefined : LinearTransition.duration(220)
-          }
+          // A few rows at a time, so that drawing them never holds up the finger
+          maxToRenderPerBatch={4}
+          windowSize={9}
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingTop: header.height,

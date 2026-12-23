@@ -5,6 +5,9 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Text, useUi, useLarge } from '@/ui';
 import type { LucideIcon } from '@/ui/icons';
 
+/** Longer words than this don't fit on half a small phone's dialog */
+const SHORT = 12;
+
 export function ConfirmDialog({
   icon: Icon,
   title,
@@ -37,6 +40,9 @@ export function ConfirmDialog({
   const { t } = useUi();
   const large = useLarge();
   const { palette, vars } = useTheme();
+  const no = cancel ?? (action ? t('common.cancel') : t('common.close'));
+  // Side by side they would wrap, and the two would differ in height
+  const stacked = large || Math.max(no.length, action?.length ?? 0) > SHORT;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={vars} className="flex-1 items-center justify-center px-4">
@@ -68,18 +74,12 @@ export function ConfirmDialog({
               {error}
             </Text>
           ) : null}
-          {/* Longer words side by side would wrap, and the two would differ in height */}
-          <View className={large ? 'flex-col-reverse gap-3' : 'flex-row gap-3'}>
-            <View className={large ? '' : 'flex-1'}>
-              <Button
-                label={cancel ?? (action ? t('common.cancel') : t('common.close'))}
-                variant="secondary"
-                block
-                onPress={onClose}
-              />
+          <View className={stacked ? 'flex-col-reverse gap-3' : 'flex-row gap-3'}>
+            <View className={stacked ? '' : 'flex-1'}>
+              <Button label={no} variant="secondary" block onPress={onClose} />
             </View>
             {action ? (
-              <View className={large ? '' : 'flex-1'}>
+              <View className={stacked ? '' : 'flex-1'}>
                 <Button
                   label={action}
                   variant={calm ? 'primary' : 'remove'}

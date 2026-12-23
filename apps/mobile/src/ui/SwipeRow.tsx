@@ -1,6 +1,6 @@
 // Swipe a card to the left for its quickest actions (06_DESIGN_DOC.md section 5.10). Only a shortcut:
 // the same actions are on the card's own page, so screen readers skip these. Not in Simple Mode.
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import ReanimatedSwipeable, {
   type SwipeableMethods,
@@ -26,6 +26,9 @@ function Behind({ progress, children }: { progress: SharedValue<number>; childre
   return <Animated.View style={[{ flexDirection: 'row' }, style]}>{children}</Animated.View>;
 }
 
+/** An action's width with the gap before it */
+const ACTION = 92;
+
 let open: SwipeableMethods | null = null;
 
 export function SwipeRow({
@@ -38,6 +41,8 @@ export function SwipeRow({
   const { simple } = useUi();
   const { palette } = useTheme();
   const moved = useRef(false);
+  // The buttons are drawn at the first drag: most cards are only scrolled past
+  const [dragged, setDragged] = useState(false);
   const mine = useRef<SwipeableMethods>(null);
   if (simple || !actions.length) return children;
   return (
@@ -48,6 +53,7 @@ export function SwipeRow({
       dragOffsetFromRight={-16}
       onSwipeableOpenStartDrag={() => {
         moved.current = true;
+        setDragged(true);
       }}
       // Once the finger has left: letting go must not press the card
       onSwipeableWillClose={() =>
@@ -61,6 +67,7 @@ export function SwipeRow({
         open = mine.current;
       }}
       renderRightActions={(progress, _translation, methods) => {
+        if (!dragged) return <View style={{ width: actions.length * ACTION }} />;
         return (
           <Behind progress={progress}>
             <View

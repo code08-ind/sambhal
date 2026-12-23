@@ -85,9 +85,11 @@ it('reports a wrong number once', async () => {
 
 it('a brand we have not checked: the web, or asking us', async () => {
   await render(<ServiceCentresScreen brand="Orient" />);
-  expect(screen.getByText("We don't have Orient yet")).toBeOnTheScreen();
+  expect(screen.getByText("We don't have Orient's number yet")).toBeOnTheScreen();
   await press('button', 'Search the web');
   expect(open.mock.lastCall![0]).toContain('Orient%20customer%20care');
+  await press('button', 'Find one on the map');
+  expect(open.mock.lastCall![0]).toContain('Orient%20service%20centre');
   await press('button', 'Ask us to add it');
   expect(tell).toHaveBeenCalledWith('idea', 'Add service number: Orient');
   await fireEvent.changeText(screen.getByLabelText('Search a brand'), 'sam');
@@ -117,6 +119,8 @@ it('puts brands at home first, and reads numbers right', () => {
   const rows = [row('Bosch'), row('Sony'), row('LG')];
   expect(brandsWithNumbers(rows, ['sony'])).toEqual(['Sony', 'Bosch', 'LG']);
   expect(careOf(rows, ' lg ')?.brand).toBe('LG');
+  expect(careOf(rows, 'LG Electronics India Pvt. Ltd.')?.brand).toBe('LG');
+  expect(careOf(rows, 'Bajaj Electricals')).toBeNull();
   expect(isTollFree('1800 315 9999')).toBe(true);
   expect(isTollFree('080 1800 0000')).toBe(false);
   expect(telUrl('+91 98-000 00')).toBe('tel:+919800000');

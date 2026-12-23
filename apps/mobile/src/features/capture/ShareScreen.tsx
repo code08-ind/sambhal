@@ -17,7 +17,7 @@ import { FileText, ShieldCheck, X } from '@/ui/icons';
 import { currentVault } from './actions';
 import { useIncomingFile } from './CaptureHost';
 import { attachToItem, attachToRenewal, captureFile, useCapture, FileTooLargeError } from './draft';
-import { fileInfo } from './native';
+import { fileInfo, ownCopy } from './native';
 
 function Choices({
   label,
@@ -102,7 +102,8 @@ export function ShareScreen() {
     if (!vault) return setError(t('capture.notReady'));
     setBusy(true);
     try {
-      const draft = await captureFile(db, vault, file, 'share');
+      // `done` deletes the shared file, and Check details still has to read it with AI and save it
+      const draft = await captureFile(db, vault, ownCopy(file), 'share');
       if (target && !draft.duplicate) {
         attachToItem(db, draft, vault, target.id);
         done();

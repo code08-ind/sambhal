@@ -49,15 +49,18 @@ export function CoverageBars({
       }
       testID="coverage-bars"
     >
-      {Array.from({ length: count }, (_, i) => (
-        <GrowUp
-          key={i}
-          delay={i * 20}
-          height={size === 'detail' ? 48 : 20}
-          testID={i < filled ? 'bar-filled' : 'bar-empty'}
-          className={`${size === 'mini' ? 'w-1' : 'w-1.5'} rounded-[3px] ${i < filled ? fillClass[status] : empty}`}
-        />
-      ))}
+      {Array.from({ length: count }, (_, i) => {
+        const bar = {
+          testID: i < filled ? 'bar-filled' : 'bar-empty',
+          className: `${size === 'mini' ? 'w-1' : 'w-1.5'} rounded-[3px] ${i < filled ? fillClass[status] : empty}`,
+        };
+        // In a list they don't grow: ten moving bars for each card that scrolls into view
+        return size === 'mini' ? (
+          <View key={i} {...bar} style={{ height: 20 }} />
+        ) : (
+          <GrowUp key={i} {...bar} delay={i * 20} height={48} />
+        );
+      })}
     </View>
   );
 }

@@ -34,6 +34,15 @@ export function makerOf(
   );
 }
 
+const COMPANY =
+  /^(electronics|india|indian|pvt|private|ltd|limited|inc|corp|corporation|company|co|of)$/i;
+/** The brand as people and maps say it: "LG Electronics India Pvt. Ltd." -> "LG" */
+export function shortBrand(brand: string): string {
+  const words = brand.trim().split(/\s+/);
+  while (words.length > 1 && COMPANY.test(words.at(-1)!.replace(/[^a-z]/gi, ''))) words.pop();
+  return words.join(' ').replace(/[,\s]+$/, '');
+}
+
 /**
  * Whom to address a claim or complaint to: the maker, else the shop ("Old mixer" from Croma ->
  * "Croma"), else '' (the words then name no one: see `brandContext`).

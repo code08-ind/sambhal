@@ -234,7 +234,6 @@ Dark theme uses no shadows; depth comes from the lighter `surface` and `surface-
 | Press feedback (scale 0.97)                                              | 100 ms                               | ease-out    |
 | Tab pill slide                                                           | 240 ms                               | ease-out    |
 | Switches and the segmented bar slide                                     | 160 to 200 ms                        | ease-out    |
-| Cards close the gap after one is archived or filtered out                | 220 ms                               | linear      |
 | Sheet open                                                               | 280 ms, the dimming fades            | ease-out    |
 | Coverage bars fill on first view                                         | 420 ms, 20 ms stagger per bar        | ease-out    |
 | Parts of a screen coming in                                              | 280 ms, 45 ms apart, at most 7 steps | ease-out    |

@@ -3,8 +3,7 @@
 import { addMonths, formatDate, monthGrid } from '@sambhal/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { createElement, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Animated, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';

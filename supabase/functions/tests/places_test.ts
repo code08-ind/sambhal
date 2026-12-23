@@ -1,7 +1,7 @@
 // Service centres nearby, with a stand-in for Google Maps.
 import { assert, assertEquals } from '@std/assert';
 import { createClient } from '@supabase/supabase-js';
-import { toCentres } from '../_shared/places.ts';
+import { isNamed, toCentres } from '../_shared/places.ts';
 import { handle } from '../service-centres-near/index.ts';
 import { signIn } from './signIn.ts';
 
@@ -47,6 +47,23 @@ Deno.test('only open places of that brand', () => {
   assertEquals([got[0]!.open_now, got[0]!.closes_at], [true, '2026-12-20T13:30:00Z']);
   assertEquals([got[1]!.open_now, got[1]!.maps_url, got[1]!.credits], [null, null, ['Somebody']]);
   assertEquals(toCentres({}, 'LG'), []);
+});
+
+Deno.test('the brand in a name, however it is spaced', () => {
+  for (const [name, brand] of [
+    ['Bluestar Service Center', 'Blue Star'],
+    ['One Plus Service Centre', 'OnePlus'],
+    ['L.G. Care', 'LG'],
+    ['Eureka Forbes - Aquaguard', 'eureka forbes'],
+  ] as const)
+    assert(isNamed(name, brand), name);
+  for (const [name, brand] of [
+    ['Algae Cleaners', 'LG'],
+    ['Star Repairs', 'Blue Star'],
+    ['Sonya Electronics', 'Sony'],
+    ['Anything', '...'],
+  ] as const)
+    assert(!isNamed(name, brand), name);
 });
 
 Deno.test('service-centres-near', async (t) => {
@@ -100,7 +117,7 @@ Deno.test('service-centres-near', async (t) => {
       assert(JSON.stringify(sent[0]).includes('"latitude":28.57'));
       await call('POST', { brand: 'LG', place: 'Pune', language: 'hi' });
       assertEquals(sent[1]!.textQuery, 'LG authorised service centre in Pune');
-      assertEquals([sent[1]!.languageCode, sent[1]!.locationBias], ['hi', undefined]);
+      assertEquals([sent[1]!.languageCode, sent[1]!.locationBias], ['en', undefined]);
     });
     await t.step('has an end, for one person and for all', async () => {
       assertEquals((await call('POST', here, true, token, 1)).body.outcome, 'quota');

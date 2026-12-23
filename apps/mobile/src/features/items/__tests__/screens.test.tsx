@@ -525,6 +525,9 @@ describe('Deleting an item', () => {
 it('archives from a swipe, with Undo', async () => {
   const id = createItem(mockDb, VAULT, { name: 'Old TV', category: 'electronics' });
   await render(<ItemsScreen />);
+  // Drawn at the first drag, not for every card in the list
+  expect(screen.queryByRole('button', { name: 'Archive', includeHiddenElements: true })).toBeNull();
+  await fireEvent(screen.getByRole('button', { name: /^Old TV/ }), 'swipeableOpenStartDrag');
   await fireEvent.press(
     screen.getByRole('button', { name: 'Archive', includeHiddenElements: true }),
   );

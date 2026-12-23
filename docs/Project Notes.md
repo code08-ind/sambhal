@@ -399,6 +399,7 @@ Left, knowingly:
 - The exact position never leaves the phone: the server gets it rounded to two decimals (about a kilometre), and the phone works out the distances. The permission is asked on the first tap, never before; a typed place works without it.
 - Google's rules (Places API policies, read 20 December 2026): results may not be kept, so they are gone when the screen closes; they are shown with the words "Google Maps", never translated, and with anyone else Google names.
 - Only places with the brand in their name and open for business. Anyone can add a place to Google Maps, and fake service centres are a known trick, so the list says it isn't checked by us and to ask the brand first.
+- Changed 24 December 2026: Google is always asked in English (in Hindi the names come as "एलजी", so no centre matched the brand), "Blue Star" also matches "Bluestar", and company words are dropped ("LG Electronics India Pvt Ltd" is LG). For a brand without a checked number, the search comes first on the screen. There is no AI in it: a made-up address or number would be worse than none.
 - Each search costs money: 30 a month for one person, and a limit for everybody together.
 
 ## Phone sign-in (21 December 2026)

@@ -38,15 +38,16 @@ async function fakeSpeech(page: Page) {
     (window as never as { webkitSpeechRecognition: typeof Fake }).webkitSpeechRecognition = Fake;
   });
 }
-const say = (page: Page, transcript: string) =>
-  page.evaluate((words) => {
+const say = async (page: Page, transcript: string) => {
+  await page.evaluate((words) => {
     const { speaker } = window as never as { speaker: EventTarget };
     const result = Object.assign([{ transcript: words, confidence: 0.9 }], { isFinal: true });
     speaker.dispatchEvent(
       Object.assign(new Event('result'), { resultIndex: 0, results: [result] }),
     );
-    speaker.dispatchEvent(new Event('end'));
   }, transcript);
+  await button(page, /^(Done|हो गया)$/).click();
+};
 
 test('says it, checks it, saves it', async ({ newApp, account }) => {
   const email = account();

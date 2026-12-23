@@ -51,6 +51,7 @@ export { default as HandHeart } from 'lucide-react-native/icons/hand-heart';
 export { default as Headset } from 'lucide-react-native/icons/headset';
 export { default as HeartHandshake } from 'lucide-react-native/icons/heart-handshake';
 export { default as HeartPulse } from 'lucide-react-native/icons/heart-pulse';
+export { default as Hash } from 'lucide-react-native/icons/hash';
 export { default as House } from 'lucide-react-native/icons/house';
 export { default as IdCard } from 'lucide-react-native/icons/id-card';
 export { default as Image } from 'lucide-react-native/icons/image';
@@ -126,3 +127,5 @@ export { default as WashingMachine } from 'lucide-react-native/icons/washing-mac
 export { default as WifiOff } from 'lucide-react-native/icons/wifi-off';
 export { default as Wrench } from 'lucide-react-native/icons/wrench';
 export { default as X } from 'lucide-react-native/icons/x';
+export { default as Tag } from 'lucide-react-native/icons/tag';
+export { default as Truck } from 'lucide-react-native/icons/truck';

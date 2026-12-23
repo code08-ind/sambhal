@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandOf } from './claimKit';
+import { brandOf, shortBrand } from './claimKit';
 
 const of = (name: string, brand: string | null = null, store_name: string | null = null) =>
   brandOf({ name, brand, store_name });
@@ -22,4 +22,11 @@ describe('brandOf', () => {
     expect(of('No price no date', null, 'Croma')).toBe('Croma');
     expect(of('Old Mixer')).toBe(''); // nothing is known
   });
+});
+
+it('says a brand the short way, without its company words', () => {
+  expect(shortBrand('LG Electronics India Pvt. Ltd.')).toBe('LG');
+  expect(shortBrand('Whirlpool of India')).toBe('Whirlpool');
+  expect(shortBrand(' Bajaj Electricals ')).toBe('Bajaj Electricals');
+  expect(shortBrand('India')).toBe('India');
 });

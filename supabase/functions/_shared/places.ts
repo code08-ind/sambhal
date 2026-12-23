@@ -76,6 +76,18 @@ const letters = (s: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
+/** The brand is in the name as whole words, however it is spaced: "Blue Star" and "Bluestar", "L.G." */
+export function isNamed(name: string, brand: string): boolean {
+  const words = letters(name).split(' ');
+  const wanted = letters(brand).replaceAll(' ', '');
+  if (!wanted) return false;
+  return words.some((_, from) => {
+    let run = '';
+    for (let i = from; i < words.length && run.length < wanted.length; i++) run += words[i];
+    return run === wanted;
+  });
+}
+
 /** What Google answered, as ours: open for business, and with the brand in the name */
 export function toCentres(raw: unknown, brand: string): Centre[] {
   const list = z.object({ places: z.array(z.unknown()).default([]) }).parse(raw).places;
@@ -85,7 +97,7 @@ export function toCentres(raw: unknown, brand: string): Centre[] {
     const d = p.data;
     if (d.businessStatus && d.businessStatus !== 'OPERATIONAL') return [];
     // Asked for LG, Google also gives shops that mend everything
-    if (!` ${letters(d.displayName.text)} `.includes(` ${letters(brand)} `)) return [];
+    if (!isNamed(d.displayName.text, brand)) return [];
     const hours = d.currentOpeningHours;
     return [
       {
@@ -113,7 +125,6 @@ export async function findCentres(
   config: PlacesConfig,
   brand: string,
   where: Where,
-  language: 'en' | 'hi',
   fetcher: typeof fetch = fetch,
 ): Promise<Centre[]> {
   const near = 'place' in where ? ` in ${where.place}` : '';
@@ -127,7 +138,8 @@ export async function findCentres(
     body: JSON.stringify({
       textQuery: `${brand} authorised service centre${near}`,
       regionCode: 'IN',
-      languageCode: language,
+      // Always English: in Hindi the names come as "एलजी", and the brand can't be found in them
+      languageCode: 'en',
       pageSize: 20,
       ...('lat' in where
         ? {

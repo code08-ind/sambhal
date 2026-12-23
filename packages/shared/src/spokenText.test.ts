@@ -75,7 +75,13 @@ describe('readSpoken', () => {
     ],
     [
       'Voltas 1.5 ton AC 38 thousand with one year warranty and ten years on compressor',
-      { name: 'Voltas 1.5 ton AC', brand: 'Voltas', total: 3800000, months: 12 },
+      {
+        name: 'Voltas 1.5 ton AC',
+        brand: 'Voltas',
+        total: 3800000,
+        months: 12,
+        parts: [{ part: 'Compressor', months: 120 }],
+      },
     ],
     [
       'Sony 55 inch 4K TV 55k from Sharma Electronics last Monday',
@@ -140,6 +146,53 @@ describe('readSpoken', () => {
       { name: 'LG fridge', brand: 'LG', store: 'Croma', date: '2026-12-04', total: 3000000 },
     ],
   ])('Hindi: %s', (text, want) => expect(read(text)).toEqual(want));
+
+  it.each<[string, Record<string, unknown>]>([
+    [
+      'I bought a Samsung fridge from Croma yesterday for 32,990 rupees with 1 year warranty and 10 years on the compressor model number RT28 C3053 serial number 0B2X 4P AT 700123 it is in the kitchen',
+      {
+        name: 'Samsung fridge',
+        brand: 'Samsung',
+        store: 'Croma',
+        date: '2026-12-04',
+        total: 3299000,
+        months: 12,
+        parts: [{ part: 'Compressor', months: 120 }],
+        model: 'RT28C3053',
+        serial: '0B2X4PAT700123',
+        room: 'Kitchen',
+      },
+    ],
+    [
+      'LG washing machine bought on 28 November delivered on 1 December 2 years warranty motor warranty 10 years',
+      {
+        name: 'LG washing machine',
+        brand: 'LG',
+        date: '2026-11-28',
+        delivery: '2026-12-01',
+        months: 24,
+        parts: [{ part: 'Motor', months: 120 }],
+      },
+    ],
+    [
+      'सैमसंग फ्रिज कल क्रोमा से लिया एक साल की वारंटी कंप्रेसर पर 10 साल किचन में है',
+      {
+        name: 'सैमसंग फ्रिज',
+        brand: 'Samsung',
+        store: 'Croma',
+        date: '2026-12-04',
+        months: 12,
+        parts: [{ part: 'Compressor', months: 120 }],
+        room: 'Kitchen',
+      },
+    ],
+    // Words that only look like it
+    [
+      'kitchen chimney from Croma for 12000',
+      { name: 'Kitchen chimney', store: 'Croma', total: 1200000 },
+    ],
+    ['Sony TV latest model for 54,990', { name: 'Sony TV latest', brand: 'Sony', total: 5499000 }],
+  ])('everything that was said: %s', (text, want) => expect(read(text)).toEqual(want));
 
   it('says how sure it is', () => {
     expect(readSpoken('Samsung fridge from Sharma Traders 24900', TODAY)).toMatchObject({

@@ -248,6 +248,14 @@ export async function readBytes(uri: string): Promise<Uint8Array> {
   return new File(uri).bytes();
 }
 
+/** A copy of a shared file in the cache: the phone deletes the one that was shared once it is taken in */
+export function ownCopy(file: PickedFile): PickedFile {
+  const ext = file.mime === 'application/pdf' ? 'pdf' : file.mime.slice('image/'.length);
+  const copy = new File(Paths.cache, `shared-${Date.now()}.${ext}`);
+  new File(file.uri).copySync(copy);
+  return { ...file, uri: copy.uri };
+}
+
 /** Writes bytes to a file in the cache, replacing one of the same name. Returns its URI. */
 export function writeCache(name: string, data: Uint8Array): string {
   const f = new File(Paths.cache, name);

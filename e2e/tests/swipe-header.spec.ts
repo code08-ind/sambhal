@@ -41,8 +41,12 @@ test('the title shrinks as the page is scrolled, with its buttons in reach', asy
   const title = heading(page, /Asha/);
   const tall = (await title.boundingBox())!.height;
   await page.mouse.move(180, 300);
-  await page.mouse.wheel(0, 200);
-  await expect.poll(async () => (await title.boundingBox())!.height).toBeLessThan(tall * 0.85);
+  // Again until it moves: the logo shown after logging in is over the page at first
+  await expect(async () => {
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(300);
+    expect((await title.boundingBox())!.height).toBeLessThan(tall * 0.85);
+  }).toPass();
   await search.click();
   await expect(page).toHaveURL(/search/);
 });

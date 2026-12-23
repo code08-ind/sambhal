@@ -229,11 +229,13 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   const [model, setModel] = useState(start?.model ?? bill?.model?.value ?? '');
   const [serial, setSerial] = useState(start?.serial_no ?? bill?.serial?.value ?? '');
   const [store, setStore] = useState(start?.store_name ?? bill?.store?.value ?? '');
-  const [room, setRoom] = useState(start?.room ?? '');
+  const [room, setRoom] = useState(start?.room ?? said?.room ?? '');
   const [purchaseDate, setPurchaseDate] = useState<string | null>(
     start?.purchase_date ?? bill?.date?.value ?? null,
   );
-  const [deliveryDate, setDeliveryDate] = useState<string | null>(start?.delivery_date ?? null);
+  const [deliveryDate, setDeliveryDate] = useState<string | null>(
+    start?.delivery_date ?? said?.delivery ?? null,
+  );
   const [price, setPrice] = useState(
     rupeesText(start?.price_paise ?? (bill?.price ?? bill?.total)?.value ?? null),
   );
@@ -694,7 +696,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                     </View>
                   </View>
                 ) : null}
-                {editing ? (
+                {editing || said?.delivery ? (
                   <DateField
                     label={t('itemForm.deliveryDate')}
                     value={deliveryDate}
@@ -702,7 +704,8 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
                     max={today}
                     placeholder={t('itemForm.pickDate')}
                   />
-                ) : (
+                ) : null}
+                {editing ? null : (
                   <View className="gap-2">
                     <Text variant="label">{t('itemForm.warranty')}</Text>
                     <ChipRow>

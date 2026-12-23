@@ -737,7 +737,7 @@
     "tileHint": "Just say it",
     "title": "Add by voice",
     "language": "Speaking in",
-    "tapToSpeak": "Tap the microphone and say what you bought",
+    "tapToSpeak": "Tap the microphone and say everything about it",
     "example": "“Bought a Sony TV from Reliance Digital yesterday for 54,990 with 1 year warranty”",
     "start": "Start speaking",
     "stop": "Stop listening",
@@ -750,7 +750,7 @@
     "looksRight": "Looks right",
     "check": "From what you said. Please check it.",
     "fromVoice": "From what you said",
-    "privacy": "Your phone turns speech into text. On some phones the sound goes to Google or Apple for that. Sambhal keeps only the details you save.",
+    "privacy": "Your phone turns speech into text. On some phones the sound goes to Google or Apple for that. Sambhal never keeps the sound, only the details and the note you save.",
     "openSettings": "Open phone settings",
     "error": {
       "denied": "Sambhal can't use the microphone. Allow it in your phone's settings.",
@@ -758,7 +758,10 @@
       "offline": "This phone needs the internet to understand speech.",
       "language": "This phone can't understand this language yet. Try the other one, or type it in.",
       "failed": "That didn't work. Try again."
-    }
+    },
+    "more": "Take your time. You can also say the model, serial number, room, and warranties on parts. Tap Done when you finish.",
+    "keepNote": "Keep my words as a note on it",
+    "done": "Done"
   },
   "review": {
     "title": "Check details",
@@ -1788,8 +1791,10 @@
     "mapNote": "Opens your maps app. Check that the centre is the brand's own before you pay.",
     "wrong": "This number is wrong",
     "told": "Thank you. We'll check it.",
-    "noneTitle": "We don't have {{brand}} yet",
+    "noneTitle": "We don't have {{brand}}'s number yet",
     "emptyTitle": "No numbers yet",
+    "nearBrand": "{{brand}} centres near you",
+    "typeBrand": "Type a brand above to find its centres near you.",
     "onlyChecked": "We only list numbers we have checked.",
     "web": "Search the web",
     "ask": "Ask us to add it",

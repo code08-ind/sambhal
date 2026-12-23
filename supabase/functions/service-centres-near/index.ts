@@ -52,9 +52,9 @@ export async function handle(
   }
   // Refusals the app words itself: 200 with an outcome
   if (start !== 'ok') return json({ outcome: 'quota' }, requestId);
-  const { brand, language, ...where } = parsed.data;
+  const { brand, language: _, ...where } = parsed.data;
   try {
-    const centres = await findCentres(config, brand, where, language, fetcher);
+    const centres = await findCentres(config, brand, where, fetcher);
     return json({ outcome: 'ok', centres }, requestId);
   } catch (e) {
     // Never the place asked about

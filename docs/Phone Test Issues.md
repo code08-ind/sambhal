@@ -36,6 +36,12 @@ Build: 3 (`99eab00e`, preview, 23 Dec 2026).
 | 19 | Home | Build the Notifications list with the bell on Home (`Designs/Notifications`); the user said yes on 23 Dec 2026 | Built 23 Dec, waiting for the new Android build |
 | 20 | Settings, limits | Build Paywall and Manage plan to the designs now, and connect the Play Store payment later (the user, 23 Dec 2026). Until then the buy button says that payment isn't open yet | Built 23 Dec, waiting for the new Android build |
 | 21 | Scan a bill | Must read every detail, accurately: model, serial number or IMEI, warranty and the other things on the bill are now read, and tilted photos (the user, 23 Dec 2026) | Built 23 Dec, waiting for the new Android build and real bills |
+| 22 | Family | Somebody who joined showed on the inviter's phone only after restarting the app | Fixed 24 Dec, waiting for the new Android build |
+| 23 | Items | Scrolling is still jerky and slow (build 306c543c) | Changed 24 Dec: the title no longer redraws the screen while scrolling, cards draw less. Only a phone can tell |
+| 24 | Share into Sambhal | AI reading failed on a bill shared from the gallery: the shared file was deleted before Check details could read it, or save it | Fixed 24 Dec, waiting for the new Android build |
+| 25 | Add by voice | It stopped at the first pause and missed details. Now it listens until Done, and also reads model, serial, part warranties, room and delivery date; the words are kept as a note | Fixed 24 Dec, waiting for the new Android build |
+| 26 | Turn off extra private | The button's words wrapped; long buttons now stand one above the other in every such pop-up | Fixed 24 Dec, waiting for the new Android build |
+| 27 | Find a service centre | Must work properly. Google Maps search answers on staging, but centres were lost when the brand was saved with company words, or the app was in Hindi, and the screen opened with "We don't have ... yet". The table of checked numbers on staging is empty: nobody has called the 18 candidates | Search and screen fixed 24 Dec, waiting for the server update and the new Android build. Numbers: waits for a person |
 
 Seen in the screenshots and fixed too: the calendar's Sunday column was empty and dates stood under the wrong day; the green card's colour stopped short of its edge; "Please check" lay over the next label.
 

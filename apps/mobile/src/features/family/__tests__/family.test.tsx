@@ -28,7 +28,7 @@ import { memoryDb } from '@/test/memoryDb';
 import { VAULT } from '@/test/renewalSeed';
 import { useToast } from '@/ui';
 import { EditGate } from '../EditGate';
-import { FamilyScreen } from '../FamilyScreen';
+import { FamilyScreen, LOOK_MS } from '../FamilyScreen';
 import { clearHelperPhones, useHelperPhones } from '../helperPhoneStore';
 import { JoinScreen } from '../JoinScreen';
 import { MemberScreen } from '../MemberScreen';
@@ -47,6 +47,8 @@ jest.mock('@/data/changes', () => ({
   useToday: () => '2026-12-05',
 }));
 jest.mock('expo-router', () => ({
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factories can't use import
+  useFocusEffect: (run: () => void) => require('react').useEffect(run, [run]),
   router: {
     push: jest.fn(),
     replace: jest.fn(),
@@ -231,6 +233,24 @@ describe('Family screen', () => {
     ]);
     await fireEvent.press(button('Cancel invite'));
     await waitFor(() => expect(screen.queryByText('Pending')).toBeNull());
+  });
+
+  it('brings a new member here as soon as their invite is used', async () => {
+    seedFamily(mockDb);
+    mockServer.waiting = [{ id: 'i1', role: 'member', expires_at: '2026-12-12T10:00:00Z' }];
+    jest.useFakeTimers();
+    try {
+      await render(<FamilyScreen />);
+      await act(async () => void (await jest.advanceTimersByTimeAsync(LOOK_MS)));
+      const before = mockSync.mock.calls.length;
+      await act(async () => void (await jest.advanceTimersByTimeAsync(LOOK_MS)));
+      expect(mockSync).toHaveBeenCalledTimes(before); // nothing new, nothing asked for
+      mockServer.waiting = [];
+      await act(async () => void (await jest.advanceTimersByTimeAsync(LOOK_MS)));
+      expect(mockSync).toHaveBeenCalledTimes(before + 1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('asks an owner to hand over before leaving, and lets a member leave', async () => {

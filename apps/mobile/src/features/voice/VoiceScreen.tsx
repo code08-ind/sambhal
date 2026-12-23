@@ -16,6 +16,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import {
   Button,
   Card,
+  Checkbox,
   GradientCard,
   IconButton,
   SegmentedControl,
@@ -26,12 +27,16 @@ import {
 import {
   CalendarIcon,
   Check,
+  Hash,
+  House,
   IndianRupee,
   type LucideIcon,
   Mic,
   RotateCw,
   ShieldCheck,
   Store,
+  Tag,
+  Truck,
   X,
 } from '@/ui/icons';
 import { useVoice } from './useVoice';
@@ -56,6 +61,8 @@ export function VoiceScreen() {
   const [language, setLanguage] = useState<Language>(appLanguage);
   const { phase, words, problem, level, start, stop, speakIn } = useVoice(appLanguage);
   const found = useMemo(() => readSpoken(words, today), [words, today]);
+  // What the form has no place for isn't lost: the words are kept as the thing's note, unless unticked
+  const [note, setNote] = useState(true);
   const listening = phase === 'listening';
 
   const lengthOf = (months: number) =>
@@ -96,10 +103,35 @@ export function VoiceScreen() {
         label={t('voice.warranty', { length: lengthOf(found.months.value) })}
       />
     ),
+    ...(found.parts?.value ?? []).map((p) => (
+      <Detail
+        key={`part:${p.part}`}
+        icon={icon(ShieldCheck)}
+        label={t('review.aiPart', { part: p.part, length: lengthOf(p.months) })}
+      />
+    )),
+    found.model && (
+      <Detail key="model" icon={icon(Tag)} label={`${t('itemForm.model')}: ${found.model.value}`} />
+    ),
+    found.serial && (
+      <Detail
+        key="serial"
+        icon={icon(Hash)}
+        label={`${t('itemForm.serial')}: ${found.serial.value}`}
+      />
+    ),
+    found.room && <Detail key="room" icon={icon(House)} label={found.room.value} />,
+    found.delivery && (
+      <Detail
+        key="delivery"
+        icon={icon(Truck)}
+        label={`${t('itemForm.deliveryDate')}: ${formatDate(found.delivery.value, appLanguage)}`}
+      />
+    ),
   ].filter(Boolean);
 
   function check() {
-    const { name, months, ...rest } = found;
+    const { name, months, room, delivery, ...rest } = found;
     const fields: BillFields = rest;
     useCapture.getState().set({
       source: 'voice',
@@ -111,10 +143,10 @@ export function VoiceScreen() {
       sha: '',
       previewUri: null,
       fields,
-      text: null, // the sentence itself isn't kept
+      text: note ? words : null,
       read: 'read',
       duplicate: null,
-      said: { name, months: months?.value },
+      said: { name, months: months?.value, room: room?.value, delivery: delivery?.value },
     });
     router.replace('/capture/review');
   }
@@ -211,6 +243,11 @@ export function VoiceScreen() {
                 {t('voice.example')}
               </Text>
             )}
+            {listening ? (
+              <Text variant="caption" tone="ink-600">
+                {t('voice.more')}
+              </Text>
+            ) : null}
           </Card>
         ) : (
           <Card className="gap-3">
@@ -233,6 +270,9 @@ export function VoiceScreen() {
           <Text variant="body" tone="ink-600">
             {t('voice.nothingFound')}
           </Text>
+        ) : null}
+        {phase === 'done' ? (
+          <Checkbox label={t('voice.keepNote')} checked={note} onChange={setNote} />
         ) : null}
       </ScrollView>
 
@@ -257,6 +297,15 @@ export function VoiceScreen() {
               />
             </View>
           </>
+        ) : listening && words ? (
+          <View className="flex-1">
+            <Button
+              label={t('voice.done')}
+              block
+              icon={<Check size={18} color={palette.onPrimary} />}
+              onPress={stop}
+            />
+          </View>
         ) : (
           <View className="flex-1">
             <Button

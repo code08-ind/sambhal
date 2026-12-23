@@ -1,3 +1,6 @@
+import type * as React from 'react';
+import type * as ReactNative from 'react-native';
+
 // The SQLite key-value store is native; tests use an in-memory stand-in.
 jest.mock('expo-sqlite/kv-store', () => {
   const data = new Map<string, string>();
@@ -25,13 +28,28 @@ jest.mock(
   () => require('./src/test/reanimatedStub'),
 );
 
-// Swiping is native: tests see the card with its (hidden) actions beside it
+// Swiping is native: tests see the card with its (hidden) actions beside it, drawn once they have fired
+// 'swipeableOpenStartDrag' and 'swipeableWillClose' on it
 jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => ({
   __esModule: true,
   default: (p: {
-    children: unknown;
-    renderRightActions: (a: unknown, b: unknown, m: { close: () => void }) => unknown;
-  }) => [p.children, p.renderRightActions({ get: () => 1 }, null, { close: () => undefined })],
+    children: React.ReactNode;
+    onSwipeableOpenStartDrag: () => void;
+    onSwipeableWillClose: () => void;
+    renderRightActions: (a: unknown, b: unknown, m: { close: () => void }) => React.ReactNode;
+  }) => {
+    /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock factories can't use import */
+    const { createElement } = require('react') as typeof React;
+    const { View } = require('react-native') as typeof ReactNative;
+    /* eslint-enable @typescript-eslint/no-require-imports */
+    const { onSwipeableOpenStartDrag, onSwipeableWillClose } = p;
+    return createElement(
+      View,
+      { onSwipeableOpenStartDrag, onSwipeableWillClose } as object,
+      p.children,
+      p.renderRightActions({ get: () => 1 }, null, { close: () => undefined }),
+    );
+  },
 }));
 
 // Crash reports are native; tests look at what is handed over (lib/monitoring.ts)

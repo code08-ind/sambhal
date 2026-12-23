@@ -51,7 +51,7 @@ test('a checked number shows for the item’s brand; an unchecked one never does
   await expect(text(page, 'Checked 2 Dec 2026')).toBeVisible();
 
   await field(page, 'Search a brand').fill(`${BRAND}two`);
-  await expect(text(page, `We don't have ${BRAND}two yet`)).toBeVisible();
+  await expect(text(page, `We don't have ${BRAND}two's number yet`)).toBeVisible();
   await button(page, 'Ask us to add it').click();
   await expectSql(
     `select kind || ': ' || message from public.feedback where user_id = ${lit(userId(email))}`,

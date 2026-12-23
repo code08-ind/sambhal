@@ -35,6 +35,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/sync/runner', () => ({ useSyncRunner: jest.fn(), syncNow: jest.fn() }));
 jest.mock('../native', () => ({
   ...jest.requireActual('../native'),
+  ownCopy: jest.fn((file: { uri: string }) => ({ ...file, uri: 'file:///cache/copy' })),
   scanPages: jest.fn(),
   pickBillFile: jest.fn(),
   pagesToPdf: jest.fn(async () => 'file:///cache/scan.pdf'),
@@ -282,7 +283,12 @@ describe('Save to Sambhal', () => {
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: 'Save and review' }));
     });
-    expect(useCapture.getState().draft).toMatchObject({ source: 'share', read: 'skipped' });
+    // Not the shared file itself: the phone deletes that one as soon as it is taken in
+    expect(useCapture.getState().draft).toMatchObject({
+      source: 'share',
+      read: 'skipped',
+      fileUri: 'file:///cache/copy',
+    });
     expect(router.replace).toHaveBeenCalledWith('/capture/review');
     expect(useIncomingFile.getState().file).toBeNull();
   });

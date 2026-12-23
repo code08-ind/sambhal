@@ -2,14 +2,15 @@
 // reminders, or what a family vault gives and the two ways into one.
 import { formatDate, localDay } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
-import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppState, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
 import { TabScreen } from '@/features/shell/TabScreen';
+import { syncNow } from '@/sync/runner';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, IconButton, StatusChip, SwitchTrack, Text, toast, useUi } from '@/ui';
 import {
@@ -43,9 +44,14 @@ import {
 import { useAct } from './useAct';
 import { useFamily } from './useFamily';
 
+/** How often to ask whether an invite was used, while somebody is looking */
+export const LOOK_MS = 5000;
+
 export function FamilyScreen() {
   const { t } = useUi();
   const { family } = useFamily();
+  // Others change the family on their phones: up to date when this is opened, not a minute later
+  useFocusEffect(useCallback(() => void syncNow(), []));
   return (
     <TabScreen title={t('family.title')}>
       {family ? <Vault family={family} /> : <NoVault />}
@@ -229,6 +235,31 @@ function Vault({ family }: { family: Family }) {
       gone = true;
     };
   }, [family.id, family.canManage, version, reload]);
+
+  // An invite was sent: as soon as it is used, the new member is brought here
+  const watching = family.canManage && (waiting.length > 0 || sheet === 'invite');
+  useFocusEffect(
+    useCallback(() => {
+      if (!watching) return;
+      let before: string[] | null = null;
+      let gone = false;
+      const look = async () => {
+        if (AppState.currentState === 'background') return;
+        const list = await waitingInvites(family.id);
+        if (!list || gone) return;
+        const ids = list.map((w) => w.id);
+        const used = before?.some((id) => !ids.includes(id));
+        before = ids;
+        if (used) await syncNow(); // the list of invites is read again with it
+      };
+      void look();
+      const timer = setInterval(() => void look(), LOOK_MS);
+      return () => {
+        gone = true;
+        clearInterval(timer);
+      };
+    }, [watching, family.id]),
+  );
 
   const count = family.members.length;
   const shownWaiting = family.canManage ? waiting : [];
