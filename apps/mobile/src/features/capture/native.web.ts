@@ -1,5 +1,5 @@
 // Web preview only: the scanner and on-device text reading exist only on phones. Upload works
-// through the browser's file picker; nothing is read from the file, so Check details starts empty.
+// through the browser's file picker; a PDF's own words are read, a picture isn't.
 export type BillMime = 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
 export const billMimes: readonly BillMime[] = [
   'application/pdf',
@@ -38,6 +38,8 @@ export const scanPages = async (): Promise<string[] | null> => unavailable();
 export const pagesToPdf = async (_pages: readonly string[]): Promise<string> => unavailable();
 
 const blobs = new Map<string, Blob>();
+/** What picked files hold, for fileInfo, which can't wait */
+const contents = new Map<string, Uint8Array>();
 
 export const pickPhoto = (_from: 'camera' | 'library'): Promise<PickedFile | null> =>
   pick(billMimes.filter((m) => m.startsWith('image/')));
@@ -48,13 +50,14 @@ async function pick(mimes: readonly BillMime[]): Promise<PickedFile | null> {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = mimes.join(',');
-    input.onchange = () => {
+    input.onchange = async () => {
       const f = input.files?.[0];
       const mime = f ? asBillMime(f.type, f.name) : null;
       if (!f) return resolve(null);
       if (!mime || !mimes.includes(mime)) return reject(new Error('Not a PDF or photo'));
       const uri = URL.createObjectURL(f);
       blobs.set(uri, f);
+      contents.set(uri, new Uint8Array(await f.arrayBuffer()));
       resolve({ uri, mime, name: f.name });
     };
     input.click();
@@ -155,7 +158,7 @@ export function dropFile(_uri: string): void {
 }
 
 export function fileInfo(uri: string): { bytes: number; data: Uint8Array } {
-  return { bytes: blobs.get(uri)?.size ?? 0, data: new Uint8Array() };
+  return { bytes: blobs.get(uri)?.size ?? 0, data: contents.get(uri) ?? new Uint8Array() };
 }
 
 export const keepFile = (uri: string, _name: string): string => uri;

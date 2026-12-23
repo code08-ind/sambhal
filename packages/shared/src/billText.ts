@@ -373,23 +373,51 @@ export interface PlacedLine {
   frame: { left: number; top: number; right: number; bottom: number };
 }
 
+/** How far a page leans: the slope at which the most lines stand level with another */
+function slopeOf(lines: readonly PlacedLine[], tall: number): number {
+  if (lines.length < 4) return 0;
+  let best = { slope: 0, score: 0 };
+  // Up to 8 degrees either way, the straightest first
+  for (let step = 0; step <= 64; step++)
+    for (const slope of step ? [step / 450, -step / 450] : [0]) {
+      const at = lines
+        .map(({ frame: f }) => (f.top + f.bottom) / 2 - ((f.left + f.right) / 2) * slope)
+        .sort((a, b) => a - b);
+      let score = 0;
+      for (let i = 1; i < at.length; i++)
+        score += Math.max(0, 1 - (at[i]! - at[i - 1]!) / (tall * 0.3));
+      if (score > best.score * 1.02) best = { slope, score };
+    }
+  return best.slope;
+}
+
 /**
  * Puts a page's lines back into rows. A text recogniser returns blocks, so a table comes out column by
- * column and "Total" is nowhere near its amount. Cells of a row are joined with two spaces. Each cell
- * is compared with its neighbour, so a page photographed at a slant still works.
+ * column and "Total" is nowhere near its amount. Cells of a row are joined with two spaces. The page is
+ * straightened first, and each cell is compared with its neighbour, so one photographed at a slant or
+ * a little curled still works.
  */
 export function rowsOf(lines: readonly PlacedLine[]): string {
-  const middle = (l: PlacedLine) => (l.frame.top + l.frame.bottom) / 2;
-  const height = (l: PlacedLine) => l.frame.bottom - l.frame.top;
-  const rows: PlacedLine[][] = [];
-  for (const l of [...lines].sort((a, b) => a.frame.left - b.frame.left)) {
-    let best: PlacedLine[] | null = null;
+  const heights = lines.map((l) => l.frame.bottom - l.frame.top).sort((a, b) => a - b);
+  // Long lines of a leaning page have tall boxes, so rather a short one's
+  const tall = heights[Math.floor(heights.length / 4)] ?? 0;
+  const slope = slopeOf(lines, tall);
+  const placed = lines.map(({ text, frame: f }) => ({
+    text,
+    left: f.left,
+    right: f.right,
+    middle: (f.top + f.bottom) / 2 - ((f.left + f.right) / 2) * slope,
+    height: Math.max(tall / 2, f.bottom - f.top - (f.right - f.left) * Math.abs(slope)),
+  }));
+  const rows: (typeof placed)[] = [];
+  for (const l of placed.sort((a, b) => a.left - b.left)) {
+    let best: typeof placed | null = null;
     let gap = Infinity;
     for (const row of rows) {
       const last = row[row.length - 1]!;
-      const away = Math.abs(middle(last) - middle(l));
-      const beside = l.frame.left >= last.frame.right - height(last) / 2;
-      if (beside && away < Math.min(height(last), height(l)) * 0.6 && away < gap) {
+      const away = Math.abs(last.middle - l.middle);
+      const beside = l.left >= last.right - last.height / 2;
+      if (beside && away < Math.min(last.height, l.height) * 0.6 && away < gap) {
         best = row;
         gap = away;
       }
@@ -398,7 +426,7 @@ export function rowsOf(lines: readonly PlacedLine[]): string {
     else rows.push([l]);
   }
   return rows
-    .sort((a, b) => middle(a[0]!) - middle(b[0]!))
+    .sort((a, b) => a[0]!.middle - b[0]!.middle)
     .map((row) => row.map((l) => l.text.trim()).join('  '))
     .join('\n');
 }
@@ -649,6 +677,12 @@ export function readBill(text: string, today: string = localToday()): BillFields
   if (first) {
     out.name = { value: first.name, confidence: 'low' };
   }
+  // "₹3,499" read as "73,499": the sign taken for a digit, when the thing's own price says so
+  const read = out.total && String(out.total.value);
+  const less = read && /^[273]\d{4,}$/.test(read) ? Number(read.slice(1)) : 0;
+  if (less >= 100_00 && things.length === 1 && things[0]!.paise === less)
+    out.total = { value: less, confidence: 'low' };
+
   // Several things: each one's own price, with its share of the tax if that is added below
   const sum = things.reduce((n, t) => n + (t.paise ?? 0), 0);
   const total = out.total?.value ?? 0;

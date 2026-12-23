@@ -33,6 +33,7 @@ export function tidyNumbers(line: string): string {
         ? t.replace(/[OoQIl|SB]/g, asDigit)
         : t;
     })
+    .replace(/(\d\.\d{1,2})[^\w\s.,/)%-]+(?=\s|$)/g, '$1') // a speck after it
     .replace(/(\d),\s(\d{2,3}(?:,\d{3})*\.\d{2})(?!\d)/g, '$1,$2')
     .replace(/(?<![\d.])(\d{1,3})\.(\d{3})\.(\d{2})(?![\d.])/g, '$1,$2.$3');
 }
@@ -62,7 +63,7 @@ function isHead(line: string): boolean {
   return cells.length > 2 && cells.every((c) => HEAD_WORD.test(c) && !/\d/.test(c));
 }
 /** "Chassis No : ...", "S/N: ...": a label and its value */
-const LABELLED = /^[a-z][a-z\s./#]{0,24}:/i;
+const LABELLED = /^[a-z][a-z\s./#]{0,24}:|\b(no|number)\b\.?\s*[a-z0-9/-]*\d{3}/i;
 const EXTRA =
   /deliver|shipping|freight|install|handling|protection|extended|insur|carry\s*bag|convenience|packing|gift\s*wrap|demo\b|exchange|registration|\bcharges?\b/i;
 /** Sold beside the thing, with a price of its own */
@@ -117,9 +118,10 @@ function lastPrice(row: string): number | null {
   const words = tidyNumbers(row).trim().split(/\s+/);
   while (words.length && /^(nos?\.?|pcs?\.?|units?|₹|rs\.?)$/i.test(words[words.length - 1]!))
     words.pop();
-  const m = /^(?:₹|rs\.?)?(\d{1,3}(?:,\d{2,3})+|\d{2,6})(?:\.(\d{1,2}))?(?:\/-?)?$/i.exec(
-    words[words.length - 1] ?? '',
-  );
+  const m =
+    /^(?:₹|rs\.?|[^\d\s-]{1,2})?(\d{1,3}(?:,\d{2,3})+|\d{2,6})(?:\.(\d{1,2}))?(?:\/-?)?$/i.exec(
+      words[words.length - 1] ?? '',
+    );
   return m ? Number(m[1]!.replace(/,/g, '')) * 100 + Number((m[2] ?? '').padEnd(2, '0')) : null;
 }
 
@@ -135,30 +137,38 @@ export function thingsOn(lines: readonly string[], buyer: RegExp): Thing[] {
   const first = beside && heads.length <= 3 ? thingIn(beside) : null;
   if (first) return [{ name: first, paise: null, model: modelIn(first), extra: false }];
 
-  let since = 0; // lines since the last thing began
+  let since = 0; // lines since the last thing began, or since its name went on
+  let cut = ''; // "CU-", a code that goes on below
   for (const l of lines.slice(head + 1, head + 41)) {
     if (END_OF_TABLE.test(l)) {
       if (out.length) break;
       continue;
     }
+    const cells = l.split(/\s{2,}/);
+    // Headings in two rows: "Unit  Net  Tax" over "Price  Amount  Rate"
+    const headed = cells.filter((c) => HEAD_WORD.test(c)).length;
+    if (!out.length && !/\d/.test(l) && headed > cells.length / 2) continue;
     const last = out[out.length - 1];
     const name = thingIn(l);
     const paise = lastPrice(l);
     since++;
     if (name && (paise !== null || !last)) {
-      const cells = l.split(/\s{2,}/);
       const column = modelAt >= 0 && cells.length === heads.length ? cells[modelAt]! : null;
       const model = column && /\d/.test(column) ? column : modelIn(name);
       out.push({ name, paise, model, extra: EXTRA.test(name) });
       since = 0;
+      cut = /(\S+-)(?:\s{2,}|$)/.exec(l)?.[1] ?? '';
     } else if (last) {
       last.paise ??= paise;
       if (paise !== null || since > 2 || LABELLED.test(l.trim())) continue;
       const code = l.trim();
-      if (/^\S+$/.test(code)) {
-        if (modelLike(code)) last.model ??= code.replace(/[(),;:]/g, '');
-      } else if (name && since === 1 && `${last.name} ${name}`.length <= 110)
+      if (/^\S+$/.test(code) && modelLike(code)) {
+        const whole = since === 1 && cut.length > 2 ? cut + code : code;
+        last.model ??= whole.replace(/[(),;:]/g, '');
+      } else if (name && since === 1 && `${last.name} ${name}`.length <= 110) {
         last.name = `${last.name} ${name}`; // a long name goes on
+        last.model ??= modelIn(name);
+      }
     }
   }
   return out;
@@ -201,7 +211,7 @@ const SERIALS: readonly [RegExp, number][] = [
   [new RegExp(`\\bs\\s*/\\s*no?\\b\\s*[.:#-]*\\s*${CODE}`, 'i'), 5],
   [new RegExp(`\\bsn\\s*[:#]\\s*${CODE}`, 'i'), 5],
   [new RegExp(`\\bservice\\s*tag\\s*(?:no)?\\s*[.:#-]*\\s*${CODE}`, 'i'), 5],
-  [new RegExp(`\\bs[rl]\\.?\\s*(?:no|number)\\b\\s*[.:#-]*\\s*${CODE}`, 'i'), 7],
+  [new RegExp(`\\bs[rlI1]\\.?\\s*(?:no|number)\\b\\s*[.:#-]*\\s*${CODE}`, 'i'), 7],
   [
     new RegExp(
       `\\b(?:chassis|frame|vin|machine|battery|batt)\\s*(?:no|number)?\\s*[.:#-]*\\s*${CODE}`,

@@ -172,6 +172,11 @@ describe('a Tally bill', () => {
   it('finds what was bought', () => expect(f.name?.value).toBe('Crompton Ceiling Fan 48"'));
 });
 
+it('knows a rupee sign read as a digit', () => {
+  const bill = 'Description  Qty  Amount\nUsha Table Fan  1  3,499.00\nTotal  73,499.00';
+  expect(readBill(bill).total).toEqual({ value: 349900, confidence: 'low' });
+});
+
 it('never takes an invoice number for the shop', () => {
   expect(readBill('Involce No. : UEC1000421334\nTitan watch\nRs 5,131').store?.value).not.toMatch(
     /UEC/,
