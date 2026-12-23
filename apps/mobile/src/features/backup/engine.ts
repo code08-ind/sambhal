@@ -4,7 +4,7 @@
 import { getNetworkStateAsync, type NetworkStateType } from 'expo-network';
 import { eq } from 'drizzle-orm';
 import { useSession } from '@/auth/session';
-import { dataChanged } from '@/data/changes';
+import { dataChanged, dataChangedSoon } from '@/data/changes';
 import { db } from '@/db/client';
 import { documents } from '@/db/schema';
 import {
@@ -173,7 +173,7 @@ async function download(who: string | null, files: readonly FileRow[]): Promise<
       markFile(db, f, { localUri: keepFile(uri, keptName(f.doc)), state: 'uploaded', attempts: 0 });
       if (f.doc.sealed) dropFile(uri);
       arrived++;
-      dataChanged();
+      dataChangedSoon();
     } finally {
       setProgress(id, null);
     }
@@ -230,7 +230,7 @@ async function run(byHand: boolean): Promise<void> {
     else if (result) went++;
     else if (!f.attempts && listFiles(db).find((x) => x.doc.id === f.doc.id)?.local === 'failed')
       notSent.push(f.doc.id);
-    dataChanged();
+    dataChangedSoon();
   }
   if (notSent.length) useBackup.setState({ notSent });
   if (!tooBig.size) useBackup.setState({ full: null });

@@ -243,6 +243,7 @@ export function HomeScreen() {
                 </GradientCard>
               </Pressable>
 
+              {/* The cards inside `grow`, never `flex-1`: that starts from no height, and Android squashed them */}
               <View className="flex-row gap-3">
                 <Pressable
                   accessibilityRole="button"
@@ -255,7 +256,7 @@ export function HomeScreen() {
                   }}
                   className="flex-1"
                 >
-                  <Card className="flex-1 gap-1.5">
+                  <Card className="grow gap-1.5">
                     <Text variant="label" tone="ink-600">
                       {t('home.expiringSoon')}
                     </Text>
@@ -271,7 +272,7 @@ export function HomeScreen() {
                   onPress={() => router.push('/renewals')}
                   className="flex-1"
                 >
-                  <Card className="flex-1 gap-1.5">
+                  <Card className="grow gap-1.5">
                     <Text variant="label" tone="ink-600">
                       {t('home.renewalsDue')}
                     </Text>

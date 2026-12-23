@@ -1,7 +1,6 @@
 // An item's photo (FR-ITEM-1; Designs/Edit item, Item Detail): a document of kind 'photo' that
 // items.cover_document_id points to, so it syncs, backs up and is encrypted like a bill.
 import { and, eq, isNull } from 'drizzle-orm';
-import { useMemo } from 'react';
 import { dataChanged, useDataVersion } from '@/data/changes';
 import { db as appDb } from '@/db/client';
 import { documents, local_files } from '@/db/schema';
@@ -97,7 +96,6 @@ export function saveItemPhoto(
 
 /** The photo to show for an item; re-read when it is changed or has come from the backup */
 export function useItemPhoto(coverId: string | null): string | null {
-  const version = useDataVersion((s) => s.version);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
-  return useMemo(() => photoUri(appDb, coverId), [coverId, version]);
+  // Looked up at every change, but a card is drawn again only when its own photo is another one
+  return useDataVersion(() => photoUri(appDb, coverId));
 }

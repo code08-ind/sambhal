@@ -42,15 +42,27 @@ export function ShrinkHeader({
   const full = row + PAD;
   const compact = Math.max(COMPACT, row * SMALL + 8);
   const range = [0, Math.max(1, full - compact)];
-  // With "remove animations" on, it only scrolls away with the page
-  const box = useAnimatedStyle(() =>
-    still
-      ? { height: full, transform: [{ translateY: -y.get() }] }
-      : {
-          height: interpolate(y.get(), range, [full, compact], Extrapolation.CLAMP),
-          transform: [{ translateY: 0 }],
-        },
-  );
+  // Only moved, never resized: a new height on each frame makes Android lay the page out again while it
+  // scrolls. The box slides up behind the status bar, and what is in it back down by half, so it stays in
+  // the middle of the part that is seen. With "remove animations" on, it only scrolls away with the page.
+  const box = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: still
+          ? -y.get()
+          : interpolate(y.get(), range, [0, compact - full], Extrapolation.CLAMP),
+      },
+    ],
+  }));
+  const inside = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: still
+          ? 0
+          : interpolate(y.get(), range, [0, (full - compact) / 2], Extrapolation.CLAMP),
+      },
+    ],
+  }));
   const text = useAnimatedStyle(() => ({
     transform: [
       { scale: still ? 1 : interpolate(y.get(), range, [1, SMALL], Extrapolation.CLAMP) },
@@ -64,6 +76,7 @@ export function ShrinkHeader({
           top: 0,
           left: 0,
           right: 0,
+          height: full,
           zIndex: 1,
           paddingHorizontal: 16,
           justifyContent: 'center',
@@ -73,16 +86,24 @@ export function ShrinkHeader({
         box,
       ]}
     >
-      <View
+      <Animated.View
         onLayout={(e) => setRow(Math.round(e.nativeEvent.layout.height))}
-        style={{ flexShrink: 0 }}
-        className="flex-row items-center justify-between gap-3"
+        style={[
+          {
+            flexShrink: 0,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+          },
+          inside,
+        ]}
       >
         <Animated.View style={[{ flex: 1, transformOrigin: 'left center' }, text]}>
           {title}
         </Animated.View>
         {actions ? <View className="shrink-0 flex-row gap-2">{actions}</View> : null}
-      </View>
+      </Animated.View>
     </Animated.View>
   );
 }

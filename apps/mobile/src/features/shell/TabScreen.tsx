@@ -6,6 +6,9 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton, ShrinkHeader, Text, useShrinkHeader, useTabBarSpace, useUi } from '@/ui';
 
+/** Rows drawn at once. A longer list draws the rest while it scrolls. */
+const AT_ONCE = 12;
+
 type Shrink = ReturnType<typeof useShrinkHeader>;
 
 function Header({
@@ -101,11 +104,14 @@ export function TabList<T>({
           data={rows}
           keyExtractor={keyOf}
           renderItem={({ item }) => renderRow(item)}
-          initialNumToRender={12}
+          initialNumToRender={AT_ONCE}
           onScroll={header.onScroll}
           scrollEventThrottle={16}
-          // A card that is archived or filtered out: the others close the gap
-          itemLayoutAnimation={still ? undefined : LinearTransition.duration(220)}
+          // A card that is archived or filtered out: the others close the gap. Not in a long list, where rows
+          // drawn while scrolling would slide into place too.
+          itemLayoutAnimation={
+            still || rows.length > AT_ONCE ? undefined : LinearTransition.duration(220)
+          }
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingTop: header.height,

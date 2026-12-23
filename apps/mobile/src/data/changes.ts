@@ -12,6 +12,29 @@ export function dataChanged(): void {
   useDataVersion.setState((s) => ({ version: s.version + 1 }));
 }
 
+const SOON_MS = 500;
+let soon: ReturnType<typeof setTimeout> | null = null;
+
+/** The same for work in the background that changes one thing after another (file backup): one re-read for all */
+export function dataChangedSoon(): void {
+  soon ??= setTimeout(() => {
+    soon = null;
+    dataChanged();
+  }, SOON_MS);
+}
+
+/**
+ * The new list, with the old row in place of each one that reads the same: only rows that really changed
+ * are drawn again (with `memo`).
+ */
+export function keepSame<T extends { id: string }>(before: readonly T[], now: T[]): T[] {
+  const old = new Map(before.map((r) => [r.id, r]));
+  return now.map((r) => {
+    const was = old.get(r.id);
+    return was && JSON.stringify(was) === JSON.stringify(r) ? was : r;
+  });
+}
+
 /** Milliseconds until the next local midnight */
 function msToMidnight(now = new Date()): number {
   const next = new Date(now);

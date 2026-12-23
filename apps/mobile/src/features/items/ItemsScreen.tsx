@@ -1,6 +1,6 @@
 // Items (Designs/Items, Items - Empty, Filters; 06_DESIGN_DOC.md section 6.2).
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { useAddSheet } from '@/features/capture/actions';
 import { TabList } from '@/features/shell/TabScreen';
@@ -80,12 +80,10 @@ function GroupTitle({ group }: { group: ItemGroup }) {
   );
 }
 
-type Row = { key: string; group: ItemGroup } | { key: string; item: ItemSummary };
-
-export function ItemsScreen() {
+/** Drawn again only when its item changes (useItems keeps the others as they were) */
+const ItemRow = memo(function ItemRow({ item, canEdit }: { item: ItemSummary; canEdit: boolean }) {
   const { t } = useUi();
-  const { family, canEdit } = useFamily();
-  const quick = (item: ItemSummary): SwipeAction[] => [
+  const quick: SwipeAction[] = [
     {
       icon: Pencil,
       label: t('common.edit'),
@@ -104,6 +102,20 @@ export function ItemsScreen() {
       },
     },
   ];
+  return (
+    <View className="pb-3">
+      <SwipeRow actions={canEdit ? quick : []}>
+        <ItemCard item={item} onPress={() => openItem(item.id)} />
+      </SwipeRow>
+    </View>
+  );
+});
+
+type Row = { key: string; group: ItemGroup } | { key: string; item: ItemSummary };
+
+export function ItemsScreen() {
+  const { t } = useUi();
+  const { family, canEdit } = useFamily();
   const { items } = useItems();
   const { filters, setFilters } = useItemFilters();
   const [sheet, setSheet] = useState(false);
@@ -159,11 +171,7 @@ export function ItemsScreen() {
           'group' in r ? (
             <GroupTitle group={r.group} />
           ) : (
-            <View className="pb-3">
-              <SwipeRow actions={r.item.locked || !canEdit(r.item.vault_id) ? [] : quick(r.item)}>
-                <ItemCard item={r.item} onPress={() => openItem(r.item.id)} />
-              </SwipeRow>
-            </View>
+            <ItemRow item={r.item} canEdit={!r.item.locked && canEdit(r.item.vault_id)} />
           )
         }
         above={
