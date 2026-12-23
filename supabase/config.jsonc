@@ -476,6 +476,7 @@
     // The same, every hour
     "cron-files": { "verify_jwt": false },
     "cron-digest": { "verify_jwt": false },
+    "cron-feedback": { "verify_jwt": false },
     // The "Unsubscribe" button of mail apps; a token in the address is the check
     "email-stop": { "verify_jwt": false }
   },
