@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { type Doc, legal } from '@/legal';
 import { href, type Lang, site } from '@/site';
 import { fill, text } from '@/text';
+import { PrintButton } from './PrintButton';
 import { IconTile, panel } from './ui';
 
 export function Document({ lang, page }: { lang: Lang; page: 'privacy' | 'terms' | 'support' }) {
@@ -32,10 +33,10 @@ export function Document({ lang, page }: { lang: Lang; page: 'privacy' | 'terms'
           <p className="pt-3 text-body text-ink-600">{fill(t.version, { v: doc.version, date })}</p>
         ) : null}
       </header>
-      <div className="grid items-start gap-6 md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
+      <div className="grid items-start gap-6 md:grid-cols-[200px_minmax(0,1fr)] md:gap-12 print:block">
         <nav
           aria-label={doc.title}
-          className="flex flex-wrap gap-2 md:sticky md:top-24 md:flex-col md:flex-nowrap md:gap-1"
+          className="flex flex-wrap gap-2 print:hidden md:sticky md:top-24 md:flex-col md:flex-nowrap md:gap-1"
         >
           {menu.map(([to, label]) => (
             <Link
@@ -114,6 +115,7 @@ export function Document({ lang, page }: { lang: Lang; page: 'privacy' | 'terms'
               </a>
               <span className="block text-ink-600">{t.reply}</span>
             </p>
+            {page === 'support' ? null : <PrintButton label={t.savePdf} />}
           </section>
         </article>
       </div>

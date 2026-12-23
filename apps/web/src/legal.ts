@@ -12,7 +12,7 @@ export interface Doc {
 }
 type LegalPage = 'privacy' | 'terms' | 'support';
 
-const UPDATED = '2026-12-18';
+const UPDATED = '2026-12-23';
 
 const en: Record<LegalPage, Doc> = {
   privacy: {

@@ -4,8 +4,9 @@ import { router, usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BottomSheet, Button, Text, useUi } from '@/ui';
+import { BottomSheet, Button, Text, toast, useUi } from '@/ui';
 import { ChevronRight, CloudAlert, FolderOpen, Sparkles } from '@/ui/icons';
+import { retryUpload } from './engine';
 import { formatBytes } from './model';
 import { Bar } from './parts';
 import { useBackup } from './store';
@@ -84,7 +85,17 @@ export function StorageFullSheet({ onClose }: { onClose: () => void }) {
 }
 
 export function BackupHost() {
-  const { restoring, fullSheet } = useBackup();
+  const { t } = useUi();
+  const { restoring, fullSheet, notSent } = useBackup();
+  useEffect(() => {
+    if (!notSent.length) return;
+    useBackup.setState({ notSent: [] });
+    toast({
+      message: t('toast.notSent', { count: notSent.length }),
+      problem: true,
+      action: { label: t('backup.tryAgain'), onPress: () => void retryUpload(...notSent) },
+    });
+  }, [notSent, t]);
   const path = usePathname();
   useEffect(() => {
     if (!restoring) return;

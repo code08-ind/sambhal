@@ -284,7 +284,7 @@ Analytics are opt-in. No bill content, amounts or names are sent.
 | `reminder_opened` | kind, days_before |
 | `claim_started` / `claim_kit_shared` | channel (call, whatsapp, email, pdf) |
 | `family_invite_sent` / `family_joined` | role |
-| `paywall_viewed` / `purchase_completed` | plan, period, trigger |
+| `paywall_viewed` / `purchase_completed` | plan, period (`trigger` comes with payment) |
 | `simple_mode_toggled` | on |
 
 ## 11. Release criteria

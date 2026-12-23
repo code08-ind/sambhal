@@ -1,9 +1,10 @@
 // Paywall (Designs/Paywall; Design Doc 6.9)
 import { FREE_ITEM_LIMIT, formatMoney } from '@sambhal/shared';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { goBack } from '@/lib/nav';
+import { track } from '@/lib/track';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, GradientCard, SegmentedControl, Stagger, Text, toast, useUi } from '@/ui';
 import { Check, Info, Star, X } from '@/ui/icons';
@@ -80,6 +81,8 @@ export function PlansScreen() {
   const insets = useSafeAreaInsets();
   const [period, setPeriod] = useState<Period>('yearly');
   const [plan, setPlan] = useState<Plan>('plus');
+  // What was offered first, once per visit
+  useEffect(() => track('paywall_viewed', { plan: 'plus', period: 'yearly' }), []);
   return (
     <SafeAreaView edges={['bottom']} className="flex-1">
       <ScrollView contentContainerClassName="pb-6">

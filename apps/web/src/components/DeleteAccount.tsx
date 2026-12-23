@@ -1,6 +1,7 @@
 'use client';
 // Delete account without the app (Designs/Web - Delete account; FR-WEB-1, FR-SET-2; the Play Store
 // asks for this page): log in with a code, hand over a family vault, type DELETE, confirm.
+import { localToday } from '@sambhal/shared';
 import { Trash2, TriangleAlert } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { href, type Lang, site } from '@/site';
@@ -55,6 +56,8 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
   const [eraseBy, setEraseBy] = useState('');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [userId, setUserId] = useState('');
+  const [copying, setCopying] = useState<'busy' | 'failed' | null>(null);
   const ready = typed.trim() === 'DELETE' && sure;
 
   async function remove(e: FormEvent) {
@@ -100,6 +103,32 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
 
   const client = supabase();
 
+  async function copy() {
+    setCopying('busy');
+    try {
+      // Only for those who ask: the dashboard's code isn't in this page
+      const [{ load, toItems }, { exportCsv }] = await Promise.all([
+        import('@/dash/data'),
+        import('@/dash/exportCsv'),
+      ]);
+      const today = localToday();
+      const data = await load(client!, userId);
+      const url = URL.createObjectURL(
+        new Blob([exportCsv(toItems(data, today), data.renewals)], {
+          type: 'text/csv;charset=utf-8',
+        }),
+      );
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${t.copyName} ${today}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      setCopying(null);
+    } catch {
+      setCopying('failed');
+    }
+  }
+
   return (
     <div className="grid items-start gap-8 md:grid-cols-2 md:gap-12">
       <div className="flex flex-col gap-4">
@@ -141,6 +170,7 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
                   session.user.email || (session.user.phone ? `+${session.user.phone}` : ''),
                 );
                 setToken(session.access_token);
+                setUserId(session.user.id);
                 setVault(owned);
                 setHeir(owned?.others[0]?.id ?? '');
                 setStep('confirm');
@@ -171,7 +201,22 @@ export function DeleteAccount({ lang }: { lang: Lang }) {
                   </Field>
                 </div>
               ) : null}
-              <p className="rounded-md bg-surface-2 p-4 text-body">{t.copyFirst}</p>
+              <div className="flex flex-wrap items-center gap-3 rounded-md bg-surface-2 p-4 text-body">
+                <p className="min-w-0 flex-1 basis-56">{t.copyFirst}</p>
+                <button
+                  type="button"
+                  disabled={copying === 'busy'}
+                  onClick={() => void copy()}
+                  className="min-h-11 rounded-pill border border-line bg-surface px-5 text-label font-semibold disabled:text-ink-600"
+                >
+                  {t.copy}
+                </button>
+                {copying === 'failed' ? (
+                  <p role="alert" className="w-full text-expired-700">
+                    {t.copyFailed}
+                  </p>
+                ) : null}
+              </div>
               <Field id="typed" label={t.type}>
                 <input
                   id="typed"

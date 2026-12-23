@@ -12,13 +12,16 @@ import {
   type Bought,
   type Confidence,
   coverageEnd,
+  coverageGroup,
   formatDate,
   isJunk,
   isRealName,
   groupIndian,
   isOnlineStore,
+  localStamp,
   localToday,
   parseRupees,
+  planReminders,
   suggestWarranty,
 } from '@sambhal/shared';
 import { router } from 'expo-router';
@@ -39,7 +42,11 @@ import { SimilarSheet } from '@/features/capture/SimilarSheet';
 import { tellIfOverLimit } from '@/features/limits/FreeLimitSheet';
 import { documentsFor, findDocumentBySha } from '@/features/capture/documents';
 import type { BillMime } from '@/features/capture/native';
+import { useSession } from '@/auth/session';
+import { remindsUser } from '@/features/family/model';
 import { useFamily } from '@/features/family/useFamily';
+import { notificationsAllowed } from '@/notifications/native';
+import { getReminderSettings } from '@/reminders/settings';
 import { markForwarded } from '@/features/forwarding/model';
 import {
   Button,
@@ -107,14 +114,31 @@ function useBillHint(hints: Hints, byVoice: boolean) {
   };
 }
 
+/** How many days before the end this phone will remind of a new warranty; none if it won't */
+async function reminderDays(end: string, vaultId: string): Promise<number[]> {
+  const userId = useSession.getState().session?.user.id ?? null;
+  if (!remindsUser(db, userId)({ vault_id: vaultId, remind_user_ids: null })) return [];
+  if (!(await notificationsAllowed())) return [];
+  const settings = getReminderSettings(db, userId);
+  return planReminders(
+    end,
+    settings.offsets[coverageGroup('warranty')],
+    settings,
+    localStamp(new Date()),
+  )
+    .map((p) => p.offset)
+    .filter((o) => o > 0);
+}
+
 /** After saving: "Saved.", or the return-window nudge for online stores, or the warranty's end */
-export function savedToast(
+export async function savedToast(
   t: ReturnType<typeof useUi>['t'],
   language: ReturnType<typeof useUi>['language'],
   store: string,
   warrantyEnd: string | null,
   itemId: string,
-) {
+  vaultId: string,
+): Promise<void> {
   if (isOnlineStore(store)) {
     toast({
       message: t('toast.savedOnline', { store: store.trim() }),
@@ -128,7 +152,21 @@ export function savedToast(
       },
     });
   } else if (warrantyEnd) {
-    toast({ message: t('toast.savedCovered', { date: formatDate(warrantyEnd, language) }) });
+    const date = formatDate(warrantyEnd, language);
+    const days = await reminderDays(warrantyEnd, vaultId);
+    if (!days.length) return toast({ message: t('toast.savedCovered', { date }) });
+    const last = days.at(-1)!;
+    toast({
+      message: t('toast.savedReminders', {
+        count: days.length > 1 ? 2 : last,
+        days:
+          days.length > 1
+            ? t('toast.listEnd', { list: days.slice(0, -1).join(', '), last })
+            : String(last),
+        date,
+      }),
+      action: { label: t('toast.change'), onPress: () => router.push('/settings/reminders') },
+    });
   } else toast({ message: t('toast.saved') });
 }
 
@@ -436,7 +474,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
     if (last !== id) dataChanged();
     doneTap();
     if (!tellIfOverLimit(last, t('freeLimit.title'))) {
-      savedToast(t, language, store, warrantyEnd, id);
+      void savedToast(t, language, store, warrantyEnd, id, vault);
     }
     router.replace({ pathname: '/items/[id]', params: { id } });
   }

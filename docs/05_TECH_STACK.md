@@ -36,13 +36,13 @@ Versions: use the **latest stable release at project start** for every package a
 | Styling | `nativewind` (Tailwind for RN) | Shares design tokens with the web Tailwind config (see 06_DESIGN_DOC.md) |
 | Animation | `react-native-reanimated` | Coverage bars, tab bar pill, sheets; honours "reduce motion" |
 | Gestures | `react-native-gesture-handler` | |
-| Bottom sheets | `@gorhom/bottom-sheet` | Add menu, filters, confirmations |
-| Lists | `@shopify/flash-list` | Fast lists on low-end phones |
+| Bottom sheets | Our own (`src/ui/BottomSheet.tsx`, on Reanimated) | Add menu, filters, confirmations |
+| Lists | React Native `FlatList` through Reanimated; `react-native-gesture-handler` for swiping a card | Only the rows near the screen are drawn |
 | Icons | `lucide-react-native` | 1.75 px stroke outline icons to match the references |
 | SVG | `react-native-svg` | Custom charts: coverage bars, month calendar dots |
 | Images | `expo-image` | Caching, WebP thumbnails |
 | Local database | `expo-sqlite` + `drizzle-orm` | Typed queries, migrations bundled in the app; FTS5 search |
-| State | `zustand` (UI state), `@tanstack/react-query` (server calls such as `/me`, AI) | Local data is read straight from SQLite with live queries |
+| State | `zustand` | Local data is read straight from SQLite |
 | Forms | Plain React state; the parsing rules are the app's, in `packages/shared` | Same Zod schemas as the server |
 | Document scanner | `react-native-document-scanner-plugin` | ML Kit Document Scanner on Android, VisionKit on iOS |
 | On-device OCR | `@infinitered/react-native-mlkit-text-recognition` | Expo module (new architecture). Swapped on 14 Dec from `@react-native-ml-kit/text-recognition`, which expo-doctor flags as untested on the new architecture |
@@ -70,7 +70,7 @@ Versions: use the **latest stable release at project start** for every package a
 | Auth | `@supabase/supabase-js` in the browser, session in `sessionStorage` (03_API_DESIGN.md section 3) |
 | Forms | `react-hook-form` + `zod` |
 | i18n | `apps/web/src/text.ts` for the site's own words; the dashboard also takes the app's words from the same `en`/`hi` files (`src/dash/words.ts`) |
-| Fonts | Anek (Latin and Devanagari) for headlines, DM Sans and Noto Sans Devanagari for text, self-hosted with `next/font` (23 Dec 2026; the app keeps Inter) |
+| Fonts | Anek (Latin and Devanagari) for headlines, DM Sans and Noto Sans Devanagari for text, self-hosted with `next/font` (23 Dec 2026; the app uses the same fonts) |
 | Tests | Playwright for the dashboard flows |
 
 ## 4. Backend

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { FadeInUp, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeInUp, FadeOutUp, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -44,6 +44,7 @@ export function ToastHost() {
   return (
     <Animated.View
       entering={still ? undefined : FadeInUp.duration(220)}
+      exiting={still ? undefined : FadeOutUp.duration(160)}
       pointerEvents="box-none"
       style={{
         position: 'absolute',

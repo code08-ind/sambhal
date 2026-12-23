@@ -126,7 +126,7 @@ Each main flow should take under 30 seconds and at most three taps before the us
 
 ### Onboarding (under 60 seconds)
 
-1. Choose a language. Phone number login by one-time password, or Google or Apple sign-in.
+1. Choose a language. Log in by email or mobile number with a one-time code, or with Google.
 2. Choose a mode: Standard or Simple.
 3. Pick what you own (fridge, AC, phone, car, bike) to set up reminder templates.
 4. Allow notifications, with an explanation of why. Camera access is asked only on first scan.
@@ -241,7 +241,7 @@ The phone holds a full copy of the user's data. The server adds backup, family s
 | Monitoring | Sentry for crashes, PostHog for product analytics (free tiers) | Find bugs and drop-off points |
 | Testing | Jest, React Native Testing Library, Maestro for end-to-end flows | Tests each main flow before release |
 
-**Login:** Google and Apple sign-in and email one-time codes are free. Phone OTP needs an SMS provider (such as MSG91) and costs money per SMS, so add it once revenue covers it. Languages: i18next with English and Hindi text files from day one; every screen is tested in both, and a native speaker checks the Hindi.
+**Login:** Google sign-in and email one-time codes are free. Phone OTP needs an SMS provider (such as MSG91) and costs money per SMS, so add it once revenue covers it. Languages: i18next with English and Hindi text files from day one; every screen is tested in both, and a native speaker checks the Hindi.
 
 ### Website and web dashboard
 

@@ -15,6 +15,7 @@ import { useMemo } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ApproveHost } from '@/features/private/ApproveHost';
 import { OffHost } from '@/features/private/OffHost';
@@ -90,22 +91,24 @@ export default function RootLayout() {
   if (!fontsLoaded) return <LoadingScreen />;
 
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <DatabaseGate>
-          <ThemedStack />
-          <CaptureHost />
-          <ForwardingHost />
-          {/* Phone notifications only: the web preview has none */}
-          {notificationsSupported ? <ReminderHost /> : null}
-          <UpdateHost />
-          {/* A new phone of the same person asking for the key to extra-private things */}
-          <ApproveHost />
-          {/* A thing the server says is no longer private: did the person do that? */}
-          <OffHost />
-          <AppLockGate />
-        </DatabaseGate>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <DatabaseGate>
+            <ThemedStack />
+            <CaptureHost />
+            <ForwardingHost />
+            {/* Phone notifications only: the web preview has none */}
+            {notificationsSupported ? <ReminderHost /> : null}
+            <UpdateHost />
+            {/* A new phone of the same person asking for the key to extra-private things */}
+            <ApproveHost />
+            {/* A thing the server says is no longer private: did the person do that? */}
+            <OffHost />
+            <AppLockGate />
+          </DatabaseGate>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

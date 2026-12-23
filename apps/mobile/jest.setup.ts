@@ -25,6 +25,15 @@ jest.mock(
   () => require('./src/test/reanimatedStub'),
 );
 
+// Swiping is native: tests see the card with its (hidden) actions beside it
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => ({
+  __esModule: true,
+  default: (p: {
+    children: unknown;
+    renderRightActions: (a: unknown, b: unknown, m: { close: () => void }) => unknown;
+  }) => [p.children, p.renderRightActions({ get: () => 1 }, null, { close: () => undefined })],
+}));
+
 // Crash reports are native; tests look at what is handed over (lib/monitoring.ts)
 jest.mock('@sentry/react-native', () => ({
   init: jest.fn(),

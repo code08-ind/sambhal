@@ -34,9 +34,8 @@ test('forwarded email: from the address to a saved item with its PDF', async ({
   await button(page, 'Settings').click();
   await button(page, /^Bill forwarding/).click();
   await button(page, 'Turn on', true).click();
-  const address = (await page
-    .getByText(/^[a-z0-9]+\.[a-z0-9]{6}@bills\.example\.com$/)
-    .textContent())!;
+  // The empty Home behind shows it too
+  const address = (await text(page, /^[a-z0-9]+\.[a-z0-9]{6}@bills\.example\.com$/).textContent())!;
 
   // Stands in for the Email Worker: signs the webhook call, and hands out the file it kept
   const key = `inbound/${crypto.randomUUID()}/0.pdf`;

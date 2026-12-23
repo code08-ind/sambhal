@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import i18n from '@/lib/i18n';
+import { handleReminderResponse } from '@/reminders/ReminderHost';
 import { useSyncStatus } from '@/sync/runner';
 import { useToast } from '@/ui';
 import { UpdateCard } from '../UpdateCard';
@@ -72,4 +73,12 @@ it.each([
   expect(screen.getByText(/This version \(1\.0\.3\)/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Update now' }));
   expect(useToast.getState().toast?.message).toMatch(/Couldn't open the store/);
+});
+
+it('opens the store from the notification, and Later does nothing', async () => {
+  release('1.1.0');
+  handleReminderResponse('later', { url: '/settings' }, null);
+  expect(open).not.toHaveBeenCalled();
+  await act(async () => handleReminderResponse('update', { url: '/settings' }, null));
+  expect(open).toHaveBeenCalledWith('https://store.example/sambhal');
 });

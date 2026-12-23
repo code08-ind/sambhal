@@ -4,7 +4,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 
 **Done**: the code does it, with tests. **Partial**: some of it. **Missing**: no code. **Waits**: the code is there or can't be written yet, and an account, the domain, a real phone or a person is needed. **Changed**: built differently or dropped on purpose. "New" marks what was built in this check.
 
-"Done" means in code. Nothing here has run on a real phone yet: there is no development build.
+"Done" means in code. Test builds for Android exist since 23 December 2026 and are being tried on a phone; what only a phone can show is still marked.
 
 ## Accounts and onboarding
 
@@ -131,7 +131,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-WEB-4 Claim kits | Done, extended (new) | `dash/ClaimKit.tsx`; photos of papers print with it once there is R2 | Bills that are PDFs are opened and sent separately: a browser can't put them in the printed page |
 | FR-WEB-5 Nothing else on the web | Done | "Get the app" | |
 | FR-WEB-6 Calendar, Family, Settings | Done, new (23 Dec) | `dash/CalendarView.tsx`, `FamilyView.tsx`, `SettingsView.tsx` | Joining with an invite is in the app |
-| Calendar, Family and Settings on the web (Design 6.11) | Changed | Only in the app (19 Dec) | |
+| Calendar, Family and Settings on the web (Design 6.11) | Done | `apps/web/src/dash/{CalendarView,FamilyView,SettingsView}.tsx`; joining a family by invite stays in the app | |
 
 ## Settings, privacy, money
 
@@ -141,7 +141,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-SET-2 Delete the account | Done | `functions/account-delete`, `migrations/20261218160000_purge.sql` | |
 | FR-SET-3 Themes | Done | `theme/ThemeProvider.tsx` | |
 | FR-SET-4 Simple Mode | Done | `features/simple` | |
-| FR-SET-5 Manage plan | Waits (account) | None: the row says plans come later | RevenueCat and the stores; also the Paywall and `webhook-revenuecat` |
+| FR-SET-5 Manage plan | Waits (account) | The plans and Your plan screens are built (`features/plans`); nothing can be bought yet | A payment account, and the server part that records a purchase |
 | FR-SET-6 Feedback | Done | `features/feedback`; website: `components/Feedback.tsx` | |
 | FR-SET-6 Feedback by email | Waits (account); new (23 Dec) | `functions/cron-feedback` | `FEEDBACK_EMAIL` on the hosted project |
 | AI only on paid plans | Done, new (23 Dec) | `migrations/20261223170000_ai_paid_only.sql`, `features/plans/PaidOnly.tsx` | |
@@ -156,7 +156,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | Proof of consent kept (Database section 9) | Partial | It is erased with the account | See "Needs the owner" |
 | `ai_jobs` deleted after 12 months (Database section 9) | Done | `purge()` in `20261222121000_erasure.sql` | |
 | `/me`, `/account-export`, usage reset job | Changed | Read from the tables, made on the phone, and counted by month | |
-| Notifications inbox (bell on Home) | Changed | Project Notes, step 5 | |
+| Notifications inbox (bell on Home) | Done | `features/inbox` | |
 
 ## Quality (NFR)
 
@@ -173,7 +173,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | NFR-9 Under 40 MB | Waits (account) | | Measure the first store build |
 | NFR-10 Cost | Done | Everything paid is off until its key is set | |
 | Light tap on save and claims (Tech Stack) | Done; new | `lib/haptics.ts` | A new development build; feel it on a phone |
-| Maestro flows: scan to save, reminder opens item, claim kit, offline add | Missing | Two of six are written (`apps/mobile/.maestro`) | Write them with a development build: they can't be tried without one |
+| Maestro flows: scan to save, reminder opens item, claim kit, offline add | Missing | Two of six are written (`apps/mobile/.maestro`) | Write the rest against a test build |
 | Workflows (Tech Stack section 9) | Waits (account) | `.github/workflows` | Turn each on when its account exists |
 | App icon, 8 category illustrations, store pictures | Waits (person) | | A designer |
 

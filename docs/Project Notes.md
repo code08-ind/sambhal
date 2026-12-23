@@ -587,3 +587,10 @@ Not tried by hand in this round, but covered by the end-to-end tests: documents,
 - **Feedback screenshot on the website** is only offered when the build knows the storage (`NEXT_PUBLIC_FILES_URL`).
 - The privacy policy names Google sign-in, so `NOTICE_VERSION` is '2026-12-v3'.
 - **Light or dark on the website:** a switch in the header. The page follows the computer until somebody chooses; the choice is kept in the browser (`localStorage`, `theme`), and a small script in the page's head applies it before anything is drawn. On phones the header shows only the other language, to make room.
+
+## Check of every document and design (23 December 2026)
+
+- **Added in the app:** Save to Sambhal can start or join a renewal and shows a PDF's page count; the toast after saving says when this phone will remind (only if notifications are on and the reminder goes to this person); "Forward an email" on the empty Home once email forwarding is on; Update and Later on the update notification; one toast with Try again when a bill's upload first fails; the missing usage counts.
+- **Also:** swipe actions, the shrinking title, and sliding switches. "Remove animations" on the phone still stops them.
+- **Added on the website:** Export my data on Delete account (spreadsheet), Download as PDF on privacy and terms (the browser's print window), and Upload a PDF instead on Get the app (only when file storage is on).
+- **Different on purpose:** Home has three header buttons, as Settings is there; the vault for a shared bill is chosen on the next screen; App locked has no PIN link, as the phone's own prompt offers the PIN.

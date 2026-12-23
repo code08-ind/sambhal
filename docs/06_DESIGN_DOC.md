@@ -177,7 +177,7 @@ Rules for development:
 
 - Colours come only from theme tokens (section 9); text comes only from i18n string keys. No screen hard-codes a colour or a string, so any theme can pair with any language.
 - Layouts are designed for the longer Hindi strings: labels wrap to two lines instead of truncating, and buttons grow in height, not width.
-- Typography switches by language, not theme: Inter for English, Noto Sans Devanagari for Hindi, with the section 3.3 line-height and tracking rules in both themes.
+- Typography switches by language, not theme: Anek for large headings, DM Sans for English text and Noto Sans Devanagari for Hindi text, with the section 3.3 line-height and tracking rules in both themes.
 - Status colours, the brand gradient and white text on the gradient are identical in every language.
 - Theme follows the system by default (FR-SET-3); language is chosen on the Welcome screen and in Settings (FR-AUTH-2). Both changes apply instantly.
 - Test every P0 screen in all four main combinations: light English, light Hindi, dark English, dark Hindi.
@@ -233,6 +233,8 @@ Dark theme uses no shadows; depth comes from the lighter `surface` and `surface-
 | --- | --- | --- |
 | Press feedback (scale 0.97) | 100 ms | ease-out |
 | Tab pill slide | 240 ms | ease-out |
+| Switches and the segmented bar slide | 160 to 200 ms | ease-out |
+| Cards close the gap after one is archived or filtered out | 220 ms | linear |
 | Sheet open | 280 ms, the dimming fades | ease-out |
 | Coverage bars fill on first view | 420 ms, 20 ms stagger per bar | ease-out |
 | Parts of a screen coming in | 280 ms, 45 ms apart, at most 7 steps | ease-out |
@@ -250,7 +252,7 @@ Each component lists its parts, sizes and states. Sizes are Standard Mode; Simpl
 
 - Large title (`display`) left-aligned, 32 dp below the status bar.
 - Up to two **round icon buttons** on the right (48 dp, `surface` fill on `canvas`, 24 dp icon): Search, Notifications (with an 8 dp brand dot when unread), or Add.
-- On scroll, the title shrinks into a 56 dp compact bar with `headline` text.
+- On scroll, the title shrinks into a 56 dp compact bar with `headline` text, and the buttons stay in reach (`src/ui/ShrinkHeader.tsx`, on the tabs).
 
 ### 5.2 Floating tab bar
 
@@ -322,7 +324,7 @@ From the booking reference: horizontally scrolling chips (64 × 88 dp, radius 16
 ### 5.10 Lists and rows
 
 - Row height 64 dp (two lines) or 56 dp (one line); 40 dp leading icon or avatar; trailing value or chevron; divider inset 72 dp.
-- Swipe actions only in Standard Mode, and always duplicated in the row's "⋯" menu.
+- Swipe actions only in Standard Mode, and always duplicated on the card's own page (`src/ui/SwipeRow.tsx`): items have Edit and Archive, renewals Edit and Mark renewed. Archive and Mark renewed offer Undo.
 
 ### 5.11 Inputs
 
@@ -499,10 +501,10 @@ Every Standard feature stays reachable under "My things" → item → actions, a
 
 ### 6.11 Web dashboard
 
-- Left sidebar on desktop (Items, Calendar, Family, Settings); same tokens as the app. As built (19 Dec 2026): Items and Get the app, because calendar, family and settings are only in the app.
+- Left sidebar on desktop (Items, Calendar, Family, Settings); same tokens as the app. All four are built, with Get the app beside them (23 Dec 2026).
 - Items table with status chips and a detail panel on the right.
 - "Get the app" card with Play Store and App Store buttons where a phone-only feature is needed (scanning, reminders, plans).
-- Light theme first; dark theme follows the system.
+- Light and dark: follows the system until somebody uses the switch in the header.
 - **Add item** ("Web - Add item"): optional bill upload (PDF/JPG/PNG/WebP, 20 MB), the same fields as Manual entry, vault picker, warranty chips with the computed end date, a preview card, and a note that reminders are set and changed in the app (FR-WEB-3, FR-WEB-5).
 - **Public pages** (FR-WEB-1, needed for beta and the Play listing): "Web - Privacy policy" is the layout for privacy, terms and support (side menu, "In short" summary, numbered sections, grievance contact); "Web - Delete account" works without the app (what happens, family-vault owner transfer, export first, type DELETE, confirm). Legal text is a placeholder until it is reviewed.
 

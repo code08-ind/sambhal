@@ -373,6 +373,15 @@ function SignedIn({
               </span>
               <p className="text-body-l">{d.appBody}</p>
               <Stores lang={lang} />
+              {withFiles && vaults.length ? (
+                <button
+                  type="button"
+                  onClick={() => go('new')}
+                  className="min-h-11 text-label font-semibold text-brand-700 underline underline-offset-4"
+                >
+                  {d.uploadInstead}
+                </button>
+              ) : null}
             </div>
           ) : !data ? (
             failed ? null : (

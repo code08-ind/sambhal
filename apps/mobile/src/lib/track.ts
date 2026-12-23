@@ -9,11 +9,13 @@ interface Events {
   onboarding_completed: { language: string; mode: string; item_types_count: number };
   item_created: { source: string; has_document: boolean; category: string };
   extraction_reviewed: { engine: 'device' | 'ai'; fields_corrected_count: number };
-  reminder_opened: { kind: 'renewal' | 'coverage' };
+  /** `days_before`: null for a snoozed one */
+  reminder_opened: { kind: 'renewal' | 'coverage'; days_before: number | null };
   claim_started: Record<string, never>;
   claim_kit_shared: { channel: string };
   family_invite_sent: { role: string };
-  family_joined: Record<string, never>;
+  family_joined: { role: string };
+  paywall_viewed: { plan: string; period: string };
   simple_mode_toggled: { on: boolean };
 }
 

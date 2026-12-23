@@ -1,7 +1,15 @@
 // The app's movement (06_DESIGN_DOC.md section 4.5). Everything stands still when the phone's
 // "remove animations" is on.
 import { useTheme } from '@/theme/ThemeProvider';
-import { Children, type ComponentProps, type ReactNode, useEffect } from 'react';
+import {
+  Children,
+  type ComponentProps,
+  createContext,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+} from 'react';
 import { Pressable, type PressableProps, View } from 'react-native';
 import Animated, {
   Easing,
@@ -63,18 +71,23 @@ export function Stagger({ children }: { children: ReactNode }) {
   ));
 }
 
+/** True while the card is dragged aside or open (SwipeRow): letting go of it is not a press */
+export const Swiped = createContext<RefObject<boolean> | null>(null);
+
 /**
  * A Pressable whose content gives a little under the finger. The size and look stay on the Pressable;
  * `className` and `style` work as they do there.
  */
 export function PressCard({
   children,
+  onPress,
   onPressIn,
   onPressOut,
   className,
   ...rest
 }: Omit<PressableProps, 'children'> & { children: ReactNode; className?: string }) {
   const { name } = useTheme();
+  const swiped = useContext(Swiped);
   // High contrast: a white card has an outline, as Card does
   const line = name === 'highContrast' && className?.includes('bg-') ? 'border border-ink-900' : '';
   const still = useReducedMotion();
@@ -87,6 +100,9 @@ export function PressCard({
     <Animated.View style={style}>
       <Pressable
         {...rest}
+        onPress={(e) => {
+          if (!swiped?.current) onPress?.(e);
+        }}
         className={`${className ?? ''} ${line}`}
         onPressIn={(e) => {
           to(0.97, 100);

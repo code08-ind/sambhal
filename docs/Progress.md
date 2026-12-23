@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Last updated | 20 December 2026 |
+| Last updated | 23 December 2026 |
 | Design source | Google Stitch project: https://stitch.google.com/projects/15366964742358407206 |
 | Related docs | 01_PRD.md, 05_TECH_STACK.md, 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md (v1.2), Project Notes.md |
 

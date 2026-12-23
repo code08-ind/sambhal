@@ -1,5 +1,5 @@
 import { coverageEnd } from '@sambhal/shared';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { pickToday } from '@/test/pickToday';
 import { useSession } from '@/auth/session';
@@ -12,6 +12,7 @@ import { saveRow } from '@/sync/local';
 import type { Db } from '@/db/types';
 import i18n from '@/lib/i18n';
 import { memoryDb } from '@/test/memoryDb';
+import { useToast } from '@/ui';
 import { CoverageFormScreen } from '../CoverageFormScreen';
 import { ItemDetailScreen } from '../ItemDetailScreen';
 import { ItemFormScreen } from '../ItemFormScreen';
@@ -519,4 +520,15 @@ describe('Deleting an item', () => {
     setArchived(mockDb, washer, true);
     expect(has()).toBe(false);
   });
+});
+
+it('archives from a swipe, with Undo', async () => {
+  const id = createItem(mockDb, VAULT, { name: 'Old TV', category: 'electronics' });
+  await render(<ItemsScreen />);
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Archive', includeHiddenElements: true }),
+  );
+  await waitFor(() => expect(getItem(mockDb, id, TODAY)?.item.archived_at).toBeTruthy());
+  await act(async () => useToast.getState().toast?.action?.onPress());
+  expect(getItem(mockDb, id, TODAY)?.item.archived_at).toBeNull();
 });

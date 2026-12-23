@@ -385,6 +385,8 @@ Reasons: `already_in_family`, `bad_name`, `bad_role`, `duplicate_file`, `forbidd
 
 ## 9. Account and privacy
 
+> As built, three of these are not server functions. Consents are rows the app and website add to `consents`; the export is made on the phone or in the browser; and what `GET /me` was for comes with sync and `message-settings`.
+
 | Endpoint | Purpose |
 | --- | --- |
 | `POST /consent` `{ "purpose", "granted", "notice_version" }` | Records a consent change (append-only) |

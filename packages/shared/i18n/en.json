@@ -15,7 +15,8 @@
     "close": "Close",
     "more": "More",
     "done": "Done",
-    "delete": "Delete"
+    "delete": "Delete",
+    "edit": "Edit"
   },
   "tabs": {
     "label": "Primary navigation",
@@ -149,7 +150,9 @@
     "startRenewalHint": "Car insurance, PUC",
     "protected_zero": "things protected",
     "addName": "Add your name",
-    "addNameHint": "So Sambhal can greet you, and put it on claims"
+    "addNameHint": "So Sambhal can greet you, and put it on claims",
+    "startEmail": "Forward an email",
+    "startEmailHint": "Get your own address for bills"
   },
   "items": {
     "title": "Items",
@@ -188,7 +191,8 @@
       "furniture": "Furniture",
       "gadget": "Gadgets",
       "other": "Other"
-    }
+    },
+    "archivedToast": "{{name}} archived. Its reminders are off."
   },
   "calendar": {
     "title": "Calendar",
@@ -822,14 +826,24 @@
     "pickItem": "Which item?",
     "save": "Save and review",
     "add": "Add to item",
-    "nothing": "Nothing to save. Share a PDF or a photo of a bill."
+    "nothing": "Nothing to save. Share a PDF or a photo of a bill.",
+    "renewal": "Renewal document",
+    "pickRenewal": "Which renewal?",
+    "newRenewal": "New renewal",
+    "addRenewal": "Add to renewal"
   },
   "toast": {
     "saved": "Saved.",
     "savedCovered": "Saved. Covered until {{date}}.",
     "savedOnline": "Saved. {{store}} orders have a return window.",
     "addReturn": "Add reminder",
-    "added": "Added to {{name}}."
+    "added": "Added to {{name}}.",
+    "savedReminders_one": "Saved. Warranty reminder is on: {{days}} day before {{date}}.",
+    "savedReminders_other": "Saved. Warranty reminders are on: {{days}} days before {{date}}.",
+    "listEnd": "{{list}} and {{last}}",
+    "change": "Change",
+    "notSent_one": "Couldn't back up the bill. It's safe on this phone.",
+    "notSent_other": "Couldn't back up {{count}} bills. They're safe on this phone."
   },
   "docs": {
     "title": "Documents",

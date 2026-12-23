@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { createElement, useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePrefs } from '@/prefs/store';
 import { useSession } from '@/auth/session';
@@ -23,6 +24,8 @@ import {
   IconButton,
   StatusChip,
   Text,
+  ShrinkHeader,
+  useShrinkHeader,
   useTabBarSpace,
   useUi,
   Stagger,
@@ -119,6 +122,7 @@ function AttentionCard({ e, notSynced }: { e: AgendaEntry; notSynced: boolean })
 
 export function HomeScreen() {
   const space = useTabBarSpace();
+  const shrink = useShrinkHeader();
   const { t, language, simple } = useUi();
   const offline = useOffline();
   const pending = usePendingIds();
@@ -151,208 +155,224 @@ export function HomeScreen() {
   if (simple) return <SimpleHomeScreen name={data.name} attention={attention} />;
 
   const header = (
-    <View className="flex-row items-center gap-3 pb-1 pt-4">
-      <Text
-        accessibilityRole="header"
-        variant="display"
-        className="flex-1"
-        numberOfLines={2}
-        // Three buttons stand beside it: a usual name still fits on one line
-        style={{ fontSize: 21, lineHeight: 28 }}
-      >
-        {data.name ? t('home.greeting', { name: data.name }) : t('home.hello')}
-      </Text>
-      <View className="shrink-0 flex-row gap-2">
-        <IconButton icon={Search} label={t('home.search')} onPress={() => router.push('/search')} />
-        <IconButton
-          icon={Bell}
-          label={fresh.size ? t('inbox.openNew', { count: fresh.size }) : t('inbox.open')}
-          badge={fresh.size > 0}
-          onPress={() => router.push('/notifications')}
-        />
-        <IconButton
-          icon={Settings}
-          label={t('settings.open')}
-          onPress={() => router.push('/settings')}
-        />
-      </View>
-    </View>
+    <ShrinkHeader
+      header={shrink}
+      title={
+        <Text
+          accessibilityRole="header"
+          variant="display"
+          numberOfLines={2}
+          // Three buttons stand beside it: a usual name still fits on one line
+          style={{ fontSize: 21, lineHeight: 28 }}
+        >
+          {data.name ? t('home.greeting', { name: data.name }) : t('home.hello')}
+        </Text>
+      }
+      actions={
+        <>
+          <IconButton
+            icon={Search}
+            label={t('home.search')}
+            onPress={() => router.push('/search')}
+          />
+          <IconButton
+            icon={Bell}
+            label={fresh.size ? t('inbox.openNew', { count: fresh.size }) : t('inbox.open')}
+            badge={fresh.size > 0}
+            onPress={() => router.push('/notifications')}
+          />
+          <IconButton
+            icon={Settings}
+            label={t('settings.open')}
+            onPress={() => router.push('/settings')}
+          />
+        </>
+      }
+    />
   );
 
   return (
     <SafeAreaView edges={['top']} className="flex-1">
-      <ScrollView
-        contentContainerClassName="gap-4 px-4"
-        contentContainerStyle={{ paddingBottom: space }}
-      >
+      <View className="flex-1">
         {header}
-        <OfflineBanner />
-        {data.name ? null : <AddNameCard />}
-        <NoticeCard />
-        <ToReviewCard />
-        {empty ? (
-          <EmptyHome />
-        ) : (
-          <Stagger>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${t('home.covered')}: ${summary.protectedCount} ${t('home.protected', { count: summary.protectedCount })}, ${t('home.totalValue', { value: formatMoney(summary.totalValue) })}`}
-              onPress={() => router.push('/items')}
-            >
-              <GradientCard className="gap-1">
-                <Text variant="body" tone="on-brand">
-                  {t('home.covered')}
-                </Text>
-                <View className="flex-row items-end justify-between gap-3">
-                  <View className="flex-1">
-                    <View className="flex-row flex-wrap items-baseline gap-x-2">
-                      <Text variant="metricXl" tone="on-brand" tabular>
-                        {String(summary.protectedCount)}
-                      </Text>
-                      <Text variant="headline" tone="on-brand">
-                        {t('home.protected', { count: summary.protectedCount })}
-                      </Text>
+        <Animated.ScrollView
+          onScroll={shrink.onScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={{
+            gap: 16,
+            paddingHorizontal: 16,
+            paddingTop: shrink.height,
+            paddingBottom: space,
+          }}
+        >
+          <OfflineBanner />
+          {data.name ? null : <AddNameCard />}
+          <NoticeCard />
+          <ToReviewCard />
+          {empty ? (
+            <EmptyHome />
+          ) : (
+            <Stagger>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${t('home.covered')}: ${summary.protectedCount} ${t('home.protected', { count: summary.protectedCount })}, ${t('home.totalValue', { value: formatMoney(summary.totalValue) })}`}
+                onPress={() => router.push('/items')}
+              >
+                <GradientCard className="gap-1">
+                  <Text variant="body" tone="on-brand">
+                    {t('home.covered')}
+                  </Text>
+                  <View className="flex-row items-end justify-between gap-3">
+                    <View className="flex-1">
+                      <View className="flex-row flex-wrap items-baseline gap-x-2">
+                        <Text variant="metricXl" tone="on-brand" tabular>
+                          {String(summary.protectedCount)}
+                        </Text>
+                        <Text variant="headline" tone="on-brand">
+                          {t('home.protected', { count: summary.protectedCount })}
+                        </Text>
+                      </View>
+                      {summary.totalValue ? (
+                        <Text variant="body" tone="on-brand" tabular>
+                          {t('home.totalValue', { value: formatMoney(summary.totalValue) })}
+                        </Text>
+                      ) : null}
                     </View>
-                    {summary.totalValue ? (
-                      <Text variant="body" tone="on-brand" tabular>
-                        {t('home.totalValue', { value: formatMoney(summary.totalValue) })}
-                      </Text>
-                    ) : null}
+                    <Bars />
                   </View>
-                  <Bars />
-                </View>
-              </GradientCard>
-            </Pressable>
-
-            <View className="flex-row gap-3">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${t('home.expiringSoon')}: ${summary.expiringSoon}, ${t('home.within30')}`}
-                onPress={() => {
-                  useItemFilters.setState((s) => ({
-                    filters: { ...s.filters, status: 'expiring' },
-                  }));
-                  router.push('/items');
-                }}
-                className="flex-1"
-              >
-                <Card className="flex-1 gap-1.5">
-                  <Text variant="label" tone="ink-600">
-                    {t('home.expiringSoon')}
-                  </Text>
-                  <Text variant="metricL" tabular>
-                    {String(summary.expiringSoon)}
-                  </Text>
-                  <StatusChip status="expiring" label={t('home.within30')} />
-                </Card>
+                </GradientCard>
               </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${t('home.renewalsDue')}: ${renewalsDue}, ${t('home.thisMonth')}`}
-                onPress={() => router.push('/renewals')}
-                className="flex-1"
-              >
-                <Card className="flex-1 gap-1.5">
-                  <Text variant="label" tone="ink-600">
-                    {t('home.renewalsDue')}
-                  </Text>
-                  <Text variant="metricL" tabular>
-                    {String(renewalsDue)}
-                  </Text>
-                  <Text variant="body" tone="ink-600" className="mt-auto pb-0.5">
-                    {t('home.thisMonth')}
-                  </Text>
-                </Card>
-              </Pressable>
-            </View>
 
-            <View className="mt-2 flex-row items-center justify-between">
-              <Text accessibilityRole="header" variant="title">
-                {t('home.needsAttention', { count: attention.length })}
-              </Text>
-              {attention.length > 3 ? (
+              <View className="flex-row gap-3">
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => router.push({ pathname: '/calendar', params: { view: 'list' } })}
-                  hitSlop={12}
-                  className="min-h-11 justify-center"
+                  accessibilityLabel={`${t('home.expiringSoon')}: ${summary.expiringSoon}, ${t('home.within30')}`}
+                  onPress={() => {
+                    useItemFilters.setState((s) => ({
+                      filters: { ...s.filters, status: 'expiring' },
+                    }));
+                    router.push('/items');
+                  }}
+                  className="flex-1"
                 >
-                  <Text variant="label" weight="600" tone="brand-700">
-                    {`${t('common.seeAll')} ›`}
-                  </Text>
+                  <Card className="flex-1 gap-1.5">
+                    <Text variant="label" tone="ink-600">
+                      {t('home.expiringSoon')}
+                    </Text>
+                    <Text variant="metricL" tabular>
+                      {String(summary.expiringSoon)}
+                    </Text>
+                    <StatusChip status="expiring" label={t('home.within30')} />
+                  </Card>
                 </Pressable>
-              ) : null}
-            </View>
-            {attention.length ? (
-              attention.slice(0, 3).map((e) => (
-                <AttentionCard
-                  key={e.key}
-                  e={e}
-                  // The entry's own row (its key is 'c:' or 'r:' and the id), or its item
-                  notSynced={
-                    offline && (pending.has(e.key.slice(2)) || pending.has(e.item?.id ?? ''))
-                  }
-                />
-              ))
-            ) : (
-              <Text variant="body" tone="ink-600">
-                {t('home.allClear')}
-              </Text>
-            )}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t('home.renewalsDue')}: ${renewalsDue}, ${t('home.thisMonth')}`}
+                  onPress={() => router.push('/renewals')}
+                  className="flex-1"
+                >
+                  <Card className="flex-1 gap-1.5">
+                    <Text variant="label" tone="ink-600">
+                      {t('home.renewalsDue')}
+                    </Text>
+                    <Text variant="metricL" tabular>
+                      {String(renewalsDue)}
+                    </Text>
+                    <Text variant="body" tone="ink-600" className="mt-auto pb-0.5">
+                      {t('home.thisMonth')}
+                    </Text>
+                  </Card>
+                </Pressable>
+              </View>
 
-            <View className="mt-2 flex-row items-center justify-between">
-              <Text accessibilityRole="header" variant="title">
-                {t('home.thisWeek')}
-              </Text>
-              <Text variant="body" tone="ink-600" tabular>
-                {formatDate(today, language)}
-              </Text>
-            </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerClassName="gap-2"
-            >
-              {week.map((d) => {
-                const count = byDay.get(d)?.length ?? 0;
-                const isToday = d === today;
-                const day = t(`calendar.day.${weekday(d)}`);
-                const tone = isToday ? 'on-brand' : 'ink-900';
-                const cell = (
-                  <View className="w-[60px] items-center gap-0.5 py-3">
-                    <Text variant="label" tone={isToday ? 'on-brand' : 'ink-600'}>
-                      {day}
-                    </Text>
-                    <Text variant="headline" tone={tone} tabular>
-                      {String(Number(d.slice(8)))}
-                    </Text>
-                    <Text variant="label" tone={isToday ? 'on-brand' : 'ink-600'}>
-                      {t('home.due', { count })}
-                    </Text>
-                  </View>
-                );
-                return (
+              <View className="mt-2 flex-row items-center justify-between">
+                <Text accessibilityRole="header" variant="title">
+                  {t('home.needsAttention', { count: attention.length })}
+                </Text>
+                {attention.length > 3 ? (
                   <Pressable
-                    key={d}
                     accessibilityRole="button"
-                    accessibilityLabel={t('home.weekA11y', {
-                      day: `${day} ${Number(d.slice(8))}`,
-                      count,
-                    })}
-                    onPress={() => router.push({ pathname: '/calendar', params: { date: d } })}
+                    onPress={() => router.push({ pathname: '/calendar', params: { view: 'list' } })}
+                    hitSlop={12}
+                    className="min-h-11 justify-center"
                   >
-                    {isToday ? (
-                      <GradientCard flush>{cell}</GradientCard>
-                    ) : (
-                      <Card flush>{cell}</Card>
-                    )}
+                    <Text variant="label" weight="600" tone="brand-700">
+                      {`${t('common.seeAll')} ›`}
+                    </Text>
                   </Pressable>
-                );
-              })}
-            </ScrollView>
-          </Stagger>
-        )}
-      </ScrollView>
+                ) : null}
+              </View>
+              {attention.length ? (
+                attention.slice(0, 3).map((e) => (
+                  <AttentionCard
+                    key={e.key}
+                    e={e}
+                    // The entry's own row (its key is 'c:' or 'r:' and the id), or its item
+                    notSynced={
+                      offline && (pending.has(e.key.slice(2)) || pending.has(e.item?.id ?? ''))
+                    }
+                  />
+                ))
+              ) : (
+                <Text variant="body" tone="ink-600">
+                  {t('home.allClear')}
+                </Text>
+              )}
+
+              <View className="mt-2 flex-row items-center justify-between">
+                <Text accessibilityRole="header" variant="title">
+                  {t('home.thisWeek')}
+                </Text>
+                <Text variant="body" tone="ink-600" tabular>
+                  {formatDate(today, language)}
+                </Text>
+              </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerClassName="gap-2"
+              >
+                {week.map((d) => {
+                  const count = byDay.get(d)?.length ?? 0;
+                  const isToday = d === today;
+                  const day = t(`calendar.day.${weekday(d)}`);
+                  const tone = isToday ? 'on-brand' : 'ink-900';
+                  const cell = (
+                    <View className="w-[60px] items-center gap-0.5 py-3">
+                      <Text variant="label" tone={isToday ? 'on-brand' : 'ink-600'}>
+                        {day}
+                      </Text>
+                      <Text variant="headline" tone={tone} tabular>
+                        {String(Number(d.slice(8)))}
+                      </Text>
+                      <Text variant="label" tone={isToday ? 'on-brand' : 'ink-600'}>
+                        {t('home.due', { count })}
+                      </Text>
+                    </View>
+                  );
+                  return (
+                    <Pressable
+                      key={d}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('home.weekA11y', {
+                        day: `${day} ${Number(d.slice(8))}`,
+                        count,
+                      })}
+                      onPress={() => router.push({ pathname: '/calendar', params: { date: d } })}
+                    >
+                      {isToday ? (
+                        <GradientCard flush>{cell}</GradientCard>
+                      ) : (
+                        <Card flush>{cell}</Card>
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </Stagger>
+          )}
+        </Animated.ScrollView>
+      </View>
     </SafeAreaView>
   );
 }

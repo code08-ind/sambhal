@@ -115,6 +115,9 @@ test('deletes an account without the app, after handing over the family vault', 
   await page.getByRole('button', { name: 'Continue' }).click();
 
   await expect(page.getByText(/You own Garg family/)).toBeVisible();
+  const file = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export my data' }).click();
+  expect((await file).suggestedFilename()).toMatch(/^Sambhal data .*\.csv$/);
   await page.getByRole('combobox', { name: 'New owner' }).selectOption({ label: 'Rohan Garg' });
   const remove = page.getByRole('button', { name: 'Delete my account' });
   await expect(remove).toBeDisabled();
@@ -151,4 +154,14 @@ test('light or dark: follows the computer until chosen, then stays', async ({ ne
   expect(await look()).toBe(light);
   await page.getByRole('button', { name: 'लाइट या डार्क' }).click();
   expect(await look()).toBe(dark);
+});
+
+test('the privacy policy prints without the menus', async ({ newApp }) => {
+  const page = await newApp();
+  await page.goto(`${SITE}/privacy`);
+  await expect(page.getByRole('button', { name: 'Download as PDF' })).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('button', { name: 'Download as PDF' })).toBeHidden();
+  await expect(page.getByRole('banner')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Privacy policy' })).toBeVisible();
 });

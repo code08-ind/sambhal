@@ -20,13 +20,15 @@ import {
   renewalGroup,
 } from '@sambhal/shared';
 import { router } from 'expo-router';
-import { createElement, useMemo, useState } from 'react';
+import { createElement, useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
 import { currentVault } from '@/features/capture/actions';
+import { findDocumentBySha } from '@/features/capture/documents';
+import { attachToRenewal, useCapture } from '@/features/capture/draft';
 import { useFamily } from '@/features/family/useFamily';
 import { listItems } from '@/features/items/model';
 import { ReminderChips } from '@/reminders/ReminderChips';
@@ -60,13 +62,21 @@ export function RenewalFormScreen({
   id,
   kind: startKind,
   itemId: startItem,
+  withPaper = false,
 }: {
   id?: string;
   /** Kind to start on (suggestions on the empty list) */
   kind?: string;
   /** Item to link (Add a renewal from Item Detail) */
   itemId?: string;
+  /** With the paper shared into the app (Save to Sambhal), waiting in useCapture */
+  withPaper?: boolean;
 }) {
+  const [paper] = useState(() => (withPaper ? useCapture.getState().draft : null));
+  // It is this form's now: leaving without saving leaves nothing behind
+  useEffect(() => {
+    if (withPaper) useCapture.getState().set(null);
+  }, [withPaper]);
   const { t, language } = useUi();
   const { palette, name: theme } = useTheme();
   const today = useToday();
@@ -87,10 +97,11 @@ export function RenewalFormScreen({
   const [kind, setKind] = useState<RenewalKind>(firstKind);
   const [title, setTitle] = useState(existing?.title ?? '');
   const [itemId, setItemId] = useState<string | null>(existing?.item_id ?? startItem ?? null);
-  const [provider, setProvider] = useState(existing?.provider ?? '');
+  const [provider, setProvider] = useState(existing?.provider ?? paper?.fields.store?.value ?? '');
   const [reference, setReference] = useState(existing?.reference_no ?? '');
+  const startAmount = existing?.amount_paise ?? (paper?.fields.total ?? paper?.fields.price)?.value;
   const [amount, setAmount] = useState(
-    existing?.amount_paise != null ? formatMoney(existing.amount_paise).replace('₹', '') : '',
+    startAmount != null ? formatMoney(startAmount).replace('₹', '') : '',
   );
   const [due, setDue] = useState<string | null>(existing?.due_on ?? null);
   const [repeat, setRepeat] = useState<Repeat | null>(
@@ -187,8 +198,10 @@ export function RenewalFormScreen({
       return;
     }
     const newId = createRenewal(db, vault, fields);
+    const kept = paper && !!findDocumentBySha(db, vault, paper.sha);
+    if (paper && !kept) attachToRenewal(db, paper, vault, newId);
     doneTap();
-    toast({ message: t('renewalForm.saved', { name }) });
+    toast({ message: kept ? t('capture.alreadyKept') : t('renewalForm.saved', { name }) });
     router.replace({ pathname: '/renewals/[id]', params: { id: newId } });
   }
 
@@ -378,8 +391,8 @@ export function RenewalFormScreen({
               <Text variant="label" tone="ink-600">
                 {t('renewalForm.attach')}
               </Text>
-              <Text variant="body" tone="ink-600">
-                {t('renewalForm.attachAfter')}
+              <Text variant="body" tone={paper ? 'ink-900' : 'ink-600'} numberOfLines={2}>
+                {paper ? paper.name : t('renewalForm.attachAfter')}
               </Text>
             </Card>
           )}

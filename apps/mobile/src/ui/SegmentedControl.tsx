@@ -1,4 +1,12 @@
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  withTiming,
+} from 'react-native-reanimated';
+import { useTheme } from '@/theme/ThemeProvider';
 import { Text } from './Text';
 import { useUi } from './useUi';
 
@@ -20,13 +28,50 @@ export function SegmentedControl<T extends string>({
   layout = 'pills',
 }: SegmentedControlProps<T>) {
   const { simple } = useUi();
+  const { palette } = useTheme();
   const fill = layout === 'fill';
+  const still = useReducedMotion();
+  // One bar: the ink slides to the chosen part. Until the bar is measured, the part itself is ink.
+  const [bar, setBar] = useState(0);
+  const slides = fill && bar > 0;
+  const part = (bar - 8 - 4 * (options.length - 1)) / options.length;
+  const to =
+    4 +
+    Math.max(
+      0,
+      options.findIndex((o) => o.value === value),
+    ) *
+      (part + 4);
+  const thumb = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateX: withTiming(to, { duration: still ? 0 : 200, easing: Easing.out(Easing.cubic) }),
+      },
+    ],
+  }));
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
+      onLayout={fill ? (e) => setBar(e.nativeEvent.layout.width) : undefined}
       className={fill ? 'flex-row gap-1 rounded-pill bg-surface p-1' : 'flex-row flex-wrap gap-2'}
     >
+      {slides ? (
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              left: 0,
+              top: 4,
+              bottom: 4,
+              width: part,
+              borderRadius: 999,
+              backgroundColor: palette.primary,
+            },
+            thumb,
+          ]}
+        />
+      ) : null}
       {options.map((o) => {
         const selected = o.value === value;
         return (
@@ -38,7 +83,7 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(o.value)}
             hitSlop={{ top: 4, bottom: 4 }}
             style={{ minHeight: simple ? 56 : 36 }}
-            className={`items-center justify-center rounded-pill ${fill ? 'flex-1 px-1' : 'px-4'} ${selected ? 'bg-primary' : fill ? '' : 'bg-surface'}`}
+            className={`items-center justify-center rounded-pill ${fill ? 'flex-1 px-1' : 'px-4'} ${selected && !slides ? 'bg-primary' : fill ? '' : 'bg-surface'}`}
           >
             <Text
               variant="label"

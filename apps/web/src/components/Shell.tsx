@@ -90,7 +90,7 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
   return (
     <>
       <SkipLink lang={lang} />
-      <header className="top-0 z-10 border-b border-line bg-canvas/90 backdrop-blur-md min-[380px]:sticky">
+      <header className="top-0 z-10 print:hidden border-b border-line bg-canvas/90 backdrop-blur-md min-[380px]:sticky">
         <div className="mx-auto flex max-w-[1080px] flex-wrap items-center justify-between gap-x-2 gap-y-2 px-5 py-2.5 sm:gap-x-6">
           <Link href={href(lang, '')} className="flex min-h-12 items-center">
             <Logo lang={lang} />
@@ -130,12 +130,12 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
           </div>
         </div>
       </header>
-      <div className="glow flex flex-1 flex-col">
+      <div className="glow print:[background:none] flex flex-1 flex-col">
         <main id="main" className="mx-auto w-full max-w-[1080px] flex-1 px-5 py-10 md:py-16">
           {children}
         </main>
       </div>
-      <footer className="border-t border-line bg-surface">
+      <footer className="print:hidden border-t border-line bg-surface">
         <div className="mx-auto flex max-w-[1080px] flex-col gap-10 px-5 pb-6 pt-12">
           <div className="grid gap-10 md:grid-cols-[1.4fr_2fr]">
             <div className="flex flex-col items-start gap-4">

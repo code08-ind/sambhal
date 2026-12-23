@@ -1,15 +1,31 @@
 import { router } from 'expo-router';
 import { Settings } from '@/ui/icons';
 import type { ReactElement, ReactNode } from 'react';
-import { FlatList, ScrollView } from 'react-native';
+import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { IconButton, ScreenHeader, useTabBarSpace, useUi } from '@/ui';
+import { IconButton, ShrinkHeader, Text, useShrinkHeader, useTabBarSpace, useUi } from '@/ui';
 
-function Header({ title, actions }: { title: string; actions?: ReactNode }) {
+type Shrink = ReturnType<typeof useShrinkHeader>;
+
+function Header({
+  title,
+  actions,
+  header,
+}: {
+  title: string;
+  actions?: ReactNode;
+  header: Shrink;
+}) {
   const { t } = useUi();
   return (
-    <ScreenHeader
-      title={title}
+    <ShrinkHeader
+      header={header}
+      title={
+        <Text accessibilityRole="header" variant="display">
+          {title}
+        </Text>
+      }
       actions={
         actions ?? (
           <IconButton
@@ -35,12 +51,23 @@ export function TabScreen({
   children: ReactNode;
 }) {
   const space = useTabBarSpace();
+  const header = useShrinkHeader();
   return (
     <SafeAreaView edges={['top']} className="flex-1">
-      <ScrollView contentContainerClassName="px-4" contentContainerStyle={{ paddingBottom: space }}>
-        <Header title={title} actions={actions} />
-        {children}
-      </ScrollView>
+      <View className="flex-1">
+        <Header title={title} actions={actions} header={header} />
+        <Animated.ScrollView
+          onScroll={header.onScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingTop: header.height,
+            paddingBottom: space,
+          }}
+        >
+          {children}
+        </Animated.ScrollView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -64,22 +91,30 @@ export function TabList<T>({
   renderRow: (row: T) => ReactElement;
 }) {
   const space = useTabBarSpace();
+  const header = useShrinkHeader();
+  const still = useReducedMotion();
   return (
     <SafeAreaView edges={['top']} className="flex-1">
-      <FlatList
-        data={rows}
-        keyExtractor={keyOf}
-        renderItem={({ item }) => renderRow(item)}
-        initialNumToRender={12}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: space }}
-        ListHeaderComponent={
-          <>
-            <Header title={title} actions={actions} />
-            {above}
-          </>
-        }
-        ListFooterComponent={<>{below}</>}
-      />
+      <View className="flex-1">
+        <Header title={title} actions={actions} header={header} />
+        <Animated.FlatList
+          data={rows}
+          keyExtractor={keyOf}
+          renderItem={({ item }) => renderRow(item)}
+          initialNumToRender={12}
+          onScroll={header.onScroll}
+          scrollEventThrottle={16}
+          // A card that is archived or filtered out: the others close the gap
+          itemLayoutAnimation={still ? undefined : LinearTransition.duration(220)}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingTop: header.height,
+            paddingBottom: space,
+          }}
+          ListHeaderComponent={<>{above}</>}
+          ListFooterComponent={<>{below}</>}
+        />
+      </View>
     </SafeAreaView>
   );
 }

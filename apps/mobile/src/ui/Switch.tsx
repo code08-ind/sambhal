@@ -1,4 +1,5 @@
 import { Pressable, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Text } from './Text';
 import { useUi } from './useUi';
@@ -41,11 +42,21 @@ export function SwitchRow({ label, hint, value, onChange, divider }: SwitchRowPr
 /** The switch itself, for rows that bring their own label and press handling */
 export function SwitchTrack({ value }: { value: boolean }) {
   const { name } = useTheme();
+  const still = useReducedMotion();
+  // The thumb slides across
+  const at = useAnimatedStyle(() => ({
+    transform: [{ translateX: withTiming(value ? 18 : 0, { duration: still ? 0 : 160 }) }],
+  }));
   return (
     <View
-      className={`h-7 w-[46px] justify-center rounded-pill px-1 ${value ? 'items-end bg-brand-600' : `items-start ${name === 'highContrast' ? 'border border-ink-900 bg-surface-2' : 'bg-line-strong'}`}`}
+      className={`h-7 w-[46px] justify-center rounded-pill px-1 ${value ? 'bg-brand-600' : `${name === 'highContrast' ? 'border border-ink-900 bg-surface-2' : 'bg-line-strong'}`}`}
     >
-      <View className="h-5 w-5 rounded-pill bg-white" style={{ elevation: 1 }} />
+      <Animated.View
+        style={[
+          { width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF', elevation: 1 },
+          at,
+        ]}
+      />
     </View>
   );
 }

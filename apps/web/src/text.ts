@@ -81,6 +81,7 @@ const en = {
   },
   version: 'Version {v} · Last updated {date}',
   inShort: 'In short',
+  savePdf: 'Download as PDF',
   contact: 'Grievance officer',
   reply: 'We reply within 7 days',
   logIn: {
@@ -127,7 +128,11 @@ const en = {
     signedInAs: 'Logged in as {email}',
     owner: 'You own {vault}. Choose who owns it next, so the family keeps its things.',
     newOwner: 'New owner',
-    copyFirst: 'Want a copy first? In the app, open Settings, Export my data.',
+    copyFirst:
+      'Want a copy first? This has your items, warranties and renewals. For the bills too, export from the app.',
+    copy: 'Export my data',
+    copyFailed: 'Couldn’t make the file. Try again.',
+    copyName: 'Sambhal data',
     type: 'Type DELETE to confirm',
     understand: 'I understand this can’t be undone.',
     cancel: 'Cancel',
@@ -289,6 +294,7 @@ const en = {
     notCovered:
       'No warranty is running for this item, so the message doesn’t mention one. You can still ask for a paid repair.',
     appTitle: 'Some things work in the app',
+    uploadInstead: 'Upload a PDF instead',
     appBody:
       'Use your phone to scan bills, get reminders, share with your family and manage your plan.',
   },
@@ -381,6 +387,7 @@ const hi: Text = {
   },
   version: 'संस्करण {v} · अंतिम अपडेट {date}',
   inShort: 'संक्षेप में',
+  savePdf: 'PDF डाउनलोड करें',
   contact: 'शिकायत अधिकारी',
   reply: 'हम 7 दिनों के भीतर जवाब देते हैं',
   logIn: {
@@ -426,7 +433,10 @@ const hi: Text = {
     signedInAs: '{email} से लॉग इन',
     owner: 'आप {vault} के ओनर हैं। अगला ओनर चुनें, ताकि चीज़ें परिवार के पास रहें।',
     newOwner: 'नया ओनर',
-    copyFirst: 'पहले एक कॉपी चाहिए? ऐप में सेटिंग्स, मेरा डेटा एक्सपोर्ट करें खोलें।',
+    copyFirst: 'पहले कॉपी चाहिए? इसमें आपकी चीज़ें, वारंटी और रिन्यूअल हैं। बिल भी चाहिए तो ऐप से एक्सपोर्ट करें।',
+    copy: 'मेरा डेटा एक्सपोर्ट करें',
+    copyFailed: 'फ़ाइल नहीं बन सकी। दोबारा कोशिश करें।',
+    copyName: 'संभाल डेटा',
     type: 'पुष्टि के लिए DELETE लिखें',
     understand: 'मैं जानता/जानती हूँ कि इसे वापस नहीं लाया जा सकता।',
     cancel: 'रद्द करें',
@@ -582,6 +592,7 @@ const hi: Text = {
     notCovered:
       'इस चीज़ की कोई वारंटी चालू नहीं है, इसलिए संदेश में उसका ज़िक्र नहीं है। आप पैसे देकर मरम्मत के लिए कह सकते हैं।',
     appTitle: 'कुछ काम ऐप में होते हैं',
+    uploadInstead: 'इसके बजाय PDF अपलोड करें',
     appBody: 'बिल स्कैन करने, रिमाइंडर पाने, परिवार से शेयर करने और प्लान संभालने के लिए फ़ोन इस्तेमाल करें।',
   },
   crash: {

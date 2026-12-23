@@ -1,17 +1,37 @@
 // Renewals (Designs/Renewals; FR-REN-1): Upcoming, All and Done, grouped by due month, with
 // "Later" beyond the next six months. Empty: suggestions from What do you own.
 import { goBack } from '@/lib/nav';
-import { ownedTypeInfo, type RenewalKind } from '@sambhal/shared';
+import { formatDate, ownedTypeInfo, type RenewalKind } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePrefs } from '@/prefs/store';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Chip, IconButton, SegmentedControl, Text, useUi } from '@/ui';
-import { ArrowLeft, CalendarPlus, Plus, Search } from '@/ui/icons';
+import { db } from '@/db/client';
+import { useFamily } from '@/features/family/useFamily';
+import {
+  Button,
+  Chip,
+  IconButton,
+  SegmentedControl,
+  type SwipeAction,
+  SwipeRow,
+  Text,
+  toast,
+  useUi,
+} from '@/ui';
+import { ArrowLeft, CalendarPlus, Check, Pencil, Plus, Search } from '@/ui/icons';
 import { monthHeading } from './look';
-import { groupRenewals, type RenewalTab, renewalsForTab } from './model';
+import {
+  groupRenewals,
+  isFinished,
+  markRenewed,
+  type RenewalNow,
+  type RenewalTab,
+  renewalsForTab,
+  undoRenewed,
+} from './model';
 import { RenewalCard } from './RenewalCard';
 import { useRenewals } from './useRenewals';
 
@@ -69,7 +89,36 @@ function Empty() {
 export function RenewalsScreen() {
   const { t, language } = useUi();
   const { renewals, today } = useRenewals();
+  const { canEdit } = useFamily();
   const [tab, setTab] = useState<RenewalTab>('upcoming');
+  const quick = (r: RenewalNow): SwipeAction[] => [
+    {
+      icon: Pencil,
+      label: t('common.edit'),
+      onPress: () => router.push({ pathname: '/renewals/[id]/edit', params: { id: r.id } }),
+    },
+    ...(isFinished(r)
+      ? []
+      : [
+          {
+            icon: Check,
+            label: t('remind.markRenewed'),
+            main: true,
+            onPress: () => {
+              const next = markRenewed(db, r, today, r.amount_paise);
+              toast({
+                message: next
+                  ? t('renewal.renewedNext', { date: formatDate(next, language) })
+                  : t('renewal.renewedDone'),
+                action: {
+                  label: t('renewal.undo'),
+                  onPress: () => undoRenewed(db, r.id, r.amount_paise),
+                },
+              });
+            },
+          },
+        ]),
+  ];
   const shown = renewalsForTab(renewals, tab);
   const groups = tab === 'done' ? [{ key: 'done', renewals: shown }] : groupRenewals(shown, today);
 
@@ -128,13 +177,17 @@ export function RenewalsScreen() {
                   )}
                   <View className="gap-3">
                     {g.renewals.map((r) => (
-                      <RenewalCard
+                      <SwipeRow
                         key={r.id}
-                        r={r}
-                        today={today}
-                        doneView={tab === 'done'}
-                        onPress={() => openRenewal(r.id)}
-                      />
+                        actions={r.locked || !canEdit(r.vault_id) ? [] : quick(r)}
+                      >
+                        <RenewalCard
+                          r={r}
+                          today={today}
+                          doneView={tab === 'done'}
+                          onPress={() => openRenewal(r.id)}
+                        />
+                      </SwipeRow>
                     ))}
                   </View>
                 </View>

@@ -7,6 +7,8 @@ import { vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { ItemFormScreen } from '@/features/items/ItemFormScreen';
 import { getItem, listItems } from '@/features/items/model';
+import { createRenewal, listRenewals } from '@/features/renewals/model';
+import { RenewalFormScreen } from '@/features/renewals/RenewalFormScreen';
 import i18n from '@/lib/i18n';
 import { memoryDb } from '@/test/memoryDb';
 import { useToast } from '@/ui';
@@ -320,5 +322,61 @@ describe('Save to Sambhal', () => {
     expect(
       screen.getByText('Nothing to save. Share a PDF or a photo of a bill.'),
     ).toBeOnTheScreen();
+  });
+});
+
+describe('Save to Sambhal as a renewal document', () => {
+  const share = () =>
+    useIncomingFile.setState({
+      file: { uri: 'file:///policy.pdf', mime: 'application/pdf', name: 'policy.pdf' },
+      clear: jest.fn(),
+    });
+  const save = (name: string) =>
+    act(async () => {
+      fireEvent.press(screen.getByRole('button', { name }));
+    });
+
+  it('starts a new renewal with the paper, and keeps it on saving', async () => {
+    share();
+    await render(<ShareScreen />);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Renewal document' }));
+    expect(screen.getByRole('radio', { name: 'New renewal' })).toBeChecked();
+    await save('Save and review');
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/renewals/new',
+      params: { bill: '1' },
+    });
+    await render(<RenewalFormScreen withPaper />);
+    expect(screen.getByText('policy.pdf')).toBeOnTheScreen();
+    expect(useCapture.getState().draft).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: /^Next due date/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    await save('Save renewal');
+    const [r] = listRenewals(mockDb, TODAY);
+    expect(documentsFor(mockDb, { kind: 'renewal', id: r!.id })).toHaveLength(1);
+  });
+
+  it('joins a renewal that exists, and refuses the same file twice', async () => {
+    const id = createRenewal(mockDb, VAULT, {
+      kind: 'puc',
+      title: 'PUC',
+      item_id: null,
+      provider: '',
+      reference_no: '',
+      amount_paise: null,
+      due_on: '2027-01-01',
+      repeat: null,
+      reminder_offsets: null,
+    });
+    for (const n of [1, 2]) {
+      share();
+      await render(<ShareScreen />);
+      await fireEvent.press(screen.getByRole('radio', { name: 'Renewal document' }));
+      await fireEvent.press(screen.getByRole('radio', { name: 'PUC' }));
+      await save('Add to renewal');
+      expect(documentsFor(mockDb, { kind: 'renewal', id })).toHaveLength(1);
+      if (n === 2)
+        expect(screen.getByText('This file is already saved in Sambhal.')).toBeOnTheScreen();
+    }
   });
 });

@@ -3,7 +3,8 @@
 import { addMonths, formatDate, monthGrid } from '@sambhal/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { createElement, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
@@ -25,6 +26,8 @@ import {
   SegmentedControl,
   Text,
   useLarge,
+  ShrinkHeader,
+  useShrinkHeader,
   useTabBarSpace,
   useUi,
 } from '@/ui';
@@ -134,6 +137,7 @@ export const weeksOf = <T,>(days: readonly (T | null)[]): (T | null)[][] =>
 
 export function CalendarScreen() {
   const space = useTabBarSpace();
+  const shrink = useShrinkHeader();
   const { t, language } = useUi();
   const today = useToday();
   const version = useDataVersion((s) => s.version);
@@ -158,157 +162,180 @@ export function CalendarScreen() {
   const listGroups = [...countByDay(ahead)];
 
   const header = (
-    <View className="flex-row items-center gap-3 pt-4">
-      <Text accessibilityRole="header" variant="display" className="flex-1">
-        {t('calendar.title')}
-      </Text>
-      <IconButton icon={Search} label={t('home.search')} onPress={() => router.push('/search')} />
-      <IconButton icon={Plus} label={t('tabs.add')} onPress={() => useAddSheet.getState().show()} />
-    </View>
+    <ShrinkHeader
+      header={shrink}
+      title={
+        <Text accessibilityRole="header" variant="display">
+          {t('calendar.title')}
+        </Text>
+      }
+      actions={
+        <>
+          <IconButton
+            icon={Search}
+            label={t('home.search')}
+            onPress={() => router.push('/search')}
+          />
+          <IconButton
+            icon={Plus}
+            label={t('tabs.add')}
+            onPress={() => useAddSheet.getState().show()}
+          />
+        </>
+      }
+    />
   );
 
   return (
     <SafeAreaView edges={['top']} className="flex-1">
-      <ScrollView
-        contentContainerClassName="gap-4 px-4"
-        contentContainerStyle={{ paddingBottom: space }}
-      >
+      <View className="flex-1">
         {header}
-        <SegmentedControl<'month' | 'list'>
-          label={t('calendar.view')}
-          layout="fill"
-          value={view}
-          onChange={setView}
-          options={[
-            { value: 'month', label: t('calendar.month') },
-            { value: 'list', label: t('calendar.list') },
-          ]}
-        />
+        <Animated.ScrollView
+          onScroll={shrink.onScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={{
+            gap: 16,
+            paddingHorizontal: 16,
+            paddingTop: shrink.height,
+            paddingBottom: space,
+          }}
+        >
+          <SegmentedControl<'month' | 'list'>
+            label={t('calendar.view')}
+            layout="fill"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'month', label: t('calendar.month') },
+              { value: 'list', label: t('calendar.list') },
+            ]}
+          />
 
-        {view === 'month' ? (
-          <>
-            <View className="gap-3 rounded-lg bg-surface p-4">
-              <View className="flex-row items-center gap-2">
-                <Text variant="headline" accessibilityRole="header" className="flex-1">
-                  {monthHeading(month, language)}
-                </Text>
-                <IconButton
-                  icon={ChevronLeft}
-                  label={t('calendar.prev')}
-                  onPress={() => showMonth(addMonths(`${month}-01`, -1).slice(0, 7))}
-                />
-                {month !== today.slice(0, 7) ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => showMonth(today.slice(0, 7))}
-                    className="min-h-11 justify-center rounded-pill bg-surface-2 px-3"
-                  >
-                    <Text variant="label" weight="600">
-                      {t('calendar.thisMonth')}
-                    </Text>
-                  </Pressable>
-                ) : null}
-                <IconButton
-                  icon={ChevronRight}
-                  label={t('calendar.next')}
-                  onPress={() => showMonth(addMonths(`${month}-01`, 1).slice(0, 7))}
-                />
-              </View>
-              <View className="flex-row">
-                {WEEK.map((d) => (
-                  <Text
-                    key={d}
-                    variant="label"
-                    tone="ink-600"
-                    className="flex-1 text-center"
-                    accessibilityElementsHidden
-                  >
-                    {t(`calendar.week.${d}`)}
+          {view === 'month' ? (
+            <>
+              <View className="gap-3 rounded-lg bg-surface p-4">
+                <View className="flex-row items-center gap-2">
+                  <Text variant="headline" accessibilityRole="header" className="flex-1">
+                    {monthHeading(month, language)}
                   </Text>
-                ))}
-              </View>
-              {/* A row for each week: seven sevenths of the width can round up to more than all of it */}
-              {weeksOf(monthGrid(month)).map((week, w) => (
-                <View key={w} className="flex-row">
-                  {week.map((d, i) => {
-                    if (!d) return <View key={`pad-${i}`} className="h-12 flex-1" />;
-                    const list = byDay.get(d) ?? [];
-                    const u = dayUrgency(list);
-                    const isToday = d === today;
-                    const isSel = d === selected;
-                    return (
-                      <Pressable
-                        key={d}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('calendar.dayA11y', {
-                          date: formatDate(d, language),
-                          count: list.length,
-                        })}
-                        accessibilityState={{ selected: isSel }}
-                        onPress={() => setSelected(d)}
-                        className="h-12 flex-1 items-center justify-center gap-0.5"
-                      >
-                        <View
-                          // Drawn afresh when it changes: Android kept square corners on a new colour
-                          key={isSel ? 'selected' : isToday ? 'today' : 'plain'}
-                          className={`h-9 w-9 items-center justify-center rounded-pill ${isSel ? 'bg-primary' : isToday ? 'bg-covered-dot' : ''}`}
-                        >
-                          <Text
-                            variant="body"
-                            tone={isSel || isToday ? 'on-primary' : 'ink-900'}
-                            tabular
-                          >
-                            {String(Number(d.slice(8)))}
-                          </Text>
-                        </View>
-                        <View className={`h-1.5 w-1.5 rounded-pill ${u ? dot[u] : ''}`} />
-                      </Pressable>
-                    );
-                  })}
+                  <IconButton
+                    icon={ChevronLeft}
+                    label={t('calendar.prev')}
+                    onPress={() => showMonth(addMonths(`${month}-01`, -1).slice(0, 7))}
+                  />
+                  {month !== today.slice(0, 7) ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => showMonth(today.slice(0, 7))}
+                      className="min-h-11 justify-center rounded-pill bg-surface-2 px-3"
+                    >
+                      <Text variant="label" weight="600">
+                        {t('calendar.thisMonth')}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                  <IconButton
+                    icon={ChevronRight}
+                    label={t('calendar.next')}
+                    onPress={() => showMonth(addMonths(`${month}-01`, 1).slice(0, 7))}
+                  />
                 </View>
-              ))}
-            </View>
-            <View className="flex-row items-center justify-between">
-              <Text accessibilityRole="header" variant="title">
-                {t('calendar.dueOn', {
-                  date: formatDate(selected, language).split(' ').slice(0, 2).join(' '),
-                })}
-              </Text>
-              <Text variant="body" tone="ink-600">
-                {t('calendar.count', { count: dayList.length })}
-              </Text>
-            </View>
-            {dayList.length ? (
-              dayList.map((e) => <EntryRow key={e.key} e={e} today={today} />)
-            ) : (
-              <Text variant="body" tone="ink-600">
-                {t('calendar.nothingOn', { date: formatDate(selected, language) })}
-              </Text>
-            )}
-          </>
-        ) : listGroups.length ? (
-          listGroups.map(([date, list]) => {
-            const day = `${t(`calendar.day.${weekday(date)}`)} ${formatDate(date, language)
-              .split(' ')
-              .slice(0, date.slice(0, 4) === today.slice(0, 4) ? 2 : 3)
-              .join(' ')}`;
-            return (
-              <View key={date} className="gap-3">
-                <Text accessibilityRole="header" variant="headline" className="mt-2">
-                  {date === today ? t('calendar.todayPrefix', { date: day }) : day}
-                </Text>
-                {list.map((e) => (
-                  <EntryRow key={e.key} e={e} today={today} />
+                <View className="flex-row">
+                  {WEEK.map((d) => (
+                    <Text
+                      key={d}
+                      variant="label"
+                      tone="ink-600"
+                      className="flex-1 text-center"
+                      accessibilityElementsHidden
+                    >
+                      {t(`calendar.week.${d}`)}
+                    </Text>
+                  ))}
+                </View>
+                {/* A row for each week: seven sevenths of the width can round up to more than all of it */}
+                {weeksOf(monthGrid(month)).map((week, w) => (
+                  <View key={w} className="flex-row">
+                    {week.map((d, i) => {
+                      if (!d) return <View key={`pad-${i}`} className="h-12 flex-1" />;
+                      const list = byDay.get(d) ?? [];
+                      const u = dayUrgency(list);
+                      const isToday = d === today;
+                      const isSel = d === selected;
+                      return (
+                        <Pressable
+                          key={d}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('calendar.dayA11y', {
+                            date: formatDate(d, language),
+                            count: list.length,
+                          })}
+                          accessibilityState={{ selected: isSel }}
+                          onPress={() => setSelected(d)}
+                          className="h-12 flex-1 items-center justify-center gap-0.5"
+                        >
+                          <View
+                            // Drawn afresh when it changes: Android kept square corners on a new colour
+                            key={isSel ? 'selected' : isToday ? 'today' : 'plain'}
+                            className={`h-9 w-9 items-center justify-center rounded-pill ${isSel ? 'bg-primary' : isToday ? 'bg-covered-dot' : ''}`}
+                          >
+                            <Text
+                              variant="body"
+                              tone={isSel || isToday ? 'on-primary' : 'ink-900'}
+                              tabular
+                            >
+                              {String(Number(d.slice(8)))}
+                            </Text>
+                          </View>
+                          <View className={`h-1.5 w-1.5 rounded-pill ${u ? dot[u] : ''}`} />
+                        </Pressable>
+                      );
+                    })}
+                  </View>
                 ))}
               </View>
-            );
-          })
-        ) : (
-          <Text variant="body" tone="ink-600" className="mt-6 text-center">
-            {t('calendar.empty')}
-          </Text>
-        )}
-      </ScrollView>
+              <View className="flex-row items-center justify-between">
+                <Text accessibilityRole="header" variant="title">
+                  {t('calendar.dueOn', {
+                    date: formatDate(selected, language).split(' ').slice(0, 2).join(' '),
+                  })}
+                </Text>
+                <Text variant="body" tone="ink-600">
+                  {t('calendar.count', { count: dayList.length })}
+                </Text>
+              </View>
+              {dayList.length ? (
+                dayList.map((e) => <EntryRow key={e.key} e={e} today={today} />)
+              ) : (
+                <Text variant="body" tone="ink-600">
+                  {t('calendar.nothingOn', { date: formatDate(selected, language) })}
+                </Text>
+              )}
+            </>
+          ) : listGroups.length ? (
+            listGroups.map(([date, list]) => {
+              const day = `${t(`calendar.day.${weekday(date)}`)} ${formatDate(date, language)
+                .split(' ')
+                .slice(0, date.slice(0, 4) === today.slice(0, 4) ? 2 : 3)
+                .join(' ')}`;
+              return (
+                <View key={date} className="gap-3">
+                  <Text accessibilityRole="header" variant="headline" className="mt-2">
+                    {date === today ? t('calendar.todayPrefix', { date: day }) : day}
+                  </Text>
+                  {list.map((e) => (
+                    <EntryRow key={e.key} e={e} today={today} />
+                  ))}
+                </View>
+              );
+            })
+          ) : (
+            <Text variant="body" tone="ink-600" className="mt-6 text-center">
+              {t('calendar.empty')}
+            </Text>
+          )}
+        </Animated.ScrollView>
+      </View>
     </SafeAreaView>
   );
 }

@@ -23,7 +23,7 @@ export const nativeNotifications: NotificationApi = {
       content: {
         title: r.title,
         body: r.body,
-        data: { url: r.url, table: r.source_table, id: r.source_id },
+        data: { url: r.url, table: r.source_table, id: r.source_id, offset: r.offset },
         categoryIdentifier: r.category,
       },
       trigger: { type: SchedulableTriggerInputTypes.DATE, date: at, channelId: REMINDER_CHANNEL },
@@ -42,6 +42,9 @@ export async function notificationsAllowed(): Promise<boolean> {
 
 export const ACTION_RENEW = 'renew';
 export const ACTION_SNOOZE = 'snooze';
+export const ACTION_UPDATE = 'update';
+export const ACTION_LATER = 'later';
+export const UPDATE_CATEGORY = 'update';
 
 let handlerSet = false;
 
@@ -76,4 +79,16 @@ export async function setUpNotifications(t: TFunction): Promise<void> {
   ];
   await setNotificationCategoryAsync('renewal', buttons).catch(() => undefined);
   await setNotificationCategoryAsync('coverage', [buttons[1]!]).catch(() => undefined);
+  await setNotificationCategoryAsync(UPDATE_CATEGORY, [
+    {
+      identifier: ACTION_UPDATE,
+      buttonTitle: t('update.update'),
+      options: { opensAppToForeground: true },
+    },
+    {
+      identifier: ACTION_LATER,
+      buttonTitle: t('update.later'),
+      options: { opensAppToForeground: false },
+    },
+  ]).catch(() => undefined);
 }

@@ -118,7 +118,7 @@ export function JoinScreen({ code }: { code: string }) {
               void act(
                 () => joinFamily(code),
                 () => {
-                  track('family_joined', {});
+                  track('family_joined', { role: invite.role });
                   toast({ message: t('family.joined', { name: invite.vault_name }) });
                   openFamily();
                 },

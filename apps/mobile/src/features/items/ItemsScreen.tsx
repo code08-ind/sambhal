@@ -4,8 +4,20 @@ import { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { useAddSheet } from '@/features/capture/actions';
 import { TabList } from '@/features/shell/TabScreen';
-import { Button, Card, DropdownChip, IconButton, SegmentedControl, Text, useUi } from '@/ui';
-import { Plus, SlidersHorizontal, Search } from '@/ui/icons';
+import { db } from '@/db/client';
+import {
+  Button,
+  Card,
+  DropdownChip,
+  IconButton,
+  SegmentedControl,
+  type SwipeAction,
+  SwipeRow,
+  Text,
+  toast,
+  useUi,
+} from '@/ui';
+import { Archive, Pencil, Plus, SlidersHorizontal, Search } from '@/ui/icons';
 import { LimitMeter } from '@/features/limits/LimitMeter';
 import { useFamily } from '@/features/family/useFamily';
 import { FiltersSheet, vaultFilters } from './FiltersSheet';
@@ -17,6 +29,7 @@ import {
   type ItemGroup,
   type ItemSummary,
   noFilters,
+  setArchived,
   type StatusFilter,
 } from './model';
 import { useItemFilters, useItems } from './useItems';
@@ -71,7 +84,26 @@ type Row = { key: string; group: ItemGroup } | { key: string; item: ItemSummary 
 
 export function ItemsScreen() {
   const { t } = useUi();
-  const { family } = useFamily();
+  const { family, canEdit } = useFamily();
+  const quick = (item: ItemSummary): SwipeAction[] => [
+    {
+      icon: Pencil,
+      label: t('common.edit'),
+      onPress: () => router.push({ pathname: '/items/[id]/edit', params: { id: item.id } }),
+    },
+    {
+      icon: Archive,
+      label: t('itemActions.archive'),
+      main: true,
+      onPress: () => {
+        setArchived(db, item.id, true);
+        toast({
+          message: t('items.archivedToast', { name: item.name }),
+          action: { label: t('renewal.undo'), onPress: () => setArchived(db, item.id, false) },
+        });
+      },
+    },
+  ];
   const { items } = useItems();
   const { filters, setFilters } = useItemFilters();
   const [sheet, setSheet] = useState(false);
@@ -128,7 +160,9 @@ export function ItemsScreen() {
             <GroupTitle group={r.group} />
           ) : (
             <View className="pb-3">
-              <ItemCard item={r.item} onPress={() => openItem(r.item.id)} />
+              <SwipeRow actions={r.item.locked || !canEdit(r.item.vault_id) ? [] : quick(r.item)}>
+                <ItemCard item={r.item} onPress={() => openItem(r.item.id)} />
+              </SwipeRow>
             </View>
           )
         }
