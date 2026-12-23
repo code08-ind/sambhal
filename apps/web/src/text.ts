@@ -53,7 +53,7 @@ const en = {
     list: [
       {
         title: 'Scan or forward bills',
-        body: 'Take a photo of a paper bill, add a PDF, or forward an order. Your phone reads the shop, date and price.',
+        body: 'Take a photo of a paper bill, add a PDF, or forward an order. Your phone fills in the shop, date, price, model and warranty for you to check.',
       },
       {
         title: 'Reminders before expiry',
@@ -342,7 +342,7 @@ const hi: Text = {
     list: [
       {
         title: 'बिल स्कैन या फ़ॉरवर्ड करें',
-        body: 'कागज़ के बिल की फ़ोटो लें, PDF जोड़ें या ऑर्डर फ़ॉरवर्ड करें। आपका फ़ोन दुकान, तारीख और कीमत पढ़ लेता है।',
+        body: 'कागज़ के बिल की फ़ोटो लें, PDF जोड़ें या ऑर्डर फ़ॉरवर्ड करें। आपका फ़ोन दुकान, तारीख, कीमत, मॉडल और वारंटी भर देता है, आप बस जाँच लें।',
       },
       {
         title: 'खत्म होने से पहले रिमाइंडर',
