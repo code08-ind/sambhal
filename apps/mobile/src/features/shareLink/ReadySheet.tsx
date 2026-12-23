@@ -25,7 +25,7 @@ function Way({
       onPress={onPress}
       className="min-h-20 flex-1 items-center gap-2 active:opacity-80"
     >
-      <View className="h-14 w-14 items-center justify-center rounded-pill bg-surface-2">
+      <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
         <Icon size={24} color={palette.ink900} strokeWidth={1.75} />
       </View>
       <Text variant="caption" className="text-center">
@@ -75,7 +75,7 @@ export function ReadySheet({
 
   return (
     <BottomSheet visible onClose={onClose} title={t('shareLink.readyTitle')}>
-      <View className="gap-5">
+      <View className="gap-4">
         <View className="flex-row items-center gap-4">
           <View className="h-12 w-12 items-center justify-center rounded-pill bg-covered-50">
             <Check size={24} color={palette.covered600} />

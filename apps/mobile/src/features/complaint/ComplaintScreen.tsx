@@ -58,7 +58,7 @@ export function ComplaintScreen({ claimId }: { claimId: string }) {
   const c = useMemo(() => caseOf(db, claimId), [claimId, version]);
   if (c) return <Complaint key={c.claimId} c={c} />;
   return (
-    <SafeAreaView className="flex-1 px-5">
+    <SafeAreaView className="flex-1 px-4">
       <View className="pt-4">
         <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
       </View>
@@ -219,7 +219,7 @@ function Complaint({ c }: { c: Case }) {
       >
         <ScrollView
           key={step}
-          contentContainerClassName="gap-4 px-5 pb-6"
+          contentContainerClassName="gap-4 px-4 pb-6"
           keyboardShouldPersistTaps="handled"
         >
           <View className="flex-row items-center gap-4 pt-4">
@@ -381,7 +381,7 @@ function Complaint({ c }: { c: Case }) {
           )}
         </ScrollView>
 
-        <View className="gap-2 px-5 pb-2 pt-3">
+        <View className="gap-2 px-4 pb-2 pt-3">
           {step === 1 ? (
             <Button
               label={t('complaint.write')}

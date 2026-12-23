@@ -170,7 +170,7 @@ export function RenewalDetailScreen({ id }: { id: string }) {
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!r) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">{back}</View>
         <Text variant="bodyL" className="mt-8">
           {t('renewal.notFound')}
@@ -206,7 +206,7 @@ export function RenewalDetailScreen({ id }: { id: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-3 pt-4">
           {back}
           <View className="flex-1 items-center">
@@ -293,7 +293,7 @@ export function RenewalDetailScreen({ id }: { id: string }) {
       </ScrollView>
 
       {!finished ? (
-        <View className="flex-row gap-3 px-5 pb-2 pt-3">
+        <View className="flex-row gap-3 px-4 pb-2 pt-3">
           <View className="flex-1">
             <Button
               label={t('renewal.snooze')}

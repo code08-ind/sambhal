@@ -34,7 +34,7 @@ function Tile({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className="min-h-36 flex-1 basis-[45%] gap-3 rounded-lg bg-surface-2 p-5 active:opacity-80"
+      className="min-h-36 flex-1 basis-[45%] gap-3 rounded-lg bg-surface-2 p-4 active:opacity-80"
     >
       <View className="h-12 w-12 items-center justify-center rounded-pill bg-surface">
         <Icon size={24} color={palette.ink900} strokeWidth={1.75} />

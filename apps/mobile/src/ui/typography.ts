@@ -1,4 +1,4 @@
-import { hindi, simpleMode, type } from '@sambhal/tokens';
+import { hindi, phoneType as type, simpleMode } from '@sambhal/tokens';
 import type { Language } from '@sambhal/shared/i18n';
 import type { TextStyle } from 'react-native';
 import { type UiMode, usePrefs } from '@/prefs/store';
@@ -18,8 +18,8 @@ export const fontFamilies: Record<Language, Record<Weight, string>> = {
 
 /**
  * Size, line height, tracking and font for a type token (06_DESIGN_DOC.md sections 3.2 to 3.4):
- * Hindi adds 4 to the line height and drops negative tracking; Simple Mode scales text by 1.25,
- * line height by 1.2 more, and uses at least weight 500. "Make text bigger" (Help) adds 15% a step;
+ * Hindi adds 4 to the line height and drops negative tracking; Simple Mode scales text by 1.2,
+ * line height by 1.05 more, and uses at least weight 500. "Make text bigger" (Help) adds 15% a step;
  * useUi re-renders the callers when it changes.
  */
 export function textStyle(

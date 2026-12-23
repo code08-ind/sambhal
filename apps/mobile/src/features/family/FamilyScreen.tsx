@@ -80,13 +80,13 @@ function NoVault() {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <View className="h-14 w-14 items-center justify-center rounded-pill bg-brand-50">
+          <View className="h-11 w-11 items-center justify-center rounded-pill bg-brand-50">
             <User size={24} color={palette.brand600} />
           </View>
-          <View className="-ml-2 h-14 w-14 items-center justify-center rounded-pill border-2 border-surface bg-expiring-50">
+          <View className="-ml-2 h-11 w-11 items-center justify-center rounded-pill border-2 border-surface bg-expiring-50">
             <HeartHandshake size={24} color={palette.expiring700} />
           </View>
-          <View className="-ml-2 h-14 w-14 items-center justify-center rounded-pill border-2 border-surface bg-covered-50">
+          <View className="-ml-2 h-11 w-11 items-center justify-center rounded-pill border-2 border-surface bg-covered-50">
             <Users size={24} color={palette.covered600} />
           </View>
         </View>
@@ -178,7 +178,7 @@ function MemberRow({
         accessibilityRole="button"
         accessibilityLabel={`${member.name}${mine ? ` (${t('family.you')})` : ''}, ${line}`}
         onPress={() => router.push({ pathname: '/family/[id]', params: { id: member.id } })}
-        className="min-h-16 flex-1 flex-row items-center gap-3 py-3 active:opacity-80"
+        className="min-h-14 flex-1 flex-row items-center gap-3 py-3 active:opacity-80"
       >
         <Avatar name={member.name} index={index} />
         <View className="flex-1">
@@ -286,7 +286,7 @@ function Vault({ family }: { family: Family }) {
         {shownWaiting.map((w, i) => (
           <View
             key={w.id}
-            className={`min-h-16 flex-row items-center gap-3 py-3 ${i < shownWaiting.length - 1 ? 'border-b border-line' : ''}`}
+            className={`min-h-14 flex-row items-center gap-3 py-3 ${i < shownWaiting.length - 1 ? 'border-b border-line' : ''}`}
           >
             <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
               <UserPlus size={20} color={palette.ink600} />

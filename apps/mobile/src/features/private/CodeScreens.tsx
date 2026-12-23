@@ -56,7 +56,7 @@ function Header({ title }: { title: string }) {
  */
 function Gone() {
   return (
-    <SafeAreaView className="flex-1 px-5">
+    <SafeAreaView className="flex-1 px-4">
       <Header title="" />
     </SafeAreaView>
   );
@@ -101,7 +101,7 @@ export function RecoveryCodeScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
         <Header title={t('private.codeTitle')} />
         <Steps step={1} />
         <Text variant="body">{t('private.codeBody')}</Text>
@@ -141,7 +141,7 @@ export function RecoveryCodeScreen() {
             />
           </View>
         </View>
-        <View className="flex-row items-start gap-3 rounded-lg bg-expiring-50 p-5">
+        <View className="flex-row items-start gap-3 rounded-lg bg-expiring-50 p-4">
           <TriangleAlert size={22} color={palette.expiring700} />
           <Text variant="body" tone="expiring-700" className="flex-1">
             {t('private.codeWarning')}
@@ -230,7 +230,7 @@ export function CheckCodeScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10" keyboardShouldPersistTaps="handled">
         <Header title={t('private.checkTitle')} />
         <Steps step={2} />
         <Text variant="body">{t('private.checkBody')}</Text>

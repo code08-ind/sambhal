@@ -55,29 +55,30 @@ export function DateField({
 
   const shown = value ? formatDate(value, language) : (placeholder ?? '');
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between gap-2">
-        <Text variant="label">{label}</Text>
-        {warn ? (
-          <Text variant="label" weight="600" tone="expiring-700">
-            {warn}
-          </Text>
-        ) : (
-          labelAccessory
-        )}
+    <View className="gap-1.5">
+      <View className="min-h-5 flex-row items-center justify-between gap-2">
+        <Text variant="label" numberOfLines={1} className="min-w-0 shrink">
+          {label}
+        </Text>
+        {warn ? null : labelAccessory}
       </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${shown}`}
         accessibilityHint={warn ?? undefined}
         onPress={open}
-        style={{ minHeight: simple ? 64 : 56 }}
-        className={`justify-center rounded-md border-2 bg-surface-2 px-4 active:opacity-80 ${warn ? 'border-expiring-dot' : 'border-transparent'}`}
+        style={{ minHeight: simple ? 64 : 48 }}
+        className={`justify-center rounded-md border-2 bg-surface-2 px-3.5 active:opacity-80 ${warn ? 'border-expiring-dot' : 'border-transparent'}`}
       >
         <Text variant="body" tone={value ? 'ink-900' : 'ink-600'} tabular>
           {shown}
         </Text>
       </Pressable>
+      {warn ? (
+        <Text variant="caption" weight="500" tone="expiring-700">
+          {warn}
+        </Text>
+      ) : null}
       {Platform.OS === 'ios' ? (
         <BottomSheet
           visible={iosOpen}

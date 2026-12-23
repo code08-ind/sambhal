@@ -27,7 +27,7 @@ function EmptyItems() {
   const { t } = useUi();
   const { palette } = useTheme();
   return (
-    <View className="items-center gap-5 px-4 pt-16">
+    <View className="items-center gap-4 px-4 pt-16">
       <View className="h-36 w-36 items-center justify-center rounded-xl bg-surface">
         <Package size={56} color={palette.ink400} strokeWidth={1.5} />
       </View>

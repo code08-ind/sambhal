@@ -32,7 +32,7 @@ export function AppLockScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="display">
@@ -40,7 +40,7 @@ export function AppLockScreen() {
           </Text>
         </View>
         <Card className="flex-row items-center gap-4">
-          <View className="h-14 w-14 items-center justify-center rounded-pill bg-brand-50">
+          <View className="h-11 w-11 items-center justify-center rounded-pill bg-brand-50">
             <ScanFace size={26} color={palette.brand700} strokeWidth={1.75} />
           </View>
           <View className="flex-1">

@@ -26,9 +26,9 @@ export function Checkbox({
       className="flex-row items-center gap-3"
     >
       <View
-        className={`h-7 w-7 items-center justify-center rounded-pill border-2 ${checked ? 'border-brand-600 bg-brand-600' : 'border-line-strong'}`}
+        className={`h-6 w-6 items-center justify-center rounded-pill border-2 ${checked ? 'border-brand-600 bg-brand-600' : 'border-line-strong'}`}
       >
-        {checked ? <Check size={16} color={palette.surface} strokeWidth={3} /> : null}
+        {checked ? <Check size={14} color={palette.surface} strokeWidth={3} /> : null}
       </View>
       <Text variant="body" className="flex-1">
         {label}

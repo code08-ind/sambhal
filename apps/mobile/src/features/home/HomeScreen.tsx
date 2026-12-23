@@ -15,7 +15,17 @@ import { useItemFilters } from '@/features/items/useItems';
 import { listItems } from '@/features/items/model';
 import { dueThisMonth, listRenewals } from '@/features/renewals/model';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Card, GradientCard, IconButton, StatusChip, Text, useUi } from '@/ui';
+import {
+  PressCard,
+  Card,
+  GradientCard,
+  IconButton,
+  StatusChip,
+  Text,
+  useTabBarSpace,
+  useUi,
+  Stagger,
+} from '@/ui';
 import { ChevronRight, Search, Settings } from '@/ui/icons';
 import { NoticeCard } from '@/features/notices/NoticeCard';
 import { OfflineBanner } from '@/features/shell/OfflineBanner';
@@ -63,15 +73,15 @@ function AttentionCard({ e, notSynced }: { e: AgendaEntry; notSynced: boolean })
   const title = attentionTitle(e, t);
   const sub = attentionSub(e, t);
   return (
-    <Pressable
+    <PressCard
       accessibilityRole="button"
       accessibilityLabel={[title, sub, notSynced ? t('offline.notSynced') : null]
         .filter(Boolean)
         .join(', ')}
       onPress={() => router.push(e.url as never)}
-      className="flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90"
+      className="flex-row items-center gap-4 rounded-lg bg-surface p-4"
     >
-      <View className="h-14 w-14 items-center justify-center rounded-pill bg-surface-2">
+      <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
         {createElement(entryIcon(e), { size: 24, color: palette.ink900, strokeWidth: 1.75 })}
       </View>
       <View className="flex-1 gap-1">
@@ -97,11 +107,12 @@ function AttentionCard({ e, notSynced }: { e: AgendaEntry; notSynced: boolean })
         />
         <ChevronRight size={20} color={palette.ink600} />
       </View>
-    </Pressable>
+    </PressCard>
   );
 }
 
 export function HomeScreen() {
+  const space = useTabBarSpace();
   const { t, language, simple } = useUi();
   const offline = useOffline();
   const pending = usePendingIds();
@@ -130,7 +141,7 @@ export function HomeScreen() {
   if (simple) return <SimpleHomeScreen name={data.name} attention={attention} />;
 
   const header = (
-    <View className="flex-row items-center gap-3 pb-4 pt-4">
+    <View className="flex-row items-center gap-3 pb-1 pt-4">
       <Text accessibilityRole="header" variant="display" className="flex-1" numberOfLines={2}>
         {data.name ? t('home.greeting', { name: data.name }) : t('home.hello')}
       </Text>
@@ -148,8 +159,8 @@ export function HomeScreen() {
   return (
     <SafeAreaView edges={['top']} className="flex-1">
       <ScrollView
-        contentContainerClassName="gap-4 px-5"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerClassName="gap-4 px-4"
+        contentContainerStyle={{ paddingBottom: space }}
       >
         {header}
         <OfflineBanner />
@@ -158,7 +169,7 @@ export function HomeScreen() {
         {empty ? (
           <EmptyHome />
         ) : (
-          <>
+          <Stagger>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${t('home.covered')}: ${summary.protectedCount} ${t('home.protected', { count: summary.protectedCount })}, ${t('home.totalValue', { value: formatMoney(summary.totalValue) })}`}
@@ -199,7 +210,7 @@ export function HomeScreen() {
                 }}
                 className="flex-1"
               >
-                <Card className="min-h-40 gap-2">
+                <Card className="flex-1 gap-1.5">
                   <Text variant="label" tone="ink-600">
                     {t('home.expiringSoon')}
                   </Text>
@@ -215,14 +226,14 @@ export function HomeScreen() {
                 onPress={() => router.push('/renewals')}
                 className="flex-1"
               >
-                <Card className="min-h-40 gap-2">
+                <Card className="flex-1 gap-1.5">
                   <Text variant="label" tone="ink-600">
                     {t('home.renewalsDue')}
                   </Text>
                   <Text variant="metricL" tabular>
                     {String(renewalsDue)}
                   </Text>
-                  <Text variant="body" tone="ink-600" className="mt-auto">
+                  <Text variant="body" tone="ink-600" className="mt-auto pb-0.5">
                     {t('home.thisMonth')}
                   </Text>
                 </Card>
@@ -274,7 +285,7 @@ export function HomeScreen() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerClassName="gap-3"
+              contentContainerClassName="gap-2"
             >
               {week.map((d) => {
                 const count = byDay.get(d)?.length ?? 0;
@@ -282,7 +293,7 @@ export function HomeScreen() {
                 const day = t(`calendar.day.${weekday(d)}`);
                 const tone = isToday ? 'on-brand' : 'ink-900';
                 const cell = (
-                  <View className="w-[76px] items-center gap-1 py-4">
+                  <View className="w-[60px] items-center gap-0.5 py-3">
                     <Text variant="label" tone={isToday ? 'on-brand' : 'ink-600'}>
                       {day}
                     </Text>
@@ -313,7 +324,7 @@ export function HomeScreen() {
                 );
               })}
             </ScrollView>
-          </>
+          </Stagger>
         )}
       </ScrollView>
     </SafeAreaView>

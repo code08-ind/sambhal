@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { type CoverageStatus, filledBars } from '@sambhal/shared';
 import { useTheme } from '@/theme/ThemeProvider';
+import { GrowUp } from './motion';
 
 const fillClass: Record<CoverageStatus, string> = {
   covered: 'bg-covered-dot',
@@ -12,7 +13,7 @@ export interface CoverageBarsProps {
   /** Share of coverage time left, 0 to 1 */
   share: number;
   status: CoverageStatus;
-  /** 'detail': 20 bars, 64 tall. 'mini': 10 thinner bars, 20 tall (section 5.6), so a name fits beside them */
+  /** 'detail': 20 bars, 48 tall. 'mini': 10 thinner bars, 20 tall (section 5.6), so a name fits beside them */
   size?: 'detail' | 'mini';
   /** Spoken summary, e.g. "Warranty: 723 days left, until 27 November 2028, 99 percent remaining." */
   accessibilityLabel: string;
@@ -43,17 +44,18 @@ export function CoverageBars({
       accessibilityLabel={accessibilityLabel}
       className={
         fit
-          ? 'max-w-[234px] flex-1 flex-row items-end justify-between'
-          : `flex-row items-end ${size === 'mini' ? 'gap-0.5' : 'gap-1.5'}`
+          ? 'h-12 max-w-[234px] flex-1 flex-row items-end justify-between'
+          : `flex-row items-end ${size === 'mini' ? 'h-5 gap-0.5' : 'h-12 gap-1.5'}`
       }
       testID="coverage-bars"
     >
       {Array.from({ length: count }, (_, i) => (
-        <View
+        <GrowUp
           key={i}
+          delay={i * 20}
+          height={size === 'detail' ? 48 : 20}
           testID={i < filled ? 'bar-filled' : 'bar-empty'}
           className={`${size === 'mini' ? 'w-1' : 'w-1.5'} rounded-[3px] ${i < filled ? fillClass[status] : empty}`}
-          style={{ height: size === 'detail' ? 64 : 20 }}
         />
       ))}
     </View>

@@ -109,7 +109,7 @@ function LinkRow({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className={`min-h-16 flex-row items-center gap-4 py-3 ${last ? '' : 'border-b border-line'}`}
+      className={`min-h-14 flex-row items-center gap-4 py-3 ${last ? '' : 'border-b border-line'}`}
     >
       <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
         <Icon size={22} color={palette.ink900} strokeWidth={1.75} />
@@ -147,7 +147,7 @@ function Expired({
     .join(' ');
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-3 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <View className="flex-1 items-center">
@@ -160,7 +160,7 @@ function Expired({
           </View>
           <View className="w-12" />
         </View>
-        <View className="flex-row gap-4 rounded-lg bg-expired-50 p-5" accessibilityRole="alert">
+        <View className="flex-row gap-4 rounded-lg bg-expired-50 p-4" accessibilityRole="alert">
           <View className="h-12 w-12 items-center justify-center rounded-pill bg-surface">
             <ShieldAlert size={24} color={palette.expired700} strokeWidth={1.75} />
           </View>
@@ -205,7 +205,7 @@ function Expired({
           />
         </Card>
       </ScrollView>
-      <View className="gap-3 px-5 pb-2">
+      <View className="gap-3 px-4 pb-2">
         <Button
           label={t('claim.addAmc')}
           variant="tonal"
@@ -237,7 +237,7 @@ function SendTile({
       accessibilityRole="button"
       accessibilityLabel={sub ? `${label}, ${sub}` : label}
       onPress={onPress}
-      className="min-h-16 flex-1 basis-[45%] gap-2 rounded-lg bg-surface-2 px-3 py-3 active:opacity-80"
+      className="min-h-14 flex-1 basis-[45%] gap-2 rounded-lg bg-surface-2 px-3 py-3 active:opacity-80"
     >
       <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface">
         <Icon size={20} color={palette.ink900} strokeWidth={1.75} />
@@ -282,7 +282,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
 
   if (!detail) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
@@ -382,7 +382,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6" keyboardShouldPersistTaps="handled">
         <Header
           title={t('claim.title')}
           sub={stepSub}
@@ -393,7 +393,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
         {step === 1 ? (
           <>
             <Card className="flex-row items-center gap-4">
-              <View className="h-14 w-14 items-center justify-center rounded-pill bg-surface-2">
+              <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
                 <ItemIcon
                   name={item.name}
                   category={item.category}
@@ -581,7 +581,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
         )}
       </ScrollView>
 
-      <View className="flex-row gap-3 px-5 pb-2 pt-3">
+      <View className="flex-row gap-3 px-4 pb-2 pt-3">
         <View className="flex-1">
           <Button
             label={step === 1 ? t('common.cancel') : t('common.back')}
@@ -624,7 +624,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
           accessibilityRole="button"
           accessibilityLabel={t('claim.followUp')}
           onPress={followUp}
-          className="mb-3 min-h-16 flex-row items-center gap-3 rounded-lg bg-brand-50 px-4"
+          className="mb-3 min-h-14 flex-row items-center gap-3 rounded-lg bg-brand-50 px-4"
         >
           <CalendarPlus size={22} color={palette.brand700} strokeWidth={1.75} />
           <Text variant="bodyL" tone="brand-700" className="flex-1">

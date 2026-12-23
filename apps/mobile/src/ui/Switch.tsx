@@ -22,10 +22,10 @@ export function SwitchRow({ label, hint, value, onChange, divider }: SwitchRowPr
       accessibilityHint={hint}
       accessibilityState={{ checked: value }}
       onPress={() => onChange(!value)}
-      style={{ minHeight: simple ? 64 : 56 }}
+      style={{ minHeight: simple ? 64 : 48 }}
       className={`flex-row items-center gap-4 py-2 ${divider ? 'border-b border-line' : ''}`}
     >
-      <View className="flex-1 gap-1">
+      <View className="flex-1 gap-0.5">
         <Text variant="body">{label}</Text>
         {hint ? (
           <Text variant="caption" tone="ink-600">
@@ -43,9 +43,9 @@ export function SwitchTrack({ value }: { value: boolean }) {
   const { name } = useTheme();
   return (
     <View
-      className={`h-8 w-[52px] justify-center rounded-pill px-1 ${value ? 'items-end bg-brand-600' : `items-start bg-surface-2 ${name === 'highContrast' ? 'border border-ink-900' : 'border border-line'}`}`}
+      className={`h-7 w-[46px] justify-center rounded-pill px-1 ${value ? 'items-end bg-brand-600' : `items-start bg-surface-2 ${name === 'highContrast' ? 'border border-ink-900' : 'border border-line'}`}`}
     >
-      <View className="h-6 w-6 rounded-pill bg-white" style={{ elevation: 1 }} />
+      <View className="h-5 w-5 rounded-pill bg-white" style={{ elevation: 1 }} />
     </View>
   );
 }

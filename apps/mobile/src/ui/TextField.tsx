@@ -18,7 +18,7 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style' | 'ref'> {
   prefix?: string;
 }
 
-/** Filled input: label above (never placeholder-only), 56 tall, brand border on focus, red border and message on error (section 5.11) */
+/** Filled input: label above (never placeholder-only), 48 tall, brand border on focus, red border and message on error (section 5.11) */
 export function TextField({
   label,
   error,
@@ -42,23 +42,19 @@ export function TextField({
         : 'border-2 border-transparent';
 
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between gap-2">
-        <Text variant="label">{label}</Text>
-        {warn && !error ? (
-          <Text variant="label" weight="600" tone="expiring-700">
-            {warn}
-          </Text>
-        ) : (
-          labelAccessory
-        )}
+    <View className="gap-1.5">
+      <View className="min-h-5 flex-row items-center justify-between gap-2">
+        <Text variant="label" numberOfLines={1} className="min-w-0 shrink">
+          {label}
+        </Text>
+        {warn ? null : labelAccessory}
       </View>
       <View
         className={`flex-row items-center rounded-md bg-surface-2 ${border}`}
-        style={{ minHeight: simple ? 64 : 56 }}
+        style={{ minHeight: simple ? 64 : 48 }}
       >
         {prefix ? (
-          <Text variant="body" weight="600" className="pl-4">
+          <Text variant="body" weight="600" className="pl-3.5">
             {prefix}
           </Text>
         ) : null}
@@ -78,7 +74,7 @@ export function TextField({
             setFocused(false);
             onBlur?.(e);
           }}
-          className={`min-w-0 flex-1 self-stretch text-ink-900 ${prefix ? 'pl-2 pr-4' : 'px-4'}`}
+          className={`min-w-0 flex-1 self-stretch text-ink-900 ${prefix ? 'pl-2 pr-3.5' : 'px-3.5'}`}
           // The box around it shows focus; the browser's own ring would draw a second one (web preview)
           style={[
             textStyle('body', language, mode),
@@ -94,6 +90,10 @@ export function TextField({
           accessibilityRole="alert"
         >
           {error}
+        </Text>
+      ) : warn ? (
+        <Text variant="caption" weight="500" tone="expiring-700">
+          {warn}
         </Text>
       ) : null}
     </View>

@@ -66,7 +66,7 @@ export function ToastHost() {
               hide();
               current.action?.onPress();
             }}
-            className="min-h-12 justify-center px-2"
+            className="min-h-11 justify-center px-2"
           >
             <Text
               variant="label"
@@ -81,7 +81,7 @@ export function ToastHost() {
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
           onPress={hide}
-          className="h-12 w-12 items-center justify-center"
+          className="h-11 w-11 items-center justify-center"
         >
           <X size={20} color={palette.onTabbar} />
         </Pressable>

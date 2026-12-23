@@ -146,7 +146,7 @@ export function VerifyScreen({
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="grow px-5 pb-10" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="grow px-4 pb-10" keyboardShouldPersistTaps="handled">
         <View className="pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>

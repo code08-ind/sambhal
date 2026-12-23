@@ -136,7 +136,7 @@ export function OpenScreen({ then }: { then?: string }) {
   if (asking) {
     return (
       <SafeAreaView className="flex-1">
-        <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+        <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
           <View className="pt-4">
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => setAsking(null)} />
           </View>
@@ -200,7 +200,7 @@ export function OpenScreen({ then }: { then?: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10" keyboardShouldPersistTaps="handled">
         <View className="pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>

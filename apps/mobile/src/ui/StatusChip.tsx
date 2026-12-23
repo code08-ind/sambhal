@@ -30,10 +30,10 @@ export function StatusChip({ status, label }: { status: CoverageStatus; label: s
   const { name } = useTheme();
   return (
     <View
-      className={`min-h-7 flex-row items-center gap-1.5 self-start rounded-pill px-2.5 ${s.bg} ${name === 'highContrast' ? `border-[1.5px] ${s.border}` : ''}`}
+      className={`min-h-6 flex-row items-center gap-1.5 self-start rounded-pill px-2.5 ${s.bg} ${name === 'highContrast' ? `border-[1.5px] ${s.border}` : ''}`}
     >
-      <View className={`h-2 w-2 rounded-pill ${s.dot}`} />
-      <Text variant="label" tone={s.tone}>
+      <View className={`h-1.5 w-1.5 rounded-pill ${s.dot}`} />
+      <Text variant="caption" weight="500" tone={s.tone}>
         {label}
       </Text>
     </View>

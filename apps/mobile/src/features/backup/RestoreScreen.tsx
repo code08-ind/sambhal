@@ -98,7 +98,7 @@ export function RestoreScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="grow justify-center gap-6 px-5 py-6">
+      <ScrollView contentContainerClassName="grow justify-center gap-6 px-4 py-6">
         <View className="items-center gap-4">
           <Illustration />
           <Text accessibilityRole="header" variant="display" className="text-center">
@@ -146,7 +146,7 @@ export function RestoreScreen() {
           </Text>
         )}
       </ScrollView>
-      <View className="px-5 pb-2 pt-3">
+      <View className="px-4 pb-2 pt-3">
         <Button label={t('backup.goHome')} block onPress={() => router.replace('/home')} />
       </View>
     </SafeAreaView>

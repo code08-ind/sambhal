@@ -17,6 +17,8 @@ export interface BillFields {
   total?: Found<number>;
   gstin?: Found<string>;
   brand?: Found<string>;
+  /** What was bought, as the bill's table names it. Always a guess. */
+  name?: Found<string>;
 }
 
 // Stores whose name on a bill is enough to know them (as people write them)
@@ -219,15 +221,153 @@ export function gstinValid(g: string): boolean {
 
 const TOTAL_WORDS =
   /grand\s*total|net\s*(amount|payable|total)|amount\s*payable|total\s*(amount|payable|value)|invoice\s*(total|value)|bill\s*amount|\btotal\b/i;
+const STRONG_TOTAL =
+  /grand\s*total|net\s*(amount|payable|total)|amount\s*payable|total\s*payable|invoice\s*(total|value)|bill\s*amount/i;
 const NOT_TOTAL = /sub\s*-?\s*total|total\s*(qty|quantity|items|discount|tax|gst|savings)|taxable/i;
 const DATE_WORDS =
   /invoice\s*date|bill\s*date|date\s*of\s*(invoice|purchase)|\bdated?\b|order\s*date/i;
+
+/** A line of recognised text and where it stands on the page */
+export interface PlacedLine {
+  text: string;
+  frame: { left: number; top: number; right: number; bottom: number };
+}
+
+/**
+ * Puts a page's lines back into rows. A text recogniser returns blocks, so a table comes out column by
+ * column and "Total" is nowhere near its amount. Cells of a row are joined with two spaces. Each cell
+ * is compared with its neighbour, so a page photographed at a slant still works.
+ */
+export function rowsOf(lines: readonly PlacedLine[]): string {
+  const middle = (l: PlacedLine) => (l.frame.top + l.frame.bottom) / 2;
+  const height = (l: PlacedLine) => l.frame.bottom - l.frame.top;
+  const rows: PlacedLine[][] = [];
+  for (const l of [...lines].sort((a, b) => a.frame.left - b.frame.left)) {
+    let best: PlacedLine[] | null = null;
+    let gap = Infinity;
+    for (const row of rows) {
+      const last = row[row.length - 1]!;
+      const away = Math.abs(middle(last) - middle(l));
+      const beside = l.frame.left >= last.frame.right - height(last) / 2;
+      if (beside && away < Math.min(height(last), height(l)) * 0.6 && away < gap) {
+        best = row;
+        gap = away;
+      }
+    }
+    if (best) best.push(l);
+    else rows.push([l]);
+  }
+  return rows
+    .sort((a, b) => middle(a[0]!) - middle(b[0]!))
+    .map((row) => row.map((l) => l.text.trim()).join('  '))
+    .join('\n');
+}
+
+const SMALL =
+  'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(
+    ' ',
+  );
+const TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const NUMBER_WORDS: Record<string, number> = {
+  ...Object.fromEntries(SMALL.map((w, i) => [w, i])),
+  ...Object.fromEntries(TENS.map((w, i) => [w, (i + 2) * 10])),
+  fourty: 40,
+  hundred: 100,
+  thousand: 1e3,
+  lakh: 1e5,
+  lakhs: 1e5,
+  lac: 1e5,
+  lacs: 1e5,
+  crore: 1e7,
+  crores: 1e7,
+};
+
+/** One letter read wrongly ("Hundrcd") */
+const nearly = (a: string, b: string) =>
+  a.length === b.length && a.length >= 5 && [...a].filter((c, i) => c !== b[i]).length === 1;
+
+/** "Six Thousand Eight Hundred" -> 6800; null when a word isn't a number */
+function numberFromWords(words: string): number | null {
+  let total = 0;
+  let part = 0;
+  let any = false;
+  for (const w of words.toLowerCase().split(/[^a-z]+/)) {
+    if (!w || w === 'and') continue;
+    const known = w in NUMBER_WORDS ? w : Object.keys(NUMBER_WORDS).find((k) => nearly(w, k));
+    if (!known) return null;
+    const n = NUMBER_WORDS[known]!;
+    any = true;
+    if (n === 100) part = (part || 1) * 100;
+    else if (n > 100) {
+      total += (part || 1) * n;
+      part = 0;
+    } else part += n;
+  }
+  return any ? total + part : null;
+}
+
+/**
+ * The amount a bill writes in words, in paise. The surest thing on it: a misread digit changes a price,
+ * a misread letter doesn't. The tax is often in words too, so that line is left out.
+ */
+export function amountInWords(lines: readonly string[]): number | null {
+  let best: number | null = null;
+  lines.forEach((l, i) => {
+    const at = /\b(?:rupees|rs\.?|inr)\s+([a-z].*)$/i.exec(l);
+    if (!at || /\btax\b/i.test(l) || /\btax\s*amount\b(?!.*only)/i.test(lines[i - 1] ?? '')) return;
+    const said = /\bonly\b/i.test(at[1]!) ? at[1]! : `${at[1]!} ${lines[i + 1] ?? ''}`;
+    const upTo = /^(.*?)\s*\bonly\b/i.exec(said)?.[1];
+    if (!upTo) return;
+    const paise = /^(.*?)\band\s+([a-z\s]+?)\s*pai\w+$/i.exec(upTo);
+    const rupees = numberFromWords(paise ? paise[1]! : upTo);
+    const rest = paise ? numberFromWords(paise[2]!) : 0;
+    if (rupees === null || rest === null || rest > 99) return;
+    const value = rupees * 100 + rest;
+    if (value >= 100 && (best === null || value > best)) best = value;
+  });
+  return best;
+}
+
+const BUSINESS =
+  /\b(compan\w*|co\.|electronics?|electricals?|traders?|trading|stores?|enterprises?|agenc\w+|sales|sons|bros|brothers|mart|jewell?ers?|motors?|mobiles?|furnitures?|appliances|retail|limited|ltd|pvt|llp)\b/i;
+const NOT_A_SHOP =
+  /invoice|receipt|\bbill\b|gstin|\btax\b|\bdated?\b|phone|mobile\s*no|e-?mail|www\.|@|\bno\b\s*[.:]|original|duplicate|recipient|state\s*name|^\d|:\s*\S*\d/i;
+const BUYER = /\b(buyer|bill(ed)?\s*to|ship(ped)?\s*to|consignee|customer|sold\s*to)\b/i;
+
+/** The shop's name without "M/s" before it or the accounting year after it ("& COMPANY 24-25") */
+const shopName = (s: string) =>
+  s
+    .replace(/^(m\s*\/\s*s\.?|mis|m\.s\.)\s+/i, '')
+    .replace(/\s*\(?\b(20)?\d\d\s*[-–/ ]\s*(20)?\d\d\)?$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const TABLE_HEAD =
+  /description\s*(of\s*(goods|services|product))?|\bparticulars\b|\b(item|product)s?\s*(name|details)?\b.*\b(qty|quantity|hsn|rate|price|amount|mrp)\b/i;
+const NOT_A_THING =
+  /total|[csi]gst|\bgst|\bhsn|\bqty|quantity|\brate\b|amount|rupees|discount|round(ed)?\s*off|invoice|thank|warranty|service|support|limited|\bltd|electronics$|\bstore|\bdate|customer|terms|www\.|@/i;
+
+/** "1  LG Washing Machine FHM1408BDL  8450  1 PCS  27,957.62" -> the name in it, or null */
+function thingIn(row: string): string | null {
+  for (const cell of row.split(/\s{2,}/)) {
+    const words = cell.replace(/^\d{1,2}[.)]?\s+/, '').split(/\s+/);
+    while (
+      words.length &&
+      /^(₹?[\d.,%/-]+|rs\.?|pcs?\.?|nos?\.?|units?|each|x)$/i.test(words[words.length - 1]!)
+    )
+      words.pop();
+    const name = words.join(' ').replace(/[\s,;:.-]+$/, '');
+    if (/[a-z]{3}/i.test(name) && !NOT_A_THING.test(name) && name.length <= 80) return name;
+  }
+  return null;
+}
 
 /** Reads the fields from the recognised text of a bill (lines top to bottom) */
 export function readBill(text: string): BillFields {
   const lines = text
     .split(/\r?\n/)
-    .map((l) => l.trim())
+    // "Involce", "lnvoice": the recogniser's usual slips
+    .map((l) => l.trim().replace(/\b[il1]nvo[il1]ce\b/gi, 'Invoice'))
     .filter(Boolean);
   const all = lines.join('\n');
   const out: BillFields = {};
@@ -236,42 +376,58 @@ export function readBill(text: string): BillFields {
   const known = STORES.find(([re]) => re.test(all));
   if (known) out.store = { value: known[1], confidence: 'high' };
   else {
-    const first = lines
-      .slice(0, 5)
-      .find(
-        (l) =>
-          /[a-z]{3}/i.test(l) &&
-          !/invoice|receipt|bill|gstin|tax|date|phone|^\d/i.test(l) &&
-          l.length <= 40,
-      );
-    if (first) out.store = { value: first.replace(/\s+/g, ' '), confidence: 'low' };
+    // Above the buyer's name, and rather a line that says it is a business
+    const buyer = lines.findIndex((l) => BUYER.test(l));
+    const cells = lines
+      .slice(0, buyer > 0 ? Math.min(buyer, 10) : 10)
+      .flatMap((l, row) => l.split(/\s{2,}/).map((c) => ({ row, name: shopName(c) })))
+      .filter(({ name }) => /[a-z]{3}/i.test(name) && !NOT_A_SHOP.test(name) && name.length <= 60);
+    const shop = cells.find((c) => BUSINESS.test(c.name)) ?? cells.find((c) => c.row < 5);
+    if (shop) out.store = { value: shop.name, confidence: 'low' };
   }
 
   // Date: one next to "Invoice date" etc.; else the first date on the bill
-  const labelled = lines.filter((l) => DATE_WORDS.test(l)).flatMap(datesIn);
+  const labelled = lines.flatMap((l, i) => {
+    if (!DATE_WORDS.test(l)) return [];
+    const here = datesIn(l);
+    return here.length ? here : datesIn(lines[i + 1] ?? ''); // printed under its label
+  });
   const anyDate = lines.flatMap(datesIn);
   if (labelled[0]) out.date = { value: labelled[0], confidence: 'high' };
   else if (anyDate[0]) out.date = { value: anyDate[0], confidence: 'low' };
 
-  // Total: the largest amount on a "total" line (not subtotal or tax); else the largest amount
-  let best: number | null = null;
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i]!;
-    if (!TOTAL_WORDS.test(l) || NOT_TOTAL.test(l)) continue;
-    // The amount may be on the same line or, in two-column layouts, the next one
-    const nums = [
-      ...amountsIn(l.replace(DATE_WORDS, '')),
-      ...(amountsIn(lines[i + 1] ?? '').length ? amountsIn(lines[i + 1]!) : []),
-    ].filter((p) => p >= 100);
-    for (const p of nums) if (best === null || p > best) best = p;
-  }
-  if (best !== null) out.total = { value: best, confidence: 'high' };
-  else {
-    const amounts = lines
-      .filter((l) => /₹|rs\.?|inr/i.test(l))
-      .flatMap(amountsIn)
-      .filter((p) => p >= 100);
-    if (amounts.length) out.total = { value: Math.max(...amounts), confidence: 'low' };
+  // Total: what the bill writes in words. Else the largest amount on a "grand total" line, else on a
+  // "total" line (not subtotal or tax), else the largest amount with a rupee sign
+  const inWords = amountInWords(lines);
+  if (inWords !== null) {
+    const printed = lines.flatMap(amountsIn).includes(inWords);
+    out.total = { value: inWords, confidence: printed ? 'high' : 'low' };
+  } else {
+    let best: { paise: number; sure: boolean; strong: boolean } | null = null;
+    lines.forEach((l, i) => {
+      if (!TOTAL_WORDS.test(l) || NOT_TOTAL.test(l)) return;
+      // The amount is on the same line or, in two-column layouts, the next one
+      const own = amountsIn(l.replace(DATE_WORDS, '')).filter((p) => p >= 100);
+      const from = own.length ? l : (lines[i + 1] ?? '');
+      const nums = own.length ? own : amountsIn(from).filter((p) => p >= 100);
+      if (!nums.length) return;
+      const paise = Math.max(...nums);
+      const strong = STRONG_TOTAL.test(l);
+      // Three amounts are a table's sums (value, CGST, SGST); lakhs with no ₹ or paise may be any number
+      const sure =
+        (strong || nums.length < 3) && (paise < 1e7 || /₹|rs\.?|inr|\.\d{2}\b/i.test(from));
+      if (!best || (strong && !best.strong) || (strong === best.strong && paise > best.paise))
+        best = { paise, sure, strong };
+    });
+    const found = best as { paise: number; sure: boolean } | null;
+    if (found) out.total = { value: found.paise, confidence: found.sure ? 'high' : 'low' };
+    else {
+      const amounts = lines
+        .filter((l) => /₹|rs\.?|inr/i.test(l))
+        .flatMap(amountsIn)
+        .filter((p) => p >= 100);
+      if (amounts.length) out.total = { value: Math.max(...amounts), confidence: 'low' };
+    }
   }
 
   // GSTIN: the first valid one (the seller's is printed first)
@@ -297,6 +453,25 @@ export function readBill(text: string): BillFields {
       break;
     }
   }
+
+  // What was bought: the first row under the table's heading, else a line that starts with the brand
+  const head = lines.findIndex((l) => TABLE_HEAD.test(l) && !BUYER.test(l));
+  let thing: string | null = null;
+  if (head >= 0)
+    for (const l of lines.slice(head + 1, head + 7)) {
+      thing = thingIn(l);
+      if (thing) break;
+    }
+  const brand = out.brand?.value.toLowerCase();
+  if (!thing && brand)
+    for (const l of lines) {
+      const name = thingIn(l);
+      if (name?.toLowerCase().startsWith(`${brand} `) && !name.includes(',')) {
+        thing = name;
+        break;
+      }
+    }
+  if (thing) out.name = { value: thing, confidence: 'low' };
   return out;
 }
 

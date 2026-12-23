@@ -50,7 +50,7 @@ export function SignInMethodsScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-12">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-12">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="display" className="flex-1">
@@ -92,7 +92,7 @@ export function SignInMethodsScreen() {
         </Card>
 
         {phoneOn || phone ? (
-          <View className="flex-row items-start gap-3 rounded-lg bg-expiring-50 p-5">
+          <View className="flex-row items-start gap-3 rounded-lg bg-expiring-50 p-4">
             <TriangleAlert size={22} color={palette.expiring700} />
             <Text variant="body" tone="expiring-700" className="flex-1">
               {t('signIn.simWarning')}

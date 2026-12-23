@@ -41,7 +41,7 @@ export function ServiceHistoryScreen({ itemId }: { itemId: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <View className="flex-1">
@@ -166,7 +166,7 @@ export function ServiceHistoryScreen({ itemId }: { itemId: string }) {
         ) : null}
       </ScrollView>
       {editable ? (
-        <View className="px-5 pb-2 pt-3">
+        <View className="px-4 pb-2 pt-3">
           <Button
             label={t('service.add')}
             block

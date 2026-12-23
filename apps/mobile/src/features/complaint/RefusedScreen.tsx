@@ -45,7 +45,7 @@ export function RefusedScreen({ claimId }: { claimId: string }) {
   );
   if (!c) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         {header}
         <Text variant="bodyL" className="mt-8">
           {t('complaint.notRefused')}
@@ -80,9 +80,9 @@ export function RefusedScreen({ claimId }: { claimId: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         {header}
-        <View className="flex-row items-start gap-3 rounded-lg bg-expired-50 p-5">
+        <View className="flex-row items-start gap-3 rounded-lg bg-expired-50 p-4">
           <ShieldAlert size={24} color={palette.expired700} strokeWidth={1.75} />
           <View className="flex-1 gap-1">
             <Text variant="bodyL" weight="600" tone="expired-700">
@@ -108,7 +108,7 @@ export function RefusedScreen({ claimId }: { claimId: string }) {
               accessibilityRole="button"
               accessibilityLabel={`${n + 1}. ${title}. ${body}`}
               onPress={go}
-              className={`min-h-16 flex-row items-start gap-4 py-3 ${n ? 'border-t border-line' : ''}`}
+              className={`min-h-14 flex-row items-start gap-4 py-3 ${n ? 'border-t border-line' : ''}`}
             >
               <Text variant="headline" tone="brand-700" tabular>
                 {String(n + 1)}
@@ -129,7 +129,7 @@ export function RefusedScreen({ claimId }: { claimId: string }) {
           {t('complaint.notAdvice')}
         </Text>
       </ScrollView>
-      <View className="gap-2 px-5 pb-2 pt-3">
+      <View className="gap-2 px-4 pb-2 pt-3">
         <Button label={t('complaint.draft')} block onPress={draft} />
         <Button label={t('freeLimit.notNow')} variant="ghost" block onPress={() => goBack()} />
       </View>

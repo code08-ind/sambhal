@@ -19,22 +19,23 @@ export function GradientCard({
   return (
     <View
       {...rest}
-      className={`overflow-hidden rounded-lg ${flush ? '' : 'p-5'} ${className ?? ''}`}
+      className={`overflow-hidden rounded-lg ${flush ? '' : 'p-4'} ${className ?? ''}`}
     >
-      <Svg
-        style={{ position: 'absolute', inset: 0 }}
-        width="100%"
-        height="100%"
-        preserveAspectRatio="none"
+      {/* The picture fills this box, not the card: Android takes the card's padding off its 100% */}
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       >
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={brandGradient.start} />
-            <Stop offset="1" stopColor={brandGradient.end} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
+        <Svg width="100%" height="100%" preserveAspectRatio="none">
+          <Defs>
+            <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={brandGradient.start} />
+              <Stop offset="1" stopColor={brandGradient.end} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+        </Svg>
+      </View>
       {children}
     </View>
   );

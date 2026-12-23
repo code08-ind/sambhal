@@ -1,5 +1,6 @@
 import { Redirect, router, Tabs } from 'expo-router';
 import { useEffect } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 import { BackupHost } from '@/features/backup/BackupHost';
 import { useAddSheet } from '@/features/capture/actions';
 import { takeInvite } from '@/features/family/pendingInvite';
@@ -10,6 +11,7 @@ import { TabBar } from '@/ui';
 export default function TabsLayout() {
   const { session, ready } = useSession();
   useSyncRunner();
+  const still = useReducedMotion();
   const signedIn = session !== null;
   useEffect(() => {
     // An invite opened before there was an account
@@ -21,7 +23,7 @@ export default function TabsLayout() {
   return (
     <>
       <Tabs
-        screenOptions={{ headerShown: false }}
+        screenOptions={{ headerShown: false, animation: still ? 'none' : 'shift' }}
         tabBar={(props) => <TabBar {...props} onAdd={() => useAddSheet.getState().show()} />}
       >
         <Tabs.Screen name="home" />

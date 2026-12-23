@@ -105,7 +105,7 @@ function Sheet({
               accessibilityLabel={`${m.name}, ${line(m)}`}
               accessibilityState={{ checked: on }}
               onPress={() => setIds(on ? ids.filter((x) => x !== m.id) : [...ids, m.id])}
-              className={`min-h-16 flex-row items-center gap-3 py-3 ${i < family.members.length - 1 ? 'border-b border-line' : ''}`}
+              className={`min-h-14 flex-row items-center gap-3 py-3 ${i < family.members.length - 1 ? 'border-b border-line' : ''}`}
             >
               <Avatar name={m.name} index={i} />
               <View className="flex-1">

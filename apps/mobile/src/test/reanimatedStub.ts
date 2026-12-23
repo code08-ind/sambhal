@@ -11,13 +11,28 @@ const interpolate = (value: number, input: number[], output: number[]) => {
   return o0 + t * (o1 - o0);
 };
 
+// An entering animation, whatever is asked of it
+const chain: Record<string, () => unknown> = {};
+for (const step of ['duration', 'delay', 'easing']) chain[step] = () => chain;
+
 const stub = {
   __esModule: true,
   default: { View },
+  FadeInDown: chain,
+  SlideInDown: chain,
   Easing: { out: () => (t: number) => t, cubic: (t: number) => t },
   Extrapolation: { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' },
   interpolate,
-  useSharedValue: <T>(initial: T) => useRef({ value: initial }).current,
+  useSharedValue: <T>(initial: T) => {
+    const box = useRef({
+      value: initial,
+      get: () => box.value,
+      set: (v: T) => {
+        box.value = v;
+      },
+    }).current;
+    return box;
+  },
   useAnimatedStyle: <T>(build: () => T) => build(),
   useReducedMotion: () => false,
   withDelay: <T>(_ms: number, animation: T) => animation,

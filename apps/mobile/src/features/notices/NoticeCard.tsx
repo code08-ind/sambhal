@@ -31,7 +31,7 @@ export function NoticeCard() {
       toast({ message: t('notice.cantOpen'), problem: true }),
     );
   return (
-    <View className={`gap-3 rounded-lg p-5 ${problem ? 'bg-expiring-50' : 'bg-surface'}`}>
+    <View className={`gap-3 rounded-lg p-4 ${problem ? 'bg-expiring-50' : 'bg-surface'}`}>
       <View className="flex-row items-start gap-3">
         <Icon size={22} color={problem ? palette.expiring700 : palette.brand700} />
         <View className="flex-1 gap-1">

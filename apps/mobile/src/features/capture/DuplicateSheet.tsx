@@ -27,7 +27,7 @@ export function DuplicateSheet({
     .join(' · ');
   return (
     <BottomSheet visible onClose={onDiscard} title={t('duplicate.title')}>
-      <View className="gap-5">
+      <View className="gap-4">
         <View className="flex-row items-start gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-pill bg-covered-50">
             <FileCheck size={22} color={palette.covered600} />

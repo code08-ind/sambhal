@@ -70,7 +70,7 @@ export function MoveSheet({
               accessibilityLabel={`${title}. ${hint}`}
               accessibilityState={{ checked: on }}
               onPress={() => setTo(id)}
-              className={`flex-row items-center gap-4 rounded-lg border-2 p-5 ${on ? 'border-brand-600 bg-brand-50' : 'border-line bg-surface-2'}`}
+              className={`flex-row items-center gap-4 rounded-lg border-2 p-4 ${on ? 'border-brand-600 bg-brand-50' : 'border-line bg-surface-2'}`}
             >
               <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface">
                 <Icon size={22} color={on ? palette.brand700 : palette.ink900} strokeWidth={1.75} />

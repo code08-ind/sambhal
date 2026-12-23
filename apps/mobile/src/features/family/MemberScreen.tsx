@@ -49,7 +49,7 @@ export function MemberScreen({ id }: { id: string }) {
 
   if (!family || !member) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <Header title={t('family.title')} />
       </SafeAreaView>
     );
@@ -71,7 +71,7 @@ export function MemberScreen({ id }: { id: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
         <Header title={member.name} />
         <Card className="flex-row items-center gap-4">
           <Avatar name={member.name} index={index} size={56} />
@@ -102,7 +102,7 @@ export function MemberScreen({ id }: { id: string }) {
                 onPress={() =>
                   r === 'owner' ? setAsking('owner') : on ? undefined : set({ new_role: r })
                 }
-                className={`min-h-16 flex-row items-center gap-4 py-3 ${i < shown.length - 1 ? 'border-b border-line' : ''} ${manage && disabled ? 'opacity-40' : ''}`}
+                className={`min-h-14 flex-row items-center gap-4 py-3 ${i < shown.length - 1 ? 'border-b border-line' : ''} ${manage && disabled ? 'opacity-40' : ''}`}
               >
                 <View className="flex-1">
                   <Text variant="headline">{t(`family.role.${r}`)}</Text>
@@ -275,7 +275,7 @@ export function MemberItemsScreen({ by }: { by: string }) {
   const list = items.filter((i) => i.vault_id === family?.id && i.created_by === by);
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-3 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-3 px-4 pb-10">
         <Header title={member?.name ?? t('family.title')} />
         {list.length ? (
           list.map((i) => (

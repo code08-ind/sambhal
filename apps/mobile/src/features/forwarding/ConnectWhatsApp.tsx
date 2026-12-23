@@ -24,7 +24,7 @@ export function ConnectWhatsApp({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <View className="gap-5 pt-2">
+    <View className="gap-4 pt-2">
       <View className="gap-4">
         {(['step1', 'step2', 'step3'] as const).map((key, i) => (
           <View key={key} className="flex-row items-center gap-4">

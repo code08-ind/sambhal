@@ -33,10 +33,10 @@ export function BillPreview({ draft, onRetake }: { draft: CaptureDraft; onRetake
   if (draft.read === 'nothing' && !typing) {
     return (
       <View
-        className="items-center gap-3 rounded-lg border-2 border-expired-dot bg-expired-50 p-5"
+        className="items-center gap-3 rounded-lg border-2 border-expired-dot bg-expired-50 p-4"
         accessibilityRole="alert"
       >
-        <View className="h-14 w-14 items-center justify-center rounded-pill bg-surface">
+        <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface">
           <ImageOff size={26} color={palette.expired700} />
         </View>
         <Text variant="headline" tone="expired-700" className="text-center">
@@ -45,8 +45,8 @@ export function BillPreview({ draft, onRetake }: { draft: CaptureDraft; onRetake
         <Text variant="body" tone="expired-700" className="text-center">
           {t('review.blurryBody')}
         </Text>
-        <View className="mt-2 w-full flex-row flex-wrap gap-3">
-          <View className="flex-1">
+        <View className="mt-1 w-full gap-2">
+          <View>
             <Button
               label={draft.source === 'scan' ? t('review.retake') : t('review.pickAgain')}
               size="M"
@@ -54,7 +54,7 @@ export function BillPreview({ draft, onRetake }: { draft: CaptureDraft; onRetake
               onPress={onRetake}
             />
           </View>
-          <View className="flex-1">
+          <View>
             <Button
               label={t('review.typeInstead')}
               size="M"
@@ -75,7 +75,7 @@ export function BillPreview({ draft, onRetake }: { draft: CaptureDraft; onRetake
         accessibilityLabel={t('review.preview')}
         accessibilityHint={t('review.open')}
         onPress={() => void openFile(fileUri)}
-        className="h-44 overflow-hidden rounded-lg bg-surface-2"
+        className="h-36 overflow-hidden rounded-lg bg-surface-2"
       >
         <Image
           accessibilityIgnoresInvertColors
@@ -95,7 +95,7 @@ export function BillPreview({ draft, onRetake }: { draft: CaptureDraft; onRetake
       onPress={() => void openFile(fileUri)}
       className="flex-row items-center gap-4 rounded-lg bg-surface p-4"
     >
-      <View className="h-14 w-14 items-center justify-center rounded-md bg-expired-50">
+      <View className="h-11 w-11 items-center justify-center rounded-md bg-expired-50">
         <FileText size={26} color={palette.expired700} />
       </View>
       <View className="flex-1">

@@ -70,7 +70,7 @@ function ModeCard({
       accessibilityLabel={`${title}. ${body}`}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      className={`flex-row items-center gap-5 rounded-lg border-2 bg-surface p-5 ${selected ? selectedBorder : 'border-line'} active:opacity-90`}
+      className={`flex-row items-center gap-4 rounded-lg border-2 bg-surface p-4 ${selected ? selectedBorder : 'border-line'} active:opacity-90`}
     >
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {preview}
@@ -98,7 +98,7 @@ export function ChooseModeScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="grow px-5 pb-6">
+      <ScrollView contentContainerClassName="grow px-4 pb-6">
         <OnboardingHeader step={1} onSkip={next} />
         <Text accessibilityRole="header" variant="display" className="mt-6">
           {t('onboarding.modeTitle')}

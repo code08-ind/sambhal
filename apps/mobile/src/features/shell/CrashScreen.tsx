@@ -15,7 +15,7 @@ export function CrashScreen({ error, retry }: ErrorBoundaryProps) {
     <SafeAreaProvider>
       <ThemeProvider>
         <SafeAreaView className="flex-1">
-          <View className="flex-1 justify-center gap-4 px-5">
+          <View className="flex-1 justify-center gap-4 px-4">
             <Text accessibilityRole="header" variant="title">
               {t('crash.title')}
             </Text>

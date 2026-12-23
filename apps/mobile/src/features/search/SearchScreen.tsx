@@ -53,7 +53,7 @@ function ItemHit({ item, query }: { item: ItemSummary; query: string }) {
       onPress={() => router.push({ pathname: '/items/[id]', params: { id: item.id } })}
       className="flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90"
     >
-      <View className="h-14 w-14 items-center justify-center rounded-pill bg-surface-2">
+      <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
         <ItemIcon
           name={item.name}
           category={item.category}
@@ -99,7 +99,7 @@ export function SearchScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <View className="flex-row items-center gap-3 px-5 pt-4">
+      <View className="flex-row items-center gap-3 px-4 pt-4">
         <View className="min-h-14 flex-1 flex-row items-center gap-2 rounded-pill border-2 border-brand-600 bg-surface-2 pl-4 pr-1">
           <Search size={20} color={palette.ink600} />
           <TextInput
@@ -137,7 +137,7 @@ export function SearchScreen() {
       </View>
 
       <ScrollView
-        contentContainerClassName="gap-2 px-5 pb-10 pt-3"
+        contentContainerClassName="gap-2 px-4 pb-10 pt-3"
         keyboardShouldPersistTaps="handled"
       >
         <ChipRow>

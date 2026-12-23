@@ -59,7 +59,7 @@ export function PrivateListScreen() {
   if (!open.length && !locked) {
     return (
       <SafeAreaView className="flex-1">
-        <ScrollView contentContainerClassName="grow gap-6 px-5 pb-6">
+        <ScrollView contentContainerClassName="grow gap-6 px-4 pb-6">
           {header}
           <View className="flex-1 justify-center gap-6 py-4">
             <View className="items-center gap-3">
@@ -96,11 +96,11 @@ export function PrivateListScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
         {header}
         {locked ? (
           <>
-            <View className="gap-4 rounded-lg bg-expiring-50 p-5">
+            <View className="gap-4 rounded-lg bg-expiring-50 p-4">
               <View className="flex-row gap-3">
                 <Lock size={20} color={palette.expiring700} strokeWidth={1.75} />
                 <View className="flex-1 gap-1">
@@ -193,7 +193,7 @@ export function PrivateListScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/private/new-code')}
-            className="flex-row items-center gap-3 rounded-lg bg-surface p-5 active:opacity-90"
+            className="flex-row items-center gap-3 rounded-lg bg-surface p-4 active:opacity-90"
           >
             <Round>
               <KeyRound size={20} color={palette.ink900} strokeWidth={1.75} />
@@ -209,7 +209,7 @@ export function PrivateListScreen() {
         ) : null}
 
         {locked ? null : (
-          <View className="flex-row gap-3 rounded-lg border border-line bg-surface-2 p-5">
+          <View className="flex-row gap-3 rounded-lg border border-line bg-surface-2 p-4">
             <Info size={20} color={palette.ink600} strokeWidth={1.75} />
             <Text variant="body" tone="ink-600" className="flex-1">
               {t('private.howTo')}

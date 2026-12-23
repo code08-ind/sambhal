@@ -1,8 +1,8 @@
 import { formatDate } from '@sambhal/shared';
 import { createElement } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { StatusChip, Text, useTight, useUi } from '@/ui';
+import { PressCard, StatusChip, Text, useTight, useUi } from '@/ui';
 import { datePill, renewalChip, renewalIcon, renewalSubtitle } from './look';
 import type { RenewalNow } from './model';
 
@@ -37,7 +37,7 @@ export function RenewalCard({
     </View>
   );
   return (
-    <Pressable
+    <PressCard
       accessibilityRole="button"
       accessibilityLabel={[
         r.title,
@@ -48,10 +48,10 @@ export function RenewalCard({
         .filter(Boolean)
         .join(', ')}
       onPress={onPress}
-      className={`flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90 ${name === 'highContrast' ? 'border border-ink-900' : ''}`}
+      className={`flex-row items-center gap-4 rounded-lg bg-surface p-4 ${name === 'highContrast' ? 'border border-ink-900' : ''}`}
     >
       <View
-        className="h-14 w-14 items-center justify-center rounded-pill bg-surface-2"
+        className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
@@ -79,6 +79,6 @@ export function RenewalCard({
         ) : null}
       </View>
       {tight ? null : due}
-    </Pressable>
+    </PressCard>
   );
 }

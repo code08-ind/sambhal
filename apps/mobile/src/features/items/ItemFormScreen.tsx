@@ -77,7 +77,7 @@ const rupeesText = (paise: number | null) =>
     : `${groupIndian(Math.floor(paise / 100))}${paise % 100 ? `.${String(paise % 100).padStart(2, '0')}` : ''}`;
 
 function Section({ children }: { children: ReactNode }) {
-  return <Card className="gap-5">{children}</Card>;
+  return <Card className="gap-4">{children}</Card>;
 }
 
 type HintKey = keyof BillFields | 'name' | 'model' | 'serial';
@@ -164,7 +164,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
   const hint = useBillHint(hints, byVoice);
   const [showDuplicate, setShowDuplicate] = useState(!!draft?.duplicate);
 
-  const [name, setName] = useState(start?.name ?? said?.name?.value ?? '');
+  const [name, setName] = useState(start?.name ?? said?.name?.value ?? bill?.name?.value ?? '');
   const [category, setCategory] = useState<Category>(
     start?.category ?? guessCategory(name) ?? 'other',
   );
@@ -398,7 +398,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerClassName="gap-4 px-4 pb-6" keyboardShouldPersistTaps="handled">
           <View className="flex-row items-center gap-4 pt-4">
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
             <View className="flex-1">
@@ -494,7 +494,9 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
               onPress={() => setMore((m) => !m)}
               className="min-h-12 flex-row items-center justify-between"
             >
-              <Text variant="title">{t('itemForm.moreDetails')}</Text>
+              <Text variant="title" className="flex-1">
+                {t('itemForm.moreDetails')}
+              </Text>
               {more ? (
                 <ChevronUp size={22} color={palette.ink600} />
               ) : (
@@ -714,7 +716,7 @@ export function ItemFormScreen({ itemId, draft }: { itemId?: string; draft?: Cap
           ) : null}
         </ScrollView>
 
-        <View className="flex-row gap-3 border-t border-line px-5 pb-2 pt-3">
+        <View className="flex-row gap-3 border-t border-line px-4 pb-2 pt-3">
           <View className="flex-1">
             <Button
               label={t('common.cancel')}

@@ -75,7 +75,7 @@ export function AppLockGate() {
   return (
     <View
       style={[vars, { position: 'absolute', inset: 0 }]}
-      className="items-center justify-center gap-5 bg-canvas px-8"
+      className="items-center justify-center gap-4 bg-canvas px-8"
       accessibilityViewIsModal
     >
       <View className="h-20 w-20 items-center justify-center rounded-pill bg-brand-50">

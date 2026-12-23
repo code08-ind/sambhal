@@ -21,8 +21,8 @@ describe('Text', () => {
     await render(<Text variant="body">Hello</Text>);
     expect(flat(screen.getByText('Hello'))).toMatchObject({
       fontFamily: 'Inter_400Regular',
-      fontSize: 16,
-      lineHeight: 24,
+      fontSize: 14,
+      lineHeight: 20,
     });
 
     await act(async () => {
@@ -31,7 +31,7 @@ describe('Text', () => {
     await render(<Text variant="display">चीज़ें</Text>);
     expect(flat(screen.getByText('चीज़ें'))).toMatchObject({
       fontFamily: 'NotoSansDevanagari_600SemiBold',
-      lineHeight: 44,
+      lineHeight: 36,
       letterSpacing: 0,
     });
   });
@@ -42,8 +42,8 @@ describe('Text', () => {
     });
     await render(<Text variant="body">Big</Text>);
     expect(flat(screen.getByText('Big'))).toMatchObject({
-      fontSize: 20,
-      lineHeight: 36,
+      fontSize: 17,
+      lineHeight: 25,
       fontFamily: 'Inter_500Medium',
     });
   });

@@ -29,7 +29,7 @@ export function NotBackedUpCard() {
   }
 
   return (
-    <View className="gap-3 rounded-lg bg-expiring-50 p-5">
+    <View className="gap-3 rounded-lg bg-expiring-50 p-4">
       <View className="flex-row items-start gap-3">
         <CloudOff size={22} color={palette.expiring700} />
         <Text variant="body" tone="expiring-700" className="flex-1">

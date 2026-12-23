@@ -101,7 +101,7 @@ export function OwnedTypesScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="grow px-5 pb-6">
+      <ScrollView contentContainerClassName="grow px-4 pb-6">
         <OnboardingHeader step={2} onSkip={next} />
         <Text accessibilityRole="header" variant="display" className="mt-6">
           {t('onboarding.ownTitle')}

@@ -104,7 +104,7 @@ export function RenewalFormScreen({
 
   if (id && !existing) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
@@ -189,7 +189,7 @@ export function RenewalFormScreen({
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerClassName="gap-4 px-4 pb-6" keyboardShouldPersistTaps="handled">
           <View className="flex-row items-center gap-4 pt-4">
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
             <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
@@ -233,7 +233,7 @@ export function RenewalFormScreen({
             })}
           </View>
 
-          <Card className="gap-5">
+          <Card className="gap-4">
             <TextField
               label={t('renewalForm.name')}
               value={title}
@@ -369,7 +369,7 @@ export function RenewalFormScreen({
           )}
         </ScrollView>
 
-        <View className="flex-row gap-3 border-t border-line px-5 pb-2 pt-3">
+        <View className="flex-row gap-3 border-t border-line px-4 pb-2 pt-3">
           <View className="flex-1">
             <Button label={t('common.cancel')} variant="secondary" block onPress={() => goBack()} />
           </View>

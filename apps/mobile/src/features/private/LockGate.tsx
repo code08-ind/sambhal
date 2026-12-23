@@ -20,7 +20,7 @@ export function LockedScreen() {
   const { palette } = useTheme();
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
         <View className="flex-row items-center gap-3 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
@@ -28,7 +28,7 @@ export function LockedScreen() {
           </Text>
           <View className="w-12" />
         </View>
-        <View className="h-44 items-center justify-center rounded-xl bg-surface">
+        <View className="h-36 items-center justify-center rounded-xl bg-surface">
           <Lock size={56} color={palette.brand700} strokeWidth={1.25} />
         </View>
         <Card className="gap-3">

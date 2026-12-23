@@ -17,7 +17,7 @@ export function Card({
   return (
     <View
       {...rest}
-      className={`rounded-lg bg-surface ${flush ? '' : 'p-5'} ${name === 'highContrast' ? 'border border-ink-900' : ''} ${className ?? ''}`}
+      className={`rounded-lg bg-surface ${flush ? '' : 'p-4'} ${name === 'highContrast' ? 'border border-ink-900' : ''} ${className ?? ''}`}
     >
       {children}
     </View>

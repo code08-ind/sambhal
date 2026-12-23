@@ -32,7 +32,7 @@ function Empty() {
   const owned = usePrefs((s) => s.ownedTypes);
   const kinds = suggestedKinds(owned);
   return (
-    <View className="items-center gap-5 px-4 pt-12">
+    <View className="items-center gap-4 px-4 pt-12">
       <View className="h-32 w-32 items-center justify-center rounded-xl bg-surface">
         <CalendarPlus size={52} color={palette.ink400} strokeWidth={1.5} />
       </View>
@@ -75,7 +75,7 @@ export function RenewalsScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="px-5 pb-12">
+      <ScrollView contentContainerClassName="px-4 pb-12">
         <View className="flex-row items-center justify-between pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <IconButton

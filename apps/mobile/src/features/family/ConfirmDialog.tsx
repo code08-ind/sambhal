@@ -38,7 +38,7 @@ export function ConfirmDialog({
   const { palette, vars } = useTheme();
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={vars} className="flex-1 items-center justify-center px-5">
+      <View style={vars} className="flex-1 items-center justify-center px-4">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}

@@ -28,7 +28,7 @@ export function AllowNotificationsScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="grow px-5 pb-6">
+      <ScrollView contentContainerClassName="grow px-4 pb-6">
         <OnboardingHeader step={3} onSkip={finishSetup} />
         <Image
           accessibilityIgnoresInvertColors
@@ -46,7 +46,7 @@ export function AllowNotificationsScreen() {
           {examples.map(({ key, dot }) => (
             <View
               key={key}
-              className="flex-row items-center gap-3 rounded-pill bg-surface px-5 py-4"
+              className="flex-row items-center gap-3 rounded-pill bg-surface px-4 py-4"
             >
               <View className={`h-2.5 w-2.5 rounded-pill ${dot}`} />
               <Text variant="body" weight="500" className="flex-1">

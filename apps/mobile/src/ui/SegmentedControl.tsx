@@ -36,7 +36,8 @@ export function SegmentedControl<T extends string>({
             accessibilityLabel={o.label}
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(o.value)}
-            style={{ minHeight: simple ? 56 : 44 }}
+            hitSlop={{ top: 4, bottom: 4 }}
+            style={{ minHeight: simple ? 56 : 36 }}
             className={`items-center justify-center rounded-pill ${fill ? 'flex-1 px-1' : 'px-4'} ${selected ? 'bg-primary' : fill ? '' : 'bg-surface'}`}
           >
             <Text

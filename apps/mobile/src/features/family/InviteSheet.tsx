@@ -112,7 +112,7 @@ export function InviteSheet({ family, onClose }: { family: Family; onClose: () =
               {t('family.scanWith')}
             </Text>
           </View>
-          <View className="flex-row items-center gap-3 rounded-lg border border-line bg-surface-2 py-1 pl-5 pr-1">
+          <View className="flex-row items-center gap-3 rounded-lg border border-line bg-surface-2 py-1 pl-4 pr-1">
             <View className="flex-1">
               <Text variant="caption" tone="ink-600">
                 {t('family.code')}

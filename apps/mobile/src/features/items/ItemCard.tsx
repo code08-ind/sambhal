@@ -1,7 +1,7 @@
 import { formatDate } from '@sambhal/shared';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { CoverageBars, StatusChip, Text, useTight, useUi } from '@/ui';
+import { PressCard, CoverageBars, StatusChip, Text, useTight, useUi } from '@/ui';
 import { CloudOff, Lock } from '@/ui/icons';
 import { ItemIcon } from './ItemIcon';
 import { Photo } from './ItemPhoto';
@@ -31,7 +31,7 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
       : t('items.noCoverage');
 
   return (
-    <Pressable
+    <PressCard
       accessibilityRole="button"
       accessibilityLabel={[
         title,
@@ -43,11 +43,11 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
         .filter(Boolean)
         .join(', ')}
       onPress={onPress}
-      className={`flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90 ${name === 'highContrast' ? 'border border-ink-900' : ''} ${item.inactive ? 'opacity-70' : ''}`}
+      className={`flex-row items-center gap-4 rounded-lg bg-surface p-4 ${name === 'highContrast' ? 'border border-ink-900' : ''} ${item.inactive ? 'opacity-70' : ''}`}
     >
-      <View className="h-14 w-14 items-center justify-center rounded-md bg-surface-2">
+      <View className="h-11 w-11 items-center justify-center rounded-md bg-surface-2">
         {photo ? (
-          <View className="h-14 w-14 overflow-hidden rounded-md">
+          <View className="h-11 w-11 overflow-hidden rounded-md">
             <Photo uri={photo} />
           </View>
         ) : (
@@ -101,6 +101,6 @@ export function ItemCard({ item, onPress }: { item: ItemSummary; onPress: () => 
           />
         </View>
       ) : null}
-    </Pressable>
+    </PressCard>
   );
 }

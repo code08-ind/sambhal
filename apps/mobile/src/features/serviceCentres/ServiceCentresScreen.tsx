@@ -92,13 +92,13 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
   return (
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 pb-12" keyboardShouldPersistTaps="handled">
-        <View className="flex-row items-center gap-4 px-5 pt-4">
+        <View className="flex-row items-center gap-4 px-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="title" className="flex-1">
             {t('centres.title')}
           </Text>
         </View>
-        <View className="mx-5 flex-row items-center gap-3 rounded-pill bg-surface px-5">
+        <View className="mx-4 flex-row items-center gap-3 rounded-pill bg-surface px-4">
           <Search size={20} color={palette.ink600} strokeWidth={1.75} />
           <TextInput
             value={typed}
@@ -128,7 +128,7 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
             horizontal
             showsHorizontalScrollIndicator={false}
             accessibilityRole="radiogroup"
-            contentContainerClassName="gap-2 px-5"
+            contentContainerClassName="gap-2 px-4"
           >
             {shown.map((b) => (
               <Chip
@@ -143,7 +143,7 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
         ) : null}
 
         {care && brand ? (
-          <View className="gap-4 px-5">
+          <View className="gap-4 px-4">
             <Card className="gap-4">
               <View className="flex-row items-start gap-4">
                 <View className="h-12 w-12 items-center justify-center rounded-pill bg-brand-50">
@@ -274,7 +274,7 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
             />
           </View>
         ) : (
-          <View className="items-center gap-4 px-5 pt-10">
+          <View className="items-center gap-4 px-4 pt-10">
             <View className="h-20 w-20 items-center justify-center rounded-pill bg-surface-2">
               <Headset size={36} color={palette.ink600} strokeWidth={1.5} />
             </View>

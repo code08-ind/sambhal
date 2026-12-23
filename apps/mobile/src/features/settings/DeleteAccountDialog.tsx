@@ -51,7 +51,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={vars} className="flex-1 items-center justify-center px-5">
+      <View style={vars} className="flex-1 items-center justify-center px-4">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.cancel')}
@@ -59,7 +59,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
           className="absolute inset-0 bg-black/40"
         />
         <View accessibilityViewIsModal className="w-full gap-4 rounded-xl bg-surface p-6">
-          <View className="h-14 w-14 items-center justify-center rounded-pill bg-expired-50">
+          <View className="h-11 w-11 items-center justify-center rounded-pill bg-expired-50">
             <TriangleAlert size={26} color={palette.expired700} strokeWidth={1.75} />
           </View>
           <Text accessibilityRole="header" variant="title">
@@ -84,7 +84,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
               onChangeText={setTyped}
               autoCapitalize="characters"
               autoCorrect={false}
-              className="min-h-14 rounded-pill border border-line bg-surface-2 px-5 text-ink-900"
+              className="min-h-14 rounded-pill border border-line bg-surface-2 px-4 text-ink-900"
               style={textStyle('body', language, mode)}
             />
           </View>

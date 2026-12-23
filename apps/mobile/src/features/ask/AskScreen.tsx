@@ -131,7 +131,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!detail) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">{back}</View>
         <Text variant="bodyL" className="mt-8">
           {t('itemDetail.notFound')}
@@ -299,7 +299,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
       >
         <ScrollView
           ref={scroll}
-          contentContainerClassName="gap-4 px-5 pb-6"
+          contentContainerClassName="gap-4 px-4 pb-6"
           keyboardShouldPersistTaps="handled"
         >
           <View className="flex-row items-center gap-4 pt-4">
@@ -414,8 +414,8 @@ export function AskScreen({ itemId }: { itemId: string }) {
           )}
         </ScrollView>
 
-        <View className="gap-2 px-5 pb-2 pt-3">
-          <View className="flex-row items-end gap-2 rounded-xl bg-surface py-1 pl-5 pr-1">
+        <View className="gap-2 px-4 pb-2 pt-3">
+          <View className="flex-row items-end gap-2 rounded-xl bg-surface py-1 pl-4 pr-1">
             <TextInput
               value={listening ? voice.words : typed}
               onChangeText={setTyped}

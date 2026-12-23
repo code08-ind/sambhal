@@ -8,7 +8,7 @@ import { useAddSheet } from '@/features/capture/actions';
 import { applyFilters, noFilters } from '@/features/items/model';
 import { useFamily } from '@/features/family/useFamily';
 import { useItems } from '@/features/items/useItems';
-import { IconButton, Text, useUi } from '@/ui';
+import { IconButton, Text, useTabBarSpace, useUi } from '@/ui';
 import { ArrowLeft, Camera } from '@/ui/icons';
 import { BigButton } from './BigButton';
 import { ThingRow } from './ThingRow';
@@ -41,12 +41,13 @@ function Things({ onPick, editable }: { onPick: (id: string) => void; editable?:
 }
 
 export function SimpleThingsScreen() {
+  const space = useTabBarSpace();
   const { t } = useUi();
   return (
     <SafeAreaView edges={['top']} className="flex-1">
       <ScrollView
-        contentContainerClassName="gap-3 px-5"
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerClassName="gap-3 px-4"
+        contentContainerStyle={{ paddingBottom: space }}
       >
         <Text accessibilityRole="header" variant="display" className="pb-2 pt-4">
           {t('simple.things')}
@@ -61,7 +62,7 @@ export function WhatBrokeScreen() {
   const { t } = useUi();
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-3 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-3 px-4 pb-10">
         <View className="flex-row items-center gap-4 pb-2 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="title" className="flex-1">

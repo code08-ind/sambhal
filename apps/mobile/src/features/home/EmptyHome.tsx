@@ -1,12 +1,12 @@
 // Home before anything is saved (Designs/Home - Empty): the hero at 0, a drawn bill, and three ways
 // to start. "Forward" offers WhatsApp once it is available (email joins with FR-CAP-6).
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useAddSheet } from '@/features/capture/actions';
 import { useForwarding } from '@/features/forwarding/model';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GradientCard, Text, useUi } from '@/ui';
+import { PressCard, GradientCard, Text, useUi, Stagger } from '@/ui';
 import { CalendarPlus, Camera, ChevronRight, type LucideIcon, MessageCircle } from '@/ui/icons';
 
 function BillArt() {
@@ -15,9 +15,9 @@ function BillArt() {
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className="h-32 w-32 items-center justify-center self-center rounded-xl bg-brand-50"
+      className="h-24 w-24 items-center justify-center self-center rounded-xl bg-brand-50"
     >
-      <Svg width={84} height={96} viewBox="0 0 84 96">
+      <Svg width={60} height={68} viewBox="0 0 84 96">
         <Path
           d="M2 8a6 6 0 0 1 6-6h54a6 6 0 0 1 6 6v82l-8-5-8 5-9-5-8 5-9-5-8 5-8-5-8 5z"
           fill={palette.surface}
@@ -62,11 +62,11 @@ function Start({
 }) {
   const { palette } = useTheme();
   return (
-    <Pressable
+    <PressCard
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${hint}`}
       onPress={onPress}
-      className="flex-row items-center gap-4 rounded-lg bg-surface p-5 active:opacity-90"
+      className="flex-row items-center gap-4 rounded-lg bg-surface p-4"
     >
       <View
         className={`h-11 w-11 items-center justify-center rounded-pill ${main ? 'bg-brand-50' : 'bg-surface-2'}`}
@@ -80,7 +80,7 @@ function Start({
         </Text>
       </View>
       <ChevronRight size={20} color={palette.ink600} />
-    </Pressable>
+    </PressCard>
   );
 }
 
@@ -89,7 +89,7 @@ export function EmptyHome() {
   const whatsapp = useForwarding((s) => s.status?.available === true);
   const add = () => useAddSheet.getState().show();
   return (
-    <>
+    <Stagger>
       <GradientCard className="gap-1">
         <View className="flex-row flex-wrap items-baseline gap-x-2">
           <Text variant="metricXl" tone="on-brand" tabular>
@@ -130,6 +130,6 @@ export function EmptyHome() {
         hint={t('home.startRenewalHint')}
         onPress={() => router.push('/renewals/new')}
       />
-    </>
+    </Stagger>
   );
 }

@@ -1,6 +1,7 @@
 // Everything capture asks of the phone: scanner, file picker, PDF building, text reading, hashing,
 // and the app's own file store. Kept in one module so tests can replace it.
 import { FILE_MS, within } from '@/lib/limits';
+import { rowsOf } from '@sambhal/shared';
 import { recognizeText } from '@infinitered/react-native-mlkit-text-recognition';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import {
@@ -121,7 +122,8 @@ img{max-width:100%;max-height:100%}</style></head><body>${images.map((src) => `<
 /** Text on an image, read on the phone (FR-CAP-4). Empty when nothing could be read. */
 export async function readImageText(uri: string): Promise<string> {
   try {
-    return (await recognizeText(uri)).text;
+    const read = await recognizeText(uri);
+    return rowsOf(read.blocks.flatMap((b) => b.lines)) || read.text;
   } catch {
     return '';
   }

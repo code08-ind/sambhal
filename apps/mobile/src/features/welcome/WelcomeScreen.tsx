@@ -61,7 +61,7 @@ export function WelcomeScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="grow px-5 pb-6 pt-4">
+      <ScrollView contentContainerClassName="grow px-4 pb-6 pt-4">
         <View className="flex-row justify-end">
           <SegmentedControl
             label={t('welcome.language')}

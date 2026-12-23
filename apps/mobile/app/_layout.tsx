@@ -10,6 +10,8 @@ import { NotoSansDevanagari_600SemiBold } from '@expo-google-fonts/noto-sans-dev
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
 import { useMemo } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ApproveHost } from '@/features/private/ApproveHost';
@@ -39,6 +41,7 @@ export { CrashScreen as ErrorBoundary } from '@/features/shell/CrashScreen';
 
 function ThemedStack() {
   const { name, palette } = useTheme();
+  const still = useReducedMotion();
   // Navigation paints screen backgrounds from its own theme (light grey by default), which showed
   // through in dark mode: give it the app's colours
   const navTheme = useMemo(() => {
@@ -58,7 +61,13 @@ function ThemedStack() {
   return (
     <NavigationTheme value={navTheme}>
       <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }} />
+      <NavigationBar style={name === 'dark' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: still ? 'none' : 'ios_from_right',
+        }}
+      />
     </NavigationTheme>
   );
 }

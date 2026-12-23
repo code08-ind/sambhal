@@ -42,7 +42,7 @@ export function SimilarSheet({
   ];
   return (
     <BottomSheet visible onClose={onClose} title={t('duplicate.similarTitle')}>
-      <View className="gap-5">
+      <View className="gap-4">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-pill bg-expiring-50">
             <TriangleAlert size={22} color={palette.expiring700} />

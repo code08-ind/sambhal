@@ -19,7 +19,15 @@ import { entryIcon } from '@/features/home/entryText';
 import { weekday } from '@/features/home/HomeScreen';
 import { monthHeading, renewalSubtitle } from '@/features/renewals/look';
 import { useTheme } from '@/theme/ThemeProvider';
-import { IconButton, SegmentedControl, Text, useTight, useUi } from '@/ui';
+import {
+  PressCard,
+  IconButton,
+  SegmentedControl,
+  Text,
+  useTight,
+  useTabBarSpace,
+  useUi,
+} from '@/ui';
 import { ChevronLeft, ChevronRight, Plus, Search } from '@/ui/icons';
 
 const dot: Record<Urgency, string> = {
@@ -101,13 +109,13 @@ function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
     </View>
   );
   return (
-    <Pressable
+    <PressCard
       accessibilityRole="button"
       accessibilityLabel={[title, sub, formatDate(e.date, language)].filter(Boolean).join(', ')}
       onPress={() => router.push(e.url as never)}
-      className="flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90"
+      className="flex-row items-center gap-4 rounded-lg bg-surface p-4"
     >
-      <View className={`h-14 w-14 items-center justify-center rounded-pill ${iconBg}`}>
+      <View className={`h-11 w-11 items-center justify-center rounded-pill ${iconBg}`}>
         {createElement(entryIcon(e), { size: 24, color: palette.ink900, strokeWidth: 1.75 })}
       </View>
       <View className="flex-1 gap-1">
@@ -122,11 +130,18 @@ function EntryRow({ e, today }: { e: AgendaEntry; today: string }) {
         {tight ? <View className="mt-1 flex-row">{when}</View> : null}
       </View>
       {tight ? null : when}
-    </Pressable>
+    </PressCard>
   );
 }
 
+/** The month's squares in weeks of seven, the last one filled up with empty squares */
+export const weeksOf = <T,>(days: readonly (T | null)[]): (T | null)[][] =>
+  Array.from({ length: Math.ceil(days.length / 7) }, (_, w) =>
+    Array.from({ length: 7 }, (_, i) => days[w * 7 + i] ?? null),
+  );
+
 export function CalendarScreen() {
+  const space = useTabBarSpace();
   const { t, language } = useUi();
   const today = useToday();
   const version = useDataVersion((s) => s.version);
@@ -163,8 +178,8 @@ export function CalendarScreen() {
   return (
     <SafeAreaView edges={['top']} className="flex-1">
       <ScrollView
-        contentContainerClassName="gap-4 px-5"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerClassName="gap-4 px-4"
+        contentContainerStyle={{ paddingBottom: space }}
       >
         {header}
         <SegmentedControl<'month' | 'list'>
@@ -220,41 +235,46 @@ export function CalendarScreen() {
                   </Text>
                 ))}
               </View>
-              <View className="flex-row flex-wrap">
-                {monthGrid(month).map((d, i) => {
-                  if (!d) return <View key={`pad-${i}`} className="h-14 w-[14.2857%]" />;
-                  const list = byDay.get(d) ?? [];
-                  const u = dayUrgency(list);
-                  const isToday = d === today;
-                  const isSel = d === selected;
-                  return (
-                    <Pressable
-                      key={d}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('calendar.dayA11y', {
-                        date: formatDate(d, language),
-                        count: list.length,
-                      })}
-                      accessibilityState={{ selected: isSel }}
-                      onPress={() => setSelected(d)}
-                      className="h-14 w-[14.2857%] items-center justify-center gap-1"
-                    >
-                      <View
-                        className={`h-10 w-10 items-center justify-center rounded-pill ${isSel ? 'bg-primary' : isToday ? 'bg-covered-dot' : ''}`}
+              {/* A row for each week: seven sevenths of the width can round up to more than all of it */}
+              {weeksOf(monthGrid(month)).map((week, w) => (
+                <View key={w} className="flex-row">
+                  {week.map((d, i) => {
+                    if (!d) return <View key={`pad-${i}`} className="h-12 flex-1" />;
+                    const list = byDay.get(d) ?? [];
+                    const u = dayUrgency(list);
+                    const isToday = d === today;
+                    const isSel = d === selected;
+                    return (
+                      <Pressable
+                        key={d}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('calendar.dayA11y', {
+                          date: formatDate(d, language),
+                          count: list.length,
+                        })}
+                        accessibilityState={{ selected: isSel }}
+                        onPress={() => setSelected(d)}
+                        className="h-12 flex-1 items-center justify-center gap-0.5"
                       >
-                        <Text
-                          variant="body"
-                          tone={isSel || isToday ? 'on-primary' : 'ink-900'}
-                          tabular
+                        <View
+                          // Drawn afresh when it changes: Android kept square corners on a new colour
+                          key={isSel ? 'selected' : isToday ? 'today' : 'plain'}
+                          className={`h-9 w-9 items-center justify-center rounded-pill ${isSel ? 'bg-primary' : isToday ? 'bg-covered-dot' : ''}`}
                         >
-                          {String(Number(d.slice(8)))}
-                        </Text>
-                      </View>
-                      <View className={`h-1.5 w-1.5 rounded-pill ${u ? dot[u] : ''}`} />
-                    </Pressable>
-                  );
-                })}
-              </View>
+                          <Text
+                            variant="body"
+                            tone={isSel || isToday ? 'on-primary' : 'ink-900'}
+                            tabular
+                          >
+                            {String(Number(d.slice(8)))}
+                          </Text>
+                        </View>
+                        <View className={`h-1.5 w-1.5 rounded-pill ${u ? dot[u] : ''}`} />
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ))}
             </View>
             <View className="flex-row items-center justify-between">
               <Text accessibilityRole="header" variant="title">

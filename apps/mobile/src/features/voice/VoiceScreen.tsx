@@ -123,7 +123,7 @@ export function VoiceScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <View className="flex-row items-center gap-3 px-5 pt-4">
+      <View className="flex-row items-center gap-3 px-4 pt-4">
         <IconButton icon={X} label={t('common.close')} onPress={() => goBack()} />
         <Text accessibilityRole="header" variant="headline" className="flex-1">
           {t('voice.title')}
@@ -143,7 +143,7 @@ export function VoiceScreen() {
         />
       </View>
 
-      <ScrollView contentContainerClassName="grow gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="grow gap-4 px-4 pb-6">
         <View className="h-64 items-center justify-center">
           {listening ? (
             <>
@@ -222,7 +222,7 @@ export function VoiceScreen() {
         ) : null}
       </ScrollView>
 
-      <View className="flex-row gap-3 px-5 pb-2 pt-3">
+      <View className="flex-row gap-3 px-4 pb-2 pt-3">
         {phase === 'done' ? (
           <>
             <View className="flex-1">

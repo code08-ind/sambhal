@@ -63,7 +63,7 @@ export function ShareScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-5 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-3 pt-4">
           <View className="h-12 w-12 items-center justify-center rounded-md bg-brand-end">
             <ShieldCheck size={24} color="#FFFFFF" />
@@ -79,7 +79,7 @@ export function ShareScreen() {
         ) : (
           <>
             <View className="flex-row items-center gap-4 rounded-lg bg-surface p-4">
-              <View className="h-14 w-14 items-center justify-center rounded-md bg-expired-50">
+              <View className="h-11 w-11 items-center justify-center rounded-md bg-expired-50">
                 <FileText size={26} color={palette.expired700} />
               </View>
               <Text variant="headline" className="flex-1" numberOfLines={2}>
@@ -142,7 +142,7 @@ export function ShareScreen() {
         )}
       </ScrollView>
       {file && file !== 'unsupported' ? (
-        <View className="px-5 pb-2 pt-3">
+        <View className="px-4 pb-2 pt-3">
           {busy ? (
             <View
               className="min-h-14 flex-row items-center justify-center gap-3"

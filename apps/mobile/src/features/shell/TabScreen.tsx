@@ -3,9 +3,7 @@ import { Settings } from '@/ui/icons';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { IconButton, ScreenHeader, useUi } from '@/ui';
-
-const bottom = { paddingBottom: 104 };
+import { IconButton, ScreenHeader, useTabBarSpace, useUi } from '@/ui';
 
 function Header({ title, actions }: { title: string; actions?: ReactNode }) {
   const { t } = useUi();
@@ -25,7 +23,7 @@ function Header({ title, actions }: { title: string; actions?: ReactNode }) {
   );
 }
 
-/** Layout shared by the four tabs: 20 dp sides, room for the floating tab bar (section 4.1) */
+/** Layout shared by the four tabs: 16 dp sides, room for the floating tab bar (section 4.1) */
 export function TabScreen({
   title,
   actions,
@@ -36,9 +34,10 @@ export function TabScreen({
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  const space = useTabBarSpace();
   return (
     <SafeAreaView edges={['top']} className="flex-1">
-      <ScrollView contentContainerClassName="px-5" contentContainerStyle={bottom}>
+      <ScrollView contentContainerClassName="px-4" contentContainerStyle={{ paddingBottom: space }}>
         <Header title={title} actions={actions} />
         {children}
       </ScrollView>
@@ -64,6 +63,7 @@ export function TabList<T>({
   keyOf: (row: T) => string;
   renderRow: (row: T) => ReactElement;
 }) {
+  const space = useTabBarSpace();
   return (
     <SafeAreaView edges={['top']} className="flex-1">
       <FlatList
@@ -71,7 +71,7 @@ export function TabList<T>({
         keyExtractor={keyOf}
         renderItem={({ item }) => renderRow(item)}
         initialNumToRender={12}
-        contentContainerStyle={[{ paddingHorizontal: 20 }, bottom]}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: space }}
         ListHeaderComponent={
           <>
             <Header title={title} actions={actions} />

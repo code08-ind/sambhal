@@ -73,7 +73,7 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!detail) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">{back}</View>
         <Text variant="bodyL" className="mt-8">
           {t('itemDetail.notFound')}
@@ -107,7 +107,7 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-4 pt-4">
           {back}
           <Text accessibilityRole="header" variant="headline" className="flex-1">
@@ -242,7 +242,7 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
           </Text>
         ) : null}
       </ScrollView>
-      <View className="px-5 pb-2 pt-3">
+      <View className="px-4 pb-2 pt-3">
         <Button
           label={t('claim.sharePdf')}
           block

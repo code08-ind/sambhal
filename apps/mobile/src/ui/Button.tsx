@@ -22,7 +22,7 @@ const textTone: Record<ButtonVariant, Tone> = {
   ghost: 'brand-600',
   destructive: 'expired-700',
 };
-const height: Record<ButtonSize, number> = { L: 56, M: 48, S: 40 };
+const height: Record<ButtonSize, number> = { L: 48, M: 44, S: 36 };
 
 export interface ButtonProps {
   label: string;
@@ -60,9 +60,10 @@ export function Button({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       disabled={inactive}
+      hitSlop={size === 'S' ? 6 : undefined}
       onPress={onPress}
       style={{ minHeight }}
-      className={`flex-row items-center justify-center gap-2 rounded-pill px-6 ${fill[variant]} ${block ? 'self-stretch' : 'self-start'} ${disabled ? 'opacity-40' : ''} active:scale-[0.97] active:opacity-90`}
+      className={`flex-row items-center justify-center gap-2 rounded-pill px-4 py-2 ${fill[variant]} ${block ? 'self-stretch' : 'self-start'} ${disabled ? 'opacity-40' : ''} active:scale-[0.97] active:opacity-90`}
     >
       {loading ? (
         <ActivityIndicator color={variant === 'primary' ? palette.onPrimary : palette.ink900} />

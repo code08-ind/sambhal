@@ -43,7 +43,7 @@ export function FreeLimitSheet() {
     .join(' · ');
   return (
     <BottomSheet visible onClose={close} title={t('freeLimit.title')}>
-      <View className="gap-5">
+      <View className="gap-4">
         <Text variant="body" tone="ink-600">
           {t('freeLimit.body', { limit: FREE_ITEM_LIMIT, count })}
         </Text>

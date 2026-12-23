@@ -33,7 +33,7 @@ export function StorageFullSheet({ onClose }: { onClose: () => void }) {
   ];
   return (
     <BottomSheet visible onClose={onClose} title={t('backup.fullTitle')}>
-      <View className="gap-5">
+      <View className="gap-4">
         <View className="flex-row items-start gap-4">
           <View className="h-12 w-12 items-center justify-center rounded-pill bg-expiring-50">
             <CloudAlert size={24} color={palette.expiring700} strokeWidth={1.75} />
@@ -48,7 +48,7 @@ export function StorageFullSheet({ onClose }: { onClose: () => void }) {
             {t('backup.used', { used, limit })}
           </Text>
         </View>
-        <View className="rounded-lg bg-surface-2 px-5">
+        <View className="rounded-lg bg-surface-2 px-4">
           {rows.map(({ icon: Icon, label, onPress, plus }, n) => (
             <Pressable
               key={label}

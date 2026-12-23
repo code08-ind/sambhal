@@ -67,9 +67,9 @@ export function HelperPhoneSheet({
         </View>
       }
     >
-      <View className="gap-5">
+      <View className="gap-4">
         <View className="flex-row items-center gap-4">
-          <View className="h-14 w-14 items-center justify-center rounded-pill bg-brand-50">
+          <View className="h-11 w-11 items-center justify-center rounded-pill bg-brand-50">
             <Phone size={24} color={palette.brand700} strokeWidth={1.75} />
           </View>
           <Text variant="body" tone="ink-600" className="flex-1">
@@ -91,7 +91,7 @@ export function HelperPhoneSheet({
           error={error}
           onSubmitEditing={save}
         />
-        <View className="flex-row gap-3 rounded-lg bg-surface-2 p-5">
+        <View className="flex-row gap-3 rounded-lg bg-surface-2 p-4">
           <Eye size={20} color={palette.ink600} strokeWidth={1.75} />
           <Text variant="body" tone="ink-600" className="flex-1">
             {t('family.phoneNote', { name: member.name })}

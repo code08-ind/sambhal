@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { amountsIn, datesIn, gstinValid, paperKind, readBill, readBillPages } from './billText';
+import {
+  amountInWords,
+  amountsIn,
+  datesIn,
+  gstinValid,
+  paperKind,
+  readBill,
+  readBillPages,
+  rowsOf,
+} from './billText';
 
 // What the phone's text recogniser returns for the Croma bill in the designs
 const CROMA = `croma
@@ -26,6 +35,7 @@ describe('readBill', () => {
       total: { value: 3299000, confidence: 'high' },
       gstin: { value: '27AAACI5524J1ZK', confidence: 'high' },
       brand: { value: 'LG', confidence: 'low' },
+      name: { value: 'LG Washing Machine FHM1408BDL', confidence: 'low' },
     });
   });
 
@@ -118,4 +128,73 @@ describe('readBillPages', () => {
     });
     expect(readBillPages([])).toEqual({});
   });
+});
+
+// A shop's bill made in Tally, as one that was read wrongly on a real phone: the taxable value was
+// taken for the total with a digit misread, and the shop's name kept its accounting year
+const TALLY = `Tax Invoice
+M/s RAM LAL & COMPANY 24-25  Involce No.  Dated
+Main Bazaar, Karnal  1234/24-25  8-Mar-25
+Buyer (Bill to)
+Gupta Traders
+Sl  Description of Goods  HSN/SAC  Quantity  Rate  Amount
+1  Crompton Ceiling Fan 48"  8414  4 PCS  1,440.68  5,762.72
+CGST  518.64
+SGST  518.64
+Total  4 PCS  In₹ 6,800.00
+Amount Chargeable (in words)
+Indian Rupees Six Thousand Eight Hundred Only
+HSN/SAC  Taxable Value  CGST  SGST/UTGST  Total Tax Amount
+Total  6,762.72  518.64  518.64  1,037.28
+Tax Amount (in words) : Indian Rupees One Thousand Thirty Seven and Twenty Eight paise Only`;
+
+describe('a Tally bill', () => {
+  const f = readBill(TALLY);
+  it('takes the total from the words, not from the tax table', () =>
+    expect(f.total).toEqual({ value: 680000, confidence: 'high' }));
+  it('names the shop without M/s and the year, and not the buyer', () =>
+    expect(f.store?.value).toBe('RAM LAL & COMPANY'));
+  it('finds the date under its label', () =>
+    expect(f.date).toEqual({ value: '2025-03-08', confidence: 'high' }));
+  it('finds what was bought', () => expect(f.name?.value).toBe('Crompton Ceiling Fan 48"'));
+});
+
+it('never takes an invoice number for the shop', () => {
+  expect(readBill('Involce No. : UEC1000421334\nTitan watch\nRs 5,131').store?.value).not.toMatch(
+    /UEC/,
+  );
+});
+
+it('asks to check a large number with no rupee sign or paise', () => {
+  expect(readBill('Total 17,68,504').total?.confidence).toBe('low');
+});
+
+describe('amountInWords', () => {
+  it.each([
+    ['Rupees Thirty Two Thousand Nine Hundred Ninety Only', 3299000],
+    ['INR One Lakh Twenty Three Thousand Four Hundred Fifty Six Only', 12345600],
+    ['Rupees Six Thousand Eight Hundrcd Only', 680000],
+    ['Rupees Five Hundred and Fifty Paise Only', 50050],
+    ['Rupees only for goods', null],
+    ['Tax Amount : Rupees One Thousand Only', null],
+  ])('%s', (line, paise) => expect(amountInWords([line])).toBe(paise));
+  it('reads on to the next line', () =>
+    expect(amountInWords(['Rupees Six Thousand', 'Eight Hundred Only'])).toBe(680000));
+});
+
+it('puts a slanted table back into rows', () => {
+  const at = (text: string, left: number, top: number, width = 80) => ({
+    text,
+    frame: { left, top, right: left + width, bottom: top + 20 },
+  });
+  expect(
+    rowsOf([
+      at('Description', 0, 0),
+      at('Fan', 0, 30),
+      at('Total', 0, 60),
+      at('Amount', 300, 8),
+      at('5,762.72', 300, 38),
+      at('6,800.00', 300, 68),
+    ]),
+  ).toBe('Description  Amount\nFan  5,762.72\nTotal  6,800.00');
 });

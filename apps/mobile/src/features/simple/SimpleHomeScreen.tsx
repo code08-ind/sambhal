@@ -13,7 +13,7 @@ import { attentionTitle } from '@/features/home/entryText';
 import { NoticeCard } from '@/features/notices/NoticeCard';
 import { OfflineBanner } from '@/features/shell/OfflineBanner';
 import { useTheme } from '@/theme/ThemeProvider';
-import { StatusChip, Text, useUi } from '@/ui';
+import { StatusChip, Text, useTabBarSpace, useUi, Stagger } from '@/ui';
 import { Camera, ChevronRight, CircleHelp, Layers, Wrench } from '@/ui/icons';
 import { BigButton } from './BigButton';
 
@@ -28,13 +28,14 @@ export function SimpleHomeScreen({
 }) {
   const { t } = useUi();
   const { palette } = useTheme();
+  const space = useTabBarSpace();
   const { family } = useFamily();
   useHelperPhone(family, family?.me);
   return (
     <SafeAreaView edges={['top']} className="flex-1">
       <ScrollView
-        contentContainerClassName="gap-3 px-5"
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerClassName="gap-3 px-4"
+        contentContainerStyle={{ paddingBottom: space }}
       >
         <Text accessibilityRole="header" variant="display" className="pb-2 pt-4">
           {name ? t('simple.greeting', { name }) : t('home.hello')}
@@ -42,65 +43,67 @@ export function SimpleHomeScreen({
         <OfflineBanner />
         <NoticeCard />
         <ToReviewCard />
-        <BigButton
-          brand
-          icon={Camera}
-          label={t('simple.addBill')}
-          onPress={() => useAddSheet.getState().show()}
-        />
-        <BigButton
-          icon={Layers}
-          label={t('simple.things')}
-          onPress={() => router.navigate('/items')}
-        />
-        <BigButton icon={Wrench} label={t('help.broke')} onPress={() => router.push('/broke')} />
-        <BigButton
-          icon={CircleHelp}
-          label={t('simple.help')}
-          onPress={() => router.navigate('/help')}
-        />
+        <Stagger>
+          <BigButton
+            brand
+            icon={Camera}
+            label={t('simple.addBill')}
+            onPress={() => useAddSheet.getState().show()}
+          />
+          <BigButton
+            icon={Layers}
+            label={t('simple.things')}
+            onPress={() => router.navigate('/items')}
+          />
+          <BigButton icon={Wrench} label={t('help.broke')} onPress={() => router.push('/broke')} />
+          <BigButton
+            icon={CircleHelp}
+            label={t('simple.help')}
+            onPress={() => router.navigate('/help')}
+          />
 
-        <Text accessibilityRole="header" variant="title" className="mt-4">
-          {t('simple.comingUp')}
-        </Text>
-        {attention.length ? (
-          attention.slice(0, SHOWN).map((e) => {
-            const title = attentionTitle(e, t);
-            const late = e.daysLeft < 0;
-            const urgent = e.urgency === 'urgent' || late;
-            return (
-              <Pressable
-                key={e.key}
-                accessibilityRole="button"
-                accessibilityLabel={[title, e.kind === 'return' ? e.item?.name : null]
-                  .filter(Boolean)
-                  .join(', ')}
-                onPress={() => router.push(e.url as never)}
-                className="flex-row items-center gap-3 rounded-lg bg-surface p-5 active:opacity-90"
-              >
-                <View className="flex-1 gap-2">
-                  <Text variant="headline">{title}</Text>
-                  {e.kind === 'return' && e.item ? (
-                    <Text variant="body" tone="ink-600">
-                      {e.item.name}
-                    </Text>
-                  ) : null}
-                  {e.daysLeft > 0 ? (
-                    <StatusChip
-                      status={urgent ? 'expired' : 'expiring'}
-                      label={t('status.daysLeft', { count: e.daysLeft })}
-                    />
-                  ) : null}
-                </View>
-                <ChevronRight size={24} color={palette.ink600} />
-              </Pressable>
-            );
-          })
-        ) : (
-          <Text variant="body" tone="ink-600">
-            {t('simple.nothingComing')}
+          <Text accessibilityRole="header" variant="title" className="mt-4">
+            {t('simple.comingUp')}
           </Text>
-        )}
+          {attention.length ? (
+            attention.slice(0, SHOWN).map((e) => {
+              const title = attentionTitle(e, t);
+              const late = e.daysLeft < 0;
+              const urgent = e.urgency === 'urgent' || late;
+              return (
+                <Pressable
+                  key={e.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={[title, e.kind === 'return' ? e.item?.name : null]
+                    .filter(Boolean)
+                    .join(', ')}
+                  onPress={() => router.push(e.url as never)}
+                  className="flex-row items-center gap-3 rounded-lg bg-surface p-4 active:opacity-90"
+                >
+                  <View className="flex-1 gap-2">
+                    <Text variant="headline">{title}</Text>
+                    {e.kind === 'return' && e.item ? (
+                      <Text variant="body" tone="ink-600">
+                        {e.item.name}
+                      </Text>
+                    ) : null}
+                    {e.daysLeft > 0 ? (
+                      <StatusChip
+                        status={urgent ? 'expired' : 'expiring'}
+                        label={t('status.daysLeft', { count: e.daysLeft })}
+                      />
+                    ) : null}
+                  </View>
+                  <ChevronRight size={24} color={palette.ink600} />
+                </Pressable>
+              );
+            })
+          ) : (
+            <Text variant="body" tone="ink-600">
+              {t('simple.nothingComing')}
+            </Text>
+          )}
+        </Stagger>
       </ScrollView>
     </SafeAreaView>
   );

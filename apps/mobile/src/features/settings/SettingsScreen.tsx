@@ -80,7 +80,7 @@ function Choice<T extends string>({
             accessibilityLabel={o.label}
             accessibilityState={{ checked: on }}
             onPress={() => onChange(o.value)}
-            className={`min-h-16 flex-row items-center gap-4 rounded-md px-4 py-3 ${on ? 'border-2 border-ink-900 bg-surface' : 'bg-surface-2'}`}
+            className={`min-h-14 flex-row items-center gap-4 rounded-md px-4 py-3 ${on ? 'border-2 border-ink-900 bg-surface' : 'bg-surface-2'}`}
           >
             <View className="flex-1">
               <Text variant="bodyL">{o.label}</Text>
@@ -159,7 +159,7 @@ export function SettingsScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-12">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-12">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="display">
@@ -309,7 +309,7 @@ export function SettingsScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('settings.deleteAccount')}
               onPress={() => setDeleting(true)}
-              className="min-h-16 flex-row items-center gap-4 rounded-lg bg-expired-50 px-5"
+              className="min-h-14 flex-row items-center gap-4 rounded-lg bg-expired-50 px-4"
             >
               <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface">
                 <Trash2 size={22} color={palette.expired700} strokeWidth={1.75} />
