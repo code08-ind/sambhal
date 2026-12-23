@@ -94,7 +94,7 @@ const en = {
     title: 'Less looking for papers',
     body: 'Everything a bill is good for, ready before you need it.',
     forwards: ['Order confirmation.pdf', 'AC bill.jpg', 'Car insurance.pdf'],
-    members: ['Amit', 'Sunita', 'Papa'],
+    members: ['A', 'S', 'P'],
     membersNote: '3 people, one set of bills',
   },
   simple: {
@@ -269,7 +269,7 @@ const hi: typeof en = {
     title: 'कागज़ ढूँढना अब कम',
     body: 'बिल जिस भी काम आता है, वह सब पहले से तैयार।',
     forwards: ['ऑर्डर कन्फ़र्मेशन.pdf', 'AC का बिल.jpg', 'कार बीमा.pdf'],
-    members: ['अमित', 'सुनीता', 'पापा'],
+    members: ['अ', 'सु', 'पा'],
     membersNote: '3 लोग, बिल एक ही जगह',
   },
   simple: {

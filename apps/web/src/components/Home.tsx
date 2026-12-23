@@ -1,5 +1,7 @@
+'use client';
 // Home page (FR-WEB-1). First drawn in Designs/Web - Home page; since 23 Dec 2026 it shows the app at
-// work. Its moving parts are in ./home, its words in homeText.ts.
+// work. Its moving parts are in ./home, its words in homeText.ts. A client component, so that the page
+// isn't also sent as data in inline scripts: each one adds to the security header (scripts/headers.mjs).
 import { Bell, Car, Check, ChevronDown, FileText, Refrigerator, Tv } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -30,11 +32,11 @@ function Heading({ id, title, body }: { id: string; title: string; body?: string
   );
 }
 
-const Avatar = ({ name, look, lang }: { name: string; look: string; lang: Lang }) => (
+const Avatar = ({ name, look }: { name: string; look: string }) => (
   <span
     className={`-ml-2 flex h-9 w-9 items-center justify-center rounded-pill border-2 border-surface text-label font-semibold first:ml-0 ${look}`}
   >
-    {[...new Intl.Segmenter(lang).segment(name)][0]!.segment}
+    {name}
   </span>
 );
 
@@ -100,7 +102,7 @@ function Piece({ lang, index }: { lang: Lang; index: number }): ReactNode {
     'bg-primary text-on-primary',
   ];
   const [amit, sunita, papa] = features.members.map((name, i) => (
-    <Avatar key={name} name={name} look={looks[i]!} lang={lang} />
+    <Avatar key={name} name={name} look={looks[i]!} />
   ));
   return (
     <div className="rounded-md border border-line bg-surface">
