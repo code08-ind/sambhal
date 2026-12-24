@@ -25,7 +25,7 @@ import { itemLimit, loadPlan } from '@/features/plans/model';
 import { AccountChangedError, createSyncEngine, type SyncEngine } from './engine';
 import { deviceId } from './device';
 import { isLive, listen } from './live';
-import { onLocalChange } from './local';
+import { onLocalChange, pendingCount } from './local';
 import { useBackOnline } from './offline';
 import { useSyncStatus } from './status';
 
@@ -58,16 +58,37 @@ let soon: ReturnType<typeof setTimeout> | null = null;
 export function syncSoon(): void {
   soon ??= setTimeout(() => {
     soon = null;
-    void (async () => {
-      // One that is running may have sent or read its rows already: this change needs the next one
-      if (useSyncStatus.getState().running) await syncNow();
-      await syncNow();
-    })();
+    // One that is running may have sent or read its rows already: this change needs the next one
+    void (current ?? Promise.resolve()).then(() => syncNow());
   }, SOON_MS);
 }
 function notSoon() {
   if (soon) clearTimeout(soon);
   soon = null;
+}
+
+/** How often syncs may ask for the plan: they can follow each other within a second */
+export const PLAN_MS = 10_000;
+let planAsked = 0;
+let planTimer: ReturnType<typeof setTimeout> | null = null;
+/** The plan, and on a new one what was over the free limit (FR-SET-5). Asked too soon: once, a little later. */
+function checkPlan(): void {
+  if (planTimer) return;
+  const ask = () => {
+    planTimer = null;
+    planAsked = Date.now();
+    void loadPlan()
+      .then((turnedOn) => (turnedOn ? syncNow() : undefined))
+      .catch(() => undefined);
+  };
+  const wait = planAsked + PLAN_MS - Date.now();
+  if (wait <= 0) ask();
+  else planTimer = setTimeout(ask, Math.min(wait, PLAN_MS)); // the phone's clock may be set back
+}
+function forgetPlanCheck() {
+  if (planTimer) clearTimeout(planTimer);
+  planTimer = null;
+  planAsked = 0;
 }
 
 let engine: SyncEngine | null = null;
@@ -93,14 +114,35 @@ function getEngine(): SyncEngine {
 
 // Signing out: also for a sync that began before and ends together with the last one
 let goingOut = false;
+/** The sync that is running, for everybody who asks meanwhile, and whose it is */
+let current: Promise<void> | null = null;
+let currentUser: string | null = null;
 
 /**
- * Runs one sync now (also used after a local change, to back it up quickly). `leaving`: the last one before
- * signing out, so nothing is asked for that would only be thrown away.
+ * Runs one sync now (also used after a local change, to back it up quickly). While one is running it waits
+ * for that, and runs another if something is left to send: the change may have come after the sending.
+ * `leaving`: the last one before signing out, so nothing is asked for that would only be thrown away.
  */
 export async function syncNow({ leaving = false } = {}): Promise<void> {
   goingOut = leaving;
   if (leaving) notSoon();
+  if (current) {
+    await current;
+    const user = useSession.getState().session?.user.id;
+    if (currentUser === user && !pendingCount(db)) return;
+    // Several may have waited: the first starts it, the others share it
+    return void (await (current ?? begin()));
+  }
+  return begin();
+}
+
+function begin(): Promise<void> {
+  currentUser = useSession.getState().session?.user.id ?? null;
+  current = runSync().finally(() => (current = null));
+  return current;
+}
+
+async function runSync(): Promise<void> {
   const session = useSession.getState().session;
   if (!session || useSyncStatus.getState().upgradeRequired) return;
   lastRun = Date.now();
@@ -125,11 +167,7 @@ export async function syncNow({ leaving = false } = {}): Promise<void> {
     void refreshServiceCentres().catch(() => undefined);
     // Bills forwarded on WhatsApp, waiting for review (FR-CAP-10)
     void syncForwarded().catch((e) => report(e, 'forwarded bills'));
-    // The plan, and on a new one what was over the free limit (FR-SET-5)
-    if (!goingOut)
-      void loadPlan()
-        .then((turnedOn) => (turnedOn ? syncNow() : undefined))
-        .catch(() => undefined);
+    if (!goingOut) checkPlan();
     // Bill files, up and down (file backup)
     void runBackup().catch((e) => report(e, 'file backup'));
     failures = 0;
@@ -143,7 +181,8 @@ export async function syncNow({ leaving = false } = {}): Promise<void> {
   } catch (e) {
     if (e instanceof AccountChangedError) {
       useSyncStatus.setState({ running: false });
-      return syncNow(); // for whoever is signed in now, if anyone
+      currentUser = useSession.getState().session?.user.id ?? null;
+      return runSync(); // for whoever is signed in now, if anyone
     }
     const upgrade = e instanceof SyncHttpError && e.upgradeRequired;
     // Up to a fifth less, so phones that failed together don't all come back together
@@ -159,6 +198,7 @@ export async function syncNow({ leaving = false } = {}): Promise<void> {
 
 /** Everything that keeps this phone up to date, until the function it returns is called */
 function start(userId: string): () => void {
+  forgetPlanCheck();
   void syncNow();
   onLocalChange(syncSoon);
   let timer: ReturnType<typeof setInterval> | null = setInterval(tick, STEP_MS);
@@ -180,6 +220,7 @@ function start(userId: string): () => void {
     sub.remove();
     onLocalChange(null);
     notSoon();
+    forgetPlanCheck();
     stop?.();
     if (timer) clearInterval(timer);
   };

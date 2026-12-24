@@ -145,9 +145,18 @@ test('set up, locked on the server, opened on a second phone, approved on a thir
   // Phone A didn't do that, so it asks before it believes the server. No makes it private again
   const question = 'Did you turn off extra private for Passport Amit on your other phone?';
   await syncUntil(a, () => expect(text(a, question)).toBeVisible({ timeout: 3000 }));
+  // Said while a sync is on its way that has sent its changes already: it must not wait for the timer
+  let slow = 0;
+  await a.route('**/functions/v1/sync-pull*', async (r) => {
+    if (r.request().method() === 'GET' && !slow++) await a.waitForTimeout(4_000);
+    await r.continue();
+  });
+  await expect(async () => {
+    await forceSync(a);
+    expect(slow).toBeGreaterThan(0);
+  }).toPass({ timeout: 20_000, intervals: [200] });
   await button(a, 'No, keep it private', true).click();
   await expect(text(a, 'Passport Amit stays extra private.')).toBeVisible();
-  await forceSync(a);
   await expectSql(
     `select name || '|' || left(sealed, 3) from public.items where vault_id = ${vault}`,
     'Extra private|v1.',
