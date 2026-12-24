@@ -75,7 +75,7 @@ export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
     window.history.replaceState(null, '', window.location.pathname);
     if (!('code' in back)) return setGoogle({ busy: false, problem: back.problem });
     setGoogle({ busy: true, problem: null });
-    void finishGoogle(db, back.code)
+    void finishGoogle(db, back)
       .catch((): AuthProblem => 'failed')
       .then((problem) => setGoogle({ busy: false, problem }));
   }, [db]);

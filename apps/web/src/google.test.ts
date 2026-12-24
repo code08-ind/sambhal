@@ -4,6 +4,7 @@ import { backFromGoogle, justMade } from './google';
 it('reads what the address says on the way back', () => {
   expect(backFromGoogle('?view=family')).toBeNull();
   expect(backFromGoogle('?code=abc')).toEqual({ code: 'abc' });
+  expect(backFromGoogle('?code=abc&state=en.1')).toEqual({ code: 'abc', state: 'en.1' });
   expect(backFromGoogle('?error=access_denied')).toEqual({ problem: null });
   expect(backFromGoogle('?error=access_denied&error_code=user_banned')).toEqual({
     problem: 'erased',

@@ -490,6 +490,8 @@
     "cron-feedback": { "verify_jwt": false },
     // The "Unsubscribe" button of mail apps; a token in the address is the check
     "email-stop": { "verify_jwt": false },
+    // Signing in with Google: nobody is signed in yet
+    "google-sign-in": { "verify_jwt": false },
     // The website's form, from people without an account. For the rest the database checks the token
     "feedback-screenshot": { "verify_jwt": false }
   },

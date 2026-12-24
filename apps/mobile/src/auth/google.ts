@@ -1,9 +1,17 @@
 // Sign in with Google (FR-AUTH-1, 03_API_DESIGN.md section 3): Google's own page in the phone's browser,
-// through the auth server, then back to the app with a one-time code. The Google client is the auth
-// server's, so the app has no Google settings of its own.
+// then back to the app with a one-time code. It comes back through our website's address when the server is
+// set up for that (functions/google-sign-in), so that Google's page names Sambhal; else through the auth
+// server. The server says which, so the app has no Google settings of its own.
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
+import { base64Url, type GoogleStart, googleUrl, hex } from '@sambhal/shared';
+import {
+  CryptoDigestAlgorithm,
+  CryptoEncoding,
+  digestStringAsync,
+  getRandomBytes,
+} from 'expo-crypto';
 import { openAuthSessionAsync } from 'expo-web-browser';
-import { config } from '@/lib/config';
+import { config, functionsUrl } from '@/lib/config';
 import { fetchWithin, SYNC_MS } from '@/lib/limits';
 import { type AuthErrorKey, authErrorKey } from './emailCode';
 import { GOOGLE_RETURN } from './googleReturn';
@@ -80,7 +88,52 @@ export const justMade = ({ user }: Pick<Session, 'user'>): boolean =>
   !!user.last_sign_in_at &&
   Math.abs(Date.parse(user.last_sign_in_at) - Date.parse(user.created_at)) < 30_000;
 
+const ask = async (body?: object): Promise<Response | null> =>
+  fetchWithin(SYNC_MS)(`${functionsUrl()}/google-sign-in`, {
+    method: body ? 'POST' : 'GET',
+    headers: { apikey: config.supabaseKey, 'Content-Type': 'application/json' },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  }).catch(() => null);
+
+/** The trip through our own address. Null when the server isn't set up for it. */
+async function ownTrip(app: SupabaseClient, link: boolean): Promise<GoogleResult | null> {
+  const res = await ask();
+  const start = res?.ok ? ((await res.json()) as GoogleStart) : null;
+  if (!start?.client_id || !start.redirect_uri) return null;
+  // Three secrets for one trip: that the answer is ours, the code's, and the token's
+  const random = () => hex(getRandomBytes(32));
+  const [state, verifier, nonce] = [`app.${random()}`, random(), random()];
+  const sha = (text: string, encoding: CryptoEncoding) =>
+    digestStringAsync(CryptoDigestAlgorithm.SHA256, text, { encoding });
+  const url = googleUrl(
+    { client_id: start.client_id, redirect_uri: start.redirect_uri },
+    {
+      state,
+      nonceHash: await sha(nonce, CryptoEncoding.HEX),
+      challenge: base64Url(await sha(verifier, CryptoEncoding.BASE64)),
+    },
+  );
+  const back = await openAuthSessionAsync(url, GOOGLE_RETURN);
+  if (back.type !== 'success') return { ok: false, error: null };
+  const said = new URLSearchParams(back.url.split('#')[0]!.split('?')[1] ?? '');
+  if (said.get('error') === 'access_denied') return { ok: false, error: null };
+  const code = said.get('code');
+  if (!code || said.get('state') !== state) return { ok: false, error: 'errorGoogle' };
+  const answer = await ask({ code, verifier });
+  if (!answer) return { ok: false, error: 'errorNetwork' };
+  if (!answer.ok) return { ok: false, error: 'errorGoogle' };
+  const { id_token } = (await answer.json()) as { id_token: string };
+  const token = { provider: 'google', token: id_token, nonce };
+  const { data, error } = link
+    ? await app.auth.linkIdentity(token)
+    : await app.auth.signInWithIdToken(token);
+  if (error || !data.session) return { ok: false, error: problem(error) };
+  return { ok: true, session: data.session, isNew: justMade(data.session) };
+}
+
 export async function signInWithGoogle(app: SupabaseClient): Promise<GoogleResult> {
+  const own = await ownTrip(app, false);
+  if (own) return own;
   const trip = oneTrip();
   const { data, error } = await trip.auth.signInWithOAuth({ provider: 'google', options });
   if (error) return { ok: false, error: problem(error) };
@@ -91,6 +144,8 @@ export async function signInWithGoogle(app: SupabaseClient): Promise<GoogleResul
 export async function linkGoogle(app: SupabaseClient): Promise<GoogleResult> {
   const { data: now } = await app.auth.getSession();
   if (!now.session) return { ok: false, error: 'errorNetwork' };
+  const own = await ownTrip(app, true);
+  if (own) return own;
   const trip = oneTrip();
   const { access_token, refresh_token } = now.session;
   const same = await trip.auth.setSession({ access_token, refresh_token });

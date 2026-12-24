@@ -1,4 +1,5 @@
 // The dashboard's Calendar, Family and Settings, and the website's feedback page (apps/web)
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import {
@@ -16,6 +17,7 @@ import {
   userId,
   vaultId,
   ymd,
+  setPlan,
 } from '../helpers';
 
 const desktop = { width: 1440, height: 900 };
@@ -117,7 +119,9 @@ test('the family: reminders, an invite and cancelling it; a member has no invite
 test('the family: make a vault, rename it, change a role, hand it over, remove, leave', async ({
   newApp,
   account,
+  allowError,
 }) => {
+  allowError(/status of 400/); // the server refusing an owner without the Family plan
   const [amit, sunita, ravi] = [account(), account(), account()];
   await Promise.all([amit, sunita, ravi].map((e) => makeAccount(e)));
   const named = (email: string, name: string) =>
@@ -128,6 +132,10 @@ test('the family: make a vault, rename it, change a role, hand it over, remove, 
 
   const page = await newApp({ viewport: desktop });
   await logIn(page, amit, '/app?view=family');
+  await expect(page.getByText('A family vault comes with the Family plan')).toBeVisible();
+  await expect(page.getByLabel('Vault name')).toHaveCount(0);
+  setPlan(amit, 'family');
+  await page.reload();
   await expect(page.getByLabel('Vault name')).toHaveValue('Garg family');
   await page.getByLabel('Vault name').fill('1234');
   await page.getByRole('button', { name: 'Create', exact: true }).click();
@@ -170,6 +178,12 @@ test('the family: make a vault, rename it, change a role, hand it over, remove, 
 
   await page.getByLabel('Role: Sunita Garg').selectOption('owner');
   await expect(page.getByRole('dialog')).toContainText('Make Sunita Garg the owner?');
+  await page.getByRole('dialog').getByRole('button', { name: 'Make owner' }).click();
+  // The vault stays with somebody who has the plan
+  await expect(page.getByText('The new owner needs the Family plan first.')).toBeVisible();
+  await expectSql(role(sunita), 'member');
+  setPlan(sunita, 'family');
+  await page.getByLabel('Role: Sunita Garg').selectOption('owner');
   await page.getByRole('dialog').getByRole('button', { name: 'Make owner' }).click();
   await expectSql(role(sunita), 'owner');
   await expect(page.getByLabel('Role: Sunita Garg')).toHaveCount(0);
@@ -227,6 +241,45 @@ test('Continue with Google: goes there and comes back signed in', async ({ newAp
   expect(asked.auth_code).toBe('made-up-code');
   expect(asked.code_verifier?.length).toBeGreaterThan(40);
   expect(page.url()).toBe(`${SITE}/app`);
+
+  // The same through our own address, when the server is set up for it: /google passes the code on
+  await page.evaluate(() => sessionStorage.clear());
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  let own: URL | null = null;
+  let changed: { code?: string; verifier?: string } = {};
+  let shown: { id_token?: string; nonce?: string } = {};
+  await page.route('**/functions/v1/google-sign-in', (r) => {
+    if (r.request().method() === 'POST') changed = r.request().postDataJSON() as typeof changed;
+    return r.fulfill({
+      headers: cors,
+      json:
+        r.request().method() === 'POST'
+          ? { id_token: 'made-up-token' }
+          : { client_id: 'made-up-client', redirect_uri: `${SITE}/google` },
+    });
+  });
+  await page.route('https://accounts.google.com/**', (r) => {
+    own = new URL(r.request().url());
+    const back = new URLSearchParams({ state: own.searchParams.get('state')!, code: '4/made-up' });
+    return r.fulfill({
+      status: 302,
+      headers: { location: `${own.searchParams.get('redirect_uri')}?${back}` },
+    });
+  });
+  await page.route('**/auth/v1/token?grant_type=id_token', (r) => {
+    shown = r.request().postDataJSON() as typeof shown;
+    return r.fulfill({ json: session, headers: cors });
+  });
+  await page.goto(`${SITE}/app`);
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await expect(page.getByText('Samsung Fridge').first()).toBeVisible();
+  expect(page.url()).toBe(`${SITE}/app`);
+  expect(changed.code).toBe('4/made-up');
+  const sha = (words: string, as: 'hex' | 'base64url') =>
+    createHash('sha256').update(words).digest(as);
+  expect(own!.searchParams.get('code_challenge')).toBe(sha(changed.verifier!, 'base64url'));
+  expect(shown.id_token).toBe('made-up-token');
+  expect(own!.searchParams.get('nonce')).toBe(sha(shown.nonce!, 'hex'));
 
   // Cancelled at Google: back at the form, with nothing to worry about
   await page.evaluate(() => sessionStorage.clear());
