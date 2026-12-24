@@ -10,6 +10,16 @@ import { cleanText } from './text';
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 type Row = Record<string, unknown> & { id: string };
 
+let listener: (() => void) | null = null;
+/** Sync listens here, so that every change on this phone goes to the server straight away */
+export function onLocalChange(run: (() => void) | null): void {
+  listener = run;
+}
+/** Something here is waiting to be sent */
+export function localChanged(): void {
+  listener?.();
+}
+
 const nowIso = (now: () => Date) => now().toISOString();
 
 /** Adds or updates the outbox entry for a row. A pending delete is never turned back into an upsert. */
@@ -73,7 +83,7 @@ export function saveRow(
 ): Row {
   const values = cleanText(given);
   const at = nowIso(now);
-  return db.transaction((tx) => {
+  const saved = db.transaction((tx) => {
     const existing = findRow(tx, table, values.id);
     if (existing?.locked) throw new LockedRowError();
     const row = {
@@ -92,6 +102,8 @@ export function saveRow(
     enqueue(tx, table, values.id, 'upsert', Number(existing?.server_seq ?? 0), at, base);
     return row;
   });
+  localChanged();
+  return saved;
 }
 
 /** Soft-deletes a row (deleted_at) and queues the delete. A row the server never had is just dropped from the queue. */
@@ -118,6 +130,7 @@ export function deleteRow(
       enqueue(tx, table, id, 'delete', Number(existing.server_seq), at);
     }
   });
+  localChanged();
 }
 
 /** Number of changes waiting to sync (for the "not backed up yet" hint) */

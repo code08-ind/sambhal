@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { usePhoneSignIn } from '@/auth/phoneSignIn';
 import { useSession } from '@/auth/session';
@@ -25,6 +25,8 @@ const mockVerifyOtp = jest.fn();
 const mockUpdateUser = jest.fn();
 const mockGetUser = jest.fn();
 const mockRpc = jest.fn();
+/** What the server has for the account; null: it didn't answer */
+let mockProfile: { display_name: string; reminder_defaults: object } | null = null;
 const mockInsert = jest.fn(async (_row: unknown) => ({ error: null }));
 jest.mock('@/lib/supabase', () => ({
   supabase: {
@@ -35,14 +37,21 @@ jest.mock('@/lib/supabase', () => ({
       refreshSession: async () => ({ error: null }),
       getUser: () => mockGetUser(),
     },
-    from: () => ({ insert: mockInsert }),
+    from: () => ({
+      insert: mockInsert,
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: mockProfile }) }) }),
+    }),
     rpc: (name: string) => mockRpc(name),
   },
 }));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockSignInWithOtp.mockResolvedValue({ error: null });
+  mockProfile = null;
+  // As the auth server: Log in is refused for an address without an account
+  mockSignInWithOtp.mockImplementation(async (a: { options: { shouldCreateUser: boolean } }) => ({
+    error: a.options.shouldCreateUser ? null : { code: 'otp_disabled', status: 422 },
+  }));
   mockVerifyOtp.mockResolvedValue({ error: null });
   mockUpdateUser.mockResolvedValue({ error: null });
   mockGetUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
@@ -64,6 +73,33 @@ describe('Create account / Log in', () => {
       pathname: '/verify',
       params: { email: 'amit.k@gmail.com', mode: 'signUp' },
     });
+  });
+
+  it('refuses to make a second account for an email, and offers to log in with the code sent', async () => {
+    mockSignInWithOtp.mockResolvedValue({ error: null }); // known to the server
+    await render(<EmailEntryScreen mode="signUp" />);
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'Taken@example.com');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send me a code' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/^This email already has an account/);
+    expect(mockSignInWithOtp).toHaveBeenCalledTimes(1);
+    expect(router.push).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Log in' }));
+    expect(router.replace).toHaveBeenCalledWith('/log-in');
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/verify',
+      params: { email: 'Taken@example.com', mode: 'logIn' },
+    });
+    expect(mockSignInWithOtp).toHaveBeenCalledTimes(1);
+  });
+
+  it('asking for another code before the first is typed is still the same new account', async () => {
+    await render(<EmailEntryScreen mode="signUp" />);
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'again@example.com');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send me a code' }));
+    mockSignInWithOtp.mockResolvedValue({ error: null }); // the account is there now
+    await fireEvent.press(screen.getByRole('button', { name: 'Send me a code' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(router.push).toHaveBeenCalledTimes(2);
   });
 
   it('explains a bad email next to the field without calling the server', async () => {
@@ -120,6 +156,36 @@ describe('Enter the code', () => {
     expect(mockInsert).not.toHaveBeenCalled();
   });
 
+  it('an account that was set up goes to Home, whichever button was used', async () => {
+    mockProfile = { display_name: 'Aryan Garg', reminder_defaults: { owned_types: [] } };
+    await render(
+      <VerifyScreen target={{ kind: 'email', value: 'amit.k@gmail.com' }} mode="signUp" />,
+    );
+    await fireEvent.changeText(screen.getByLabelText('6-digit verification code'), '482136');
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/home'));
+    expect(usePrefs.getState()).toMatchObject({ setupDone: true, profileSync: 'pull' });
+  });
+
+  it('an account left half-way through is set up after Log in', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: 'u1', email: 'amit.k@gmail.com' } } });
+    mockProfile = { display_name: 'amit.k', reminder_defaults: {} };
+    await render(
+      <VerifyScreen target={{ kind: 'email', value: 'amit.k@gmail.com' }} mode="logIn" />,
+    );
+    await fireEvent.changeText(screen.getByLabelText('6-digit verification code'), '482136');
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/onboarding/name'));
+  });
+
+  it('an older account with a name of its own is not asked again', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: 'u1', email: 'amit.k@gmail.com' } } });
+    mockProfile = { display_name: 'Amit Kumar', reminder_defaults: {} };
+    await render(
+      <VerifyScreen target={{ kind: 'email', value: 'amit.k@gmail.com' }} mode="signUp" />,
+    );
+    await fireEvent.changeText(screen.getByLabelText('6-digit verification code'), '482136');
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/home'));
+  });
+
   it('says when a code is wrong and clears it', async () => {
     mockVerifyOtp.mockResolvedValue({ error: { code: 'otp_expired', status: 403 } });
     await render(
@@ -135,6 +201,7 @@ describe('Enter the code', () => {
 
   it('lets the user ask for a new code after the countdown', async () => {
     jest.useFakeTimers();
+    mockSignInWithOtp.mockResolvedValue({ error: null });
     await render(
       <VerifyScreen target={{ kind: 'email', value: 'amit.k@gmail.com' }} mode="logIn" />,
     );

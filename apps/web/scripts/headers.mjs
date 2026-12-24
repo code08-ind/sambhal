@@ -10,6 +10,8 @@ const {
   NEXT_PUBLIC_SENTRY_DSN: sentry,
 } = settings();
 const origins = (...urls) => urls.map((u) => (u ? ` ${new URL(u).origin}` : '')).join('');
+// The same project's "something changed" messages (src/dash/live.ts)
+const live = api ? ` ${new URL(api).origin.replace(/^http/, 'ws')}` : '';
 // Razorpay's payment window, on the dashboard only (src/dash/plan.ts)
 const PAY = ' https://checkout.razorpay.com';
 const PAY_ALL = ' https://*.razorpay.com';
@@ -19,7 +21,7 @@ const policy = (scripts, pay = false) => [
   `script-src 'self' ${scripts.join(' ')}${pay ? PAY : ''}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data:${origins(files)}`,
-  `connect-src 'self'${origins(api, files, sentry)}${pay ? PAY_ALL : ''}`,
+  `connect-src 'self'${origins(api, files, sentry)}${live}${pay ? PAY_ALL : ''}`,
   ...(pay ? [`frame-src${PAY_ALL}`] : []),
   "object-src 'none'",
   "frame-ancestors 'none'",

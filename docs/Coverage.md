@@ -99,7 +99,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-FAM-5 Helping a Simple Mode member | Done | `MemberScreen.tsx`, `features/simple`; "Call Amit" (23 Dec): `family/HelperPhoneSheet.tsx`, `migrations/20261223120000_helper_phones.sql` | Try the call on a phone |
 | FR-FAM-6 Leaving | Done | `FamilyScreen.tsx` | |
 | Family functions on the server (API 8) | Changed | Database functions instead (API 8.1) | |
-| Silent push after a change (System Design 3.4) | Waits (account) | None. Phones ask every 60 seconds while open | Code and the Expo account |
+| Telling other devices after a change (System Design 3.4) | Done; new (24 Dec) | Realtime messages instead of a silent push: `migrations/20261224180000_live_changes.sql`, `sync/live.ts`, website `dash/live.ts`; tested in `e2e/tests/live.spec.ts` | A closed app hears of it when it is opened |
 
 ## Finding things
 
@@ -164,7 +164,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | --- | --- | --- | --- |
 | NFR-1 Speed | Waits (phone) | New: Items draws only the rows near the screen (`shell/TabScreen.tsx`), tested with 500 | Measure on a 3 GB phone |
 | NFR-2 Offline | Done | `src/sync`, SQLite | |
-| NFR-3 Other phones within 60 s | Done | `sync/runner.ts`, while the app is open | |
+| NFR-3 Other phones within 60 s | Done | `sync/runner.ts`: within seconds while the app is open (24 Dec) | |
 | NFR-4 Crash-free 99.5%, no reminder lost | Waits (account) | Reminders are made again after sign-in | Error reporting is being built separately |
 | NFR-5 Security | Done | Row-level security with tests, `_shared/http.ts` | Limits per minute (API 2.4) and the audit are being done separately |
 | NFR-6 DPDP | Waits (person) | `docs/Breach plan.md`, `apps/web/src/legal.ts` | The lawyer; a named grievance officer |

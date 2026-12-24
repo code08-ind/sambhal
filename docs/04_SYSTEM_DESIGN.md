@@ -164,7 +164,7 @@ flowchart TD
 
 - **Push**: outbox batches of 200, retried with exponential backoff (2 s, 4 s, 8 s, up to 5 minutes).
 - **Pull**: `server_seq` cursor, pages of 500.
-- **Triggers**: app open, resume, every 60 s in the foreground, after a push, and on a silent push hint after another family member's change.
+- **Triggers**: app open, resume, right after every local change, on a Realtime "changed" message after a change on another device or by a family member, and every 60 s in the foreground (15 s while Realtime isn't connected). See 03_API_DESIGN.md section 4.2.
 - **Files** upload separately and resume after network loss; a document shows "Waiting to upload" until done.
 - Conflict rules are in 02_DB_DESIGN.md section 7.
 

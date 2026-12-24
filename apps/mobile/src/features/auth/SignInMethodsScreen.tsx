@@ -10,7 +10,7 @@ import { formatPhone, removePhone } from '@/auth/phoneCode';
 import type { AuthErrorKey } from '@/auth/emailCode';
 import { googleOf, linkGoogle, removeGoogle } from '@/auth/google';
 import { checkPhoneSignIn, useGoogleSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
-import { useSession } from '@/auth/session';
+import { refreshAccount, useSession } from '@/auth/session';
 import { ConfirmDialog } from '@/features/family/ConfirmDialog';
 import { goBack } from '@/lib/nav';
 import { supabase } from '@/lib/supabase';
@@ -23,7 +23,10 @@ export function SignInMethodsScreen() {
   const { palette } = useTheme();
   const user = useSession((s) => s.session?.user);
   const phoneOn = usePhoneSignIn((s) => s.on) === true;
-  useEffect(() => void checkPhoneSignIn(), []);
+  useEffect(() => {
+    void checkPhoneSignIn();
+    void refreshAccount();
+  }, []);
   const email = user?.email || null;
   const phone = user?.phone ? formatPhone(user.phone) : null;
   const googleOn = useGoogleSignIn((s) => s.on) === true;

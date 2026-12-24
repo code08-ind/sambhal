@@ -3,7 +3,7 @@
 import { formatDate, localDay } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { useDataVersion, useToday } from '@/data/changes';
@@ -225,32 +225,38 @@ function Vault({ family }: { family: Family }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
   const stats = useMemo(() => familyStats(db, family.id, today), [family.id, today, version]);
 
+  // An invite that was here and is gone, and wasn't cancelled here, was used: whoever read the list
+  // first, the new member is fetched
+  const known = useRef<string[]>([]);
+  const take = useCallback((list: WaitingInvite[]) => {
+    const ids = list.map((w) => w.id);
+    const used = known.current.some((id) => !ids.includes(id));
+    known.current = ids;
+    setWaiting(list);
+    if (used) void syncNow();
+  }, []);
+
   useEffect(() => {
     if (!family.canManage) return;
     let gone = false;
     void waitingInvites(family.id).then((list) => {
-      if (list && !gone) setWaiting(list);
+      if (list && !gone) take(list);
     });
     return () => {
       gone = true;
     };
-  }, [family.id, family.canManage, version, reload]);
+  }, [family.id, family.canManage, version, reload, take]);
 
   // An invite was sent: as soon as it is used, the new member is brought here
   const watching = family.canManage && (waiting.length > 0 || sheet === 'invite');
   useFocusEffect(
     useCallback(() => {
       if (!watching) return;
-      let before: string[] | null = null;
       let gone = false;
       const look = async () => {
         if (AppState.currentState === 'background') return;
         const list = await waitingInvites(family.id);
-        if (!list || gone) return;
-        const ids = list.map((w) => w.id);
-        const used = before?.some((id) => !ids.includes(id));
-        before = ids;
-        if (used) await syncNow(); // the list of invites is read again with it
+        if (list && !gone) take(list);
       };
       void look();
       const timer = setInterval(() => void look(), LOOK_MS);
@@ -258,7 +264,7 @@ function Vault({ family }: { family: Family }) {
         gone = true;
         clearInterval(timer);
       };
-    }, [watching, family.id]),
+    }, [watching, family.id, take]),
   );
 
   const count = family.members.length;
@@ -341,6 +347,7 @@ function Vault({ family }: { family: Family }) {
                 void invites.act(
                   () => cancelInvite(w.id),
                   () => {
+                    known.current = known.current.filter((id) => id !== w.id);
                     setWaiting((list) => list.filter((x) => x.id !== w.id));
                     toast({ message: t('family.inviteCancelled') });
                   },

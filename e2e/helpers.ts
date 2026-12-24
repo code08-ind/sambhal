@@ -205,7 +205,11 @@ export const test = base.extend<Fixtures & { allowed: RegExp[] }>({
         );
       const page = await context.newPage();
       page.on('pageerror', (e) => record(`pageerror: ${e.message}`));
-      page.on('console', (m) => m.type() === 'error' && record(`console: ${m.text()}`));
+      page.on('console', (m) => {
+        // Create account first asks as for Log in: "no such account" is the answer it wants
+        if (/status of 422/.test(m.text()) && m.location().url.endsWith('/auth/v1/otp')) return;
+        if (m.type() === 'error') record(`console: ${m.text()}`);
+      });
       // "Failed to load resource" doesn't say which one: remember the failing requests
       page.on('response', (r) => {
         if (r.status() >= 400)

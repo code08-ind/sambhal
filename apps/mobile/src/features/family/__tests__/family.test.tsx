@@ -253,6 +253,17 @@ describe('Family screen', () => {
     }
   });
 
+  it('also when another part of the app read the list of invites first', async () => {
+    seedFamily(mockDb);
+    mockServer.waiting = [{ id: 'i1', role: 'member', expires_at: '2026-12-12T10:00:00Z' }];
+    await render(<FamilyScreen />);
+    expect(await screen.findByText('Pending')).toBeOnTheScreen();
+    const before = mockSync.mock.calls.length;
+    mockServer.waiting = [];
+    await act(async () => dataChanged());
+    await waitFor(() => expect(mockSync).toHaveBeenCalledTimes(before + 1));
+  });
+
   it('asks an owner to hand over before leaving, and lets a member leave', async () => {
     seedFamily(mockDb);
     const view = await render(<FamilyScreen />);

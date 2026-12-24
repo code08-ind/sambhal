@@ -77,12 +77,13 @@ export function VerifyScreen({
         : phone
           ? await verifyPhoneCode(supabase, target.value, value)
           : await verifyCode(supabase, target.value, value);
-    setBusy(false);
     if (!result.ok) {
+      setBusy(false);
       setError(result.error);
       setCode('');
       return;
     }
+    if (mode === 'add' || mode === 'renew') setBusy(false);
     if (mode === 'add') {
       if (!phone && changeFrom && !(await hasEmail(supabase, target.value))) {
         // Now the code sent to the current address
@@ -112,7 +113,8 @@ export function VerifyScreen({
       router.replace('/private/code');
       return;
     }
-    enter(mode === 'signUp');
+    await enter(mode === 'signUp');
+    setBusy(false);
   }
 
   async function resend() {

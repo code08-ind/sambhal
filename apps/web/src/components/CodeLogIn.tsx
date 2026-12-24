@@ -11,6 +11,8 @@ import { Field, input, primary, secondary } from './form';
 import { GoogleLogo } from './GoogleLogo';
 import Link from 'next/link';
 
+const AGAIN_S = 60;
+
 export function CodeLogIn({
   lang,
   title,
@@ -38,6 +40,7 @@ export function CodeLogIn({
   const [googleOn, setGoogleOn] = useState(false);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [wait, setWait] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AuthProblem | null>(startProblem);
   const address = email.trim().toLowerCase();
@@ -67,27 +70,38 @@ export function CodeLogIn({
     setError(await work().catch((): AuthProblem => 'failed'));
     setBusy(false);
   };
-  const sendCode = run(async () => {
-    if (byPhone) {
-      if (!phone) return 'phone';
-      const { error: e } = await client.auth.signInWithOtp({
-        phone: `+91${phone}`,
-        options: { shouldCreateUser: false },
-      });
-      if (e) return authProblem(e, 'phone');
-      setStep('code');
-      return null;
-    }
+  const ask = async (): Promise<AuthProblem | null> => {
+    if (byPhone && !phone) return 'phone';
     // The server would say "no account" for something that isn't an address
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return 'email';
-    const { error: e } = await client.auth.signInWithOtp({
-      email: address,
-      options: { shouldCreateUser: false },
-    });
-    if (e) return authProblem(e);
-    setStep('code');
-    return null;
+    if (!byPhone && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return 'email';
+    const options = { shouldCreateUser: false };
+    const { error: e } = await client.auth.signInWithOtp(
+      byPhone ? { phone: `+91${phone}`, options } : { email: address, options },
+    );
+    return e ? authProblem(e, byPhone ? 'phone' : 'email') : null;
+  };
+  const sendCode = run(async () => {
+    const problem = await ask();
+    if (!problem) {
+      setStep('code');
+      setWait(AGAIN_S);
+    }
+    return problem;
   });
+  // The server sends one code a minute to an address
+  useEffect(() => {
+    if (wait <= 0) return;
+    const id = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(id);
+  }, [wait]);
+  const again = async () => {
+    setBusy(true);
+    setCode('');
+    const problem = await ask().catch((): AuthProblem => 'failed');
+    setError(problem);
+    if (!problem) setWait(AGAIN_S);
+    setBusy(false);
+  };
   const checkCode = run(async () => {
     const { data, error: e } = byPhone
       ? await client.auth.verifyOtp({ phone: `+91${phone}`, token: code.trim(), type: 'sms' })
@@ -216,6 +230,14 @@ export function CodeLogIn({
       {problem}
       <button type="submit" disabled={busy || code.length !== 6} className={primary}>
         {t.check}
+      </button>
+      <button
+        type="button"
+        disabled={busy || wait > 0}
+        onClick={() => void again()}
+        className="min-h-12 text-label font-semibold text-brand-700 disabled:font-normal disabled:text-ink-600"
+      >
+        {wait > 0 ? fill(t.againIn, { seconds: String(wait) }) : t.again}
       </button>
       <button
         type="button"

@@ -191,7 +191,9 @@ Returns rows in all the caller's vaults with `server_seq > since`, ordered by `s
 
 - `removed_vaults` lists vaults the user has left or been removed from; the device deletes their local data.
 - When a user joins a vault, the next pull includes that vault's full contents (the server treats `since` as 0 for that vault).
-- The device pulls on app open, on resume, every 60 seconds while in the foreground, and on a silent push "sync" hint.
+- The device pushes right after every local change, and pulls on app open, on resume, and as soon as the server says something changed (24 Dec 2026). The message goes over Supabase Realtime on a private channel for each person, `user:<id>`, event `changed`, sent by triggers on every synced table (`supabase/migrations/20261224180000_live_changes.sql`) to everyone who can see the change. It carries no data: the device then syncs as always. One message for each person and transaction.
+- Behind that is a timer while in the foreground: every 60 seconds, or every 15 while the channel isn't joined. The website's dashboard listens and falls back in the same way (`apps/web/src/dash/live.ts`).
+- Display choices (mode, language, theme, owned things) are taken over from the profile whenever this device has nothing of its own waiting. App lock and text size stay on each device.
 
 ### 4.3 As built (13 December 2026)
 

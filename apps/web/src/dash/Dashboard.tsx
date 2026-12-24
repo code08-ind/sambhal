@@ -35,6 +35,7 @@ import { FamilyView } from './FamilyView';
 import { SettingsView } from './SettingsView';
 import { filesOn, type FileProblem, sendBill } from './files';
 import { client, type Data, load, push, type SaveProblem, toItems } from './data';
+import { follow } from './live';
 import { DRAFT, ItemForm } from './ItemForm';
 import { ItemPanel } from './ItemPanel';
 import { ItemsView } from './ItemsView';
@@ -176,13 +177,8 @@ function SignedIn({
       if (mine === latest.current) setFailed(true);
     }
   }, [db, user.id]);
-  useEffect(() => {
-    // Phones change things too: read again whenever the tab is looked at
-    const seen = () => document.visibilityState === 'visible' && void refresh();
-    seen();
-    document.addEventListener('visibilitychange', seen);
-    return () => document.removeEventListener('visibilitychange', seen);
-  }, [refresh]);
+  // Phones and family members change things too
+  useEffect(() => follow(db, user.id, () => void refresh()), [db, user.id, refresh]);
 
   const [withFiles, setWithFiles] = useState(false);
   useEffect(() => void filesOn(db).then(setWithFiles), [db]);

@@ -12,7 +12,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatPhone } from '@/auth/phoneCode';
 import { checkPhoneSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
-import { useSession } from '@/auth/session';
+import { refreshAccount, useSession } from '@/auth/session';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
@@ -32,7 +32,7 @@ import { requestProfilePush } from '@/prefs/profile';
 import { type ThemeChoice, type UiMode, usePrefs } from '@/prefs/store';
 import { useReminderSettings } from '@/reminders/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BottomSheet, Card, IconButton, Text, useUi } from '@/ui';
+import { BottomSheet, Button, Card, IconButton, Text, useUi } from '@/ui';
 import {
   ArrowLeft,
   Bell,
@@ -137,7 +137,9 @@ export function SettingsScreen() {
   );
   const phoneOn = usePhoneSignIn((s) => s.on) === true;
   useEffect(() => {
-    if (signedIn) void checkPhoneSignIn();
+    if (!signedIn) return;
+    void checkPhoneSignIn();
+    void refreshAccount();
   }, [signedIn]);
   // An account made with a phone number may have no email
   const email = session?.user.email ?? '';
@@ -309,19 +311,13 @@ export function SettingsScreen() {
               />
             </RowGroup>
             <SignOutSection />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('settings.deleteAccount')}
+            <Button
+              label={t('settings.deleteAccount')}
+              variant="destructive"
+              block
+              icon={<Trash2 size={20} color={palette.expired700} strokeWidth={1.75} />}
               onPress={() => setDeleting(true)}
-              className="min-h-14 flex-row items-center gap-4 rounded-lg bg-expired-50 px-4"
-            >
-              <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface">
-                <Trash2 size={22} color={palette.expired700} strokeWidth={1.75} />
-              </View>
-              <Text variant="bodyL" weight="600" tone="expired-700">
-                {t('settings.deleteAccount')}
-              </Text>
-            </Pressable>
+            />
           </>
         ) : null}
         {signedIn ? (

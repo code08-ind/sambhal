@@ -527,7 +527,38 @@ it('archives from a swipe, with Undo', async () => {
   await render(<ItemsScreen />);
   // Drawn at the first drag, not for every card in the list
   expect(screen.queryByRole('button', { name: 'Archive', includeHiddenElements: true })).toBeNull();
-  await fireEvent(screen.getByRole('button', { name: /^Old TV/ }), 'swipeableOpenStartDrag');
+  // To the side; down is a scroll
+  const touch = (x: number, y: number, t: number) => ({
+    nativeEvent: { touches: [{}], pageX: x, pageY: y, timestamp: t },
+    touchHistory: {
+      numberActiveTouches: 1,
+      indexOfSingleActiveTouch: 0,
+      mostRecentTimeStamp: t,
+      touchBank: [
+        {
+          touchActive: true,
+          startPageX: 300,
+          startPageY: 100,
+          startTimeStamp: 1,
+          currentPageX: x,
+          currentPageY: y,
+          currentTimeStamp: t,
+          previousPageX: 300,
+          previousPageY: 100,
+          previousTimeStamp: 1,
+        },
+      ],
+    },
+  });
+  const row = () => {
+    let at = screen.getByRole('button', { name: /^Old TV/ }).parent;
+    while (at && !at.props.onMoveShouldSetResponderCapture) at = at.parent;
+    return at!.props;
+  };
+  row().onStartShouldSetResponderCapture(touch(300, 100, 1));
+  expect(row().onMoveShouldSetResponderCapture(touch(280, 180, 20))).toBe(false);
+  expect(row().onMoveShouldSetResponderCapture(touch(240, 184, 40))).toBe(false);
+  await act(async () => row().onResponderGrant(touch(240, 184, 40)));
   await fireEvent.press(
     screen.getByRole('button', { name: 'Archive', includeHiddenElements: true }),
   );

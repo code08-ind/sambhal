@@ -118,6 +118,8 @@ test('an item’s photo: added, changed, seen on another phone, removed', async 
   // Another phone fetches it from the storage
   const b = await newApp();
   await logIn(b, email, await codesFor(email));
+  // A new phone with a bill to fetch says so first (New phone - Bringing back your bills)
+  await button(b, 'Go to Home').click();
   await tab(b, 'Items').click();
   await button(b, /^Desk Fan/).click();
   await expect.poll(() => colours(b), { timeout: 40_000 }).toContain(BLUE);

@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export type AuthErrorKey =
   | 'errorEmail'
   | 'errorNoAccount'
+  | 'errorHasAccount'
   | 'errorCode'
   | 'errorErased'
   | 'errorTooMany'
@@ -12,6 +13,7 @@ export type AuthErrorKey =
   // Phone sign-in and adding a way to sign in (phoneCode.ts)
   | 'errorPhone'
   | 'errorNoAccountPhone'
+  | 'errorHasAccountPhone'
   | 'errorPhoneTaken'
   | 'errorEmailTaken'
   | 'errorSms'
@@ -82,4 +84,31 @@ export async function verifyCode(
     type: 'email',
   });
   return error ? { ok: false, error: authErrorKey(error) } : { ok: true };
+}
+
+// Accounts made here since the app was opened, by address: asking for another code before the first one is
+// typed ("Change", then the same address again) is still creating that account
+const begun = new Set<string>();
+
+/**
+ * Create account. The server makes no difference between a new address and one that has an account: it
+ * sends a code to both. So it is first asked as for Log in; only an address it doesn't know gets an
+ * account. For one it knows the code is on its way too, so Log in can go straight to typing it.
+ */
+export async function signUpWith(
+  address: string,
+  ask: (createUser: boolean) => Promise<AuthResult>,
+): Promise<AuthResult> {
+  if (!begun.has(address)) {
+    const known = await ask(false);
+    if (known.ok)
+      return {
+        ok: false,
+        error: address.includes('@') ? 'errorHasAccount' : 'errorHasAccountPhone',
+      };
+    if (known.error !== 'errorNoAccount' && known.error !== 'errorNoAccountPhone') return known;
+  }
+  const made = await ask(true);
+  if (made.ok) begun.add(address);
+  return made;
 }

@@ -162,5 +162,9 @@ test('an offline edit to an item that has since moved out of the family does not
   await syncUntil(b, async () => {
     await expect(button(b, /Lamp/)).toHaveCount(0, { timeout: 3_000 });
   });
-  await expectSql(`select name from public.items where name like '%Lamp'`, 'Shared Lamp');
+  await expectSql(
+    `select name from public.items where name like '%Lamp'
+       and vault_id in (select id from public.vaults where owner_id = ${lit(userId(amit))})`,
+    'Shared Lamp',
+  );
 });

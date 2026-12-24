@@ -108,9 +108,13 @@ export function TabList<T>({
           initialNumToRender={AT_ONCE}
           onScroll={header.onScroll}
           scrollEventThrottle={16}
-          // A few rows at a time, so that drawing them never holds up the finger
-          maxToRenderPerBatch={4}
-          windowSize={9}
+          // Android's default takes rows off the screen and puts them back while it scrolls, and their
+          // drawings (icons) are made again each time: that is a jerk for each row
+          removeClippedSubviews={false}
+          // A few rows at a time, well before they are needed, so drawing never holds up the finger
+          maxToRenderPerBatch={5}
+          updateCellsBatchingPeriod={30}
+          windowSize={13}
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingTop: header.height,

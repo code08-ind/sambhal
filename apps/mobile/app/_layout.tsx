@@ -32,11 +32,12 @@ import { notificationsSupported } from '@/notifications/native';
 import { ReminderHost } from '@/reminders/ReminderHost';
 import { AppLockGate } from '@/features/settings/AppLockGate';
 import { UpdateHost } from '@/features/update/UpdateHost';
-import { GreetingHost } from '@/features/welcome/Greeting';
+import { greetAtStart, GreetingHost } from '@/features/welcome/Greeting';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { LoadingScreen } from '@/ui/Loader';
 
 startMonitoring();
+greetAtStart();
 deleteMadeFiles(24 * 60 * 60_000);
 startSessionListener((userId) => claimPhone(db, userId));
 void retryForget().catch(() => undefined);
@@ -106,9 +107,9 @@ export default function RootLayout() {
             <ApproveHost />
             {/* A thing the server says is no longer private: did the person do that? */}
             <OffHost />
-            {/* Logo and tagline on the way in */}
-            <GreetingHost />
             <AppLockGate />
+            {/* Logo and tagline on the way in, and at start before the lock asks */}
+            <GreetingHost />
           </DatabaseGate>
         </ThemeProvider>
       </SafeAreaProvider>

@@ -211,7 +211,8 @@ function InVault({
       .order('created_at');
     if (!res.error) setWaiting(res.data as Waiting[]);
   }, [db, family.id, runs]);
-  useEffect(() => void readWaiting(), [readWaiting]);
+  // Again with each change: an invite is gone once it was used
+  useEffect(() => void readWaiting(), [readWaiting, data]);
 
   /** Asks, reads everything again, and says what happened */
   async function act(fn: string, args: Record<string, unknown>, done?: string) {

@@ -9,8 +9,16 @@ import {
   type RefObject,
   useContext,
   useEffect,
+  useState,
 } from 'react';
-import { Pressable, type PressableProps, View } from 'react-native';
+import {
+  Animated as NativeAnimated,
+  Easing as NativeEasing,
+  Platform,
+  Pressable,
+  type PressableProps,
+  View,
+} from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
@@ -76,7 +84,8 @@ export const Swiped = createContext<RefObject<boolean> | null>(null);
 
 /**
  * A Pressable whose content gives a little under the finger. The size and look stay on the Pressable;
- * `className` and `style` work as they do there.
+ * `className` and `style` work as they do there. React Native's own Animated, not Reanimated: every scroll
+ * begins with a finger on a card, and Reanimated commits the whole screen for each frame (ShrinkHeader).
  */
 export function PressCard({
   children,
@@ -91,13 +100,18 @@ export function PressCard({
   // High contrast: a white card has an outline, as Card does
   const line = name === 'highContrast' && className?.includes('bg-') ? 'border border-ink-900' : '';
   const still = useReducedMotion();
-  const scale = useSharedValue(1);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
-  const to = (v: number, ms: number) => {
-    if (!still) scale.set(withTiming(v, { duration: ms, easing: Easing.out(Easing.cubic) }));
+  const [scale] = useState(() => new NativeAnimated.Value(1));
+  const to = (toValue: number, duration: number) => {
+    if (still) return;
+    NativeAnimated.timing(scale, {
+      toValue,
+      duration,
+      easing: NativeEasing.out(NativeEasing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
   };
   return (
-    <Animated.View style={style}>
+    <NativeAnimated.View style={{ transform: [{ scale }] }}>
       <Pressable
         {...rest}
         onPress={(e) => {
@@ -115,7 +129,7 @@ export function PressCard({
       >
         {children}
       </Pressable>
-    </Animated.View>
+    </NativeAnimated.View>
   );
 }
 

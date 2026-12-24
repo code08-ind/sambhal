@@ -7,8 +7,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { type AuthErrorKey, requestCode } from '@/auth/emailCode';
-import { addSignIn, requestPhoneCode, type SignInKind } from '@/auth/phoneCode';
+import { type AuthErrorKey, normaliseEmail, requestCode, signUpWith } from '@/auth/emailCode';
+import { addSignIn, mobileDigits, requestPhoneCode, type SignInKind } from '@/auth/phoneCode';
 import { signInWithGoogle } from '@/auth/google';
 import { checkPhoneSignIn, useGoogleSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
 import { supabase } from '@/lib/supabase';
@@ -62,10 +62,10 @@ export function EmailEntryScreen({
     const result = await signInWithGoogle(supabase).catch(
       () => ({ ok: false, error: 'errorGoogle' }) as const,
     );
-    setAtGoogle(false);
     // Log in can make an account here too: Google's page doesn't say which addresses have one
-    if (result.ok) enter(result.isNew);
+    if (result.ok) await enter(result.isNew);
     else setGoogleError(result.error);
+    setAtGoogle(false);
   }
 
   async function send() {
@@ -73,11 +73,15 @@ export function EmailEntryScreen({
     setSending(true);
     setError(null);
     const kind: SignInKind = usePhone ? 'phone' : 'email';
+    const ask = (createUser: boolean) =>
+      usePhone
+        ? requestPhoneCode(supabase, phone, { createUser, language })
+        : requestCode(supabase, email, { createUser, language });
     const result = adding
       ? await addSignIn(supabase, kind, value)
-      : usePhone
-        ? await requestPhoneCode(supabase, phone, { createUser: signUp, language })
-        : await requestCode(supabase, email, { createUser: signUp, language });
+      : signUp
+        ? await signUpWith(usePhone ? (mobileDigits(phone) ?? '') : normaliseEmail(email), ask)
+        : await ask(false);
     setSending(false);
     if (!result.ok) return setError(result.error);
     const target = kind === 'phone' ? { phone: phone.trim() } : { email: email.trim() };
@@ -217,6 +221,25 @@ export function EmailEntryScreen({
               disabled={value.trim() === ''}
               block
             />
+            {error === 'errorHasAccount' || error === 'errorHasAccountPhone' ? (
+              <Button
+                label={t('auth.logIn')}
+                variant="tonal"
+                block
+                // The code for it was sent already (signUpWith)
+                onPress={() => {
+                  setError(null);
+                  router.replace('/log-in');
+                  router.push({
+                    pathname: '/verify',
+                    params: {
+                      ...(usePhone ? { phone: phone.trim() } : { email: email.trim() }),
+                      mode: 'logIn',
+                    },
+                  });
+                }}
+              />
+            ) : null}
             {error === 'errorNoAccount' || error === 'errorNoAccountPhone' ? (
               <Button
                 label={t('auth.createAccount')}

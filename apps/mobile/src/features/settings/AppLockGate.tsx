@@ -1,6 +1,7 @@
 // Covers the app when it's locked (App locked): after the chosen minutes away, and right at start.
 // While switching apps the screen is covered too when "Hide screen in recent apps" is on.
 import { useEffect, useRef, useState } from 'react';
+import { useGreeting } from '@/features/welcome/Greeting';
 import { AppState, View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { usePrefs } from '@/prefs/store';
@@ -52,7 +53,8 @@ export function AppLockGate() {
         leftAt.current = null;
         if (away >= lock.after * 60_000 && (lock.after > 0 || away > 0)) {
           setLocked(true);
-          void tryUnlock();
+          // At start the logo is shown first, and the question comes after it (below)
+          if (!useGreeting.getState().starting) void tryUnlock();
         }
       }
     });
@@ -60,16 +62,18 @@ export function AppLockGate() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tryUnlock only reads t, which is stable
   }, [active, lock.after, lock.hideInRecents]);
 
-  // Ask once at start when the app opens locked (the prompt answers later, not during the effect)
+  // Ask once at start when the app opens locked, after the logo (the prompt answers later, not during
+  // the effect)
+  const starting = useGreeting((s) => s.starting);
   const signedIn = useSession((s) => s.session !== null);
   useEffect(() => {
-    if (!signedIn || asked.current) return;
+    if (!signedIn || starting || asked.current) return;
     asked.current = true;
     if (!lock.enabled) return;
     const id = setTimeout(() => void tryUnlock(), 0);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on start
-  }, [signedIn]);
+  }, [signedIn, starting]);
 
   if (!active || (!locked && !covered)) return null;
   return (

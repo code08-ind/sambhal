@@ -41,3 +41,18 @@ export function startSessionListener(claim: (userId: string) => Promise<void>): 
   void supabase.auth.getSession().then(({ data }) => apply(data.session));
   supabase.auth.onAuthStateChange((_event, session) => apply(session));
 }
+
+let refreshed = 0;
+/**
+ * An email, phone or Google account added or changed on another device: this phone's copy of the account
+ * would say so only when its login is renewed, up to an hour later. For the screens that show it.
+ */
+export async function refreshAccount(): Promise<void> {
+  if (!useSession.getState().session || Date.now() - refreshed < 30_000) return;
+  refreshed = Date.now();
+  try {
+    await supabase.auth.refreshSession();
+  } catch {
+    // offline: what the phone has
+  }
+}

@@ -1,6 +1,15 @@
 import { act, render, screen } from '@testing-library/react-native';
+import { useSession } from '@/auth/session';
+import { usePrefs } from '@/prefs/store';
 import { useSyncStatus } from '@/sync/status';
-import { AT_LEAST_MS, AT_MOST_MS, GreetingHost, showGreeting } from '../Greeting';
+import {
+  AT_LEAST_MS,
+  AT_MOST_MS,
+  greetAtStart,
+  GreetingHost,
+  showGreeting,
+  START_MS,
+} from '../Greeting';
 
 const line = 'Every bill, warranty and renewal. Safely kept.';
 const pass = (ms: number) => act(async () => void jest.advanceTimersByTime(ms));
@@ -11,8 +20,29 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-it('is not there when the app is only opened', async () => {
+it('is shown for a moment when somebody signed in starts the app', async () => {
+  usePrefs.setState({ accountId: 'u1', setupDone: true });
+  useSession.setState({ session: null, ready: false });
+  greetAtStart();
   await render(<GreetingHost />);
+  expect(screen.getByText(line)).toBeOnTheScreen();
+  await act(async () => useSession.setState({ session: { user: {} } as never, ready: true }));
+  await pass(START_MS - 100);
+  expect(screen.getByText(line)).toBeOnTheScreen();
+  await pass(200);
+  expect(screen.queryByText(line)).toBeNull();
+});
+
+it('is not shown at start when nobody is signed in, and goes when the login has ended', async () => {
+  usePrefs.setState({ accountId: null, setupDone: false });
+  greetAtStart();
+  await render(<GreetingHost />);
+  expect(screen.queryByText(line)).toBeNull();
+  usePrefs.setState({ accountId: 'u1', setupDone: true });
+  useSession.setState({ session: null, ready: false });
+  await act(async () => greetAtStart());
+  expect(screen.getByText(line)).toBeOnTheScreen();
+  await act(async () => useSession.setState({ ready: true }));
   expect(screen.queryByText(line)).toBeNull();
 });
 

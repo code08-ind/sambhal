@@ -6,13 +6,20 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSession } from '@/auth/session';
 import { usePrefs } from '@/prefs/store';
 import { Button, Text, TextField, useUi } from '@/ui';
 import { OnboardingHeader } from './OnboardingHeader';
 
 export function YourNameScreen() {
   const { t } = useUi();
-  const [name, setName] = useState(usePrefs.getState().givenName ?? '');
+  const [name, setName] = useState(() => {
+    // Google says what they are called; an email code doesn't
+    const known: unknown = useSession.getState().session?.user.user_metadata?.['name'];
+    return (
+      usePrefs.getState().givenName ?? (typeof known === 'string' && isRealName(known) ? known : '')
+    );
+  });
   const [error, setError] = useState<string | null>(null);
   const next = () => {
     const clean = name.trim().replace(/\s+/g, ' ');

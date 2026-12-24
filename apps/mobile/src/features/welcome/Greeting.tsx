@@ -1,5 +1,5 @@
 // The logo and tagline after logging in, over Home while the account's things come in: without it Home
-// would say "0 things" first. Not each time the app is opened, only on the way in.
+// would say "0 things" first. Shorter each time the app is started, before the lock or Home.
 import { brandGradient } from '@sambhal/tokens';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -14,6 +14,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { create } from 'zustand';
+import { useSession } from '@/auth/session';
+import { usePrefs } from '@/prefs/store';
 import { useSyncStatus } from '@/sync/status';
 import { Text, useUi } from '@/ui';
 import { BillMark } from '@/ui/Loader';
@@ -23,10 +25,24 @@ export const AT_LEAST_MS = 2000;
 /** Nobody waits longer than this, on a slow network or none: the rest comes in on Home */
 export const AT_MOST_MS = 3000;
 
-const useGreeting = create<{ since: number | null }>(() => ({ since: null }));
+/** When the app is started: the logo and tagline have come in and can be read */
+export const START_MS = 1500;
+
+/** `starting`: the app was just started, and the lock waits for it to end */
+export const useGreeting = create<{ since: number | null; starting: boolean }>(() => ({
+  since: null,
+  starting: false,
+}));
+const end = () => useGreeting.setState({ since: null, starting: false });
+
+/** Call once, before the first screen: somebody who is signed in sees the logo first */
+export function greetAtStart(): void {
+  const { accountId, setupDone } = usePrefs.getState();
+  if (accountId && setupDone) useGreeting.setState({ since: Date.now(), starting: true });
+}
 
 export function showGreeting(): void {
-  useGreeting.setState({ since: Date.now() });
+  useGreeting.setState({ since: Date.now(), starting: false });
 }
 
 /** Once, beside the screens */
@@ -40,11 +56,20 @@ function Greeting({ since }: { since: number }) {
   const still = useReducedMotion();
   const synced = useSyncStatus((s) => !!s.lastSyncedAt && Date.parse(s.lastSyncedAt) >= since);
 
+  const starting = useGreeting((s) => s.starting);
+  // The login ended while the app was closed: Welcome has the logo itself
+  const out = useSession((s) => s.ready && s.session === null);
+
   useEffect(() => {
+    if (starting) {
+      if (out) return end();
+      const id = setTimeout(end, START_MS);
+      return () => clearTimeout(id);
+    }
     const left = since + (synced ? AT_LEAST_MS : AT_MOST_MS) - Date.now();
-    const id = setTimeout(() => useGreeting.setState({ since: null }), Math.max(0, left));
+    const id = setTimeout(end, Math.max(0, left));
     return () => clearTimeout(id);
-  }, [since, synced]);
+  }, [since, synced, starting, out]);
 
   return (
     <Animated.View
