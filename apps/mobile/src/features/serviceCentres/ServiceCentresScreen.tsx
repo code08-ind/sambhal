@@ -166,12 +166,18 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
                       {care.phone}
                     </Text>
                   ) : null}
-                  <View className="mt-1 flex-row items-center gap-1.5 self-start rounded-pill bg-covered-50 px-3 py-1">
-                    <Check size={14} color={palette.covered600} strokeWidth={2.5} />
-                    <Text variant="caption" weight="600" tone="covered-600">
-                      {t('centres.checked', { date: formatDate(care.verified_at, language) })}
+                  {care.verified_at ? (
+                    <View className="mt-1 flex-row items-center gap-1.5 self-start rounded-pill bg-covered-50 px-3 py-1">
+                      <Check size={14} color={palette.covered600} strokeWidth={2.5} />
+                      <Text variant="caption" weight="600" tone="covered-600">
+                        {t('centres.checked', { date: formatDate(care.verified_at, language) })}
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text variant="caption" weight="600" tone="expiring-700" className="mt-1">
+                      {t('centres.fromSite', { brand })}
                     </Text>
-                  </View>
+                  )}
                 </View>
               </View>
               <View className="flex-row gap-3">

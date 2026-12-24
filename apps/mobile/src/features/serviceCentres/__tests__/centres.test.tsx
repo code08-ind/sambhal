@@ -22,7 +22,7 @@ jest.mock('@/db/client', () => ({
   },
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true } }));
-jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn() } }));
+jest.mock('@/lib/supabase', () => ({ supabase: { rpc: jest.fn() } }));
 jest.mock('@/features/claims/native', () => ({ openUrl: jest.fn(async () => true) }));
 jest.mock('@/features/feedback/model', () => ({ tell: jest.fn(async () => undefined) }));
 
@@ -76,6 +76,13 @@ it('calls, writes, and shows the centres of the city picked', async () => {
   expect(screen.queryByRole('button', { name: 'WhatsApp' })).toBeNull();
 });
 
+it('says when a number is only from the brand’s website', async () => {
+  useServiceCentres.setState({ rows: [row('LG', { verified_at: null, seen_at: '2026-12-24' })] });
+  await render(<ServiceCentresScreen brand="LG" />);
+  expect(screen.getByText("From LG's website, not checked by us")).toBeOnTheScreen();
+  expect(screen.queryByText(/^Checked/)).toBeNull();
+});
+
 it('reports a wrong number once', async () => {
   await render(<ServiceCentresScreen brand="Samsung" />);
   await press('button', 'This number is wrong');
@@ -99,20 +106,25 @@ it('a brand we have not checked: the web, or asking us', async () => {
 it('with no numbers at all, says why', async () => {
   useServiceCentres.setState({ rows: [] });
   await render(<ServiceCentresScreen />);
-  expect(screen.getByText('We only list numbers we have checked.')).toBeOnTheScreen();
+  expect(
+    screen.getByText("We only list numbers we have checked, or seen on the brand's own website."),
+  ).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Search the web' })).toBeNull();
 });
 
 it('asks the server once a day, and keeps the old list when it fails', async () => {
-  const from = jest.mocked(supabase.from);
+  const rpc = jest.mocked(supabase.rpc);
   await refreshServiceCentres();
-  expect(from).not.toHaveBeenCalled();
+  expect(rpc).not.toHaveBeenCalled();
   useServiceCentres.setState({ checkedAt: 0 });
-  from.mockReturnValue({
-    select: () => ({ order: async () => ({ data: null, error: { message: 'offline' } }) }),
-  } as never);
+  rpc.mockResolvedValue({ data: null, error: { message: 'offline' } } as never);
   await refreshServiceCentres();
   expect(useServiceCentres.getState().rows).toHaveLength(4);
+  // None yet: asks again at once
+  useServiceCentres.setState({ rows: [], checkedAt: Date.now() });
+  rpc.mockResolvedValue({ data: [row('LG')], error: null } as never);
+  await refreshServiceCentres();
+  expect(useServiceCentres.getState().rows).toHaveLength(1);
 });
 
 it('puts brands at home first, and reads numbers right', () => {

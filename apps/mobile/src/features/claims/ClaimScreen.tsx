@@ -301,7 +301,8 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
 
   const { item } = detail;
   const brand = brandOf(item);
-  const care = careOf(centres, brand)?.phone ?? null;
+  const care = careOf(centres, brand);
+  const carePhone = care?.phone ?? null;
   const faultKeys = Object.keys(
     t(`claim.fault.${item.category}`, { returnObjects: true }) as Record<string, string>,
   ).filter((k) => k !== 'otherFault'); // always offered last, for every category
@@ -684,9 +685,19 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
           <SendTile
             icon={Phone}
             label={t('claim.call', brandContext(brand))}
-            sub={care ?? t('claim.findNumber')}
+            sub={
+              carePhone
+                ? [carePhone, care?.verified_at ? null : t('centres.unchecked')]
+                    .filter(Boolean)
+                    .join(' · ')
+                : t('claim.findNumber')
+            }
             onPress={() =>
-              void open(care ? telUrl(care) : webSearchUrl(brand || item.name), null, 'call')
+              void open(
+                carePhone ? telUrl(carePhone) : webSearchUrl(brand || item.name),
+                null,
+                'call',
+              )
             }
           />
           <SendTile icon={Share2} label={t('claim.sharePdf')} onPress={() => void share()} />

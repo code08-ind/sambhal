@@ -1,5 +1,5 @@
-// Brands' service numbers (service_centres), kept on the phone so they work offline. The server only
-// gives out ones somebody has checked. Not personal: they stay when the account signs out.
+// Brands' service numbers (service_centres), kept on the phone so they work offline. The server gives
+// out ones somebody has called, and ones only seen on the brand's own website (then without `verified_at`). Not personal: they stay when the account signs out.
 import { shortBrand } from '@sambhal/shared';
 import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
@@ -17,7 +17,9 @@ export interface ServiceCentre {
   /** Digits with the country code */
   whatsapp: string | null;
   url: string | null;
-  verified_at: string;
+  /** Null: only seen on the brand's website, on `seen_at` */
+  verified_at: string | null;
+  seen_at?: string | null;
 }
 
 export const useServiceCentres = create<{ rows: ServiceCentre[]; checkedAt: number }>()(
@@ -35,13 +37,11 @@ export const useServiceCentres = create<{ rows: ServiceCentre[]; checkedAt: numb
 
 const DAY_MS = 86_400_000;
 
-/** Reads them again, at most once a day. Runs with sync; a failure waits for the next one. */
+/** Reads them again, at most once a day, or while there are none. Runs with sync; a failure waits for the next one. */
 export async function refreshServiceCentres(): Promise<void> {
-  if (Date.now() - useServiceCentres.getState().checkedAt < DAY_MS) return;
-  const { data, error } = await supabase
-    .from('service_centres')
-    .select('id, brand, city, name, address, phone, whatsapp, url, verified_at')
-    .order('brand');
+  const { rows, checkedAt } = useServiceCentres.getState();
+  if (rows.length && Date.now() - checkedAt < DAY_MS) return;
+  const { data, error } = await supabase.rpc('brand_numbers');
   if (!error) useServiceCentres.setState({ rows: data as ServiceCentre[], checkedAt: Date.now() });
 }
 
