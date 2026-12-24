@@ -13,7 +13,7 @@ import {
 } from '@sambhal/shared';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { site } from '@/site';
-import { DRAFT, SESSION_KEY } from './keys';
+import { DRAFT, forgetName, SESSION_KEY } from './keys';
 import type { text } from '@/text';
 
 let made: SupabaseClient | null = null;
@@ -38,6 +38,7 @@ export function client(): SupabaseClient | null {
 /** Only this browser: the phone stays signed in */
 export async function logOut(): Promise<void> {
   window.sessionStorage.removeItem(DRAFT);
+  forgetName();
   await client()?.auth.signOut({ scope: 'local' });
 }
 

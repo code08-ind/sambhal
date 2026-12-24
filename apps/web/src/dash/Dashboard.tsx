@@ -37,6 +37,7 @@ import { filesOn, type FileProblem, sendBill } from './files';
 import { client, type Data, load, logOut, push, type SaveProblem, toItems } from './data';
 import { follow } from './live';
 import { ItemForm } from './ItemForm';
+import { keepName, keptName } from './keys';
 import { ItemPanel } from './ItemPanel';
 import { ItemsView } from './ItemsView';
 import { type PageWords, translator } from './words';
@@ -171,6 +172,7 @@ function SignedIn({
     try {
       const next = await load(db, user.id);
       if (mine !== latest.current) return; // a newer one is on its way
+      if (next.name) keepName(user.id, next.name);
       setData(next);
       setFailed(false);
     } catch {
@@ -204,7 +206,10 @@ function SignedIn({
   const notice = refused?.at === here ? refused.why : null;
   const vaults = data?.vaults.filter((v) => v.canEdit) ?? [];
   const family = data?.vaults.find((v) => v.kind === 'family');
-  const name = data?.name || user.email || (user.phone ? `+${user.phone}` : '');
+  // Not the email while the name is on its way: only for somebody without a name
+  const name = data
+    ? data.name || user.email || (user.phone ? `+${user.phone}` : '')
+    : keptName(user.id);
 
   // The panel is after the table in the page: take keyboards and screen readers to it
   const panelId = view === 'items' && item ? item.id : null;
@@ -276,7 +281,7 @@ function SignedIn({
               <LanguageSwitch lang={lang} label={text[lang].language} />
             </div>
             <div className="hidden min-w-0 border-t border-line px-2 pt-4 lg:block">
-              <p className="truncate text-label font-semibold">{name}</p>
+              <p className="truncate text-label font-semibold">{name ?? '\u00a0'}</p>
               {family ? <p className="truncate text-caption text-ink-600">{family.name}</p> : null}
             </div>
             <Link

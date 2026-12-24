@@ -29,6 +29,25 @@ test('the top bar shows who is logged in, and logs out', async ({ newApp, accoun
   await page.locator('#code').press('Enter');
   await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
 
+  // The name comes slowly: its place stays empty, and never has the email. Then every page has it at once
+  await page.route('**/rest/v1/profiles?*', async (r) => {
+    await page.waitForTimeout(1500);
+    await r.continue();
+  });
+  await page.evaluate(() => sessionStorage.removeItem('sambhal-name'));
+  await page.goto(SITE);
+  const late = top.getByRole('button', { name: /^Your account/ });
+  await expect(top.getByRole('link', { name: 'Log in' })).toHaveCount(0);
+  await expect(late).toHaveCount(0);
+  await expect(late).toHaveAccessibleName('Your account: Amit Garg');
+  await page.evaluate(() => sessionStorage.removeItem('sambhal-name'));
+  await page.goto(`${SITE}/app`);
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
+  await expect(page.getByText(email)).toHaveCount(0);
+  await expect(top.getByText('Amit Garg')).toBeVisible();
+
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+
   // By the logo, and after a reload
   await page.getByRole('link', { name: 'Sambhal' }).first().click();
   const who = top.getByRole('button', { name: 'Your account: Amit Garg' });

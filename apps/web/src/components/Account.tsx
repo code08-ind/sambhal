@@ -6,13 +6,13 @@ import { initials } from '@sambhal/shared';
 import { ChevronDown, LayoutDashboard, LogOut, User } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { SESSION_KEY } from '@/dash/keys';
+import { keepName, keptName, SESSION_KEY } from '@/dash/keys';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
 
 interface Who {
-  /** The email while the name isn't known */
-  name: string;
+  /** Null until it is known; the email or number of somebody without one */
+  name: string | null;
   email: string | null;
 }
 
@@ -31,7 +31,7 @@ function useWho() {
           if (!session) return setWho(null);
           const { id, email, phone } = session.user;
           const known = email || (phone ? `+${phone}` : '');
-          setWho((w) => w ?? { name: known, email: known || null });
+          setWho((w) => w ?? { name: keptName(id), email: known || null });
           // Not awaited here: the library is still busy with the session while it tells us
           setTimeout(() => {
             void db
@@ -41,7 +41,8 @@ function useWho() {
               .maybeSingle()
               .then(({ data: profile }) => {
                 const name = (profile?.display_name as string | null)?.trim();
-                if (name && !over) setWho((w) => w && { ...w, name });
+                if (name) keepName(id, name);
+                if (!over) setWho((w) => w && { ...w, name: name || w.name || known });
               });
           }, 0);
         });
@@ -100,6 +101,15 @@ export function Account({ lang }: { lang: Lang }) {
       >
         {t.nav.logIn}
       </Link>
+    );
+  }
+  // The name is on its way: its place, and nothing else in it
+  if (who.name === null) {
+    return (
+      <span aria-hidden className="flex min-h-11 items-center gap-2 px-1">
+        <span className="h-9 w-9 shrink-0 rounded-pill bg-surface-2" />
+        <span className="hidden h-3 w-14 rounded-pill bg-surface-2 sm:block" />
+      </span>
     );
   }
   const row =
