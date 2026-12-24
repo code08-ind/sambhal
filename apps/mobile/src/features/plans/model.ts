@@ -17,6 +17,8 @@ export interface PlanStatus {
   paid_until: string | null;
   renews: boolean;
   payment_failed: boolean;
+  /** Bought already, starts later. Not in a copy kept by an older app. */
+  next?: { plan: Exclude<Plan, 'free'>; starts: string } | null;
 }
 
 interface PlanStore {
@@ -62,6 +64,7 @@ export async function loadPlan(): Promise<boolean> {
       paid_until: s.paid_until,
       renews: s.renews,
       payment_failed: s.payment_failed,
+      next: s.next ? { plan: s.next.plan, starts: s.next.starts } : null,
     },
   });
   return !before && paid(s);

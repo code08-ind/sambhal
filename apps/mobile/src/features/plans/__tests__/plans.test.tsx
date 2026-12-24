@@ -132,6 +132,10 @@ test('Your plan: when it renews, ends, comes from the family, or could not be pa
   await rerender(<YourPlanScreen />);
   expect(screen.getByText('Ends on 23 Dec 2027')).toBeTruthy();
   expect(screen.getByText(/didn’t go through/)).toBeTruthy();
+  mockAnswer = { ...plus, plan: 'family', next: { plan: 'plus', starts: plus.paid_until } };
+  await act(async () => void (await loadPlan()));
+  await rerender(<YourPlanScreen />);
+  expect(screen.getByText('Then Plus from 24 Dec 2027')).toBeTruthy();
   await act(async () =>
     usePlan.setState({ status: { ...plus, from_family: true, paid_until: null } }),
   );

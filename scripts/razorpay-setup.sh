@@ -43,6 +43,6 @@ Saved in Supabase. The webhook password is on your clipboard.
 Last step, in Razorpay ($mode mode): Account & Settings > Webhooks > Add New Webhook
   URL:     https://$PROJECT.supabase.co/functions/v1/webhook-razorpay
   Secret:  paste (Cmd+V)
-  Events:  everything that starts with subscription.
+  Events:  everything that starts with subscription., and order.paid, payment.captured, refund.processed
   Code, if it asks: 754081 in test mode; in live mode the one Razorpay sends you
 END

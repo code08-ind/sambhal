@@ -422,13 +422,15 @@ Reasons: `already_in_family`, `bad_name`, `bad_role`, `duplicate_file`, `forbidd
 
 Built 23 December 2026 (`_shared/razorpay.ts`). Off until `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are set; the webhook also needs `RAZORPAY_WEBHOOK_SECRET`.
 
-- `GET /subscription` (signed in): `{ "plan", "from_family", "period", "paid_until", "amount_paise", "renews", "payment_failed", "available", "test" }`. The app and the website both use it.
-- `POST { "action": "start", "plan": "plus"|"family", "period": "month"|"year" }`: `{ "outcome": "ok", "subscription_id", "key_id" }` for Razorpay's window, or `already`. The price is the server's; the caller can't send one.
-- `POST { "action": "confirm", "subscription_id", "payment_id", "signature" }`: checks the signature, that the subscription is the caller's, and asks Razorpay.
+- `GET /subscription` (signed in): `{ "plan", "from_family", "period", "paid_until", "amount_paise", "renews", "payment_failed", "next", "available", "test", "offers" }`. `next` is what was bought ahead (`plan`, `period`, `starts`, `until`, `renews`). Each offer: `plan`, `period`, `starts` (null: at once), `auto`, `credit_paise`, `pay_paise`. The app and the website both use it.
+- `POST { "action": "start", "plan": "plus"|"family", "period": "month"|"year", "once": true|false }`: `{ "outcome": "ok", "id", "key_id" }` for Razorpay's window, or `already` when it isn't one of the offers. `id` is a subscription (`sub_`, renews by itself: cards and UPI) or, with `once`, an order (`order_`, paid once: also net banking and wallets). The price is the server's; the caller can't send one.
+- `POST { "action": "confirm", "id", "payment_id", "signature" }`: checks the signature, that the purchase is the caller's, and asks Razorpay.
 - `POST { "action": "cancel" }`: no more charges; the plan stays until the end of the time paid for.
-- `POST /webhook-razorpay`: `X-Razorpay-Signature` is HMAC-SHA256 of the body. Events: every `subscription.*`. What the notice says is not used: Razorpay is asked for the subscription, so notices that are late, repeated or out of order do no harm. A problem answers 500 and Razorpay sends it again.
+- `POST /webhook-razorpay`: `X-Razorpay-Signature` is HMAC-SHA256 of the body. Events: every `subscription.*`, `order.paid`, `payment.captured` and `refund.processed`. What the notice says is not used: Razorpay is asked for the subscription, so notices that are late, repeated or out of order do no harm. A problem answers 500 and Razorpay sends it again.
 - While `RAZORPAY_TEST_EMAILS` has anybody in it, only they can buy, with live keys too. With live keys, emptying it sells to everybody; with test keys nobody else ever can, because anybody can pay with a test card.
 - Only a charge that went through (`paid_count` went up) moves the end date. A failed renewal leaves the plan on for four days, while Razorpay tries again.
+- Moving between plans (25 December 2026, `offers` in `_shared/razorpay.ts`). Plus to Family starts at once and is paid once: whole days left on Plus are taken off (`credit_paise`), and Plus ends when Family is paid. Razorpay can't change a UPI subscription or make its first charge smaller, so renewing by itself is turned on afterwards. Every other move (a smaller plan, another period, extending) starts when the time already paid for ends (`starts_at`). Nothing bought before may charge again (`settle`). `plans_due` (every 5 minutes) starts what was bought ahead.
+- An order that is refunded in full ends its plan at once; a partial refund changes nothing.
 - Everyone in a family vault has Plus while its owner pays for Family (`current_plan`).
 - Deleting an account stops its renewals first; if Razorpay can't be reached, nothing is deleted and the person is asked to try again.
 

@@ -108,16 +108,32 @@ export const signatureOk = async (
 
 const day = (seconds: number | null) => (seconds ? new Date(seconds * 1000).toISOString() : null);
 
-/** Asks Razorpay how a subscription stands and notes it. Null when it isn't one of ours. */
+export const isId = (id: unknown): id is string =>
+  typeof id === 'string' && /^(sub|order)_[A-Za-z0-9]{1,40}$/.test(id);
+
+/** Asks Razorpay how a purchase stands, notes it, and stops what it takes the place of. Null: not ours. */
 export async function refresh(
   config: RazorpayConfig,
   admin: SupabaseClient,
   id: string,
   fetcher: typeof fetch = fetch,
-): Promise<Subscription | null> {
+): Promise<{ status: string } | null> {
   const known = await admin.from('subscriptions').select('id').eq('id', id).maybeSingle();
   if (known.error) throw new Error(`subscriptions: ${known.error.code}`);
   if (!known.data) return null;
+  const s = id.startsWith('order_')
+    ? await refreshOrder(config, admin, id, fetcher)
+    : await refreshSubscription(config, admin, id, fetcher);
+  await settle(config, admin, id, fetcher);
+  return s;
+}
+
+async function refreshSubscription(
+  config: RazorpayConfig,
+  admin: SupabaseClient,
+  id: string,
+  fetcher: typeof fetch,
+): Promise<Subscription> {
   const s = await call<Subscription>(config, fetcher, `/subscriptions/${id}`);
   const { error } = await admin.rpc('subscription_apply', {
     sub: id,
@@ -128,6 +144,63 @@ export async function refresh(
   });
   if (error) throw new Error(`subscription_apply: ${error.code}`);
   return s;
+}
+
+interface Payment {
+  id: string;
+  status: string;
+  amount: number;
+  currency: string;
+}
+
+async function refreshOrder(
+  config: RazorpayConfig,
+  admin: SupabaseClient,
+  id: string,
+  fetcher: typeof fetch,
+): Promise<{ status: string }> {
+  const ask = async () =>
+    (await call<{ items: Payment[] }>(config, fetcher, `/orders/${id}/payments`)).items;
+  const is = (list: Payment[], status: string) => list.find((p) => p.status === status);
+  let list = await ask();
+  const held = is(list, 'authorized');
+  // Held by the bank, not taken yet. Razorpay does this by itself unless its settings say otherwise, and
+  // refuses it when it already has: so whatever it answers, ask how things stand.
+  if (held && !is(list, 'captured')) {
+    await call(config, fetcher, `/payments/${held.id}/capture`, {
+      amount: held.amount,
+      currency: held.currency,
+    }).catch((e: Error) => {
+      if (!(e instanceof RazorpayError && e.status === 400)) throw e;
+    });
+    list = await ask();
+  }
+  const taken = !!is(list, 'captured');
+  if (!taken && !is(list, 'refunded')) return { status: 'created' };
+  const { error } = await admin.rpc('order_apply', { ord: id, refunded: !taken });
+  if (error) throw new Error(`order_apply: ${error.code}`);
+  return { status: taken ? 'paid' : 'refunded' };
+}
+
+/** After a purchase is paid for, nothing bought before it may charge again */
+async function settle(
+  config: RazorpayConfig,
+  admin: SupabaseClient,
+  id: string,
+  fetcher: typeof fetch,
+): Promise<void> {
+  const { data: s, error } = await admin
+    .from('subscriptions')
+    .select('user_id, status, bought_at, replaces')
+    .eq('id', id)
+    .single();
+  if (error) throw new Error(`subscriptions: ${error.code}`);
+  if (!s.user_id || !s.bought_at || !['paid', 'active', 'authenticated'].includes(s.status)) return;
+  for (const old of await running(config, admin, s.user_id)) {
+    if (old.id === id || old.cancel_at_end) continue;
+    if (!old.bought_at || Date.parse(old.bought_at) >= Date.parse(s.bought_at)) continue;
+    await stop(config, admin, old.id, fetcher, s.replaces.includes(old.id));
+  }
 }
 
 /** Razorpay's id for a price; made the first time it is sold */
@@ -160,23 +233,31 @@ async function planId(
 
 const DAY_S = 86_400;
 
-/** Opens a subscription, not paid yet. Its id is what the checkout needs. */
+/** Opens a purchase, not paid yet. Its id is what the checkout needs. */
 export async function open(
   config: RazorpayConfig,
   admin: SupabaseClient,
   userId: string,
-  plan: PaidPlan,
-  period: Period,
+  { plan, period, starts, credit_paise, replaces }: Offer,
+  once: boolean,
   fetcher: typeof fetch = fetch,
 ): Promise<string> {
-  const s = await call<Subscription>(config, fetcher, '/subscriptions', {
-    plan_id: await planId(config, admin, plan, period, fetcher),
-    // The most Razorpay allows: ten years. It runs until it is cancelled.
-    total_count: period === 'year' ? 10 : 120,
-    quantity: 1,
-    customer_notify: true,
-    expire_by: Math.floor(Date.now() / 1000) + DAY_S,
-  });
+  const start = starts ? Math.floor(Date.parse(starts) / 1000) : null;
+  const soon = Math.floor(Date.now() / 1000) + DAY_S;
+  const s = once
+    ? await call<{ id: string }>(config, fetcher, '/orders', {
+        amount: PRICES[plan][period] - credit_paise,
+        currency: 'INR',
+      })
+    : await call<{ id: string }>(config, fetcher, '/subscriptions', {
+        plan_id: await planId(config, admin, plan, period, fetcher),
+        // The most Razorpay allows: ten years. It runs until it is cancelled.
+        total_count: period === 'year' ? 10 : 120,
+        quantity: 1,
+        customer_notify: true,
+        expire_by: start ? Math.min(soon, start - 60) : soon,
+        ...(start ? { start_at: start } : {}),
+      });
   const { error } = await admin.from('subscriptions').insert({
     id: s.id,
     user_id: userId,
@@ -184,6 +265,9 @@ export async function open(
     period,
     amount_paise: PRICES[plan][period],
     live: config.live,
+    starts_at: starts,
+    credit_paise,
+    replaces,
   });
   if (error) throw new Error(`subscriptions: ${error.code}`);
   return s.id;
@@ -191,37 +275,149 @@ export async function open(
 
 const OVER = ['cancelled', 'completed', 'expired'];
 
-/** No more charges. What is paid for stays until its end. */
+/** No more charges. What is paid for stays until its end, unless it was exchanged for another plan. */
 export async function stop(
   config: RazorpayConfig,
   admin: SupabaseClient,
   id: string,
   fetcher: typeof fetch = fetch,
+  atOnce = false,
 ): Promise<void> {
   const cancel = (atEnd: boolean) =>
     call(config, fetcher, `/subscriptions/${id}/cancel`, { cancel_at_cycle_end: atEnd });
-  const now = await refresh(config, admin, id, fetcher);
-  if (!now || OVER.includes(now.status)) return;
+  const now = await refreshSubscription(config, admin, id, fetcher);
+  if (OVER.includes(now.status)) return;
   // One whose payment failed has no paid period left to wait for
-  if (now.status !== 'active') await cancel(false);
+  if (atOnce || now.status !== 'active') await cancel(false);
   else await cancel(true);
   const { error } = await admin.rpc('subscription_stopped', { sub: id });
   if (error) throw new Error(`subscription_stopped: ${error.code}`);
-  await refresh(config, admin, id, fetcher);
+  await refreshSubscription(config, admin, id, fetcher);
 }
 
 /** Subscriptions of a person that could still charge them */
-export async function running(
+export async function running(config: RazorpayConfig, admin: SupabaseClient, userId: string) {
+  const { data, error } = await admin
+    .from('subscriptions')
+    .select('id, status, cancel_at_end, paid_until, bought_at')
+    .eq('user_id', userId)
+    .eq('live', config.live)
+    .like('id', 'sub%')
+    .in('status', ['authenticated', 'active', 'pending', 'halted']);
+  if (error) throw new Error(`subscriptions: ${error.code}`);
+  return data as {
+    id: string;
+    status: string;
+    cancel_at_end: boolean;
+    paid_until: string | null;
+    bought_at: string | null;
+  }[];
+}
+
+export interface Offer {
+  plan: PaidPlan;
+  period: Period;
+  /** When it starts: null is at once, else when the time already paid for ends */
+  starts: string | null;
+  /** Can renew by itself. A bigger plan in the middle of a paid period is always paid once. */
+  auto: boolean;
+  /** Taken off for the time not used */
+  credit_paise: number;
+  /** To pay now when paying once */
+  pay_paise: number;
+  replaces: string[];
+}
+
+/** What is left of something paid for, in whole days, rounded up to a rupee */
+export function worth(
+  s: { amount_paise: number; period: Period; paid_until: string },
+  now = Date.now(),
+): number {
+  const days = Math.ceil((Date.parse(s.paid_until) - now) / (DAY_S * 1000));
+  const part = Math.min(1, days / (s.period === 'year' ? 365 : 30));
+  return Math.min(s.amount_paise, Math.ceil((s.amount_paise * part) / 100) * 100);
+}
+
+/** What this person can buy now: a first plan, or a move from the one they have */
+export async function offers(
   config: RazorpayConfig,
   admin: SupabaseClient,
   userId: string,
-): Promise<{ id: string; status: string; cancel_at_end: boolean; paid_until: string | null }[]> {
+  plan: 'free' | PaidPlan,
+): Promise<Offer[]> {
   const { data, error } = await admin
     .from('subscriptions')
-    .select('id, status, cancel_at_end, paid_until')
+    .select('id, plan, period, amount_paise, status, cancel_at_end, paid_until, starts_at')
     .eq('user_id', userId)
     .eq('live', config.live)
-    .in('status', ['authenticated', 'active', 'pending', 'halted']);
+    .gt('paid_count', 0)
+    .not('paid_until', 'is', null);
   if (error) throw new Error(`subscriptions: ${error.code}`);
-  return data;
+  const paid = data as {
+    id: string;
+    plan: PaidPlan;
+    period: Period;
+    amount_paise: number;
+    status: string;
+    cancel_at_end: boolean;
+    paid_until: string;
+    starts_at: string | null;
+  }[];
+  const now = Date.now();
+  // Its next charge is being taken at this moment
+  if (
+    paid.some((s) => s.status === 'active' && !s.cancel_at_end && Date.parse(s.paid_until) <= now)
+  ) {
+    return [];
+  }
+  // The last hour isn't worth waiting for
+  const left = paid.filter((s) => Date.parse(s.paid_until) > now + 3_600_000);
+  // Given by hand, or from the family: nothing to move from
+  if (!left.length && plan !== 'free' && !paid.some((s) => s.status === 'pending')) return [];
+  const has = left.some(
+    (s) => s.plan === 'family' && !(s.starts_at && Date.parse(s.starts_at) > now),
+  )
+    ? 'family'
+    : left.length
+      ? 'plus'
+      : null;
+  const end = left
+    .map((s) => s.paid_until)
+    .sort((a, b) => Date.parse(a) - Date.parse(b))
+    .at(-1);
+  const credit = left.reduce((sum, s) => sum + worth(s, now), 0);
+  const list: Offer[] = [];
+  for (const p of ['plus', 'family'] as const) {
+    for (const per of ['year', 'month'] as const) {
+      const base = { plan: p, period: per };
+      const price = PRICES[p][per];
+      if (has === 'plus' && p === 'family') {
+        // Razorpay takes nothing under a rupee; what is left is worth more than a month of Family
+        if (price - credit < 100) continue;
+        const replaces = left.map((s) => s.id);
+        list.push({
+          ...base,
+          starts: null,
+          auto: false,
+          credit_paise: credit,
+          pay_paise: price - credit,
+          replaces,
+        });
+        continue;
+      }
+      const same = left.some(
+        (s) => s.plan === p && s.period === per && s.status === 'active' && !s.cancel_at_end,
+      );
+      if (same) continue;
+      list.push({
+        ...base,
+        starts: end ?? null,
+        auto: true,
+        credit_paise: 0,
+        pay_paise: price,
+        replaces: [],
+      });
+    }
+  }
+  return list;
 }

@@ -22,6 +22,7 @@ import { Waiting } from './Waiting';
 import {
   type Bought,
   buy,
+  type Offer,
   type PaidPlan,
   type Period,
   type PlanStatus,
@@ -29,7 +30,6 @@ import {
   stopPlan,
 } from './plan';
 
-const PLANS = ['plus', 'family'] as const;
 const PERIODS = ['year', 'month'] as const;
 
 export function PlanCard({
@@ -52,6 +52,9 @@ export function PlanCard({
   const [unknown, setUnknown] = useState(false);
   const [plan, setPlan] = useState<PaidPlan>('plus');
   const [period, setPeriod] = useState<Period>('year');
+  const [once, setOnce] = useState(false);
+  // Somebody with a plan opens the choices first
+  const [moving, setMoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   // 'opening' and 'checking' cover the page; not while Razorpay's own window is open
@@ -75,29 +78,58 @@ export function PlanCard({
   const free = now.plan === 'free';
   const used = Math.min(backedUp, FREE_ITEM_LIMIT);
   const until = now.paid_until ? formatDate(planDay(now.paid_until, now.renews), lang) : null;
-  // After cancelling
-  const lastDay = now.paid_until ? formatDate(planDay(now.paid_until, false), lang) : '';
+  // After cancelling. What was bought ahead still comes.
+  const end = now.next?.until ?? now.paid_until;
+  const lastDay = end ? formatDate(planDay(end, false), lang) : '';
+  const from = (at: string) => formatDate(planDay(at, true), lang);
+
+  // What the choices below stand for: some moves aren't there for every plan and period
+  const offers = now.offers ?? [];
+  const periods = PERIODS.filter((x) => offers.some((o) => o.period === x));
+  const per = periods.includes(period) ? period : (periods[0] ?? 'year');
+  const inPeriod = offers.filter((o) => o.period === per);
+  const offer = inPeriod.find((o) => o.plan === plan) ?? inPeriod[0];
+  const payOnce = once || !offer?.auto;
   const price = (k: PaidPlan, per: Period) =>
     t(per === 'year' ? 'plans.perYear' : 'plans.perMonth', {
       price: formatMoney(PLAN_PRICES[k][per]),
     });
 
-  async function pay() {
+  const big = (o: Offer) => (o.credit_paise ? formatMoney(o.pay_paise) : price(o.plan, o.period));
+  const act = (o: Offer) =>
+    payOnce
+      ? fill(w.pay, { price: formatMoney(o.pay_paise) })
+      : fill(o.starts ? w.agree : w.pay, { price: price(o.plan, o.period) });
+  const small = (o: Offer) => {
+    const values = {
+      price: price(o.plan, o.period),
+      date: o.starts ? from(o.starts) : '',
+      length: w.lengths[o.period],
+    };
+    if (payOnce) return fill(o.starts ? w.smallOnceLater : w.smallOnce, values);
+    return fill(o.starts ? w.smallLater : w.small, values);
+  };
+
+  async function pay(chosen: Offer) {
     setBusy(true);
     setSaid(null);
     setNotice(false);
     setStep('opening');
-    const about = `${t(`plans.${plan}`)}, ${price(plan, period)}`;
-    const { how, status } = await buy(db, user, plan, period, { name: all.name, about }, setStep)
+    const about = `${t(`plans.${chosen.plan}`)}, ${payOnce ? w.lengths[chosen.period] : price(chosen.plan, chosen.period)}`;
+    const { how, status } = await buy(db, user, chosen, payOnce, { name: all.name, about }, setStep)
       // Whatever goes wrong, the page must not stay covered
       .catch((): { how: Bought; status?: PlanStatus } => ({ how: 'failed' }));
     setStep(null);
     setBusy(false);
     if (status) setNow(status);
     if (how === 'closed') return;
-    const ok = how === 'on' || how === 'waiting';
-    const title = fill(w.titles[how], { plan: t(`plans.${plan}`) });
-    setSaid({ ok, title, words: w.said[how] });
+    const ok = how === 'on' || how === 'later' || how === 'waiting';
+    if (ok) setMoving(false);
+    const values = {
+      plan: t(`plans.${chosen.plan}`),
+      date: chosen.starts ? from(chosen.starts) : '',
+    };
+    setSaid({ ok, title: fill(w.titles[how], values), words: fill(w.said[how], values) });
     setNotice(true);
   }
   async function stop() {
@@ -157,9 +189,30 @@ export function PlanCard({
               : t('plans.freeForever')}
         </p>
       )}
+      {now.next ? (
+        <p className="text-body text-ink-600">
+          {t(now.next.renews ? 'plans.thenRenews' : 'plans.then', {
+            plan: t(`plans.${now.next.plan}`),
+            price: price(now.next.plan, now.next.period),
+            date: from(now.next.starts),
+          })}
+        </p>
+      ) : null}
       {now.payment_failed ? <p className="text-body text-expiring-700">{w.failedBefore}</p> : null}
 
-      {now.available && free ? (
+      {offer && !free && !moving ? (
+        <button
+          type="button"
+          onClick={() => {
+            setSaid(null);
+            setMoving(true);
+          }}
+          className={`${primary} self-start`}
+        >
+          {w.change}
+        </button>
+      ) : null}
+      {offer && (free || moving) ? (
         <div className="flex flex-col gap-4 border-t border-line pt-4">
           {now.test ? (
             <p className="rounded-md bg-expiring-50 px-4 py-3 text-label text-expiring-700">
@@ -168,13 +221,13 @@ export function PlanCard({
           ) : null}
           <fieldset className="flex flex-col gap-2">
             <legend className="pb-2 text-label font-semibold">{w.howOften}</legend>
-            {PERIODS.map((x) => (
-              <label key={x} className={choice(period === x)}>
+            {periods.map((x) => (
+              <label key={x} className={choice(per === x)}>
                 <input
                   type="radio"
                   name="period"
                   className="size-5 shrink-0 accent-brand-600"
-                  checked={period === x}
+                  checked={per === x}
                   onChange={() => setPeriod(x)}
                 />
                 <span className="flex-1 text-body">
@@ -182,7 +235,7 @@ export function PlanCard({
                 </span>
                 {x === 'year' ? (
                   <span className="text-label font-semibold text-covered-600">
-                    {t('plans.save', { percent: yearlySaving(plan) })}
+                    {t('plans.save', { percent: yearlySaving(offer.plan) })}
                   </span>
                 ) : null}
               </label>
@@ -190,37 +243,82 @@ export function PlanCard({
           </fieldset>
           <fieldset className="flex flex-col gap-2">
             <legend className="pb-2 text-label font-semibold">{w.which}</legend>
-            {PLANS.map((x) => (
-              <label key={x} className={choice(plan === x)}>
+            {inPeriod.map((o) => (
+              <label key={o.plan} className={choice(offer === o)}>
                 <input
                   type="radio"
                   name="plan"
                   className="size-5 shrink-0 accent-brand-600"
-                  checked={plan === x}
-                  onChange={() => setPlan(x)}
+                  checked={offer === o}
+                  onChange={() => setPlan(o.plan)}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-body font-semibold">{t(`plans.${x}`)}</span>
+                  <span className="block text-body font-semibold">{t(`plans.${o.plan}`)}</span>
                   <span className="block text-label font-normal text-ink-600">
-                    {t(`plans.${x}Line`)}
+                    {t(`plans.${o.plan}Line`)}
                   </span>
+                  {o.starts ? (
+                    <span className="block text-label font-normal text-ink-600">
+                      {fill(w.startsOn, { date: from(o.starts) })}
+                    </span>
+                  ) : null}
+                  {o.credit_paise ? (
+                    <span className="block text-label font-normal text-covered-600">
+                      {fill(w.credit, {
+                        price: price(o.plan, o.period),
+                        off: formatMoney(o.credit_paise),
+                      })}
+                    </span>
+                  ) : null}
                 </span>
-                <span className="text-body font-semibold tabular-nums">{price(x, period)}</span>
+                <span className="text-body font-semibold tabular-nums">{big(o)}</span>
               </label>
             ))}
           </fieldset>
-          <button type="button" disabled={busy} onClick={() => void pay()} className={primary}>
-            {busy ? w.opening : fill(w.pay, { price: price(plan, period) })}
+          {offer.auto ? (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="pb-2 text-label font-semibold">{w.how}</legend>
+              {[false, true].map((x) => (
+                <label key={String(x)} className={choice(once === x)}>
+                  <input
+                    type="radio"
+                    name="once"
+                    className="size-5 shrink-0 accent-brand-600"
+                    checked={once === x}
+                    onChange={() => setOnce(x)}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-semibold">{x ? w.once : w.auto}</span>
+                    <span className="block text-label font-normal text-ink-600">
+                      {x ? w.onceBy : w.autoBy}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          ) : null}
+          <button type="button" disabled={busy} onClick={() => void pay(offer)} className={primary}>
+            {busy ? w.opening : act(offer)}
           </button>
           <p className="text-label font-normal text-ink-600">
-            {fill(w.small, { price: price(plan, period) })}{' '}
+            {small(offer)}{' '}
             <Link href={href(lang, 'refunds')} className="underline underline-offset-4">
               {all.footer.refunds}
             </Link>
           </p>
+          {free ? null : (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setMoving(false)}
+              className={`${secondary} self-start`}
+            >
+              {w.notNow}
+            </button>
+          )}
         </div>
       ) : null}
-      {now.renews ? (
+      {now.renews || now.next?.renews ? (
         <button
           type="button"
           onClick={() => {

@@ -87,6 +87,14 @@ export function YourPlanScreen() {
             <Text variant="body" tone="on-brand">
               {when}
             </Text>
+            {onPlan && status?.next ? (
+              <Text variant="body" tone="on-brand">
+                {t('plans.then', {
+                  plan: t(`plans.${status.next.plan}`),
+                  date: formatDate(planDay(status.next.starts, true), language),
+                })}
+              </Text>
+            ) : null}
           </GradientCard>
           {status?.payment_failed ? (
             <Text variant="body" tone="expiring-700">
