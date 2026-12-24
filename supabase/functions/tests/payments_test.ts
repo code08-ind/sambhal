@@ -1,7 +1,7 @@
 // Buying, renewing and stopping a plan, against a pretend Razorpay with the answers of its documentation
 import { assert, assertEquals } from '@std/assert';
 import { createClient } from '@supabase/supabase-js';
-import { mayBuy, PRICES, type RazorpayConfig, signed, stop } from '../_shared/razorpay.ts';
+import { mayBuy, PRICES, type RazorpayConfig, signed, stop, worth } from '../_shared/razorpay.ts';
 import { handle as subscription } from '../subscription/index.ts';
 import { handle as webhook } from '../webhook-razorpay/index.ts';
 import { signIn } from './signIn.ts';
@@ -30,11 +30,24 @@ Deno.test('who may buy', () => {
   assertEquals(who(true, [], null), true);
 });
 
+Deno.test('what is left of a plan', () => {
+  const now = Date.now();
+  const left = (amount_paise: number, period: 'month' | 'year', days: number) =>
+    worth(
+      { amount_paise, period, paid_until: new Date(now + days * 86_400_000).toISOString() },
+      now,
+    );
+  assertEquals(left(12900, 'month', 31), 12900); // never more than was paid
+  assertEquals(left(12900, 'month', 15), 6500); // half, up to a rupee
+  assertEquals(left(99900, 'year', 1), 300);
+  assertEquals(left(99900, 'year', 500), 99900); // bought ahead, not begun
+});
+
 Deno.test('payments', async (t) => {
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
   const run = crypto.randomUUID().replaceAll('-', '').slice(0, 10);
   const people = await Promise.all(
-    ['buyer', 'other'].map(async (name) => {
+    ['buyer', 'other', 'mover'].map(async (name) => {
       const email = `${name}-${run}@example.com`;
       const made = await admin.auth.admin.createUser({ email, email_confirm: true });
       if (made.error) throw made.error;
@@ -44,7 +57,8 @@ Deno.test('payments', async (t) => {
       return { id: made.data.user.id, email, token: s.data.session!.access_token };
     }),
   );
-  const [buyer, other] = people as [(typeof people)[0], (typeof people)[0]];
+  type Person = (typeof people)[0];
+  const [buyer, other, mover] = people as [Person, Person, Person];
   const config: RazorpayConfig = {
     keyId: `rzp_test_${run}`,
     keySecret: 'key-secret',
@@ -56,6 +70,8 @@ Deno.test('payments', async (t) => {
   type Sub = Record<string, unknown> & { id: string; status: string };
   const subs = new Map<string, Sub>();
   const calls: { path: string; body: Record<string, unknown> | null }[] = [];
+  type Pay = { id: string; status: string; amount: number; currency: string };
+  const orders = new Map<string, { amount: number; payments: Pay[] }>();
   let down = false;
   const razorpay = ((input: string, init?: RequestInit) => {
     const path = String(input).replace('https://api.razorpay.com/v1', '');
@@ -73,6 +89,7 @@ Deno.test('payments', async (t) => {
       const s = {
         id: `sub_${run}${subs.size}`,
         status: 'created',
+        start_at: body.start_at,
         paid_count: 0,
         current_end: null,
         ended_at: null,
@@ -80,7 +97,19 @@ Deno.test('payments', async (t) => {
       subs.set(s.id, s);
       return say(s);
     }
-    const [, , id, action] = path.split('/');
+    if (path === '/orders') {
+      const id = `order_${run}${orders.size}`;
+      orders.set(id, { amount: body.amount, payments: [] });
+      return say({ id, status: 'created' });
+    }
+    const [, kind, id, action] = path.split('/');
+    if (kind === 'orders') return say({ items: orders.get(id!)!.payments });
+    if (kind === 'payments') {
+      const p = [...orders.values()].flatMap((o) => o.payments).find((x) => x.id === id)!;
+      assertEquals([action, body.amount], ['capture', p.amount]);
+      p.status = 'captured';
+      return say(p);
+    }
     const s = subs.get(id!);
     if (!s) return say({ error: {} }, 400);
     if (action === 'cancel' && !body.cancel_at_cycle_end) {
@@ -108,10 +137,14 @@ Deno.test('payments', async (t) => {
     return { status: res.status, body: await res.json() };
   };
   const notice = async (id: string, secret = 'hook-secret') => {
-    const raw = JSON.stringify({
-      event: 'subscription.charged',
-      payload: { subscription: { entity: { id, status: 'made up', paid_count: 99 } } },
-    });
+    const raw = JSON.stringify(
+      id.startsWith('order_')
+        ? { event: 'payment.captured', payload: { payment: { entity: { order_id: id } } } }
+        : {
+            event: 'subscription.charged',
+            payload: { subscription: { entity: { id, status: 'made up', paid_count: 99 } } },
+          },
+    );
     const res = await webhook(
       new Request('http://x/webhook-razorpay', {
         method: 'POST',
@@ -176,6 +209,8 @@ Deno.test('payments', async (t) => {
       assertEquals(Date.parse(paid.body.paid_until) / 1000, days(365));
       const c2 = { ...config, testers: [buyer.email, other.email] };
       assertEquals((await call(other, said, c2)).status, 403);
+      // The same again is refused; so is a bigger plan that renews by itself
+      assertEquals((await call(buyer, start)).body.outcome, 'already');
       assertEquals((await call(buyer, { ...start, plan: 'family' })).body.outcome, 'already');
       assertEquals(subs.size, 1);
     });
@@ -254,6 +289,123 @@ Deno.test('payments', async (t) => {
       const res = await webhook(new Request('http://x', { method: 'POST' }), null);
       assertEquals(res.status, 404);
       await res.body?.cancel();
+    });
+    const c3 = { ...config, testers: [buyer.email, other.email, mover.email] };
+    const ask = (body?: unknown) => call(mover, body, c3);
+    const fresh = () => admin.from('rate_counts').delete().eq('user_id', mover.id);
+    /** Pays an order the way Razorpay's window does */
+    const payOrder = async (id: string, how = 'captured') => {
+      const o = orders.get(id)!;
+      const payment_id = `pay_${id.slice(6)}`;
+      o.payments = [{ id: payment_id, status: how, amount: o.amount, currency: 'INR' }];
+      const signature = await signed(`${id}|${payment_id}`, 'key-secret');
+      return await ask({ action: 'confirm', id, payment_id, signature });
+    };
+    const offer = (body: { offers: Record<string, unknown>[] }, plan: string, period: string) =>
+      body.offers.find((o) => o.plan === plan && o.period === period);
+    const near = (at: string, n: number) =>
+      assert(Math.abs(Date.parse(at) / 1000 - days(n)) < 2 * 86_400, `${at} is not in ${n} days`);
+
+    await t.step('paying once: on for a month, and never charged again', async () => {
+      assertEquals((await ask()).body.offers.length, 4);
+      const buy = { action: 'start', plan: 'plus', period: 'month', once: true };
+      const { id, key_id } = (await ask(buy)).body;
+      assertEquals(
+        [id.slice(0, 6), key_id, orders.get(id)!.amount],
+        ['order_', config.keyId, 12900],
+      );
+      assertEquals((await ask(buy)).body.id, id); // closed and opened again
+      const wrong = { action: 'confirm', id, payment_id: 'pay_1', signature: 'a'.repeat(64) };
+      assertEquals((await ask(wrong)).status, 403);
+      const failed = await payOrder(id, 'failed');
+      assertEquals([failed.status, failed.body.plan], [200, 'free']);
+      // Held by the bank: we take it
+      const paid = (await payOrder(id, 'authorized')).body;
+      assertEquals(
+        [paid.plan, paid.period, paid.renews, paid.next],
+        ['plus', 'month', false, null],
+      );
+      near(paid.paid_until, 30);
+      const until = paid.paid_until;
+      await notice(id);
+      assertEquals((await ask()).body.paid_until, until); // a notice that comes twice adds nothing
+    });
+
+    await t.step('Plus to Family at once, with the rest of Plus taken off', async () => {
+      await fresh();
+      const family = offer((await ask()).body, 'family', 'month')!;
+      assertEquals([family.starts, family.auto, family.replaces], [null, false, undefined]);
+      assert((family.credit_paise as number) >= 12400, `${family.credit_paise}`);
+      const { id } = (await ask({ action: 'start', plan: 'family', period: 'month', once: true }))
+        .body;
+      assertEquals(orders.get(id)!.amount, 24900 - (family.credit_paise as number));
+      await payOrder(id);
+      const now = (await ask()).body;
+      assertEquals([now.plan, now.renews, now.amount_paise], ['family', false, 24900]);
+      near(now.paid_until, 30);
+    });
+
+    let later = '';
+    await t.step('renewing by itself can be turned on for when it ends', async () => {
+      const before = (await ask()).body;
+      later = (await ask({ action: 'start', plan: 'family', period: 'year' })).body.id;
+      const sub = subs.get(later)!;
+      assertEquals(sub.start_at, Date.parse(before.paid_until) / 1000);
+      sub.status = 'authenticated';
+      await notice(later);
+      const now = (await ask()).body;
+      assertEquals([now.plan, now.period, now.paid_until], ['family', 'month', before.paid_until]);
+      assertEquals([now.next.plan, now.next.period, now.next.renews], ['family', 'year', true]);
+    });
+
+    await t.step('Family to Plus: when Family ends, in place of what was to come', async () => {
+      await fresh();
+      const { id } = (await ask({ action: 'start', plan: 'plus', period: 'month' })).body;
+      subs.get(id)!.status = 'authenticated';
+      await notice(id);
+      assertEquals(subs.get(later)!.status, 'cancelled');
+      const now = (await ask()).body;
+      assertEquals([now.plan, now.next.plan, now.next.period], ['family', 'plus', 'month']);
+
+      // Family ends
+      const past = new Date(Date.now() - 60_000).toISOString();
+      const rows = admin.from('subscriptions').update({ paid_until: past }).eq('user_id', mover.id);
+      assertEquals((await rows.eq('status', 'paid')).error, null);
+      const start = { starts_at: past, paid_until: past };
+      assertEquals((await admin.from('subscriptions').update(start).eq('id', id)).error, null);
+      await notice(id);
+      assertEquals((await ask()).body.plan, 'plus'); // its first charge is on the way
+      Object.assign(subs.get(id)!, { status: 'active', paid_count: 1, current_end: days(30) });
+      await notice(id);
+      const after = (await ask()).body;
+      assertEquals([after.plan, after.renews, after.next], ['plus', true, null]);
+    });
+
+    await t.step('a plan that renews is stopped at once when it is exchanged', async () => {
+      await fresh();
+      const old = [...subs.values()].findLast((s) => s.status === 'active')!;
+      const { id } = (await ask({ action: 'start', plan: 'family', period: 'year', once: true }))
+        .body;
+      const now = (await payOrder(id)).body;
+      assertEquals([now.plan, now.period], ['family', 'year']);
+      assertEquals(old.status, 'cancelled');
+      assertEquals(calls.findLast((c) => c.path === `/subscriptions/${old.id}/cancel`)!.body, {
+        cancel_at_cycle_end: false,
+      });
+      // More of the same, bought ahead
+      const more = (await ask({ action: 'start', plan: 'family', period: 'month', once: true }))
+        .body;
+      assertEquals(orders.get(more.id)!.amount, 24900);
+      const both = (await payOrder(more.id)).body;
+      assertEquals([both.next.starts, both.next.renews], [now.paid_until, false]);
+      near(both.next.until, 395);
+
+      // Given back in full
+      for (const o of [id, more.id]) {
+        orders.get(o)!.payments[0]!.status = 'refunded';
+        await notice(o);
+      }
+      assertEquals((await ask()).body.plan, 'free');
     });
   } finally {
     for (const p of people) {

@@ -148,7 +148,7 @@ const en: Record<LegalPage, Doc> = {
         title: 'Plans and price',
         text: [
           'The Free plan costs nothing. Whether to buy a paid plan is your choice; they are sold on this website, and the price, renewal and how to cancel are shown first.',
-          'A plan renews by itself, every month or every year, until you cancel it. Razorpay takes the payment; we never see your card number or UPI PIN. If a price changes, we tell you before it applies to you. Cancelling and refunds has its own page.',
+          'You choose how to pay. A plan that renews automatically does so every month or every year, until you cancel it. A plan paid once runs for the month or year you paid for and is not charged again. Razorpay takes the payment; we never see your card number or UPI PIN. You can change plans: a bigger one starts at once, with the time left on your old plan taken off the price; any other change starts when the time you paid for ends. If a price changes, we tell you before it applies to you. Cancelling and refunds has its own page.',
         ],
       },
       {
@@ -187,6 +187,7 @@ const en: Record<LegalPage, Doc> = {
         title: 'Cancelling',
         text: [
           'Log in on this website, open Settings, then Your plan, and choose Cancel plan. It takes effect at once and nothing more is taken. Your plan stays on until the end of the time you paid for.',
+          'A plan paid once doesn’t renew, so there is nothing to cancel.',
         ],
       },
       {
@@ -194,7 +195,7 @@ const en: Record<LegalPage, Doc> = {
         text: [
           'If you’re not happy with a new plan, write to us within 7 days of your first payment and we return all of it. The plan then ends.',
           'We also return a payment that was taken twice, or taken after you cancelled, whenever you tell us.',
-          'Otherwise, time you don’t use isn’t refunded.',
+          'If you move to a bigger plan, the time left on your old one is taken off its price. Otherwise, time you don’t use isn’t refunded.',
         ],
       },
       {
@@ -391,7 +392,7 @@ const hi: Record<LegalPage, Doc> = {
         title: 'प्लान और कीमत',
         text: [
           'फ़्री प्लान का कोई पैसा नहीं लगता। पेड प्लान खरीदना या न खरीदना आपकी मर्ज़ी है; ये इस वेबसाइट पर मिलते हैं, और कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है।',
-          'प्लान हर महीने या हर साल अपने आप रिन्यू होता है, जब तक आप रद्द न करें। भुगतान Razorpay लेता है; आपका कार्ड नंबर या UPI पिन हमें कभी नहीं दिखता। कीमत बदलने पर आप पर लागू होने से पहले बताया जाएगा। रद्द करने और रिफ़ंड का अलग पेज है।',
+          'भुगतान का तरीका आप चुनते हैं। अपने आप रिन्यू होने वाला प्लान हर महीने या हर साल रिन्यू होता है, जब तक आप रद्द न करें। एक बार के भुगतान वाला प्लान उतने ही महीने या साल चलता है और दोबारा पैसा नहीं कटता। भुगतान Razorpay लेता है; आपका कार्ड नंबर या UPI पिन हमें कभी नहीं दिखता। आप प्लान बदल सकते हैं: बड़ा प्लान तुरंत शुरू होता है और पुराने प्लान के बचे समय का पैसा उसकी कीमत से घट जाता है; बाकी बदलाव तब शुरू होते हैं जब भुगतान किया हुआ समय ख़त्म हो। कीमत बदलने पर आप पर लागू होने से पहले बताया जाएगा। रद्द करने और रिफ़ंड का अलग पेज है।',
         ],
       },
       {
@@ -430,6 +431,7 @@ const hi: Record<LegalPage, Doc> = {
         title: 'रद्द करना',
         text: [
           'इस वेबसाइट पर लॉग इन करें, सेटिंग्स में आपका प्लान खोलें और प्लान रद्द करें चुनें। यह तुरंत लागू होता है और आगे कोई पैसा नहीं कटता। जितने समय का भुगतान किया है, प्लान तब तक चालू रहता है।',
+          'एक बार के भुगतान वाला प्लान रिन्यू नहीं होता, इसलिए उसे रद्द करने की ज़रूरत नहीं।',
         ],
       },
       {
@@ -437,7 +439,7 @@ const hi: Record<LegalPage, Doc> = {
         text: [
           'नया प्लान पसंद न आए तो पहले भुगतान के 7 दिन के अंदर हमें लिखें, हम पूरा पैसा लौटा देंगे। फिर प्लान ख़त्म हो जाता है।',
           'दो बार कटा या रद्द करने के बाद कटा पैसा भी हम लौटाते हैं, जब भी आप बताएँ।',
-          'इसके अलावा, बचे हुए समय का पैसा वापस नहीं होता।',
+          'बड़ा प्लान लेने पर पुराने के बचे समय का पैसा उसकी कीमत से घट जाता है। इसके अलावा, बचे हुए समय का पैसा वापस नहीं होता।',
         ],
       },
       {

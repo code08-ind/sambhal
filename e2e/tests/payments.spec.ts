@@ -28,7 +28,20 @@ const cors = {
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
 };
 
-async function pretend(page: Page) {
+const offer = (plan: 'plus' | 'family', period: 'month' | 'year', more = {}) => ({
+  plan,
+  period,
+  starts: null,
+  auto: true,
+  credit_paise: 0,
+  pay_paise: { plus: { month: 12900, year: 99900 }, family: { month: 24900, year: 199900 } }[plan][
+    period
+  ],
+  ...more,
+});
+const ENDS = '2027-01-23T18:30:00Z'; // midnight in India
+
+async function pretend(page: Page, start = {}, after = {}) {
   const free = {
     plan: 'free',
     from_family: false,
@@ -37,10 +50,17 @@ async function pretend(page: Page) {
     amount_paise: null,
     renews: false,
     payment_failed: false,
+    next: null,
     available: true,
     test: true,
+    offers: [
+      offer('plus', 'year'),
+      offer('plus', 'month'),
+      offer('family', 'year'),
+      offer('family', 'month'),
+    ],
   };
-  let now: Record<string, unknown> = free;
+  let now: Record<string, unknown> = { ...free, ...start };
   const asked: Record<string, unknown>[] = [];
   await page.route('**/functions/v1/subscription', async (route) => {
     const req = route.request();
@@ -50,7 +70,11 @@ async function pretend(page: Page) {
     const body = req.postDataJSON() as Record<string, unknown>;
     asked.push(body);
     if (body.action === 'start') {
-      return say({ outcome: 'ok', subscription_id: 'sub_test1', key_id: 'rzp_test_1' });
+      return say({
+        outcome: 'ok',
+        id: body.once ? 'order_test1' : 'sub_test1',
+        key_id: 'rzp_test_1',
+      });
     }
     // Long enough to see that the page says it is checking
     if (body.action === 'confirm') await new Promise((r) => setTimeout(r, 1500));
@@ -60,8 +84,10 @@ async function pretend(page: Page) {
             ...free,
             plan: 'family',
             period: 'month',
-            paid_until: '2027-01-23T18:30:00Z', // midnight in India
+            paid_until: ENDS,
             renews: true,
+            offers: [],
+            ...after,
           }
         : { ...now, renews: false };
     return say({ outcome: 'ok', ...now });
@@ -128,7 +154,7 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
   await expect(card.getByText('Renews on 24 Jan 2027')).toBeVisible();
   expect(asked.at(-1)).toEqual({
     action: 'confirm',
-    subscription_id: 'sub_test1',
+    id: 'sub_test1',
     payment_id: 'pay_1',
     signature: 'abc',
   });
@@ -147,6 +173,69 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
   await expect(page.getByText('Plan cancelled')).toBeVisible();
   await expect(card.getByText('Ends on 23 Jan 2027')).toBeVisible();
   await expect(card.getByRole('button', { name: 'Cancel plan' })).toHaveCount(0);
+});
+
+test('moving between plans', async ({ newApp, account }) => {
+  const email = account();
+  await makeAccount(email);
+  const page = await newApp({ viewport: { width: 360, height: 780 } });
+  const plus = { plan: 'plus', period: 'month', paid_until: ENDS, renews: false };
+  const later = { starts: ENDS };
+  const moved = {
+    renews: false,
+    offers: [offer('plus', 'year', later), offer('family', 'month', later)],
+  };
+  const asked = await pretend(
+    page,
+    {
+      ...plus,
+      offers: [
+        offer('plus', 'year', later),
+        offer('plus', 'month', later),
+        offer('family', 'year', { auto: false, credit_paise: 12000, pay_paise: 187900 }),
+        offer('family', 'month', { auto: false, credit_paise: 12000, pay_paise: 12900 }),
+      ],
+    },
+    moved,
+  );
+  await logIn(page, email, '/app');
+  await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  const card = page.getByRole('region', { name: 'Your plan' });
+  await expect(card.getByText('Ends on 23 Jan 2027')).toBeVisible();
+  await expect(card.getByRole('radio')).toHaveCount(0);
+  await card.getByRole('button', { name: 'Change or extend plan' }).click();
+  await card.getByText('Monthly').click();
+  await expect(card.getByText('Starts on 24 Jan 2027, when your plan ends')).toBeVisible();
+
+  // Family starts at once, with the rest of Plus taken off, and is paid once
+  await card.getByText('Family', { exact: true }).click();
+  await expect(
+    card.getByText('₹249/month, less ₹120 for the time left on your plan'),
+  ).toBeVisible();
+  await expect(card.getByText('Renew automatically')).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
+  await card.getByRole('button', { name: 'Pay ₹129' }).click();
+  await expect(page.getByText('You’re on Family')).toBeVisible();
+  expect(asked[0]).toEqual({ action: 'start', plan: 'family', period: 'month', once: true });
+  expect(asked.at(-1)).toMatchObject({ action: 'confirm', id: 'order_test1' });
+  const opened = await page.evaluate(() => (window as never as { opened: object }).opened);
+  expect(opened).toMatchObject({ order_id: 'order_test1', amount: 12900, currency: 'INR' });
+  expect(opened).not.toHaveProperty('subscription_id');
+
+  // Then renewing by itself, from the day it ends
+  Object.assign(moved, {
+    next: { plan: 'family', period: 'month', starts: ENDS, until: null, renews: true },
+  });
+  await card.getByRole('button', { name: 'Change or extend plan' }).click();
+  await card.getByText('Monthly').click();
+  await card.getByRole('button', { name: 'Agree to ₹249/month' }).click();
+  await expect(page.getByText('Family is set for 24 Jan 2027')).toBeVisible();
+  await expect(card.getByText('Then Family from 24 Jan 2027, ₹249/month')).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Cancel plan' })).toBeVisible();
 });
 
 test('a payment that fails leads to the feedback form, filled in', async ({ newApp, account }) => {

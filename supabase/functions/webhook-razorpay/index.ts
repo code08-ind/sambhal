@@ -1,10 +1,16 @@
 // POST /webhook-razorpay, called by Razorpay (03_API_DESIGN.md section 10.1). No user token here (verify_jwt
 // is off in config.jsonc): the signature is the check. What the notice says isn't used, only which
-// subscription it is about; Razorpay is then asked. Any answer but 200 makes it try again.
+// purchase it is about; Razorpay is then asked. Any answer but 200 makes it try again.
 import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail, json, newRequestId } from '../_shared/http.ts';
-import { type RazorpayConfig, razorpayConfig, refresh, signatureOk } from '../_shared/razorpay.ts';
+import {
+  isId,
+  type RazorpayConfig,
+  razorpayConfig,
+  refresh,
+  signatureOk,
+} from '../_shared/razorpay.ts';
 import { adminClient } from '../_shared/supabase.ts';
 
 const MAX_BYTES = 200_000;
@@ -27,14 +33,16 @@ export async function handle(
   }
   let id: unknown;
   try {
-    id = JSON.parse(new TextDecoder().decode(raw))?.payload?.subscription?.entity?.id;
+    const about = JSON.parse(new TextDecoder().decode(raw))?.payload;
+    id =
+      about?.subscription?.entity?.id ??
+      about?.order?.entity?.id ??
+      about?.payment?.entity?.order_id;
   } catch {
     return fail('invalid_request', requestId);
   }
-  // Another kind of notice
-  if (typeof id !== 'string' || !/^sub_[A-Za-z0-9]{1,40}$/.test(id)) {
-    return json({ outcome: 'ignored' }, requestId);
-  }
+  // Another kind of notice. A renewal's payment has an order of its own, which isn't one of ours.
+  if (!isId(id)) return json({ outcome: 'ignored' }, requestId);
   try {
     const known = await refresh(config, admin(), id, fetcher);
     return json({ outcome: known ? 'ok' : 'ignored' }, requestId);

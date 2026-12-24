@@ -2136,6 +2136,8 @@
     "notHere": "If you have a paid plan, log in with the same account and it turns on by itself.",
     "renewsOn": "Renews on {{date}}",
     "endsOn": "Ends on {{date}}",
+    "then": "Then {{plan}} from {{date}}",
+    "thenRenews": "Then {{plan}} from {{date}}, {{price}}",
     "fromFamily": "From your family’s plan",
     "payFailed": "The last payment didn’t go through. It will be tried again.",
     "unlimitedItems": "Unlimited items"

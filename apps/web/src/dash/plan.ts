@@ -5,6 +5,18 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 export type PaidPlan = 'plus' | 'family';
 export type Period = 'month' | 'year';
 
+/** Something that can be bought now: a first plan, or a move from the one they have */
+export interface Offer {
+  plan: PaidPlan;
+  period: Period;
+  /** Null: at once. Else when what is paid for already ends. */
+  starts: string | null;
+  /** Can renew by itself; it can always be paid once */
+  auto: boolean;
+  credit_paise: number;
+  pay_paise: number;
+}
+
 export interface PlanStatus {
   plan: 'free' | PaidPlan;
   /** Plus because the owner of their family vault pays for Family */
@@ -14,6 +26,15 @@ export interface PlanStatus {
   amount_paise: number | null;
   renews: boolean;
   payment_failed: boolean;
+  /** Bought already, starts later */
+  next: {
+    plan: PaidPlan;
+    period: Period;
+    starts: string;
+    until: string | null;
+    renews: boolean;
+  } | null;
+  offers: Offer[];
   /** Can this person buy a plan now? */
   available: boolean;
   /** With test keys: no real money */
@@ -64,7 +85,7 @@ function loadCheckout(): Promise<boolean> {
   return loading;
 }
 
-export type Bought = 'on' | 'waiting' | 'closed' | 'declined' | 'failed' | 'already';
+export type Bought = 'on' | 'later' | 'waiting' | 'closed' | 'declined' | 'failed' | 'already';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -75,17 +96,19 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function buy(
   db: SupabaseClient,
   user: User,
-  plan: PaidPlan,
-  period: Period,
+  { plan, period, starts, pay_paise }: Offer,
+  /** Paid once, or renewing by itself */
+  once: boolean,
   words: { name: string; about: string },
   /** What the page should show: 'paying' while Razorpay's own window is open */
   onStep: (step: 'paying' | 'checking') => void,
 ): Promise<{ how: Bought; status?: PlanStatus }> {
   const [made, ready] = await Promise.all([
-    ask<{ outcome: 'ok' | 'already'; subscription_id: string; key_id: string }>(db, {
+    ask<{ outcome: 'ok' | 'already'; id: string; key_id: string }>(db, {
       action: 'start',
       plan,
       period,
+      once,
     }),
     loadCheckout(),
   ]);
@@ -99,7 +122,9 @@ export async function buy(
   const said = await new Promise<Paid | null>((done) => {
     const checkout = new Razorpay({
       key: made.key_id,
-      subscription_id: made.subscription_id,
+      ...(once
+        ? { order_id: made.id, amount: pay_paise, currency: 'INR' }
+        : { subscription_id: made.id }),
       name: words.name,
       description: words.about,
       prefill: {
@@ -117,13 +142,15 @@ export async function buy(
   onStep('checking');
   let status: PlanStatus | null = await ask<Answer>(db, {
     action: 'confirm',
-    subscription_id: made.subscription_id,
+    id: made.id,
     payment_id: said.razorpay_payment_id,
     signature: said.razorpay_signature,
   });
-  for (let i = 0; i < 5 && status?.plan !== plan; i++) {
+  const done = (s: PlanStatus | null) =>
+    starts ? s?.next?.plan === plan && s.next.period === period : s?.plan === plan;
+  for (let i = 0; i < 5 && !done(status); i++) {
     await wait(3000);
     status = (await planStatus(db)) ?? status;
   }
-  return status?.plan === plan ? { how: 'on', status } : { how: 'waiting' };
+  return status && done(status) ? { how: starts ? 'later' : 'on', status } : { how: 'waiting' };
 }

@@ -1,5 +1,5 @@
 // GET and POST /subscription (03_API_DESIGN.md section 10.1). GET: the caller's plan, and whether plans can
-// be bought. POST: { action: 'start', plan, period } opens a checkout, { action: 'confirm', ... } is what the
+// be bought. POST: { action: 'start', plan, period, once } opens a checkout, { action: 'confirm', ... } is what the
 // checkout gives back, { action: 'cancel' } stops the renewals.
 import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -7,9 +7,10 @@ import { z } from 'zod';
 import { fail, json, newRequestId, withCors } from '../_shared/http.ts';
 import { tooMany } from '../_shared/rate.ts';
 import {
+  isId,
   mayBuy,
+  offers,
   open,
-  PRICES,
   type RazorpayConfig,
   razorpayConfig,
   refresh,
@@ -25,10 +26,14 @@ const body = z.discriminatedUnion('action', [
     action: z.literal('start'),
     plan: z.enum(['plus', 'family']),
     period: z.enum(['month', 'year']),
+    /** Paid once, or renewing by itself */
+    once: z.boolean().default(false),
   }),
   z.object({
     action: z.literal('confirm'),
-    subscription_id: z.string().regex(/^sub_[A-Za-z0-9]{1,40}$/),
+    // Of a subscription or an order. The website before 25 December 2026 calls it subscription_id.
+    id: z.string().refine(isId).optional(),
+    subscription_id: z.string().refine(isId).optional(),
     payment_id: z.string().regex(/^pay_[A-Za-z0-9]{1,40}$/),
     signature: z.string().max(200),
   }),
@@ -55,10 +60,32 @@ export async function handle(
   const status = async (outcome?: string) => {
     const { data, error } = await db.rpc('plan_status', { uid: user.id });
     if (error) throw new Error(`plan_status: ${error.code}`);
+    const list = sell ? await offers(config, db, user.id, data.plan) : [];
     return json(
-      { ...(outcome ? { outcome } : {}), ...data, available: !!sell, test: !!sell && !config.live },
+      {
+        ...(outcome ? { outcome } : {}),
+        ...data,
+        available: !!sell,
+        test: !!sell && !config.live,
+        offers: list.map(({ replaces: _, ...o }) => o),
+      },
       requestId,
     );
+  };
+
+  // Checkouts that were opened lately and not paid, as far as we know
+  const opened = async (hours: number) => {
+    const { data, error } = await db
+      .from('subscriptions')
+      .select('id, plan, period, amount_paise, starts_at, credit_paise')
+      .eq('user_id', user.id)
+      .eq('live', config!.live)
+      .eq('status', 'created')
+      .gt('created_at', new Date(Date.now() - hours * 3_600_000).toISOString())
+      .order('created_at', { ascending: false })
+      .limit(5);
+    if (error) throw new Error(`subscriptions: ${error.code}`);
+    return data;
   };
 
   try {
@@ -68,7 +95,9 @@ export async function handle(
         const late = (await running(config, db, user.id)).filter(
           (s) => s.paid_until && Date.parse(s.paid_until) < Date.now(),
         );
-        for (const s of late) {
+        // A bank transfer can take an hour to be confirmed
+        const slow = (await opened(2)).filter((s) => s.id.startsWith('order_'));
+        for (const s of [...late, ...slow]) {
           await refresh(config, db, s.id, fetcher).catch((e: Error) =>
             logProblem(requestId, `subscription refresh failed: ${e.message}`),
           );
@@ -87,47 +116,53 @@ export async function handle(
 
     if (ask.action === 'start') {
       // Paid in another tab a moment ago, or a checkout that was closed: never two at once
-      const { data: opened, error } = await db
-        .from('subscriptions')
-        .select('id, plan, period, amount_paise')
-        .eq('user_id', user.id)
-        .eq('live', config.live)
-        .eq('status', 'created')
-        .gt('created_at', new Date(Date.now() - 23 * 3_600_000).toISOString())
-        .order('created_at', { ascending: false })
-        .limit(5);
-      if (error) throw new Error(`subscriptions: ${error.code}`);
-      let again: string | null = null;
-      for (const s of opened) {
-        const now = await refresh(config, db, s.id, fetcher);
-        const same =
-          s.plan === ask.plan &&
-          s.period === ask.period &&
-          s.amount_paise === PRICES[ask.plan][ask.period];
-        if (same && now?.status === 'created') again ??= s.id;
+      const before = await opened(23);
+      const still: typeof before = [];
+      for (const s of before) {
+        if ((await refresh(config, db, s.id, fetcher))?.status === 'created') still.push(s);
       }
-      for (const s of await running(config, db, user.id)) {
-        // Its payments failed for good: the new one takes its place
-        if (s.status !== 'halted') return await status('already');
-        await stop(config, db, s.id, fetcher);
-      }
-      const id = again ?? (await open(config, db, user.id, ask.plan, ask.period, fetcher));
-      return json({ outcome: 'ok', subscription_id: id, key_id: config.keyId }, requestId);
+      const plan = await db.rpc('plan_status', { uid: user.id });
+      if (plan.error) throw new Error(`plan_status: ${plan.error.code}`);
+      const offer = (await offers(config, db, user.id, plan.data.plan)).find(
+        (o) => o.plan === ask.plan && o.period === ask.period && (ask.once || o.auto),
+      );
+      if (!offer) return await status('already');
+      const time = (at: string | null) => (at ? Date.parse(at) : null);
+      const again = still.find(
+        (s) =>
+          s.id.startsWith('order_') === ask.once &&
+          s.plan === offer.plan &&
+          s.period === offer.period &&
+          s.amount_paise - s.credit_paise === offer.pay_paise &&
+          time(s.starts_at) === time(offer.starts),
+      );
+      const id = again?.id ?? (await open(config, db, user.id, offer, ask.once, fetcher));
+      return json(
+        {
+          outcome: 'ok',
+          id,
+          ...(ask.once ? {} : { subscription_id: id }),
+          key_id: config.keyId,
+        },
+        requestId,
+      );
     }
 
     if (ask.action === 'confirm') {
+      const id = ask.id ?? ask.subscription_id;
+      if (!id) return fail('invalid_request', requestId);
       const mine = await db
         .from('subscriptions')
         .select('id')
-        .eq('id', ask.subscription_id)
+        .eq('id', id)
         .eq('user_id', user.id)
         .maybeSingle();
       if (mine.error) throw new Error(`subscriptions: ${mine.error.code}`);
-      const text = `${ask.payment_id}|${ask.subscription_id}`;
+      const text = id.startsWith('order_') ? `${id}|${ask.payment_id}` : `${ask.payment_id}|${id}`;
       if (!mine.data || !(await signatureOk(text, ask.signature, config.keySecret))) {
         return fail('forbidden', requestId);
       }
-      await refresh(config, db, ask.subscription_id, fetcher);
+      await refresh(config, db, id, fetcher);
       return await status('ok');
     }
 
