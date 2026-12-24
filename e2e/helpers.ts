@@ -289,6 +289,7 @@ export async function skipOnboarding(page: Page, waitForHome = true, name = 'Ash
 
 /** Signs up a new account and lands on Home, in Standard Mode. */
 export async function newUser(page: Page, email: string) {
+  emails.set(page, email);
   await signUp(page, email);
   await skipOnboarding(page);
   // The typed name is saved a moment later: a test that renames the account must come after it
@@ -500,13 +501,24 @@ export function setNames(names: Record<string, string>) {
     sql(`update public.profiles set display_name = ${lit(name)} where id = ${lit(userId(email))}`);
 }
 
-/** The owner makes a family vault from the Family tab. */
+/** Turns a plan on or off, as if it were bought */
+export const setPlan = (email: string, plan: 'free' | 'plus' | 'family') =>
+  sql(`insert into public.entitlements (user_id, plan, source) values (${lit(userId(email))}, '${plan}', 'manual')
+    on conflict (user_id) do update set plan = excluded.plan, source = 'manual', expires_at = null`);
+
+/** Whose app a page is, for createFamily */
+const emails = new WeakMap<Page, string>();
+
+/** The owner makes a family vault from the Family tab. It takes the Family plan, but keeping it doesn't. */
 export async function createFamily(page: Page, name: string) {
+  const email = emails.get(page)!;
+  setPlan(email, 'family');
   await tab(page, 'Family').click();
   await button(page, 'Create a family vault').click();
   await field(page, 'Vault name').fill(name);
   await button(page, 'Create', true).click();
   await expect(heading(page, name).first()).toBeVisible();
+  setPlan(email, 'free');
 }
 
 /** On the owner's Family tab: opens the invite, picks the role, and returns the code. */

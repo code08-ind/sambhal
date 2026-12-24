@@ -16,6 +16,7 @@ begin
   set local role authenticated;
 end $$;
 create temp table got (v uuid);
+insert into public.entitlements (user_id, plan, source) select pg_temp.who(1), 'family', 'manual' on conflict (user_id) do update set plan = excluded.plan, source = excluded.source;
 grant all on got to authenticated;
 
 -- Amit (1) owns the vault, Sunita (2) is in Simple Mode, Rohan (3) is an admin
@@ -49,37 +50,37 @@ select public.helper_phone_set((select v from got), pg_temp.who(2), null);
 select throws_ok($$select public.helper_phone_set((select v from got), pg_temp.who(2), '+919999999999')$$,
   'P0001', 'forbidden', 'or replace it');
 reset role;
-select is((select phone from public.helper_phones), '+919876500000', 'or remove it');
+select is((select phone from public.helper_phones where vault_id = (select v from got)), '+919876500000', 'or remove it');
 set local role anon;
 select throws_ok($$select phone from public.helper_phones$$, '42501', null, 'nobody sees it signed out');
 reset role;
 
 select pg_temp.as_user(1);
 select public.helper_phone_set((select v from got), pg_temp.who(2), null);
-select is((select count(*)::int from public.helper_phones), 0, 'the helper removes it');
+select is((select count(*)::int from public.helper_phones where vault_id = (select v from got)), 0, 'the helper removes it');
 
 -- It goes when the help does
 select public.helper_phone_set((select v from got), pg_temp.who(2), '+919876543210');
 select pg_temp.as_user(2);
 select public.vault_member_update((select v from got), pg_temp.who(2), null, null, false);
 reset role;
-select is((select count(*)::int from public.helper_phones), 0, 'when the person helped ends it');
+select is((select count(*)::int from public.helper_phones where vault_id = (select v from got)), 0, 'when the person helped ends it');
 select pg_temp.as_user(1);
 select public.vault_member_update((select v from got), pg_temp.who(2), null, null, true);
 select public.helper_phone_set((select v from got), pg_temp.who(2), '+919876543210');
 select pg_temp.as_user(3);
 select public.vault_member_update((select v from got), pg_temp.who(2), null, null, true);
-select is((select count(*)::int from public.helper_phones), 0, 'when someone else takes over: their number is not known');
+select is((select count(*)::int from public.helper_phones where vault_id = (select v from got)), 0, 'when someone else takes over: their number is not known');
 select public.helper_phone_set((select v from got), pg_temp.who(2), '+919876511111');
 reset role;
 select public.family_on_account_delete(pg_temp.who(3));
-select is((select count(*)::int from public.helper_phones), 0, 'when the helper deletes their account');
+select is((select count(*)::int from public.helper_phones where vault_id = (select v from got)), 0, 'when the helper deletes their account');
 select pg_temp.as_user(1);
 select public.vault_member_update((select v from got), pg_temp.who(2), null, null, true);
 select public.helper_phone_set((select v from got), pg_temp.who(2), '+919876543210');
 select public.vault_member_remove((select v from got), pg_temp.who(2));
 reset role;
-select is((select count(*)::int from public.helper_phones), 0, 'and when the person helped leaves the family');
+select is((select count(*)::int from public.helper_phones where vault_id = (select v from got)), 0, 'and when the person helped leaves the family');
 
 select * from finish();
 rollback;

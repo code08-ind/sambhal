@@ -116,7 +116,7 @@ The free tier must be useful by itself, so people trust the app and tell others.
 | Plus | ₹129 | ₹999 |
 | Family (up to 6 people) | ₹249 | ₹1,999 |
 
-There is no lifetime plan, because AI and storage keep costing money for every user. Yearly is 37% below monthly for Plus and 29% below for Family, to push people toward yearly. The Play Store and App Store take a commission and GST is added on top, so confirm net revenue before launch. Launch offer: Plus free for the first 1,000 users for 6 months, in return for feedback.
+There is no lifetime plan, because AI and storage keep costing money for every user. Yearly is 37% below monthly for Plus and 29% below for Family, to push people toward yearly. The Play Store and App Store take a commission and GST is added on top, so confirm net revenue before launch. No launch offer (decided 24 December 2026).
 
 Fair use: AI extraction on Plus and Family is unlimited within fair use. Cost is tracked per user, so a heavy user can't cost more than their plan brings in.
 

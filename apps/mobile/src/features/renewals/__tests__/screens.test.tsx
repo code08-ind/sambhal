@@ -28,6 +28,7 @@ jest.mock('@/data/changes', () => ({
   useToday: () => '2026-12-05',
 }));
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ reset: jest.fn() }),
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
 }));
 jest.mock('@/sync/runner', () => ({ useSyncRunner: jest.fn(), syncNow: jest.fn() }));

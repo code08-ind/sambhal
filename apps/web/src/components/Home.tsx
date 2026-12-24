@@ -236,7 +236,7 @@ export function Home({ lang }: { lang: Lang }) {
       </section>
 
       <section id="pricing" className={section} aria-labelledby="pricing-title">
-        <Heading id="pricing-title" title={t.pricing.title} body={t.pricing.beta} />
+        <Heading id="pricing-title" title={t.pricing.title} body={t.pricing.intro} />
         <ul className="grid gap-4 md:grid-cols-3">
           {t.pricing.plans.map((p, i) => (
             <li

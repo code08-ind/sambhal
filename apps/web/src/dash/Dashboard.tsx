@@ -34,9 +34,10 @@ import { ClaimKit } from './ClaimKit';
 import { FamilyView } from './FamilyView';
 import { SettingsView } from './SettingsView';
 import { filesOn, type FileProblem, sendBill } from './files';
-import { client, type Data, load, push, type SaveProblem, toItems } from './data';
+import { client, type Data, load, logOut, push, type SaveProblem, toItems } from './data';
 import { follow } from './live';
-import { DRAFT, ItemForm } from './ItemForm';
+import { ItemForm } from './ItemForm';
+import { keepName, keptName } from './keys';
 import { ItemPanel } from './ItemPanel';
 import { ItemsView } from './ItemsView';
 import { type PageWords, translator } from './words';
@@ -75,7 +76,7 @@ export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
     window.history.replaceState(null, '', window.location.pathname);
     if (!('code' in back)) return setGoogle({ busy: false, problem: back.problem });
     setGoogle({ busy: true, problem: null });
-    void finishGoogle(db, back.code)
+    void finishGoogle(db, back)
       .catch((): AuthProblem => 'failed')
       .then((problem) => setGoogle({ busy: false, problem }));
   }, [db]);
@@ -171,6 +172,7 @@ function SignedIn({
     try {
       const next = await load(db, user.id);
       if (mine !== latest.current) return; // a newer one is on its way
+      if (next.name) keepName(user.id, next.name);
       setData(next);
       setFailed(false);
     } catch {
@@ -204,7 +206,10 @@ function SignedIn({
   const notice = refused?.at === here ? refused.why : null;
   const vaults = data?.vaults.filter((v) => v.canEdit) ?? [];
   const family = data?.vaults.find((v) => v.kind === 'family');
-  const name = data?.name || user.email || (user.phone ? `+${user.phone}` : '');
+  // Not the email while the name is on its way: only for somebody without a name
+  const name = data
+    ? data.name || user.email || (user.phone ? `+${user.phone}` : '')
+    : keptName(user.id);
 
   // The panel is after the table in the page: take keyboards and screen readers to it
   const panelId = view === 'items' && item ? item.id : null;
@@ -276,7 +281,7 @@ function SignedIn({
               <LanguageSwitch lang={lang} label={text[lang].language} />
             </div>
             <div className="hidden min-w-0 border-t border-line px-2 pt-4 lg:block">
-              <p className="truncate text-label font-semibold">{name}</p>
+              <p className="truncate text-label font-semibold">{name ?? '\u00a0'}</p>
               {family ? <p className="truncate text-caption text-ink-600">{family.name}</p> : null}
             </div>
             <Link
@@ -288,11 +293,7 @@ function SignedIn({
             </Link>
             <button
               type="button"
-              // Only this browser: the phone stays signed in
-              onClick={() => {
-                window.sessionStorage.removeItem(DRAFT);
-                void db.auth.signOut({ scope: 'local' });
-              }}
+              onClick={() => void logOut()}
               className="flex min-h-11 items-center gap-2 rounded-pill px-2 text-label font-semibold text-ink-600"
             >
               <LogOut size={18} aria-hidden />

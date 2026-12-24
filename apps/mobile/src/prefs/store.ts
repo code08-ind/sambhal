@@ -21,6 +21,9 @@ export interface AppLock {
   hideInRecents: boolean;
 }
 
+/** Off until somebody turns it on, for each account: signing out turns it off again */
+const NO_LOCK: AppLock = { enabled: false, after: 5, hideInRecents: true };
+
 interface Prefs {
   theme: ThemeChoice;
   /** null until the user picks one; until then the phone's language is used */
@@ -78,7 +81,7 @@ export const usePrefs = create<Prefs>()(
       givenName: null,
       profileSync: null,
       timeZone: null,
-      appLock: { enabled: false, after: 5, hideInRecents: true },
+      appLock: NO_LOCK,
       consents: {},
       textBoost: 0,
       setAccountId: (accountId) => set({ accountId }),
@@ -104,6 +107,7 @@ export const usePrefs = create<Prefs>()(
           profileSync: null,
           timeZone: null,
           consents: {},
+          appLock: NO_LOCK,
         }),
     }),
     {

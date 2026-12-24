@@ -15,6 +15,7 @@ import {
   expectSql,
   lit,
   userId,
+  setPlan,
 } from '../helpers';
 import type { Page } from '@playwright/test';
 
@@ -66,6 +67,9 @@ test('Hindi: family, invite, join, viewer, duplicate warning and forwarded-bills
   // Amit: no vault yet, create sheet, the vault, the invite sheet
   await tab(a, 'परिवार').click();
   await check(a, 'Family, no vault', [amit]);
+  setPlan(amit, 'family');
+  await tab(a, 'होम').click();
+  await tab(a, 'परिवार').click();
   await button(a, 'परिवार वॉल्ट बनाएँ').click();
   await check(a, 'Create vault sheet', [amit]);
   await field(a, 'वॉल्ट का नाम').fill(VAULT);

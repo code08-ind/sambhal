@@ -238,7 +238,9 @@
   },
   "family": {
     "title": "Family",
-    "createHint": "Free while Sambhal is in beta · up to 6 people",
+    "createHint": "Comes with the Family plan · up to 6 people",
+    "paid": "A family vault comes with the Family plan",
+    "paidBody": "One person’s plan covers up to 6 people. You can still join a vault you’re invited to.",
     "create": "Create a family vault",
     "join": "Join with an invite",
     "joinHint": "Open the invite link, scan the QR code or type the code.",
@@ -378,6 +380,8 @@
       "already_in_family": "You are already in a family vault.",
       "bad_name": "Give the vault a name.",
       "duplicate_file": "That vault already has the same bill. Delete one copy first.",
+      "family_plan": "Making a family vault needs the Family plan.",
+      "family_plan_owner": "The new owner needs the Family plan first.",
       "forbidden": "You can't change this. Ask the vault's owner.",
       "invite_expired": "This invite has expired. Ask for a new one.",
       "invite_not_found": "This invite doesn't exist. Check the code.",
@@ -1825,6 +1829,9 @@
     }
   },
   "messages": {
+    "paid": "This comes with a paid plan",
+    "paidDigest": "On Plus and Family, an email each month sums up what ends and what is due. Reminders on this phone are free.",
+    "paidWa": "On Plus and Family, reminders come on WhatsApp too. Reminders on this phone are free.",
     "digestTitle": "Monthly summary",
     "digestOn": "Email me once a month",
     "digestOnHint": "On the 1st, at 9 am",

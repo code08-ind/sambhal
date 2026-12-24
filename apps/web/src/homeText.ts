@@ -126,7 +126,7 @@ const en = {
     list: [
       {
         q: 'What does it cost?',
-        a: 'Nothing during the beta. After that, the Free plan backs up 10 items, and Plus and Family have no limit. We’ll tell you before paid plans start.',
+        a: 'Nothing to start: the Free plan backs up 10 items and is free for as long as you like. Plus and Family have no limit, and add AI, a monthly summary email and more.',
       },
       {
         q: 'Does it work without internet?',
@@ -299,7 +299,7 @@ const hi: typeof en = {
     list: [
       {
         q: 'इसकी कीमत क्या है?',
-        a: 'बीटा के दौरान कुछ नहीं। उसके बाद फ़्री प्लान में 10 चीज़ों का बैकअप है, और Plus व फ़ैमिली में कोई सीमा नहीं। पेड प्लान शुरू होने से पहले हम आपको बताएँगे।',
+        a: 'शुरू करने के लिए कुछ नहीं: फ़्री प्लान में 10 चीज़ों का बैकअप है, और यह हमेशा मुफ़्त है। Plus और फ़ैमिली में कोई सीमा नहीं, साथ में AI, हर महीने का सारांश ईमेल और बहुत कुछ।',
       },
       {
         q: 'क्या यह बिना इंटरनेट चलता है?',

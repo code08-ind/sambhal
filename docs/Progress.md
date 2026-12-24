@@ -41,7 +41,7 @@ Not blocking development, but each must be done by the time shown. Tick them off
 | [ ] Line up 12 testers for the Play closed test (14 days in a row) | Beta | 3. Closed beta | 01_PRD.md sections 7 and 11 |
 | [ ] Native-speaker review of all Hindi strings | Before v1 | 4. v1 launch | "Handled in development" below |
 | [ ] Trademark check for "Sambhal" and chartered accountant advice on income tax and GST | Before charging users | 4. v1 launch | 01_PRD.md section 13 |
-| [ ] At launch: limit creating a family vault to the Family plan (`can_own_family` in the database) | Before charging users | 4. v1 launch | 02_DB_DESIGN.md 12.5 |
+| [x] At launch: limit creating a family vault to the Family plan (`can_own_family` in the database) | Before charging users | 4. v1 launch | 02_DB_DESIGN.md 12.5 |
 | [x] Confirm the domain, and with it the app ID: `sambhal.roznio.com` and `com.roznio.sambhal` (`roznio.com` bought 23 Dec). Bills are forwarded to `name@roznio.com`. The designs still show `sambhal.in`, which isn't ours | Beta | 3. Closed beta | Project Notes, 23 Dec |
 | [x] Trademark search for "Roznio" and "Rozana" (IP India): done by the owner on 23 Dec, who is fine with the name | Before the first store upload | 3. Closed beta | Project Notes, 23 Dec |
 | [ ] Legal review of the privacy policy, terms and account deletion text (a full draft in both languages is in `apps/web/src/legal.ts`; also name the grievance officer) | Beta | 3. Closed beta | `apps/web/src/legal.ts` |
@@ -389,7 +389,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 ### Phase 4: v1 launch
 
 **Build and develop**
-- [x] Paid plans through Razorpay on the website: buying, cancelling, `subscription` and `webhook-razorpay`, the plan in the app (FR-SET-5, built 23 Dec 2026; tried with test keys 24 Dec 2026: bought, noticed, cancelled; still to do: live keys, after deploying `subscription` again). Launch offer: Plus free for 6 months for the first 1,000 users.
+- [x] Paid plans through Razorpay on the website: buying, cancelling, `subscription` and `webhook-razorpay`, the plan in the app (FR-SET-5, built 23 Dec 2026; tried with test keys 24 Dec 2026: bought, noticed, cancelled; still to do: live keys, after deploying `subscription` again).
 - [x] Service history (FR-ITEM-6), 19 Dec 2026: on Item Detail, a list with the total spent; add, edit and delete a record (date, work, cost, technician, note, receipt, under warranty). On the web dashboard (view only) and in the CSV export.
 - [x] Default warranty suggestions (FR-ITEM-4), 19 Dec 2026: Add item, in the app and on the web, offers the usual period for the brand or category when none is set.
 - [ ] Brand periods for the suggestions (`warranty_defaults`): only the 1-year category values are filled in. Add brands once checked against real warranty cards.

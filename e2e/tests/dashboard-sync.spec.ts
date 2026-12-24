@@ -186,6 +186,8 @@ test('an item deleted on the phone while its form is open on the web is not brou
   await addItem(phone, { name: 'Table Fan' });
   await onServer(phone, email, 'Table Fan');
   const web = await newApp({ viewport: desktop });
+  // No live updates: hearing of it in time, the page would close the form before Save
+  await web.routeWebSocket(/\/realtime\//, () => undefined);
   await webLogIn(web, email, [await latestCode(email)]);
   await web.getByRole('button', { name: 'Table Fan' }).click();
   await web.getByRole('button', { name: 'Edit' }).click();

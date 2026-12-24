@@ -747,7 +747,7 @@ Seed: `warranty_defaults` starts with a 12-month default for appliances, electro
 In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/family.test.sql`.
 
 - A person is in one family vault at a time, owned or joined (`vaults_one_family`, `family_of`), with at most 6 members.
-- `can_own_family(uid)` says who may create one. During the closed beta: everyone. **At launch, change it to the Family plan** (the replacement line is in its comment).
+- `can_own_family(uid)` says who may create one. Since `20261224220000_paid_rules.sql` (24 December 2026): people with their own Family plan. A family made before that, or whose owner's plan ended, stays as it is. The vault can be handed only to somebody with the Family plan while its owner has one (`family_plan_owner`). Tests in `supabase/tests/paid_rules.test.sql`.
 - `items.created_by`: who added an item, set by a trigger and never by a device. Existing items got their vault's owner.
 - `moved_rows` (server only): an item or renewal that left a vault. `sync_pull` returns `removed_rows` from it, so members who can't see the new vault drop their copy.
 - `vault_invites`: owners and admins can read the waiting ones (not `token_hash`). An invite is for one person; its role can change until it is used.

@@ -602,5 +602,5 @@ Not tried by hand in this round, but covered by the end-to-end tests: documents,
 - Asked for by Aryan: Razorpay, and new prices (Plus ₹999, Family ₹1,999 a year; ₹129 and ₹249 a month).
 - One plan at a time. To change, cancel it and buy the other when it ends. An upgrade in the middle of a period is left out for now.
 - The refund rule on the website (all of it back within 7 days of the first payment) is a proposal: Aryan and a lawyer should agree to it before plans are sold.
-- Still open while everything is free in the beta: `can_own_family()` lets anybody make a family vault. When plans are sold, decide what happens to the families made before.
+- Decided 24 December 2026: making a family vault needs the Family plan, families made before keep theirs, the summary email and WhatsApp reminders need a paid plan, and there is no launch offer.
 - Before real money: Razorpay's identity check, live keys, a webhook in live mode, and the "free during the beta" lines on the website and in the terms.

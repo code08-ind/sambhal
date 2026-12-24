@@ -1,9 +1,9 @@
 // Delete account dialog (Designs/Delete account dialog; FR-SET-2): tick, type DELETE, confirm.
 import { isNull } from 'drizzle-orm';
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, TextInput, View } from 'react-native';
 import { signOut } from '@/auth/signOut';
+import { useToWelcome } from '@/auth/toWelcome';
 import { db } from '@/db/client';
 import { deleteKeptFiles } from '@/features/capture/native';
 import { items } from '@/db/schema';
@@ -35,6 +35,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
   );
   const ready = ok && typed.trim() === 'DELETE' && !busy;
 
+  const toWelcome = useToWelcome();
   const confirm = async () => {
     setBusy(true);
     setError(null);
@@ -46,7 +47,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
     await signOut(db).catch(() => undefined);
     deleteKeptFiles();
     toast({ message: t('deleteAccount.done') });
-    router.replace('/welcome');
+    toWelcome();
   };
 
   return (

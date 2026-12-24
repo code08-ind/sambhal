@@ -14,6 +14,7 @@ import {
   test,
   text,
   userId,
+  setPlan,
 } from '../helpers';
 
 // One long story on two phones: the steps depend on each other
@@ -34,7 +35,15 @@ test('a family vault: create, invite, join, move an item, hand over and leave', 
       await check();
     }).toPass({ timeout: 45_000 });
 
-  // Amit makes the vault and an invite
+  // Amit makes the vault and an invite: with the Family plan
+  await tab(a, 'Family').click();
+  setPlan(amit, 'free');
+  await tab(a, 'Home').click();
+  await tab(a, 'Family').click();
+  await expect(text(a, 'A family vault comes with the Family plan')).toBeVisible();
+  await expect(button(a, 'Create a family vault')).toHaveCount(0);
+  setPlan(amit, 'family');
+  await tab(a, 'Home').click();
   await tab(a, 'Family').click();
   await button(a, 'Create a family vault').click();
   await field(a, 'Vault name').fill('Garg family');
@@ -75,7 +84,8 @@ test('a family vault: create, invite, join, move an item, hand over and leave', 
   await move('Move to my own things');
   await syncUntil(b, () => expect(button(b, /^Family Geyser/)).toHaveCount(0, { timeout: 3_000 }));
 
-  // Amit hands the vault to Sunita and leaves
+  // Amit hands the vault to Sunita, who has the Family plan now too, and leaves
+  setPlan(sunita, 'family');
   await button(a, 'Back', true).click();
   await tab(a, 'Family').click();
   await button(a, /^Sunita Garg/).click();
@@ -85,7 +95,7 @@ test('a family vault: create, invite, join, move an item, hand over and leave', 
   await button(a, 'Back', true).click();
   await button(a, 'Leave vault').click();
   await button(a, 'Leave', true).click();
-  await expect(button(a, 'Create a family vault')).toBeVisible();
+  await expect(button(a, 'Create a family vault')).toBeVisible(); // still on the Family plan
   await expectSql(
     `select owner_id from public.vaults where kind = 'family' and deleted_at is null
        and owner_id in (${lit(userId(amit))}, ${lit(userId(sunita))})`,

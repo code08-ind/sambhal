@@ -18,3 +18,4 @@ export * from './pdfPages';
 export * from './paper';
 export * from './csv';
 export * from './consents';
+export * from './googleTrip';

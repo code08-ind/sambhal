@@ -1,9 +1,9 @@
 // Sign out (Designs/sign_out). Before signing out it tries to back up waiting changes; if some are
 // still not backed up (offline), it says so and asks again, since signing out clears this phone's copy.
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { signOut } from '@/auth/signOut';
+import { useToWelcome } from '@/auth/toWelcome';
 import { runBackup } from '@/features/backup/engine';
 import { db } from '@/db/client';
 import { listFiles } from '@/features/backup/model';
@@ -18,6 +18,7 @@ const countOnlyHere = () =>
 
 export function SignOutSection() {
   const { t } = useUi();
+  const toWelcome = useToWelcome();
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -41,8 +42,7 @@ export function SignOutSection() {
       }
     }
     await signOut(db);
-    setBusy(false);
-    router.replace('/welcome');
+    toWelcome();
   }
 
   const close = () => {

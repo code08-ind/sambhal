@@ -5,6 +5,7 @@ import { Anek_Devanagari, Anek_Latin, DM_Sans, Noto_Sans_Devanagari } from 'next
 import type { ReactNode } from 'react';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
+import { Account, AccountLink } from './Account';
 import { BillMark } from './home/art';
 import { LanguageSwitch } from './LanguageSwitch';
 import { Monitoring } from './Monitoring';
@@ -65,6 +66,9 @@ export function SkipLink({ lang }: { lang: Lang }) {
   );
 }
 
+const FOOTER_LINK =
+  'flex min-h-11 items-center text-body text-ink-600 hover:text-ink-900 md:min-h-9';
+
 export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode }) {
   const t = text[lang];
   const home = href(lang, '');
@@ -116,12 +120,7 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
           <div className="flex items-center gap-1 sm:gap-3">
             <ThemeSwitch lang={lang} />
             <LanguageSwitch lang={lang} label={t.language} />
-            <Link
-              href={href(lang, 'app')}
-              className="flex min-h-11 items-center px-2 text-label font-semibold"
-            >
-              {t.nav.logIn}
-            </Link>
+            <Account lang={lang} />
             <Link
               href={`${href(lang, '')}#get-app`}
               className="hidden min-h-11 items-center rounded-pill bg-primary px-5 text-label font-semibold text-on-primary sm:flex"
@@ -153,12 +152,13 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
                   <ul>
                     {links.map(([to, label]) => (
                       <li key={to}>
-                        <Link
-                          href={to}
-                          className="flex min-h-11 items-center text-body text-ink-600 hover:text-ink-900 md:min-h-9"
-                        >
-                          {label}
-                        </Link>
+                        {to === href(lang, 'app') ? (
+                          <AccountLink lang={lang} className={FOOTER_LINK} />
+                        ) : (
+                          <Link href={to} className={FOOTER_LINK}>
+                            {label}
+                          </Link>
+                        )}
                       </li>
                     ))}
                   </ul>

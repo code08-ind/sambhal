@@ -73,7 +73,10 @@ function ThemedStack() {
           headerShown: false,
           animation: still ? 'none' : 'ios_from_right',
         }}
-      />
+      >
+        {/* Nobody walks here: it is where the app starts, and where signing out ends */}
+        <Stack.Screen name="welcome" options={{ animation: 'none' }} />
+      </Stack>
     </NavigationTheme>
   );
 }

@@ -1,10 +1,11 @@
 // When sync runs: after every change here, on a message from the server, and by the timer
 import { act, renderHook } from '@testing-library/react-native';
 import { useSession } from '@/auth/session';
+import { outbox } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { memoryDb } from '@/test/memoryDb';
 import { saveRow } from '../local';
-import { SOON_MS, STEP_MS, useSyncRunner } from '../runner';
+import { PLAN_MS, SOON_MS, STEP_MS, syncNow, useSyncRunner } from '../runner';
 
 let mockDb: Db;
 jest.mock('@/db/client', () => ({
@@ -31,7 +32,8 @@ jest.mock('@/features/serviceCentres/store', () => ({
 jest.mock('@/features/items/warrantyDefaults', () => ({
   refreshWarrantyDefaults: async () => undefined,
 }));
-jest.mock('@/features/plans/model', () => ({ loadPlan: async () => false, itemLimit: () => null }));
+const mockPlan = jest.fn(async () => false);
+jest.mock('@/features/plans/model', () => ({ loadPlan: () => mockPlan(), itemLimit: () => null }));
 
 // The server's channel
 const mockLive = {
@@ -142,4 +144,58 @@ it('keeps listening when one of the screens that use it closes', async () => {
   save('a');
   await pass(SOON_MS + 10);
   expect(mockSync).toHaveBeenCalledTimes(1);
+});
+
+/** A sync that ends when told to */
+const slowSync = () => {
+  let done: () => void = () => undefined;
+  mockSync.mockImplementationOnce(() => new Promise((r) => (done = () => r({ conflictsLost: 0 }))));
+  return () => act(async () => done());
+};
+
+it('asked while one is running: another only when something is left to send, and only one', async () => {
+  let done = slowSync();
+  void syncNow();
+  void syncNow();
+  await pass(0);
+  await done();
+  await pass(10);
+  expect(mockSync).toHaveBeenCalledTimes(1);
+
+  mockSync.mockClear();
+  done = slowSync();
+  void syncNow();
+  await pass(0);
+  // Written past the listener, as the extra-private changes are
+  mockDb
+    .insert(outbox)
+    .values({ table_name: 'items', row_id: 'a', op: 'upsert', base_seq: 0, created_at: 'now' })
+    .run();
+  void syncNow();
+  void syncNow();
+  await done();
+  await pass(10);
+  expect(mockSync).toHaveBeenCalledTimes(2);
+});
+
+it('asks for the plan once in 10 seconds, however many syncs, and not less than once after them', async () => {
+  await pass(PLAN_MS);
+  mockPlan.mockClear();
+  for (let i = 0; i < 5; i++) {
+    void syncNow();
+    await pass(500);
+  }
+  expect(mockPlan.mock.calls.length).toBeLessThanOrEqual(1);
+  await pass(PLAN_MS);
+  expect(mockPlan.mock.calls.length).toBeGreaterThanOrEqual(1);
+  expect(mockPlan.mock.calls.length).toBeLessThanOrEqual(2);
+  // Other screens open, and it starts again: no reason to ask sooner
+  mockPlan.mockClear();
+  for (let i = 0; i < 5; i++) {
+    await act(async () => stop());
+    const hook = await renderHook(() => useSyncRunner());
+    stop = () => void hook.unmount();
+    await pass(100);
+  }
+  expect(mockPlan.mock.calls.length).toBeLessThanOrEqual(1);
 });
