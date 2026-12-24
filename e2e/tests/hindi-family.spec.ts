@@ -120,6 +120,7 @@ test('Hindi: family, invite, join, viewer, duplicate warning and forwarded-bills
   await expect(text(a, 'यह बिल शायद पहले से सेव है')).toBeVisible();
   await check(a, 'Duplicate warning', [amit]);
   await button(a, 'नया हटाएँ').click();
+  await expect(a).toHaveURL(/\/home$/); // it goes back by itself: a page opened meanwhile is dropped
 
   // The forwarded-bills list
   await a.goto('/forwarded');
