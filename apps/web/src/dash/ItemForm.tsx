@@ -21,11 +21,11 @@ import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Field, input, primary, secondary } from '@/components/form';
 import { fill, text } from '@/text';
 import type { Change, Item, SaveProblem, Vault } from './data';
+import { DRAFT } from './keys';
 import { BillPicker } from './BillPicker';
 import { Bars, ItemIcon, StatusChip, type Ui } from './parts';
 
 /** What is typed but not saved, kept in this tab so changing the language or reloading doesn't lose it */
-export const DRAFT = 'sambhal-draft';
 
 type Warranty = 12 | 24 | 'custom' | null;
 const FIELDS = [

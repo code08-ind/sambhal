@@ -34,9 +34,9 @@ import { ClaimKit } from './ClaimKit';
 import { FamilyView } from './FamilyView';
 import { SettingsView } from './SettingsView';
 import { filesOn, type FileProblem, sendBill } from './files';
-import { client, type Data, load, push, type SaveProblem, toItems } from './data';
+import { client, type Data, load, logOut, push, type SaveProblem, toItems } from './data';
 import { follow } from './live';
-import { DRAFT, ItemForm } from './ItemForm';
+import { ItemForm } from './ItemForm';
 import { ItemPanel } from './ItemPanel';
 import { ItemsView } from './ItemsView';
 import { type PageWords, translator } from './words';
@@ -288,11 +288,7 @@ function SignedIn({
             </Link>
             <button
               type="button"
-              // Only this browser: the phone stays signed in
-              onClick={() => {
-                window.sessionStorage.removeItem(DRAFT);
-                void db.auth.signOut({ scope: 'local' });
-              }}
+              onClick={() => void logOut()}
               className="flex min-h-11 items-center gap-2 rounded-pill px-2 text-label font-semibold text-ink-600"
             >
               <LogOut size={18} aria-hidden />

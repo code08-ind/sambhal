@@ -13,6 +13,7 @@ import {
 } from '@sambhal/shared';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { site } from '@/site';
+import { DRAFT, SESSION_KEY } from './keys';
 import type { text } from '@/text';
 
 let made: SupabaseClient | null = null;
@@ -27,11 +28,17 @@ export function client(): SupabaseClient | null {
     auth: {
       storage: typeof window === 'undefined' ? undefined : window.sessionStorage,
       persistSession: typeof window !== 'undefined',
-      storageKey: 'sambhal-dashboard',
+      storageKey: SESSION_KEY,
       detectSessionInUrl: false,
     },
   });
   return made;
+}
+
+/** Only this browser: the phone stays signed in */
+export async function logOut(): Promise<void> {
+  window.sessionStorage.removeItem(DRAFT);
+  await client()?.auth.signOut({ scope: 'local' });
 }
 
 export interface ItemRow {
