@@ -19,6 +19,7 @@ jest.mock('@/db/client', () => ({
   },
 }));
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ reset: jest.fn() }),
   router: { back: jest.fn(), canGoBack: () => true, push: jest.fn(), replace: jest.fn() },
 }));
 jest.mock('@/sync/runner', () => ({ syncNow: jest.fn(async () => undefined) }));

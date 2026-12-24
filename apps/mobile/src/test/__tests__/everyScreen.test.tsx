@@ -90,6 +90,7 @@ jest.mock('@/data/changes', () => ({
   useToday: () => '2026-12-05',
 }));
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ reset: jest.fn() }),
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factories can't use import
   useFocusEffect: (run: () => void) => require('react').useEffect(run, [run]),
   router: {

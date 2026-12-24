@@ -16,6 +16,7 @@ jest.mock('@/db/client', () => ({
   },
 }));
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ reset: jest.fn() }),
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
 }));
 jest.mock('@/lib/supabase', () => ({ supabase: { rpc: jest.fn(), auth: {} } }));

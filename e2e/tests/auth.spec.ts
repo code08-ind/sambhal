@@ -26,7 +26,27 @@ test('sign out, log in again, and the data comes back from the server', async ({
   await forceSync(page);
   await expectRows(email, 'items', 'name', 'Bosch Dishwasher');
 
+  // From Settings straight to Welcome: every frame in between is looked at
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { seen: string[] }).seen = seen;
+    const look = () => {
+      const tabs = [...document.querySelectorAll('[role=tablist]')].some(
+        (e) => !e.closest('[inert]') && e.getClientRects().length > 0,
+      );
+      const now = location.pathname + (tabs ? ' with tabs' : '');
+      if (seen.at(-1) !== now) seen.push(now);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
   await signOut(page);
+  await expect(button(page, 'Get started')).toBeVisible();
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(seen.slice(seen.lastIndexOf('/settings'))).toEqual(['/settings', '/welcome']);
+  // Nothing is left under it
+  await expect(page.getByText('Bosch Dishwasher')).toHaveCount(0);
+  expect(await page.locator('[inert]').count()).toBe(0);
   await logIn(page, email);
   await tab(page, 'Items').click();
   await expect(button(page, /^Bosch Dishwasher/)).toBeVisible();

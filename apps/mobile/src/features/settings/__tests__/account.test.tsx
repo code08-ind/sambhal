@@ -2,7 +2,6 @@
 import { addDocument } from '@/features/capture/documents';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { authenticateAsync, getEnrolledLevelAsync } from 'expo-local-authentication';
-import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { signOut } from '@/auth/signOut';
 import { vault_members, vaults } from '@/db/schema';
@@ -28,7 +27,23 @@ jest.mock('@/db/client', () => ({
     return mockDb;
   },
 }));
+const mockReset = jest.fn();
+const onlyWelcome = {
+  key: 'root',
+  stale: false,
+  routeNames: ['welcome', 'settings'],
+  index: 0,
+  routes: [{ name: 'welcome' }],
+};
 jest.mock('expo-router', () => ({
+  // As in the app: Settings has its own stack, inside the one with Welcome
+  useNavigation: () => ({
+    getState: () => ({ routeNames: ['index', 'privacy'] }),
+    getParent: () => ({
+      getState: () => ({ key: 'root', stale: false, routeNames: ['welcome', 'settings'] }),
+      reset: mockReset,
+    }),
+  }),
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
 }));
 jest.mock('@/sync/runner', () => ({ syncNow: jest.fn(async () => undefined) }));
@@ -234,7 +249,7 @@ describe('Sign out', () => {
     await pressLast(/^Sign out/);
     expect(syncNow).toHaveBeenCalled();
     expect(signOut).toHaveBeenCalled();
-    expect(router.replace).toHaveBeenCalledWith('/welcome');
+    expect(mockReset).toHaveBeenCalledWith(onlyWelcome);
   });
 
   it('warns before losing changes that are not backed up, and that files stay', async () => {
@@ -277,7 +292,7 @@ describe('Delete account', () => {
     await press('button', 'Delete account');
     expect(callFunction).toHaveBeenCalledWith('account-delete', 'POST', { confirm: 'DELETE' });
     expect(signOut).toHaveBeenCalled();
-    expect(router.replace).toHaveBeenCalledWith('/welcome');
+    expect(mockReset).toHaveBeenCalledWith(onlyWelcome);
   });
 
   it('keeps everything when the server did not take it', async () => {
