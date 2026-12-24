@@ -379,7 +379,7 @@ Left, knowingly:
 ## Service centres (20 December 2026)
 
 - A wrong number is worse than none. The brands' own sites contradict themselves (Godrej, LG, Whirlpool and Blue Star each list several), so a number counts as checked only after somebody has called it. The rule is in the database, not only in the app.
-- Decided by Aryan, 24 December 2026: numbers printed on the brand's own website are shown before anybody has called them, marked "From LG's website, not checked by us". All pages were read again that day: 15 of the 18 lines are confirmed (5 had changed); Sony, Whirlpool and Panasonic could not be read and stay out.
+- Decided by Aryan, 24 December 2026: numbers printed on the brand's own website are shown before anybody has called them, marked "From LG's website, not checked by us". All pages were read again that day: all 18 lines are confirmed (5 had changed). Sony's and Panasonic's sites refuse automated reading, so theirs come from a web search limited to their own sites.
 - `supabase/service_numbers.csv` holds 18 candidates with their official page and what to find out. The numbers are kept on the phone and read again once a day.
 - "Near you" (distances, opening hours) comes from Google Maps when the server has a key; see below. "Find one on the map" always works. Checked centres in a city can be added to the table (`city`, `name`, `address`) and then show, with a choice of city.
 - "This number is wrong" and "Ask us to add it" arrive as feedback (`Service number wrong: ...`, `Add service number: ...`).
