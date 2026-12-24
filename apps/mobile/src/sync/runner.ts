@@ -70,6 +70,7 @@ function notSoon() {
 /** How often syncs may ask for the plan: they can follow each other within a second */
 export const PLAN_MS = 10_000;
 let planAsked = 0;
+let planUser: string | null = null;
 let planTimer: ReturnType<typeof setTimeout> | null = null;
 /** The plan, and on a new one what was over the free limit (FR-SET-5). Asked too soon: once, a little later. */
 function checkPlan(): void {
@@ -85,10 +86,9 @@ function checkPlan(): void {
   if (wait <= 0) ask();
   else planTimer = setTimeout(ask, Math.min(wait, PLAN_MS)); // the phone's clock may be set back
 }
-function forgetPlanCheck() {
+function stopPlanCheck() {
   if (planTimer) clearTimeout(planTimer);
   planTimer = null;
-  planAsked = 0;
 }
 
 let engine: SyncEngine | null = null;
@@ -198,7 +198,9 @@ async function runSync(): Promise<void> {
 
 /** Everything that keeps this phone up to date, until the function it returns is called */
 function start(userId: string): () => void {
-  forgetPlanCheck();
+  // Somebody else: at once. The same person: this starts again whenever other screens open.
+  if (planUser !== userId) planAsked = 0;
+  planUser = userId;
   void syncNow();
   onLocalChange(syncSoon);
   let timer: ReturnType<typeof setInterval> | null = setInterval(tick, STEP_MS);
@@ -220,7 +222,7 @@ function start(userId: string): () => void {
     sub.remove();
     onLocalChange(null);
     notSoon();
-    forgetPlanCheck();
+    stopPlanCheck();
     stop?.();
     if (timer) clearInterval(timer);
   };
