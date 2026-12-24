@@ -1,4 +1,4 @@
-// Allow notifications, step 3 of 3 (Designs/Allow notifications, FR-AUTH-5). Explains reminders first,
+// Allow notifications, step 4 of 4 (Designs/Allow notifications, FR-AUTH-5). Explains reminders first,
 // then shows the system prompt only if the user taps Allow. Every way out ends onboarding.
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, View } from 'react-native';
@@ -28,8 +28,8 @@ export function AllowNotificationsScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="grow px-5 pb-6">
-        <OnboardingHeader step={3} onSkip={finishSetup} />
+      <ScrollView contentContainerClassName="grow px-4 pb-6">
+        <OnboardingHeader step={4} onSkip={finishSetup} />
         <Image
           accessibilityIgnoresInvertColors
           source={require('../../../assets/onboarding/reminders.jpg')}
@@ -46,7 +46,7 @@ export function AllowNotificationsScreen() {
           {examples.map(({ key, dot }) => (
             <View
               key={key}
-              className="flex-row items-center gap-3 rounded-pill bg-surface px-5 py-4"
+              className="flex-row items-center gap-3 rounded-pill bg-surface px-4 py-4"
             >
               <View className={`h-2.5 w-2.5 rounded-pill ${dot}`} />
               <Text variant="body" weight="500" className="flex-1">
@@ -56,7 +56,7 @@ export function AllowNotificationsScreen() {
           ))}
         </View>
         <Text variant="caption" tone="ink-600" className="mt-4 text-center">
-          {t('onboarding.notifyQuiet')}
+          {t('onboarding.notifyQuiet').replace(/(\d) (am|pm)/g, '$1\u00a0$2')}
         </Text>
 
         <View className="min-h-8 flex-1" />

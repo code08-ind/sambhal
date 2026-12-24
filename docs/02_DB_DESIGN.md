@@ -725,6 +725,8 @@ Seed: `warranty_defaults` starts with a 12-month default for appliances, electro
 - `notices` (22 Dec 2026, `20261222200000_notices.sql`): news from the team, shown as a card on Home until its `ends_at` or OK: `kind` ('problem', 'policy', 'news'), title and body in both languages, and optionally the `page` that says more ('privacy', 'terms'). The team adds a row in Supabase; anyone reads the ones that are on now. The privacy policy and the terms promise to tell people about changes in the app first: this is how. When the server itself is down no notice can arrive; the app then says it is offline.
 - Built 14 Dec 2026: `20261214120000_settings.sql` adds `feedback`, `app_releases` and the `consents` insert policy as planned above (pgTAP: `supabase/tests/settings.test.sql`).
 
+- Feedback from the website and by email (23 Dec 2026, `20261223160000_feedback_mail.sql`; pgTAP: `feedback_mail.test.sql`): `user_id` may be empty. `send_feedback` takes a message from anybody, at most 60 an hour in all; `platform` is 'web' when it is about the website and empty when it is about the app. `feedback_mail` (server only) says which messages the team has been emailed; `feedback_to_mail` gives the rest, at most 20 emails a day, so a flood can't use up the emails that log-in codes need. Messages without an account are deleted after a year. `send_feedback` returns the message's id, and `feedback_web_picture` (server only) says whether a picture may go with it (`20261223180000_feedback_web_picture.sql`).
+
 ### 12.3a Direct table access (15 December 2026)
 
 `20261215120000_review_fixes.sql` (pgTAP: `review_fixes.test.sql`): signed-in users may update only the profile columns a device may change, and the `items_limit` trigger applies the free plan's item limit to any insert or undelete, not only through `sync_push`.
@@ -789,7 +791,7 @@ In `supabase/migrations/20261218100000_family.sql`; tests in `supabase/tests/fam
 
 ### 12.9 AI bill reading (FR-CAP-7, built 19 December 2026)
 
-`20261219100000_ai_reading.sql`; pgTAP: `supabase/tests/ai_reading.test.sql`. `ai_start` checks the `ai_processing` consent, 10 a minute and the month's quota (`ai_monthly_limit`: 5 free, 300 paid), counts one reading and logs an `ai_jobs` row; `ai_finish` records how it went and gives a failed reading back. `ai_usage` tells the app what is left. The bill and what was read are never stored.
+`20261219100000_ai_reading.sql`; pgTAP: `supabase/tests/ai_reading.test.sql`. `ai_start` checks the `ai_processing` consent, 10 a minute and the month's quota (`ai_monthly_limit`: 0 on Free since `20261223170000_ai_paid_only.sql`, 300 paid), counts one reading and logs an `ai_jobs` row; `ai_finish` records how it went and gives a failed reading back. `ai_usage` tells the app what is left. The bill and what was read are never stored.
 
 ### 12.10 Server reminders (FR-REM-4, built 19 December 2026)
 
@@ -813,11 +815,13 @@ Only `sha256(token)` is kept. A link works while it isn't stopped or past its ti
 
 ### 12.13 Questions about cover (FR-CLM-6, built 20 December 2026)
 
-`20261220160000_ai_ask.sql`. `ai_start`, `ai_finish` and `ai_usage` now take the kind of work; questions and complaint letters share one count (`ai_qa`, limit `ai_qa_limit`: 20 a month for everyone in the beta, 100 paid). `ai_jobs.helpful` holds the thumbs. Pasted terms are in `coverages.terms_text`.
+`20261220160000_ai_ask.sql`. `ai_start`, `ai_finish` and `ai_usage` now take the kind of work; questions and complaint letters share one count (`ai_qa`, limit `ai_qa_limit`: 0 on Free and 100 paid since 23 Dec 2026, before that 20 a month for everyone in the beta, 100 paid). `ai_jobs.helpful` holds the thumbs. Pasted terms are in `coverages.terms_text`.
 
 ### 12.14 Service centres (built 20 December 2026)
 
 `20261220180000_service_centres.sql`. `service_centres` gains `name` and `address` for a centre in a city (both empty for a brand's all-India line). Row-level security gives out only rows with `verified_at`. Filled from `supabase/service_numbers.csv` by `scripts/service-numbers.mjs`, which leaves out lines without a date.
+
+Since 24 December 2026 (`20261224120000_numbers_from_site.sql`): `seen_at` is the day a number was read on the brand's own website. The app reads `brand_numbers()`, which gives out those too, and marks them as not checked; the table itself still gives out only checked ones, for older versions of the app. Changing a number empties `seen_at`.
 
 ### 12.15 Monthly summary and WhatsApp reminders (FR-REM-6, FR-REM-7, built 20 December 2026)
 
@@ -843,3 +847,7 @@ On the phone, migration `0008_private_marks.sql`: `seal_n` (the newest count see
 ### 12.18 A helper's phone number (23 December 2026)
 
 `20261223120000_helper_phones.sql`; pgTAP: `supabase/tests/helper_phones.test.sql`. `helper_phones` holds the number a helper chose to show the person they help ("Call Amit", FR-FAM-5), one for each person helped. It is not a column of `vault_members`, because every member's phone gets a copy of those rows: only the helper and the person helped can read it, and it isn't part of sync. A trigger on `vault_members` deletes it however the help ends.
+
+### Paid plans (23 December 2026, `20261223200000_payments.sql`)
+
+`subscriptions` (one row for each checkout opened; kept without the person after an account is erased) and `payment_plans` (Razorpay's id for each price). Both are for the server only. `subscription_apply` notes what Razorpay says, `plan_refresh` works out `entitlements` from it, and `plan_status` is what the screens show. A plan given by hand in `entitlements` (any `source` but `razorpay`) is left alone until its owner buys one.

@@ -2,7 +2,7 @@
 // reached"). The server refuses them with plan_required; that answer is kept in sync_issues until the
 // item is accepted, and marks the item "Not backed up". Once older items are removed, the waiting
 // ones are queued again, with everything that belongs to them (refused along with the item).
-// When paid plans exist, call this with the plan's limit after an upgrade.
+// The limit is the plan's (features/plans/model.ts).
 import { FREE_ITEM_LIMIT } from '@sambhal/shared';
 import { and, asc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import { items, outbox, sync_issues, vaults } from '@/db/schema';

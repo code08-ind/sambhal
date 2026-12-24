@@ -17,7 +17,7 @@ export function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <Card className="items-center gap-5 py-10">
+    <Card className="items-center gap-4 py-8">
       <Text variant="headline" className="text-center">
         {title}
       </Text>

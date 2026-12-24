@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
@@ -32,11 +33,12 @@ jest.mock('../native', () => ({
   sendBill: jest.fn(),
 }));
 let mockAvailable = true;
+let mockLimit = 5;
 jest.mock('@/lib/functions', () => ({
   functionRequest: async (path: string) => ({ url: `https://x/${path}`, headers: {} }),
   callFunction: async () => ({
     ok: true,
-    json: async () => ({ available: mockAvailable, used: 2, limit: 5 }),
+    json: async () => ({ available: mockAvailable, used: 2, limit: mockLimit }),
   }),
 }));
 jest.mock('@/features/settings/account', () => ({
@@ -93,6 +95,7 @@ const ok = { outcome: 'ok', fields: reading, usage: { used: 3, limit: 5 } };
 beforeEach(async () => {
   jest.clearAllMocks();
   mockAvailable = true;
+  mockLimit = 5;
   mockDb = memoryDb();
   mockDb
     .insert(vaults)
@@ -121,7 +124,7 @@ describe('AI reading', () => {
     expect(screen.getByLabelText('Store')).toHaveDisplayValue('Croma');
     expect(screen.getByLabelText('Price (₹)')).toHaveDisplayValue('32,990');
     expect(screen.getAllByText('Please check').length).toBeGreaterThan(0);
-    expect(screen.getByText('This bill has 1 more thing. Add it separately.')).toBeOnTheScreen();
+    expect(screen.getByText('1 more thing on this bill')).toBeOnTheScreen();
     expect(screen.getByText('2 AI readings left this month')).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Motor warranty, 10 years' })).toBeChecked();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
@@ -134,6 +137,29 @@ describe('AI reading', () => {
     ]);
   });
 
+  it('saves everything it read about the other things on the bill', async () => {
+    const mixer = {
+      name: 'Prestige Mixer',
+      brand: 'Prestige',
+      model: 'PM-750',
+      serial_no: 'PX7512067',
+      price_paise: 349900,
+      confidence: 0.9,
+    };
+    answer({ ...ok, fields: { ...reading, items: [reading.items[0], mixer] } });
+    await render(<ItemFormScreen draft={draft} />);
+    await fireEvent.press(await screen.findByRole('checkbox', { name: /Prestige Mixer/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    const saved = listItems(mockDb, '2026-12-05').find((i) => i.name === 'Prestige Mixer');
+    expect(saved).toMatchObject({
+      brand: 'Prestige',
+      model: 'PM-750',
+      serial_no: 'PX7512067',
+      price_paise: 349900,
+      store_name: 'Croma',
+    });
+  });
+
   it('never changes what the user typed while it was reading', async () => {
     let done: (v: { status: number; body: unknown }) => void = () => undefined;
     jest.mocked(sendBill).mockReturnValue(new Promise((r) => (done = r)));
@@ -143,6 +169,18 @@ describe('AI reading', () => {
     await act(async () => done({ status: 200, body: ok }));
     expect(screen.getByLabelText('Item name')).toHaveDisplayValue('Our washing machine');
     expect(screen.getByLabelText('Store')).toHaveDisplayValue('Croma');
+  });
+
+  it('on the free plan sends nothing, even with the consent on, and shows the plans', async () => {
+    mockLimit = 0;
+    await render(<ItemFormScreen draft={draft} />);
+    expect(await screen.findByText('AI fills this in on a paid plan')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Read with AI' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'See plans' }));
+    expect(router.push).toHaveBeenCalledWith('/plans');
+    expect(sendBill).not.toHaveBeenCalled();
+    // What the phone read is still there
+    expect(screen.getByLabelText('Store')).toHaveDisplayValue('CROMA RETAIL');
   });
 
   it('offers first, and sends nothing until the user agrees', async () => {

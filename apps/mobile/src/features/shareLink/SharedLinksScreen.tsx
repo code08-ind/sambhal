@@ -2,12 +2,12 @@
 import { asCategory, formatDate, localToday } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ItemIcon } from '@/features/items/ItemIcon';
 import { goBack } from '@/lib/nav';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, IconButton, Text, toast, useUi } from '@/ui';
+import { Button, Card, IconButton, Text, toast, useUi, Loader } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
 import { listLinks, type Reason, type SharedLink, stopLink } from './server';
 
@@ -47,7 +47,7 @@ export function SharedLinksScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-12">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-12">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="headline" className="flex-1">
@@ -67,7 +67,7 @@ export function SharedLinksScreen() {
           </Card>
         ) : !links ? (
           <View className="h-40 items-center justify-center">
-            <ActivityIndicator color={palette.ink900} />
+            <Loader label={t('messages.loading')} size={48} />
           </View>
         ) : (
           <>
@@ -107,20 +107,28 @@ export function SharedLinksScreen() {
                       </Text>
                     </View>
                   </View>
-                  <Button
-                    label={t(l.works ? 'shareLink.stop' : 'shareLink.again')}
-                    accessibilityHint={t(l.works ? 'shareLink.stopLabel' : 'shareLink.againLabel', {
-                      name: l.name,
-                    })}
-                    variant={l.works ? 'destructive' : 'tonal'}
-                    size="M"
-                    loading={stopping === l.id}
-                    onPress={() =>
-                      l.works
-                        ? void stop(l.id)
-                        : router.push({ pathname: '/items/[id]/share', params: { id: l.item_id } })
-                    }
-                  />
+                  <View className="items-end border-t border-line pt-2">
+                    <Button
+                      label={t(l.works ? 'shareLink.stop' : 'shareLink.again')}
+                      accessibilityHint={t(
+                        l.works ? 'shareLink.stopLabel' : 'shareLink.againLabel',
+                        {
+                          name: l.name,
+                        },
+                      )}
+                      variant={l.works ? 'danger' : 'ghost'}
+                      size="S"
+                      loading={stopping === l.id}
+                      onPress={() =>
+                        l.works
+                          ? void stop(l.id)
+                          : router.push({
+                              pathname: '/items/[id]/share',
+                              params: { id: l.item_id },
+                            })
+                      }
+                    />
+                  </View>
                 </Card>
               );
             })}

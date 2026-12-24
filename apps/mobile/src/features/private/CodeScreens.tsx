@@ -1,6 +1,6 @@
 // Extra private - Recovery code and Check the code (Stitch Batch 8). The code exists only in memory
 // until Finish; then the server keeps the key locked with it, and this phone keeps the key.
-import { formatDate, localDay } from '@sambhal/shared';
+import { esc, formatDate, localDay, paperHtml } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -56,28 +56,40 @@ function Header({ title }: { title: string }) {
  */
 function Gone() {
   return (
-    <SafeAreaView className="flex-1 px-5">
+    <SafeAreaView className="flex-1 px-4">
       <Header title="" />
     </SafeAreaView>
   );
 }
 
 /** The code on paper: large, in groups, with what it is for */
-function paperHtml(code: string, who: string, t: ReturnType<typeof useUi>['t'], date: string) {
-  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+function codePaper(
+  code: string,
+  who: string,
+  t: ReturnType<typeof useUi>['t'],
+  date: string,
+  language: ReturnType<typeof useUi>['language'],
+) {
   const lines = codeGroups(code);
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(t('private.pdfTitle'))}</title></head>
-<body style="font-family: Inter, 'Noto Sans Devanagari', Arial, sans-serif; padding: 48px; color: #111214">
-<h1 style="font-size: 24px">${esc(t('private.pdfTitle'))}</h1>
-<p style="font-size: 15px; line-height: 1.5">${esc(t('private.pdfBody'))}</p>
-<p style="font-family: Menlo, Consolas, monospace; font-size: 30px; letter-spacing: 4px; line-height: 1.6; margin: 32px 0">
-${[0, 2, 4].map((i) => `${lines[i]} &nbsp; ${lines[i + 1]}`).join('<br>')}</p>
-<p style="font-size: 13px; color: #5b5f66">${esc(t('private.pdfAccount', { who }))}<br>${esc(t('private.pdfMade', { date }))}</p>
-</body></html>`;
+  return paperHtml(
+    {
+      title: t('private.pdfTitle'),
+      sub: t('private.pdfAccount', { who }),
+      date,
+      body: `<p style="font-size:13px">${esc(t('private.pdfBody'))}</p>
+<p style="font-family:Menlo,Consolas,monospace;font-size:28px;letter-spacing:4px;line-height:1.6;margin:28px 0">${[
+        0, 2, 4,
+      ]
+        .map((i) => `${lines[i]} &nbsp; ${lines[i + 1]}`)
+        .join('<br>')}</p>`,
+    },
+    language,
+    t,
+  );
 }
 
 export function RecoveryCodeScreen() {
-  const { t, language } = useUi();
+  const { simple, t, language } = useUi();
   const { palette } = useTheme();
   const { draft, itemId } = useSetUp();
   const user = useSession((s) => s.session?.user);
@@ -92,16 +104,17 @@ export function RecoveryCodeScreen() {
   if (!draft) return <Gone />;
   const groups = codeGroups(draft.code);
   const html = () =>
-    paperHtml(
+    codePaper(
       draft.code,
       user?.email || user?.phone || '',
       t,
       formatDate(localDay(new Date().toISOString()), language),
+      language,
     );
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
         <Header title={t('private.codeTitle')} />
         <Steps step={1} />
         <Text variant="body">{t('private.codeBody')}</Text>
@@ -121,8 +134,8 @@ export function RecoveryCodeScreen() {
             </Text>
           ))}
         </Card>
-        <View className="flex-row gap-3">
-          <View className="flex-1">
+        <View className={simple ? 'gap-2' : 'flex-row gap-3'}>
+          <View className={simple ? '' : 'flex-1'}>
             <Button
               label={t('private.savePdf')}
               variant="secondary"
@@ -131,7 +144,7 @@ export function RecoveryCodeScreen() {
               onPress={() => void savePdf(html(), t('private.pdfTitle')).catch(() => undefined)}
             />
           </View>
-          <View className="flex-1">
+          <View className={simple ? '' : 'flex-1'}>
             <Button
               label={t('private.print')}
               variant="secondary"
@@ -141,7 +154,7 @@ export function RecoveryCodeScreen() {
             />
           </View>
         </View>
-        <View className="flex-row items-start gap-3 rounded-lg bg-expiring-50 p-5">
+        <View className="flex-row items-start gap-3 rounded-lg bg-expiring-50 p-4">
           <TriangleAlert size={22} color={palette.expiring700} />
           <Text variant="body" tone="expiring-700" className="flex-1">
             {t('private.codeWarning')}
@@ -230,7 +243,7 @@ export function CheckCodeScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10" keyboardShouldPersistTaps="handled">
         <Header title={t('private.checkTitle')} />
         <Steps step={2} />
         <Text variant="body">{t('private.checkBody')}</Text>

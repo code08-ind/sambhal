@@ -151,8 +151,10 @@ Deno.test('ai-ask', async (t) => {
       assertEquals((await call(null, { method: 'GET' })).body, {
         available: true,
         used: 0,
-        limit: 20,
+        limit: 0,
       });
+      // AI is only on paid plans
+      await admin.from('entitlements').update({ plan: 'plus' }).eq('user_id', me.id);
     });
     await t.step('checks who asks and what', async () => {
       assertEquals((await call(question, { token: anonKey })).status, 401);

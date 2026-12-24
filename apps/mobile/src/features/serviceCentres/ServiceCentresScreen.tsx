@@ -1,6 +1,6 @@
 // Service centres (Designs/Service centres, Service centres - Not listed): a brand's checked number,
 // its centres in the city if we have any, and the map for the rest.
-import { formatDate, localToday, makerOf } from '@sambhal/shared';
+import { formatDate, localToday, makerOf, shortBrand } from '@sambhal/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -58,7 +58,7 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
   );
   const brands = useMemo(() => brandsWithNumbers(rows, owned), [rows, owned]);
   const [typed, setTyped] = useState(first && !careOf(rows, first) ? first : '');
-  const [picked, setPicked] = useState(first ?? null);
+  const [picked, setPicked] = useState((first && careOf(rows, first)?.brand) || null);
   const [asked, setAsked] = useState<string | null>(null);
   const [city, setCity] = useState<string | null>(null);
   const nearby = useNear((s) => s.available === true);
@@ -92,13 +92,13 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
   return (
     <SafeAreaView className="flex-1">
       <ScrollView contentContainerClassName="gap-4 pb-12" keyboardShouldPersistTaps="handled">
-        <View className="flex-row items-center gap-4 px-5 pt-4">
+        <View className="flex-row items-center gap-4 px-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="title" className="flex-1">
             {t('centres.title')}
           </Text>
         </View>
-        <View className="mx-5 flex-row items-center gap-3 rounded-pill bg-surface px-5">
+        <View className="mx-4 flex-row items-center gap-3 rounded-pill bg-surface px-4">
           <Search size={20} color={palette.ink600} strokeWidth={1.75} />
           <TextInput
             value={typed}
@@ -128,7 +128,7 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
             horizontal
             showsHorizontalScrollIndicator={false}
             accessibilityRole="radiogroup"
-            contentContainerClassName="gap-2 px-5"
+            contentContainerClassName="gap-2 px-4"
           >
             {shown.map((b) => (
               <Chip
@@ -143,7 +143,7 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
         ) : null}
 
         {care && brand ? (
-          <View className="gap-4 px-5">
+          <View className="gap-4 px-4">
             <Card className="gap-4">
               <View className="flex-row items-start gap-4">
                 <View className="h-12 w-12 items-center justify-center rounded-pill bg-brand-50">
@@ -166,12 +166,18 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
                       {care.phone}
                     </Text>
                   ) : null}
-                  <View className="mt-1 flex-row items-center gap-1.5 self-start rounded-pill bg-covered-50 px-3 py-1">
-                    <Check size={14} color={palette.covered600} strokeWidth={2.5} />
-                    <Text variant="caption" weight="600" tone="covered-600">
-                      {t('centres.checked', { date: formatDate(care.verified_at, language) })}
+                  {care.verified_at ? (
+                    <View className="mt-1 flex-row items-center gap-1.5 self-start rounded-pill bg-covered-50 px-3 py-1">
+                      <Check size={14} color={palette.covered600} strokeWidth={2.5} />
+                      <Text variant="caption" weight="600" tone="covered-600">
+                        {t('centres.checked', { date: formatDate(care.verified_at, language) })}
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text variant="caption" weight="600" tone="expiring-700" className="mt-1">
+                      {t('centres.fromSite', { brand })}
                     </Text>
-                  </View>
+                  )}
                 </View>
               </View>
               <View className="flex-row gap-3">
@@ -274,24 +280,41 @@ export function ServiceCentresScreen({ brand: first }: { brand?: string }) {
             />
           </View>
         ) : (
-          <View className="items-center gap-4 px-5 pt-10">
-            <View className="h-20 w-20 items-center justify-center rounded-pill bg-surface-2">
-              <Headset size={36} color={palette.ink600} strokeWidth={1.5} />
-            </View>
-            <Text accessibilityRole="header" variant="title" className="text-center">
-              {missing ? t('centres.noneTitle', { brand: missing }) : t('centres.emptyTitle')}
-            </Text>
-            <Text variant="body" tone="ink-600" className="text-center">
-              {t('centres.onlyChecked')}
-            </Text>
+          <View className={`items-center gap-4 px-4 ${missing ? '' : 'pt-10'}`}>
+            {/* What can help now comes first; the number we lack after it */}
             {missing && nearby ? (
               <View className="w-full gap-3">
                 <Text accessibilityRole="header" variant="headline">
-                  {t('centres.near')}
+                  {t('centres.nearBrand', { brand: missing })}
                 </Text>
                 <NearYou key={missing} brand={missing} go={go} />
               </View>
             ) : null}
+            {missing ? (
+              <View className="w-full gap-2">
+                <Button
+                  label={t('centres.onMap')}
+                  variant="tonal"
+                  block
+                  icon={<MapPin size={20} color={palette.brand700} />}
+                  onPress={() => void go(mapsUrl(`${shortBrand(missing)} service centre near me`))}
+                />
+                <Text variant="caption" tone="ink-600" className="text-center">
+                  {t('centres.mapNote')}
+                </Text>
+              </View>
+            ) : null}
+            {missing ? null : (
+              <View className="h-20 w-20 items-center justify-center rounded-pill bg-surface-2">
+                <Headset size={36} color={palette.ink600} strokeWidth={1.5} />
+              </View>
+            )}
+            <Text accessibilityRole="header" variant="title" className="text-center">
+              {missing ? t('centres.noneTitle', { brand: missing }) : t('centres.emptyTitle')}
+            </Text>
+            <Text variant="body" tone="ink-600" className="text-center">
+              {t(!missing && nearby ? 'centres.typeBrand' : 'centres.onlyChecked')}
+            </Text>
             {missing ? (
               <View className="w-full gap-3">
                 <Button

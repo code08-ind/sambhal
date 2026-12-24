@@ -43,16 +43,46 @@ describe('profile push and pull', () => {
     expect(queued(db)).toHaveLength(0);
   });
 
-  it('takes a change made by the family member who helps, but not its own old one', async () => {
+  it('takes a change made on another phone or by the helper, but not over a new account being set up', async () => {
     const db = memoryDb();
-    addProfile(db, { ui_mode: 'simple', language: 'hi', updated_by: USER });
-    usePrefs.setState({ uiMode: 'standard', language: 'en' });
+    addProfile(db, {
+      ui_mode: 'simple',
+      language: 'hi',
+      theme: 'dark',
+      reminder_defaults: { owned_types: ['car'] },
+      updated_by: USER,
+    });
+    usePrefs.setState({ uiMode: 'standard', language: 'en', setupDone: false });
     applyProfileSync(db, USER);
     expect(usePrefs.getState().uiMode).toBe('standard');
-    db.update(profiles).set({ updated_by: 'helper' }).run();
+    usePrefs.setState({ setupDone: true });
     await act(async () => void applyProfileSync(db, USER));
-    expect(usePrefs.getState()).toMatchObject({ uiMode: 'simple', language: 'hi' });
+    expect(usePrefs.getState()).toMatchObject({
+      uiMode: 'simple',
+      language: 'hi',
+      theme: 'dark',
+      ownedTypes: ['car'],
+    });
     expect(queued(db)).toHaveLength(0);
+  });
+
+  it('a change waiting on this phone wins over what the account still says', () => {
+    const db = memoryDb();
+    addProfile(db, { theme: 'light' });
+    usePrefs.setState({ setupDone: true, theme: 'dark', language: 'en' });
+    requestProfilePush();
+    expect(applyProfileSync(db, USER)).toBe('pushed');
+    expect(usePrefs.getState().theme).toBe('dark');
+    expect(applyProfileSync(db, USER)).toBe('done');
+    expect(usePrefs.getState().theme).toBe('dark');
+  });
+
+  it('saves that the account was set up, also when nothing was picked', () => {
+    const db = memoryDb();
+    addProfile(db);
+    requestProfilePush();
+    expect(applyProfileSync(db, USER)).toBe('pushed');
+    expect(profile(db)?.reminder_defaults).toEqual({ owned_types: [] });
   });
 
   it('waits until the profile has synced to the phone', () => {

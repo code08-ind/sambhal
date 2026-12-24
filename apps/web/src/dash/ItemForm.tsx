@@ -9,6 +9,8 @@ import {
   formatMoney,
   guessCategory,
   type ItemCategory,
+  isJunk,
+  isRealName,
   parseRupees,
   similarItem,
   suggestWarranty,
@@ -167,7 +169,15 @@ export function ItemForm({
     e.preventDefault();
     if (busy) return;
     const wrong: typeof errors = {};
-    if (!v.name.trim()) wrong.name = t('itemForm.nameError');
+    // The same rules as in the app; what was saved before them can still be edited
+    if (!isRealName(v.name) && !(start && v.name === start.name))
+      wrong.name = t('itemForm.nameError');
+    if (!v.purchase_date && !(start && !start.purchase_date))
+      wrong.purchase_date = t('itemForm.dateError');
+    if (v.brand.trim() && isJunk(v.brand) && v.brand !== start?.brand)
+      wrong.brand = t('common.notReal');
+    if (v.store_name.trim() && isJunk(v.store_name) && v.store_name !== start?.store_name)
+      wrong.store_name = t('common.notReal');
     if (v.price.trim() && paise === null) wrong.price = t('itemForm.priceError');
     if (!okDate(v.purchase_date)) wrong.purchase_date = d.dateError;
     if (!okDate(v.delivery_date)) wrong.delivery_date = d.dateError;
@@ -278,7 +288,7 @@ export function ItemForm({
       <form
         onSubmit={(e) => void save(e)}
         noValidate
-        className="flex flex-col gap-5 rounded-lg bg-surface p-6"
+        className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6"
       >
         {start ? null : withFiles ? (
           <BillPicker lang={lang} file={bill} onPick={setBill} />
@@ -423,7 +433,7 @@ export function ItemForm({
       </form>
 
       <aside className="flex flex-col gap-4">
-        <div className="hidden flex-col gap-4 rounded-lg bg-surface p-5 xl:flex">
+        <div className="hidden flex-col gap-4 rounded-lg border border-line bg-surface p-5 xl:flex">
           <h2 className="text-caption font-semibold text-ink-600">{d.preview}</h2>
           <div className="flex items-center gap-3">
             <ItemIcon name={v.name} category={category} />

@@ -12,6 +12,7 @@ import { ItemFormScreen } from '@/features/items/ItemFormScreen';
 import { listItems } from '@/features/items/model';
 import i18n from '@/lib/i18n';
 import { memoryDb } from '@/test/memoryDb';
+import { QUIET_MS } from '../useVoice';
 import { VoiceScreen } from '../VoiceScreen';
 
 let mockDb: Db;
@@ -38,7 +39,8 @@ const SENTENCE =
 /** The phone's side: the newest listener for each event */
 const listeners: Record<string, (e: unknown) => void> = {};
 const phone = (event: string, payload?: unknown) => act(async () => listeners[event]?.(payload));
-const hear = (transcript: string) => phone('result', { results: [{ transcript }], isFinal: false });
+const hear = (transcript: string, isFinal = false) =>
+  phone('result', { results: [{ transcript }], isFinal });
 const tap = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 
 beforeEach(async () => {
@@ -81,6 +83,8 @@ it('explains first, then listens, and fills the form with what was said', async 
   expect(screen.getByText('Listening…')).toBeOnTheScreen();
   await hear(SENTENCE);
   await hear(''); // some phones end with an empty result
+  await tap('Done');
+  expect(speech.stop).toHaveBeenCalled();
   await phone('end');
   for (const s of ['Sony TV', 'Reliance Digital', '4 Dec 2026', '₹54,990', '18 months warranty'])
     expect(screen.getByText(s)).toBeOnTheScreen();
@@ -104,7 +108,7 @@ it('explains first, then listens, and fills the form with what was said', async 
     purchase_date: '2026-12-04',
     price_paise: 5499000,
     source: 'voice',
-    notes: null, // the sentence isn't kept
+    notes: SENTENCE, // so nothing that was said is lost
   });
   expect(item?.lead?.ends_on).toBe('2028-06-03');
 });
@@ -142,8 +146,64 @@ it('starts again when the language changes half way', async () => {
   expect(speech.start).toHaveBeenLastCalledWith(expect.objectContaining({ lang: 'hi-IN' }));
   expect(screen.queryByText(/late words/)).toBeNull();
   await hear('कल क्रोमा से पंखा लिया');
+  await tap('Done');
   await phone('end');
   expect(screen.getByText('Croma')).toBeOnTheScreen();
+});
+
+it('goes on through pauses, and catches the model, serial, part warranty and room', async () => {
+  await render(<VoiceScreen />);
+  await tap('Start speaking');
+  expect(speech.start).toHaveBeenCalledWith(expect.objectContaining({ continuous: true }));
+  await hear('bought a Samsung fridge yesterday for 32,990', true);
+  await hear('model number RT28 C3053');
+  await phone('end'); // the phone gave up at a pause: it listens again by itself
+  expect(speech.start).toHaveBeenCalledTimes(2);
+  await hear('serial number 0B2X4PAT700123', true);
+  await hear('1 year warranty 10 years on the compressor in the kitchen', true);
+  await tap('Done');
+  await phone('end');
+  expect(speech.start).toHaveBeenCalledTimes(2);
+  for (const s of [
+    'Samsung fridge',
+    '₹32,990',
+    '1 year warranty',
+    'Compressor warranty, 10 years',
+    'Model: RT28C3053',
+    'Serial: 0B2X4PAT700123',
+    'Kitchen',
+  ])
+    expect(screen.getByText(s)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('checkbox', { name: /Keep my words/ }));
+  await tap('Looks right');
+
+  const draft = useCapture.getState().draft!;
+  expect(draft.text).toBeNull();
+  await screen.unmount();
+  await render(<ItemFormScreen draft={draft} />);
+  expect(screen.getByLabelText('Serial')).toHaveDisplayValue('0B2X4PAT700123');
+  await tap('Save');
+  expect(listItems(mockDb, '2026-12-05')[0]).toMatchObject({
+    model: 'RT28C3053',
+    serial_no: '0B2X4PAT700123',
+    room: 'Kitchen',
+    notes: null,
+  });
+});
+
+it('finishes by itself when nothing more is said', async () => {
+  jest.useFakeTimers();
+  try {
+    await render(<VoiceScreen />);
+    await tap('Start speaking');
+    await hear('bought a Philips iron');
+    await act(async () => void (await jest.advanceTimersByTimeAsync(QUIET_MS)));
+    expect(speech.stop).toHaveBeenCalled();
+    await phone('end');
+    expect(screen.getByRole('button', { name: 'Looks right' })).toBeOnTheScreen();
+  } finally {
+    jest.useRealTimers();
+  }
 });
 
 it.each([
@@ -155,9 +215,16 @@ it.each([
   await tap('Start speaking');
   await phone('error', { error });
   await phone('end');
+  const tries = error === 'network' ? 1 : 2; // perhaps it can't listen long: once more, a sentence only
+  expect(speech.start).toHaveBeenCalledTimes(tries);
+  if (tries === 2) {
+    expect(speech.start).toHaveBeenLastCalledWith(expect.objectContaining({ continuous: false }));
+    await phone('error', { error });
+    await phone('end');
+  }
   expect(screen.getByRole('alert')).toHaveTextContent(message);
   await tap('Start speaking'); // and it can be tried again
-  expect(speech.start).toHaveBeenCalledTimes(2);
+  expect(speech.start).toHaveBeenCalledTimes(tries + 1);
 });
 
 it('leads to the settings when the microphone is refused, and lets go when closed', async () => {

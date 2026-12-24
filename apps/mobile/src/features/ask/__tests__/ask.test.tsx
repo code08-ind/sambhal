@@ -213,3 +213,13 @@ it('keeps pasted terms with the warranty', async () => {
   );
   expect(router.back).toHaveBeenCalled();
 });
+
+it('is only on paid plans: nothing can be asked on the free one', async () => {
+  useAsk.setState({ status: { available: true, used: 0, limit: 0 } });
+  await render(<AskScreen itemId={ids.washer} />);
+  expect(screen.getByText('Answers come with a paid plan')).toBeOnTheScreen();
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  await press('button', 'See plans');
+  expect(router.push).toHaveBeenCalledWith('/plans');
+  expect(asked()).toEqual([]);
+});

@@ -1,7 +1,7 @@
 // Centres near a place (service-centres-near). Google's rules: results are shown, never kept. The exact
 // position stays on the phone: the server gets it rounded to about a kilometre, and the distances are
 // worked out here.
-import { formatDate, formatTime, localToday } from '@sambhal/shared';
+import { formatDate, formatTime, localToday, shortBrand } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import {
   Accuracy,
@@ -65,7 +65,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 export async function findNear(brand: string, where: Where, language: Language): Promise<Found> {
   const res = await callFunction('service-centres-near', 'POST', {
-    brand,
+    brand: shortBrand(brand),
     language,
     ...('place' in where ? where : { lat: round(where.lat), lng: round(where.lng) }),
   });

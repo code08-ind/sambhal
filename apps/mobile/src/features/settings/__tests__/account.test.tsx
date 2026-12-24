@@ -61,6 +61,9 @@ const VAULT = '22222222-2222-4222-8222-222222222222';
 const FAMILY = '33333333-3333-4333-8333-333333333333';
 const press = (role: 'button' | 'switch' | 'radio' | 'checkbox', name: string | RegExp) =>
   fireEvent.press(screen.getByRole(role, { name }));
+// The button on the page stays behind its sheet
+const pressLast = (name: RegExp) =>
+  fireEvent.press(screen.getAllByRole('button', { name }).at(-1)!);
 const toastText = () => useToast.getState().toast?.message;
 
 beforeEach(async () => {
@@ -228,7 +231,7 @@ describe('Sign out', () => {
     await render(<SignOutSection />);
     await press('button', /^Sign out/);
     expect(signOut).not.toHaveBeenCalled();
-    await press('button', /^Sign out/);
+    await pressLast(/^Sign out/);
     expect(syncNow).toHaveBeenCalled();
     expect(signOut).toHaveBeenCalled();
     expect(router.replace).toHaveBeenCalledWith('/welcome');
@@ -250,7 +253,7 @@ describe('Sign out', () => {
     await render(<SignOutSection />);
     await press('button', /^Sign out/);
     expect(screen.getByText(i18n.t('auth.filesStay'))).toBeOnTheScreen();
-    await press('button', /^Sign out/);
+    await pressLast(/^Sign out/);
     expect(signOut).not.toHaveBeenCalled();
     expect(screen.getByText(i18n.t('auth.pendingWarning', { count: 3 }))).toBeOnTheScreen();
     await press('button', i18n.t('auth.signOutAnyway'));

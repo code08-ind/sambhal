@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { report } from '@/lib/monitoring';
+import { LoadingScreen } from '@/ui/Loader';
 import { useDeviceMigrations } from './client';
 
 /** Waits for the device database to be ready (migrations applied) before showing the app */
@@ -12,7 +13,7 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
   if (error) {
     // Shown only if a migration fails, which would be a bug: keep it plain and readable in both languages
     return (
-      <View className="flex-1 items-center justify-center bg-canvas px-5">
+      <View className="flex-1 items-center justify-center bg-canvas px-4">
         <Text className="text-body text-ink-900">
           Sambhal could not open its data. Please restart the app.
         </Text>
@@ -23,11 +24,7 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
     );
   }
   if (!success) {
-    return (
-      <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator accessibilityLabel="Loading" />
-      </View>
-    );
+    return <LoadingScreen />;
   }
   return children;
 }

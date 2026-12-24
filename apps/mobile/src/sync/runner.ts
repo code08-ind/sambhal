@@ -1,6 +1,7 @@
-// When sync runs (03_API_DESIGN.md section 4.2): on sign-in, when the app comes to the foreground,
-// when the connection comes back,
-// and every 60 seconds while it is open. Failures are kept quiet and retried on the next run; the
+// When sync runs (03_API_DESIGN.md section 4.2): on sign-in, when the app comes to the foreground, when
+// the connection comes back, right after every change on this phone, and as soon as the server says that
+// something changed on another device (live.ts). A timer is behind all that: every 60 seconds while the
+// app is open, or every 15 while the server's messages don't get through. Failures are kept quiet and retried on the next run; the
 // outbox keeps every change until the server has it.
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
@@ -20,8 +21,11 @@ import { registerPhone } from '@/notifications/push';
 import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
 import { prepareBills, sealLateRows, syncCodec } from '@/features/private/model';
+import { itemLimit, loadPlan } from '@/features/plans/model';
 import { AccountChangedError, createSyncEngine, type SyncEngine } from './engine';
 import { deviceId } from './device';
+import { isLive, listen } from './live';
+import { onLocalChange } from './local';
 import { useBackOnline } from './offline';
 import { useSyncStatus } from './status';
 
@@ -30,16 +34,41 @@ import { toast } from '@/ui';
 export { useSyncStatus } from './status';
 
 const INTERVAL_MS = 60_000;
+/** The timer's own step, and how often it syncs while no messages come */
+export const STEP_MS = 15_000;
+/** Changes made together go together */
+export const SOON_MS = 300;
 
 /** Syncs that failed in a row, and when the timer may try again */
 let failures = 0;
 let nextTry = 0;
+let lastRun = 0;
 /** After a failure the timer waits longer each time, up to 16 minutes: a server in trouble gets a rest */
 export const waitAfter = (failed: number) => INTERVAL_MS * 2 ** Math.min(failed, 4);
 /** Only for the timer. A change, opening the app, coming online and a tap always sync at once. */
 const tick = () => {
-  if (Date.now() >= nextTry) void syncNow();
+  const now = Date.now();
+  if (now < nextTry) return;
+  if (isLive() && now - lastRun < INTERVAL_MS - STEP_MS / 2) return;
+  void syncNow();
 };
+
+let soon: ReturnType<typeof setTimeout> | null = null;
+/** A sync in a moment, for one or more changes here or on another device */
+export function syncSoon(): void {
+  soon ??= setTimeout(() => {
+    soon = null;
+    void (async () => {
+      // One that is running may have sent or read its rows already: this change needs the next one
+      if (useSyncStatus.getState().running) await syncNow();
+      await syncNow();
+    })();
+  }, SOON_MS);
+}
+function notSoon() {
+  if (soon) clearTimeout(soon);
+  soon = null;
+}
 
 let engine: SyncEngine | null = null;
 
@@ -49,6 +78,7 @@ function getEngine(): SyncEngine {
     deviceId: deviceId(),
     account: () => useSession.getState().session?.user.id ?? null,
     codec: syncCodec(db),
+    itemLimit,
     api: createHttpSyncApi({
       functionsUrl: functionsUrl(),
       apiKey: config.supabaseKey,
@@ -61,10 +91,19 @@ function getEngine(): SyncEngine {
   return engine;
 }
 
-/** Runs one sync now (also used after a local change, to back it up quickly) */
-export async function syncNow(): Promise<void> {
+// Signing out: also for a sync that began before and ends together with the last one
+let goingOut = false;
+
+/**
+ * Runs one sync now (also used after a local change, to back it up quickly). `leaving`: the last one before
+ * signing out, so nothing is asked for that would only be thrown away.
+ */
+export async function syncNow({ leaving = false } = {}): Promise<void> {
+  goingOut = leaving;
+  if (leaving) notSoon();
   const session = useSession.getState().session;
   if (!session || useSyncStatus.getState().upgradeRequired) return;
+  lastRun = Date.now();
   useSyncStatus.setState({ running: true });
   try {
     // Extra-private bills added here: their encrypted files first, or they wait (features/private)
@@ -86,6 +125,11 @@ export async function syncNow(): Promise<void> {
     void refreshServiceCentres().catch(() => undefined);
     // Bills forwarded on WhatsApp, waiting for review (FR-CAP-10)
     void syncForwarded().catch((e) => report(e, 'forwarded bills'));
+    // The plan, and on a new one what was over the free limit (FR-SET-5)
+    if (!goingOut)
+      void loadPlan()
+        .then((turnedOn) => (turnedOn ? syncNow() : undefined))
+        .catch(() => undefined);
     // Bill files, up and down (file backup)
     void runBackup().catch((e) => report(e, 'file backup'));
     failures = 0;
@@ -113,27 +157,53 @@ export async function syncNow(): Promise<void> {
   }
 }
 
-/** Keeps sync running while someone is signed in. Use once, in the signed-in part of the app. */
+/** Everything that keeps this phone up to date, until the function it returns is called */
+function start(userId: string): () => void {
+  void syncNow();
+  onLocalChange(syncSoon);
+  let timer: ReturnType<typeof setInterval> | null = setInterval(tick, STEP_MS);
+  // Only while the app is seen: in the background phones close the connection anyway
+  let stop: (() => void) | null = listen(userId, syncSoon);
+  const sub = AppState.addEventListener('change', (state) => {
+    if (state === 'active') {
+      void syncNow();
+      timer ??= setInterval(tick, STEP_MS);
+      stop ??= listen(userId, syncSoon);
+    } else if (state === 'background') {
+      if (timer) clearInterval(timer);
+      timer = null;
+      stop?.();
+      stop = null;
+    }
+  });
+  return () => {
+    sub.remove();
+    onLocalChange(null);
+    notSoon();
+    stop?.();
+    if (timer) clearInterval(timer);
+  };
+}
+
+// One for the whole app, however many parts of it are open
+const run = { userId: null as string | null, users: 0, stop: () => undefined as void };
+
+/** Keeps sync running while someone is signed in. Use in each signed-in part of the app: they share it. */
 export function useSyncRunner(): void {
-  const signedIn = useSession((s) => s.session !== null);
+  const userId = useSession((s) => s.session?.user.id ?? null);
   useBackOnline(syncNow);
 
   useEffect(() => {
-    if (!signedIn) return;
-    void syncNow();
-    let timer: ReturnType<typeof setInterval> | null = setInterval(tick, INTERVAL_MS);
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        void syncNow();
-        timer ??= setInterval(tick, INTERVAL_MS);
-      } else if (timer) {
-        clearInterval(timer);
-        timer = null;
-      }
-    });
+    if (!userId) return;
+    if (run.userId !== userId) {
+      run.stop();
+      Object.assign(run, { userId, users: 0, stop: start(userId) });
+    }
+    run.users++;
     return () => {
-      sub.remove();
-      if (timer) clearInterval(timer);
+      if (run.userId !== userId || --run.users) return;
+      run.stop();
+      Object.assign(run, { userId: null, stop: () => undefined });
     };
-  }, [signedIn]);
+  }, [userId]);
 }

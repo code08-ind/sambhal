@@ -166,6 +166,10 @@ function Inside({
   useEffect(() => {
     if (!first.current) document.getElementById('admin-title')?.focus({ preventScroll: true });
     first.current = false;
+    // On a phone the menu scrolls sideways: bring the open one into it
+    const menu = document.getElementById('admin-menu');
+    const on = menu?.querySelector<HTMLElement>('[aria-current]');
+    if (menu && on) menu.scrollLeft = on.offsetLeft - menu.offsetLeft - 20;
   }, [view]);
 
   return (
@@ -176,7 +180,11 @@ function Inside({
             <div className="lg:px-2">
               <Brand t={t} name={text[lang].name} />
             </div>
-            <nav aria-label={t.menu} className="flex gap-1 overflow-x-auto lg:flex-col">
+            <nav
+              id="admin-menu"
+              aria-label={t.menu}
+              className="-mx-5 flex gap-1 overflow-x-auto px-5 lg:mx-0 lg:flex-col lg:px-0"
+            >
               {views.map(([v, Icon]) => (
                 <a
                   key={v}
@@ -209,7 +217,7 @@ function Inside({
             </nav>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 border-line lg:flex-col lg:items-stretch lg:border-t lg:px-2 lg:pt-4">
-            <span className="break-all text-label text-ink-600">{email}</span>
+            <span className="break-all text-label text-ink-600 max-lg:hidden">{email}</span>
             {language}
             <button
               type="button"

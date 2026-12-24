@@ -27,6 +27,8 @@ test.beforeAll(() => {
   sql(`insert into public.service_centres (brand, phone, whatsapp, url, verified_at) values
     ('${BRAND}', '1800 000 0000', '919800000000', 'https://example.com', '2026-12-02'),
     ('${BRAND}two', '1800 000 0001', null, 'https://example.com', null)`);
+  sql(`insert into public.service_centres (brand, phone, url, seen_at) values
+    ('${BRAND}site', '1800 000 0002', 'https://example.com', '2026-12-24')`);
 });
 test.afterAll(clean);
 
@@ -51,7 +53,10 @@ test('a checked number shows for the item’s brand; an unchecked one never does
   await expect(text(page, 'Checked 2 Dec 2026')).toBeVisible();
 
   await field(page, 'Search a brand').fill(`${BRAND}two`);
-  await expect(text(page, `We don't have ${BRAND}two yet`)).toBeVisible();
+  await expect(text(page, `We don't have ${BRAND}two's number yet`)).toBeVisible();
+  await field(page, 'Search a brand').fill(`${BRAND}site`);
+  await expect(text(page, `From ${BRAND}site's website, not checked by us`)).toBeVisible();
+  await field(page, 'Search a brand').fill(`${BRAND}two`);
   await button(page, 'Ask us to add it').click();
   await expectSql(
     `select kind || ': ' || message from public.feedback where user_id = ${lit(userId(email))}`,
@@ -64,7 +69,7 @@ test('a checked number shows for the item’s brand; an unchecked one never does
   await page.goto(`/service-centres?brand=${BRAND}`);
   await expect(text(page, '2 दिसं 2026 को जाँचा गया')).toBeVisible();
   await page.screenshot({ path: process.env.E2E_SHOT });
-  await expectHindiOnly(page, [BRAND], 'service centres');
+  await expectHindiOnly(page, [`${BRAND}site`, BRAND], 'service centres');
 });
 
 test('centres near you, with the position rounded before it leaves', async ({

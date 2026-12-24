@@ -30,6 +30,7 @@ import {
   Text,
   TextField,
   toast,
+  useLarge,
   useUi,
 } from '@/ui';
 import { ArrowLeft, ArrowRightLeft, Ellipsis, Pencil, Trash2 } from '@/ui/icons';
@@ -156,6 +157,7 @@ function MarkRenewedSheet({
 
 export function RenewalDetailScreen({ id }: { id: string }) {
   const { t, language } = useUi();
+  const large = useLarge();
   const today = useToday();
   const version = useDataVersion((s) => s.version);
   const settings = useReminderSettings();
@@ -170,7 +172,7 @@ export function RenewalDetailScreen({ id }: { id: string }) {
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!r) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">{back}</View>
         <Text variant="bodyL" className="mt-8">
           {t('renewal.notFound')}
@@ -206,7 +208,7 @@ export function RenewalDetailScreen({ id }: { id: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-3 pt-4">
           {back}
           <View className="flex-1 items-center">
@@ -293,8 +295,8 @@ export function RenewalDetailScreen({ id }: { id: string }) {
       </ScrollView>
 
       {!finished ? (
-        <View className="flex-row gap-3 px-5 pb-2 pt-3">
-          <View className="flex-1">
+        <View className={`${large ? 'flex-col-reverse gap-2' : 'flex-row gap-3'} px-4 pb-2 pt-3`}>
+          <View className={large ? '' : 'flex-1'}>
             <Button
               label={t('renewal.snooze')}
               variant="secondary"
@@ -307,7 +309,7 @@ export function RenewalDetailScreen({ id }: { id: string }) {
             />
           </View>
           {canEdit ? (
-            <View className="flex-1">
+            <View className={large ? '' : 'flex-1'}>
               <Button label={t('renewal.markRenewed')} block onPress={() => setSheet('renew')} />
             </View>
           ) : null}

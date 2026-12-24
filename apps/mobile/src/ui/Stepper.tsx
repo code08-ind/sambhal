@@ -24,7 +24,7 @@ export function Stepper({
 }) {
   const { simple } = useUi();
   const { palette } = useTheme();
-  const size = simple ? 52 : 44;
+  const size = simple ? 52 : 40;
   const button = (dir: -1 | 1) => {
     const disabled = dir < 0 ? value <= min : value >= max;
     const Icon = dir < 0 ? Minus : Plus;

@@ -1,7 +1,7 @@
 // Create account and Log in (Designs/sign_up, Designs/log_in): email or, when the server has SMS, a
 // mobile number (Stitch "Sign up - Phone"), then a 6-digit code. Also adding a second way to sign in
 // from Settings > Ways to sign in (mode 'add'), with the same field and button.
-// Google and Apple buttons are added when their sign-in is set up (needs the accounts).
+// "Continue with Google" shows when the server has it on. No Apple sign-in (decided 23 Dec 2026).
 import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -9,10 +9,12 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type AuthErrorKey, requestCode } from '@/auth/emailCode';
 import { addSignIn, requestPhoneCode, type SignInKind } from '@/auth/phoneCode';
-import { checkPhoneSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
+import { signInWithGoogle } from '@/auth/google';
+import { checkPhoneSignIn, useGoogleSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
 import { supabase } from '@/lib/supabase';
-import { Button, IconButton, SegmentedControl, Text, TextField, useUi } from '@/ui';
+import { Button, GoogleLogo, IconButton, SegmentedControl, Text, TextField, useUi } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
+import { enter } from './enter';
 import { LegalLinks } from './LegalLinks';
 
 export type EmailMode = 'signUp' | 'logIn';
@@ -42,6 +44,9 @@ export function EmailEntryScreen({
   const [sending, setSending] = useState(false);
   const signUp = mode === 'signUp';
   const adding = mode === 'add';
+  const googleOn = useGoogleSignIn((s) => s.on) === true && !adding;
+  const [atGoogle, setAtGoogle] = useState(false);
+  const [googleError, setGoogleError] = useState<AuthErrorKey | null>(null);
   // Until the server says SMS is on, email only (adding a phone is offered only when it is)
   const usePhone = method === 'phone' && (phoneOn || adding);
   const value = usePhone ? phone : email;
@@ -50,8 +55,21 @@ export function EmailEntryScreen({
     if (!adding) void checkPhoneSignIn();
   }, [adding]);
 
+  async function google() {
+    if (atGoogle || sending) return;
+    setAtGoogle(true);
+    setGoogleError(null);
+    const result = await signInWithGoogle(supabase).catch(
+      () => ({ ok: false, error: 'errorGoogle' }) as const,
+    );
+    // Log in can make an account here too: Google's page doesn't say which addresses have one
+    if (result.ok) await enter(result.isNew);
+    else setGoogleError(result.error);
+    setAtGoogle(false);
+  }
+
   async function send() {
-    if (sending) return;
+    if (sending || atGoogle) return;
     setSending(true);
     setError(null);
     const kind: SignInKind = usePhone ? 'phone' : 'email';
@@ -90,7 +108,7 @@ export function EmailEntryScreen({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
       >
-        <ScrollView contentContainerClassName="grow px-5 pb-10" keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerClassName="grow px-4 pb-10" keyboardShouldPersistTaps="handled">
           <View className="pt-4">
             <IconButton
               icon={ArrowLeft}
@@ -105,8 +123,32 @@ export function EmailEntryScreen({
             {body}
           </Text>
 
+          {googleOn ? (
+            <View className="mt-6 gap-3">
+              <Button
+                label={t('auth.google')}
+                variant="secondary"
+                block
+                loading={atGoogle}
+                icon={<GoogleLogo />}
+                onPress={() => void google()}
+              />
+              {googleError ? (
+                <Text variant="body" tone="expired-700" accessibilityRole="alert">
+                  {t(`auth.${googleError}`)}
+                </Text>
+              ) : null}
+              <View className="flex-row items-center gap-4 pt-2">
+                <View className="h-px flex-1 bg-line" />
+                <Text variant="body" tone="ink-600">
+                  {t('auth.or')}
+                </Text>
+                <View className="h-px flex-1 bg-line" />
+              </View>
+            </View>
+          ) : null}
           {phoneOn && !adding ? (
-            <View className="mt-6">
+            <View className={googleOn ? 'mt-3' : 'mt-6'}>
               <SegmentedControl
                 label={t('auth.methodLabel')}
                 layout="fill"
@@ -123,7 +165,7 @@ export function EmailEntryScreen({
             </View>
           ) : null}
 
-          <View className="mt-6 gap-4">
+          <View className={`${googleOn && !phoneOn ? 'mt-3' : 'mt-6'} gap-4`}>
             {usePhone ? (
               <TextField
                 key="phone"
@@ -175,6 +217,21 @@ export function EmailEntryScreen({
               disabled={value.trim() === ''}
               block
             />
+            {error === 'errorHasAccount' || error === 'errorHasAccountPhone' ? (
+              <Button
+                label={t('auth.logIn')}
+                variant="tonal"
+                block
+                // Nothing was sent: the code comes when they ask for it there
+                onPress={() =>
+                  router.replace(
+                    usePhone
+                      ? { pathname: '/log-in', params: { method: 'phone', phone } }
+                      : { pathname: '/log-in', params: { email } },
+                  )
+                }
+              />
+            ) : null}
             {error === 'errorNoAccount' || error === 'errorNoAccountPhone' ? (
               <Button
                 label={t('auth.createAccount')}
@@ -192,12 +249,12 @@ export function EmailEntryScreen({
           </View>
 
           <View className="flex-1" />
-          {signUp ? (
+          {signUp || googleOn ? (
             <Text variant="caption" tone="ink-600" className="mt-8 text-center">
               {t('auth.agree')}
             </Text>
           ) : null}
-          {signUp ? <LegalLinks /> : null}
+          {signUp || googleOn ? <LegalLinks /> : null}
           {adding ? null : (
             <View className="mt-4 flex-row flex-wrap items-center justify-center gap-1">
               <Text variant="body" tone="ink-600">

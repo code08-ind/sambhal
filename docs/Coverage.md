@@ -4,21 +4,21 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 
 **Done**: the code does it, with tests. **Partial**: some of it. **Missing**: no code. **Waits**: the code is there or can't be written yet, and an account, the domain, a real phone or a person is needed. **Changed**: built differently or dropped on purpose. "New" marks what was built in this check.
 
-"Done" means in code. Nothing here has run on a real phone yet: there is no development build.
+"Done" means in code. Test builds for Android exist since 23 December 2026 and are being tried on a phone; what only a phone can show is still marked.
 
 ## Accounts and onboarding
 
 | Requirement | Status | Evidence | What is left |
 | --- | --- | --- | --- |
 | FR-AUTH-1 Email code | Done | `apps/mobile/src/auth/emailCode.ts`, `features/auth` | |
-| FR-AUTH-1 Google | Waits (account) | None: moved on 14 Dec to when the accounts are made (`Progress.md`) | The code and the button, with the Google Cloud account |
-| FR-AUTH-1 Apple | Waits (account) | None: comes with iOS (`Progress.md`, Phase 4) | The code and the button |
+| FR-AUTH-1 Google | Waits (account); new (23 Dec) | `auth/google.ts`, `EmailEntryScreen.tsx`, `SignInMethodsScreen.tsx`; website `src/google.ts` | The Google Cloud client in Supabase; then a try on a phone |
+| FR-AUTH-1 Apple | Dropped | The user decided on 23 Dec 2026: phone number, Google and email only (`Project Notes.md`) | |
 | FR-AUTH-2 Language | Done | `features/welcome`, `features/settings/SettingsScreen.tsx` | |
 | FR-AUTH-3 Mode | Done | `features/onboarding/ChooseModeScreen.tsx`, Settings | |
 | FR-AUTH-4 Owned things | Done | `features/onboarding/OwnedTypesScreen.tsx`, `packages/shared/src/ownedTypes.ts` | |
 | FR-AUTH-5 Permissions | Done | `AllowNotificationsScreen.tsx`; the camera is asked for on the first scan | See it on a phone |
 | FR-AUTH-6 App lock | Done | `features/settings/AppLockGate.tsx`, `prefs/store.ts` (5 minutes) | "Phone PIN only" dropped: the phone decides (`Progress.md`) |
-| FR-AUTH-7 Phone code | Waits (account) | `auth/phoneCode.ts`; hidden until the auth server has SMS | An SMS sender and DLT registration |
+| FR-AUTH-7 Phone code | Waits (account) | `auth/phoneCode.ts`; `auth-send-code`; hidden until the auth server has Phone on | Meta's WhatsApp account and an approved code template |
 | First-run screens in the design document (6.0) | Done | `features/launch`, `welcome`, `onboarding` | |
 
 ## Adding bills
@@ -29,7 +29,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-CAP-2 Import | Done | `features/capture/native.ts` (`pickBillFile`) | |
 | FR-CAP-3 Share to Sambhal, Android | Done | `features/capture/ShareScreen.tsx`, `expo-sharing` in `app.config.ts` | See it on a phone |
 | FR-CAP-3 Share to Sambhal, iOS | Waits (account) | None | With the iOS build |
-| FR-CAP-4 Reading on the phone | Done, extended (new) | `packages/shared/src/billText.ts`; new: `features/capture/pdfText.ts` reads shop PDFs, and every scanned page is read, not only the first | Hindi-only bills aren't read by the phone's reader |
+| FR-CAP-4 Reading on the phone | Done, extended (new) | `packages/shared/src/billText.ts`, `billThings.ts` (model, serial, warranty, several things; 23 Dec); new: `features/capture/pdfText.ts` reads shop PDFs, and every scanned page is read, not only the first | Hindi-only bills aren't read by the phone's reader |
 | FR-CAP-5 Typing | Done | `features/items/ItemFormScreen.tsx` | |
 | FR-CAP-6 Email forwarding | Waits (account) | `workers/email-inbound`, `functions/webhook-inbound`, `features/forwarding` | The six steps in the Worker's README |
 | FR-CAP-7 AI reading | Waits (account) | `functions/ai-extract`, `features/capture/AiCard.tsx` | An AI key |
@@ -84,7 +84,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-CLM-5 Tracking | Done | `ClaimStatusScreen.tsx`, `claims/model.ts` | |
 | FR-CLM-6 "Is this covered?" | Waits (account) | `functions/ai-ask`, `features/ask` | An AI key |
 | FR-CLM-7 Complaint | Done without AI | `features/complaint`, `functions/ai-complaint-draft` | An AI key for the AI's version; the lawyer's reading |
-| Service centre numbers | Waits (person) | `features/serviceCentres`, `supabase/service_numbers.csv` | Call each of the 18 numbers just before launch |
+| Service centre numbers | Done | `features/serviceCentres`, `supabase/service_numbers.csv` | All 18 are shown as "from the brand's website, not checked": the owner's decision for launch (24 Dec 2026). Calling them is optional |
 | "Near you" | Waits (account) | `functions/service-centres-near` | A Maps key |
 | `POST /claim-kit` on the server | Changed | The phone and the website make the kit | |
 
@@ -99,7 +99,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-FAM-5 Helping a Simple Mode member | Done | `MemberScreen.tsx`, `features/simple`; "Call Amit" (23 Dec): `family/HelperPhoneSheet.tsx`, `migrations/20261223120000_helper_phones.sql` | Try the call on a phone |
 | FR-FAM-6 Leaving | Done | `FamilyScreen.tsx` | |
 | Family functions on the server (API 8) | Changed | Database functions instead (API 8.1) | |
-| Silent push after a change (System Design 3.4) | Waits (account) | None. Phones ask every 60 seconds while open | Code and the Expo account |
+| Telling other devices after a change (System Design 3.4) | Done; new (24 Dec) | Realtime messages instead of a silent push: `migrations/20261224180000_live_changes.sql`, `sync/live.ts`, website `dash/live.ts`; tested in `e2e/tests/live.spec.ts` | A closed app hears of it when it is opened |
 
 ## Finding things
 
@@ -116,7 +116,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | --- | --- | --- | --- |
 | FR-SHR-1 PDF and CSV | Done | `features/settings/exportData.ts` | |
 | Full backup (ZIP) with every file | Done; new | `settings/exportBackup.ts`, `lib/zip.ts`; made on the phone | Files only on another phone are listed as missing |
-| FR-SHR-2 Handover | Done | `features/handover` | See the PDF on a phone |
+| FR-SHR-2 Handover | Done | `features/handover`: summary, See the PDF, Download, Share | See and download the PDF on a phone |
 | FR-SHR-3 Share link | Waits (account) | `features/shareLink`, `apps/web/app/(en)/s` | `EXPO_PUBLIC_SITE_URL` |
 
 ## Website
@@ -130,7 +130,8 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-WEB-4 Bills | Waits (account); new | `dash/Documents.tsx`, the photo in `ItemPanel.tsx` | The same |
 | FR-WEB-4 Claim kits | Done, extended (new) | `dash/ClaimKit.tsx`; photos of papers print with it once there is R2 | Bills that are PDFs are opened and sent separately: a browser can't put them in the printed page |
 | FR-WEB-5 Nothing else on the web | Done | "Get the app" | |
-| Calendar, Family and Settings on the web (Design 6.11) | Changed | Only in the app (19 Dec) | |
+| FR-WEB-6 Calendar, Family, Settings | Done, new (23 Dec) | `dash/CalendarView.tsx`, `FamilyView.tsx`, `SettingsView.tsx` | Joining with an invite is in the app |
+| Calendar, Family and Settings on the web (Design 6.11) | Done | `apps/web/src/dash/{CalendarView,FamilyView,SettingsView}.tsx`; joining a family by invite stays in the app | |
 
 ## Settings, privacy, money
 
@@ -140,9 +141,11 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-SET-2 Delete the account | Done | `functions/account-delete`, `migrations/20261218160000_purge.sql` | |
 | FR-SET-3 Themes | Done | `theme/ThemeProvider.tsx` | |
 | FR-SET-4 Simple Mode | Done | `features/simple` | |
-| FR-SET-5 Manage plan | Waits (account) | None: the row says plans come later | RevenueCat and the stores; also the Paywall and `webhook-revenuecat` |
-| FR-SET-6 Feedback | Done | `features/feedback` | |
-| FR-SET-6 Screenshot | Waits (account); new | `functions/feedback-screenshot`, `migrations/20261222210000_feedback_screenshots.sql` | R2 |
+| FR-SET-5 Manage plan | Waits (account) | The plans and Your plan screens are built (`features/plans`); nothing can be bought yet | A payment account, and the server part that records a purchase |
+| FR-SET-6 Feedback | Done | `features/feedback`; website: `components/Feedback.tsx` | |
+| FR-SET-6 Feedback by email | Waits (account); new (23 Dec) | `functions/cron-feedback` | `FEEDBACK_EMAIL` on the hosted project |
+| AI only on paid plans | Done, new (23 Dec) | `migrations/20261223170000_ai_paid_only.sql`, `features/plans/PaidOnly.tsx` | |
+| FR-SET-6 Screenshot | Waits (account); new | `functions/feedback-screenshot`, `migrations/20261222210000_feedback_screenshots.sql`; website: `components/feedbackPicture.ts`, `migrations/20261223180000_feedback_web_picture.sql` | R2 |
 | FR-SET-7 New store version | Done | `features/update` | |
 | FR-SET-7 Over-the-air update | Waits (account) | None: joins with the Expo account (`Progress.md`) | `expo-updates` |
 | Telling people in the app (Breach plan, privacy policy) | Done; new | `migrations/20261222200000_notices.sql`, `features/notices` | |
@@ -153,7 +156,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | Proof of consent kept (Database section 9) | Partial | It is erased with the account | See "Needs the owner" |
 | `ai_jobs` deleted after 12 months (Database section 9) | Done | `purge()` in `20261222121000_erasure.sql` | |
 | `/me`, `/account-export`, usage reset job | Changed | Read from the tables, made on the phone, and counted by month | |
-| Notifications inbox (bell on Home) | Changed | Project Notes, step 5 | |
+| Notifications inbox (bell on Home) | Done | `features/inbox` | |
 
 ## Quality (NFR)
 
@@ -161,7 +164,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | --- | --- | --- | --- |
 | NFR-1 Speed | Waits (phone) | New: Items draws only the rows near the screen (`shell/TabScreen.tsx`), tested with 500 | Measure on a 3 GB phone |
 | NFR-2 Offline | Done | `src/sync`, SQLite | |
-| NFR-3 Other phones within 60 s | Done | `sync/runner.ts`, while the app is open | |
+| NFR-3 Other phones within 60 s | Done | `sync/runner.ts`: within seconds while the app is open (24 Dec) | |
 | NFR-4 Crash-free 99.5%, no reminder lost | Waits (account) | Reminders are made again after sign-in | Error reporting is being built separately |
 | NFR-5 Security | Done | Row-level security with tests, `_shared/http.ts` | Limits per minute (API 2.4) and the audit are being done separately |
 | NFR-6 DPDP | Waits (person) | `docs/Breach plan.md`, `apps/web/src/legal.ts` | The lawyer; a named grievance officer |
@@ -170,7 +173,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | NFR-9 Under 40 MB | Waits (account) | | Measure the first store build |
 | NFR-10 Cost | Done | Everything paid is off until its key is set | |
 | Light tap on save and claims (Tech Stack) | Done; new | `lib/haptics.ts` | A new development build; feel it on a phone |
-| Maestro flows: scan to save, reminder opens item, claim kit, offline add | Missing | Two of six are written (`apps/mobile/.maestro`) | Write them with a development build: they can't be tried without one |
+| Maestro flows: scan to save, reminder opens item, claim kit, offline add | Missing | Two of six are written (`apps/mobile/.maestro`) | Write the rest against a test build |
 | Workflows (Tech Stack section 9) | Waits (account) | `.github/workflows` | Turn each on when its account exists |
 | App icon, 8 category illustrations, store pictures | Waits (person) | | A designer |
 

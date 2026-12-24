@@ -190,7 +190,13 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": [
+      "https://127.0.0.1:3000",
+      // Coming back from Google: the app, and the website's dashboard in English and Hindi
+      "sambhal://google",
+      "http://localhost:3100/app",
+      "http://localhost:3100/hi/app"
+    ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -236,7 +242,8 @@
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
       "token_refresh": 150,
       // Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-      "sign_in_sign_ups": 30,
+      // Ten times the hosted 30: the end-to-end tests are all one address
+      "sign_in_sign_ups": 300,
       // Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
       "token_verifications": 30,
       // Number of Web3 logins that can be made in a 5 minute interval per IP address.
@@ -469,15 +476,22 @@
   "functions": {
     // Called by Meta, which has no Supabase token; the function checks Meta's signature instead
     "webhook-whatsapp": { "verify_jwt": false },
+    // Called by the auth server with log-in codes for WhatsApp; the function checks its signature
+    "auth-send-code": { "verify_jwt": false },
     // Called by our Email Worker; signed with a shared secret
     "webhook-inbound": { "verify_jwt": false },
+    // Called by Razorpay; the function checks its signature
+    "webhook-razorpay": { "verify_jwt": false },
     // Called by the database every 15 minutes, with a shared secret
     "cron-reminders": { "verify_jwt": false },
     // The same, every hour
     "cron-files": { "verify_jwt": false },
     "cron-digest": { "verify_jwt": false },
+    "cron-feedback": { "verify_jwt": false },
     // The "Unsubscribe" button of mail apps; a token in the address is the check
-    "email-stop": { "verify_jwt": false }
+    "email-stop": { "verify_jwt": false },
+    // The website's form, from people without an account. For the rest the database checks the token
+    "feedback-screenshot": { "verify_jwt": false }
   },
 
   "edge_runtime": {

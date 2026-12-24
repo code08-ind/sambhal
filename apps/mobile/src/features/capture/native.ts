@@ -1,6 +1,7 @@
 // Everything capture asks of the phone: scanner, file picker, PDF building, text reading, hashing,
 // and the app's own file store. Kept in one module so tests can replace it.
 import { FILE_MS, within } from '@/lib/limits';
+import { readBill, rowsOf } from '@sambhal/shared';
 import { recognizeText } from '@infinitered/react-native-mlkit-text-recognition';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import {
@@ -120,12 +121,34 @@ img{max-width:100%;max-height:100%}</style></head><body>${images.map((src) => `<
 
 /** Text on an image, read on the phone (FR-CAP-4). Empty when nothing could be read. */
 export async function readImageText(uri: string): Promise<string> {
+  let best = { text: '', found: 0 };
   try {
-    return (await recognizeText(uri)).text;
+    const first = await textOf(uri);
+    best = { text: first, found: foundIn(first) };
+    // Few of its details found: the bill may lie on its side or upside down
+    for (const turn of best.found < 3 ? [90, 270, 180] : []) {
+      const turned = await ImageManipulator.manipulate(uri).rotate(turn).renderAsync();
+      const { uri: file } = await turned.saveAsync({ compress: 0.9, format: SaveFormat.JPEG });
+      const text = await textOf(file);
+      dropFile(file);
+      if (foundIn(text) > best.found) best = { text, found: foundIn(text) };
+      if (best.found >= 3) break;
+    }
   } catch {
-    return '';
+    // What was read before it went wrong
   }
+  return best.text;
 }
+
+async function textOf(uri: string): Promise<string> {
+  const read = await recognizeText(uri);
+  return rowsOf(read.blocks.flatMap((b) => b.lines)) || read.text;
+}
+/** How many of the details that tell a bill from noise are in the text */
+const foundIn = (text: string): number => {
+  const { date, total, gstin, brand, serial } = readBill(text);
+  return [date, total, gstin, brand, serial].filter(Boolean).length;
+};
 
 /** Sends a bill's file as the request's body (AI reading). Throws when offline. */
 export async function sendBill(
@@ -223,6 +246,14 @@ export async function sha256(uri: string): Promise<string> {
 /** A file's bytes (extra-private bills are encrypted and decrypted in memory, up to 20 MB) */
 export async function readBytes(uri: string): Promise<Uint8Array> {
   return new File(uri).bytes();
+}
+
+/** A copy of a shared file in the cache: the phone deletes the one that was shared once it is taken in */
+export function ownCopy(file: PickedFile): PickedFile {
+  const ext = file.mime === 'application/pdf' ? 'pdf' : file.mime.slice('image/'.length);
+  const copy = new File(Paths.cache, `shared-${Date.now()}.${ext}`);
+  new File(file.uri).copySync(copy);
+  return { ...file, uri: copy.uri };
 }
 
 /** Writes bytes to a file in the cache, replacing one of the same name. Returns its URI. */

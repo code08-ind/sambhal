@@ -33,15 +33,16 @@ async function fakeSpeech(page: Page) {
     (window as never as { webkitSpeechRecognition: typeof Fake }).webkitSpeechRecognition = Fake;
   });
 }
-const say = (page: Page, transcript: string) =>
-  page.evaluate((words) => {
+const say = async (page: Page, transcript: string) => {
+  await page.evaluate((words) => {
     const { speaker } = window as never as { speaker: EventTarget };
     const result = Object.assign([{ transcript: words, confidence: 0.9 }], { isFinal: true });
     speaker.dispatchEvent(
       Object.assign(new Event('result'), { resultIndex: 0, results: [result] }),
     );
-    speaker.dispatchEvent(new Event('end'));
   }, transcript);
+  await button(page, /^(Done|हो गया)$/).click();
+};
 /** The recogniser reports an error code, then ends, as the browser's does */
 const fail = (page: Page, error: string) =>
   page.evaluate((code) => {
@@ -70,10 +71,18 @@ test('nothing heard, then each kind of recogniser error says what to do, and it 
   await button(page, 'Start speaking').click();
   await listening(page);
 
-  // It ends without a word
-  await page.evaluate(() =>
-    (window as never as { speaker: EventTarget }).speaker.dispatchEvent(new Event('end')),
+  // It ends without a word, twice: the first time it listens again, a sentence at a time
+  const first = await page.evaluateHandle(() => (window as never as { speaker: object }).speaker);
+  const end = () =>
+    page.evaluate(() =>
+      (window as never as { speaker: EventTarget }).speaker.dispatchEvent(new Event('end')),
+    );
+  await end();
+  await page.waitForFunction(
+    (old) => (window as never as { speaker: object }).speaker !== old,
+    first,
   );
+  await end();
   await expect(text(page, /We didn't hear anything/)).toBeVisible();
   await expect(button(page, 'Looks right')).toHaveCount(0);
 

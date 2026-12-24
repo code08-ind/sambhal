@@ -54,7 +54,7 @@ flowchart LR
   subgraph EXT["Outside services"]
     AI[AI vision model]
     PUSH[Expo push<br/>FCM / APNs]
-    RC[RevenueCat<br/>Play Billing / App Store]
+    RC[Razorpay<br/>UPI and cards, on the website]
     GH[GitHub Actions]
   end
 
@@ -82,7 +82,7 @@ flowchart LR
 | Component | Responsibility | Holds state? |
 | --- | --- | --- |
 | Phone app | UI, local database, scanning, OCR, local reminders, outbox, PDF building | Yes (full copy of the user's vaults) |
-| Supabase Auth | Accounts, sessions, Google, Apple and email sign-in | Yes |
+| Supabase Auth | Accounts, sessions, phone, Google and email sign-in | Yes |
 | Postgres | Source of truth for rows, membership, entitlements, usage | Yes |
 | Edge Functions | Sync, signed URLs, AI calls, invites, webhooks, export, deletion | No |
 | pg_cron | Triggers scheduled functions | No |
@@ -90,7 +90,7 @@ flowchart LR
 | Email Worker | Receives forwarded bills, stores raw email and attachments, calls the inbound webhook | No |
 | WhatsApp Cloud API (Meta) | Sambhal's WhatsApp number; delivers users' messages to `webhook-whatsapp` and sends the replies | No |
 | Next.js site | Home page, legal pages, web dashboard | No |
-| RevenueCat | Store purchases and subscription state | Yes (mirrored to `entitlements`) |
+| Razorpay | Payments and subscription state | Yes (mirrored to `subscriptions` and `entitlements`) |
 | Expo push | Delivers push notifications to FCM and APNs | No |
 | GitHub Actions | CI, nightly backup, scheduled health checks | No |
 
@@ -164,7 +164,7 @@ flowchart TD
 
 - **Push**: outbox batches of 200, retried with exponential backoff (2 s, 4 s, 8 s, up to 5 minutes).
 - **Pull**: `server_seq` cursor, pages of 500.
-- **Triggers**: app open, resume, every 60 s in the foreground, after a push, and on a silent push hint after another family member's change.
+- **Triggers**: app open, resume, right after every local change, on a Realtime "changed" message after a change on another device or by a family member, and every 60 s in the foreground (15 s while Realtime isn't connected). See 03_API_DESIGN.md section 4.2.
 - **Files** upload separately and resume after network loss; a document shows "Waiting to upload" until done.
 - Conflict rules are in 02_DB_DESIGN.md section 7.
 
@@ -184,10 +184,10 @@ flowchart TD
 
 ### 3.7 Purchases
 
-1. The app shows the paywall from RevenueCat offerings (Plus and Family, monthly and yearly).
-2. The store handles payment; RevenueCat validates the receipt.
-3. RevenueCat calls `/webhook-revenuecat`; `entitlements` updates; the app refreshes `/me`.
-4. The app also reads entitlements from the RevenueCat SDK directly, so features unlock even before the webhook lands.
+1. The website's Settings show Plus and Family, monthly and yearly.
+2. Razorpay's own window takes the payment; card and UPI details never reach our page or server.
+3. Razorpay calls `/webhook-razorpay`; the server asks Razorpay how the subscription stands and updates `entitlements`.
+4. The app asks `/subscription` with every sync, keeps a copy for offline, and backs up what was over the free limit once a plan is on.
 
 ## 4. Data protection
 
@@ -314,5 +314,5 @@ The Supabase free plan allows 2 active projects, which covers staging and produc
 | Email bills | Forwarding address | Gmail API access needs a yearly third-party security assessment |
 | WhatsApp bills | Users message Sambhal's own WhatsApp Business number (Cloud API) | WhatsApp is where most Indian bills and order messages already arrive; user-started chats cost little or nothing; no access to the user's chats is needed |
 | Sync | Custom (`server_seq` cursor + outbox) | Simple, free, fits the data model; PowerSync can replace it later |
-| Purchases | App only, through RevenueCat | One payment path to build and test |
+| Purchases | Website only, through Razorpay (23 Dec 2026) | UPI AutoPay in rupees, and one payment path to build and test |
 | Publisher | Individual account | No company for now; adds Google Play's 12-tester, 14-day test |

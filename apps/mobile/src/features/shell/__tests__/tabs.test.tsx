@@ -7,6 +7,8 @@ import { usePrefs } from '@/prefs/store';
 import { Text } from '@/ui';
 import TabsLayout from '../../../../app/(tabs)/_layout';
 
+// Expo Router's testing library puts an empty stand-in for Reanimated over the app's (jest.setup.ts)
+jest.mock('expo-router/build/testing-library/mocks', () => ({}));
 jest.mock('@/features/backup/BackupHost', () => ({ BackupHost: () => null }));
 jest.mock('@/sync/runner', () => ({ useSyncRunner: jest.fn() }));
 jest.mock('@/features/capture/actions', () => ({ useAddSheet: { getState: jest.fn() } }));

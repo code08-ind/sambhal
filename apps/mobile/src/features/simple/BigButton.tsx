@@ -1,8 +1,8 @@
 // The big rows of Simple Mode (Design Doc 6.10): round icon and one label, at least 72 tall.
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GradientCard, Text } from '@/ui';
+import { PressCard, GradientCard, Text } from '@/ui';
 import { ChevronRight, type LucideIcon } from '@/ui/icons';
 
 export function BigButton({
@@ -13,6 +13,7 @@ export function BigButton({
   onPress,
   brand,
   chevron,
+  centred,
 }: {
   icon?: LucideIcon;
   /** Letters in place of an icon ("Aa") */
@@ -23,6 +24,8 @@ export function BigButton({
   /** The main action: brand green */
   brand?: boolean;
   chevron?: boolean;
+  /** Icon and words in the middle: a button at the end of a list */
+  centred?: boolean;
 }) {
   const { palette, name } = useTheme();
   // No gradients in high contrast (Design Doc 2.3)
@@ -30,9 +33,11 @@ export function BigButton({
   const onBrand = brand ? (gradient ? '#FFFFFF' : palette.onPrimary) : null;
   const tone = brand ? (gradient ? 'on-brand' : 'on-primary') : 'ink-900';
   const row: ReactNode = (
-    <View className="min-h-[72px] flex-row items-center gap-4 px-5 py-3">
+    <View
+      className={`min-h-[64px] flex-row items-center gap-4 px-4 py-3 ${centred ? 'justify-center' : ''}`}
+    >
       <View
-        className={`h-12 w-12 items-center justify-center rounded-pill ${brand ? 'bg-white' : 'bg-surface-2'}`}
+        className={`h-11 w-11 items-center justify-center rounded-pill ${brand ? 'bg-white' : 'bg-surface-2'}`}
       >
         {Icon ? (
           <Icon size={24} color={brand ? '#111214' : palette.ink900} strokeWidth={1.75} />
@@ -42,7 +47,7 @@ export function BigButton({
           </Text>
         )}
       </View>
-      <View className="flex-1">
+      <View className={centred ? 'shrink' : 'flex-1'}>
         <Text variant="headline" tone={tone}>
           {label}
         </Text>
@@ -56,7 +61,7 @@ export function BigButton({
     </View>
   );
   return (
-    <Pressable
+    <PressCard
       accessibilityRole="button"
       accessibilityLabel={hint ? `${label}. ${hint}` : label}
       onPress={onPress}
@@ -71,6 +76,6 @@ export function BigButton({
           {row}
         </View>
       )}
-    </Pressable>
+    </PressCard>
   );
 }

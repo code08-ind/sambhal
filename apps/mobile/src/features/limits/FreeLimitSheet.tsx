@@ -2,15 +2,17 @@
 // over what the free plan backs up. Later ones get a short toast, and all of them keep a
 // "Not backed up" chip. Lives at the root, over whichever screen comes after saving.
 import { FREE_ITEM_LIMIT, formatDate, formatMoney, localToday } from '@sambhal/shared';
+import { router } from 'expo-router';
 import { View } from 'react-native';
 import { create } from 'zustand';
 import { db } from '@/db/client';
 import { ItemIcon } from '@/features/items/ItemIcon';
 import { getItem } from '@/features/items/model';
+import { paid, usePlan } from '@/features/plans/model';
 import { countsTowardsLimit, liveItemCount } from '@/sync/requeue';
 import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Button, StatusChip, Text, toast, useUi } from '@/ui';
-import { Check, Info } from '@/ui/icons';
+import { Check, CloudOff, Info } from '@/ui/icons';
 
 const useFreeLimit = create<{ itemId: string | null; count: number }>(() => ({
   itemId: null,
@@ -19,7 +21,7 @@ const useFreeLimit = create<{ itemId: string | null; count: number }>(() => ({
 
 /** Call after saving a new item. True when it is over the limit (and the user has been told). */
 export function tellIfOverLimit(itemId: string, toastText: string): boolean {
-  if (!countsTowardsLimit(db, itemId)) return false;
+  if (paid(usePlan.getState().status) || !countsTowardsLimit(db, itemId)) return false;
   const count = liveItemCount(db);
   if (count <= FREE_ITEM_LIMIT) return false;
   if (count === FREE_ITEM_LIMIT + 1) useFreeLimit.setState({ itemId, count });
@@ -42,8 +44,17 @@ export function FreeLimitSheet() {
     .filter(Boolean)
     .join(' · ');
   return (
-    <BottomSheet visible onClose={close} title={t('freeLimit.title')}>
-      <View className="gap-5">
+    <BottomSheet
+      visible
+      onClose={close}
+      title={t('freeLimit.title')}
+      badge={
+        <View className="h-14 w-14 items-center justify-center rounded-pill bg-expiring-50">
+          <CloudOff size={26} color={palette.expiring700} strokeWidth={1.75} />
+        </View>
+      }
+    >
+      <View className="gap-4">
         <Text variant="body" tone="ink-600">
           {t('freeLimit.body', { limit: FREE_ITEM_LIMIT, count })}
         </Text>
@@ -92,7 +103,7 @@ export function FreeLimitSheet() {
             block
             onPress={() => {
               close();
-              toast({ message: t('freeLimit.plansSoon') });
+              router.push('/plans');
             }}
           />
           <Button label={t('freeLimit.notNow')} variant="secondary" block onPress={close} />

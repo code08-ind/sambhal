@@ -7,7 +7,12 @@ import { AppState } from 'react-native';
 import { useSession } from '@/auth/session';
 import { db } from '@/db/client';
 import i18n from '@/lib/i18n';
-import { notificationsAllowed, notificationsSupported } from '@/notifications/native';
+import {
+  notificationsAllowed,
+  notificationsSupported,
+  setUpNotifications,
+  UPDATE_CATEGORY,
+} from '@/notifications/native';
 import { REMINDER_CHANNEL } from '@/notifications/permission';
 import { getReminderSettings } from '@/reminders/settings';
 import { useSyncStatus } from '@/sync/runner';
@@ -24,12 +29,14 @@ async function maybeNotify() {
   const settings = getReminderSettings(db, useSession.getState().session?.user.id ?? null);
   const at = notifyAt(new Date(), settings.quietStart, settings.quietEnd);
   const t = i18n.t.bind(i18n);
+  await setUpNotifications(t); // its buttons
   await scheduleNotificationAsync({
     identifier: `update:${release.latest}`,
     content: {
       title: t('update.notifyTitle', { version: release.latest }),
       body: t('update.notifyBody'),
       data: { url: '/settings' },
+      categoryIdentifier: UPDATE_CATEGORY,
     },
     trigger: at
       ? {

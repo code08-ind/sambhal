@@ -101,7 +101,7 @@ export function BackupScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-12">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-12">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="display" className="flex-1">
@@ -138,7 +138,7 @@ export function BackupScreen() {
           </View>
           <Bar
             part={limit ? used / limit : 0}
-            full={full?.mine}
+            full={full?.mine || (!!limit && used >= limit)}
             label={t('backup.used', { used: formatBytes(used), limit: formatBytes(limit) })}
           />
           <Text variant="body" tone="ink-600">

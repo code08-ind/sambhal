@@ -18,6 +18,8 @@ import { useBackup } from '@/features/backup/store';
 import { documentLabel, openDocument } from '@/features/capture/documentText';
 import { useFamily } from '@/features/family/useFamily';
 import { getItem } from '@/features/items/model';
+import { notOnPlan } from '@/features/capture/ai';
+import { PaidOnly } from '@/features/plans/PaidOnly';
 import { loadConsents, saveConsent } from '@/features/settings/account';
 import { useVoice } from '@/features/voice/useVoice';
 import { voiceAvailable } from '@/features/voice/native';
@@ -108,7 +110,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
   const [rated, setRated] = useState<boolean | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const gone = useRef(false);
-  const voice = useVoice(language, false);
+  const voice = useVoice(language, { atOnce: false, long: false });
   const [speaks] = useState(voiceAvailable);
   const listening = voice.phase === 'listening';
 
@@ -131,7 +133,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!detail) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">{back}</View>
         <Text variant="bodyL" className="mt-8">
           {t('itemDetail.notFound')}
@@ -140,6 +142,21 @@ export function AskScreen({ itemId }: { itemId: string }) {
     );
   }
   const { item } = detail;
+  if (notOnPlan(status)) {
+    return (
+      <SafeAreaView className="flex-1">
+        <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
+          <View className="flex-row items-center gap-4 pt-4">
+            {back}
+            <Text accessibilityRole="header" variant="title" className="flex-1">
+              {t('ask.title')}
+            </Text>
+          </View>
+          <PaidOnly title={t('ask.paid')} body={t('ask.paidBody')} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
   const canEdit = canEditVault(item.vault_id);
   const terms = detail.coverages.some((c) => c.terms_text?.trim());
   // Photos are seldom of the terms: left out unless asked for
@@ -222,7 +239,10 @@ export function AskScreen({ itemId }: { itemId: string }) {
                   .join(', ')
               : t('ask.typedTerms');
             return (
-              <View key={n} className="gap-1 border-l-4 border-brand-600 pl-4">
+              <View
+                key={n}
+                className={`gap-1 border-l-4 pl-4 ${a.verdict === 'not_covered' ? 'border-expired-dot' : 'border-brand-600'}`}
+              >
                 <Text variant="body" tone="ink-600">
                   {`“${q.text.replace(/^["“]|["”]$/g, '')}”`}
                 </Text>
@@ -299,7 +319,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
       >
         <ScrollView
           ref={scroll}
-          contentContainerClassName="gap-4 px-5 pb-6"
+          contentContainerClassName="gap-4 px-4 pb-6"
           keyboardShouldPersistTaps="handled"
         >
           <View className="flex-row items-center gap-4 pt-4">
@@ -355,7 +375,7 @@ export function AskScreen({ itemId }: { itemId: string }) {
                   <Text variant="label" tone="ink-600">
                     {t('ask.tryAsking')}
                   </Text>
-                  {examples(detail, t).map((q) => (
+                  {examples(detail, t, language).map((q) => (
                     <Pressable
                       key={q}
                       accessibilityRole="button"
@@ -414,19 +434,26 @@ export function AskScreen({ itemId }: { itemId: string }) {
           )}
         </ScrollView>
 
-        <View className="gap-2 px-5 pb-2 pt-3">
-          <View className="flex-row items-end gap-2 rounded-xl bg-surface py-1 pl-5 pr-1">
+        <View className="gap-2 px-4 pb-2 pt-3">
+          <View className="flex-row items-end gap-2 rounded-xl bg-surface py-1 pl-4 pr-1">
             <TextInput
               value={listening ? voice.words : typed}
               onChangeText={setTyped}
               editable={!listening}
               multiline
+              // The browser's box is two lines high unless told; a phone's grows by itself
+              {...(Platform.OS === 'web'
+                ? { rows: Math.min(5, Math.ceil(question.length / 26) || 1) }
+                : null)}
               maxLength={MAX_QUESTION}
               accessibilityLabel={t('ask.field')}
               placeholder={t(listening ? 'ask.listening' : 'ask.field')}
               placeholderTextColor={palette.ink400}
-              className="max-h-32 flex-1 py-3 text-ink-900"
-              style={[textStyle('body', language, mode), { minHeight: simple ? 56 : 48 }]}
+              className="max-h-32 min-w-0 flex-1 py-3.5 text-ink-900"
+              style={[
+                textStyle('body', language, mode),
+                { minHeight: simple ? 56 : 48, textAlignVertical: 'center' },
+              ]}
             />
             {speaks ? (
               <Pressable

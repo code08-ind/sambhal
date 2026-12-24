@@ -27,6 +27,7 @@ Working notes from the design phase (December 2026): decisions made, conventions
 | 13 Dec 2026 | Days left = `ends_on − today` everywhere; LG washing machine shows 723 days | Same rule as the fridge (20 days); 722 had missed the leap day |
 | 13 Dec 2026 | The delivery plan has no fixed dates: phases run in order and each ends when its exit criteria are met | The owner chose to follow phases, not a calendar |
 | 13 Dec 2026 | Family tab stays in the MVP and shows "Family - No vault" with a "Coming soon" note until family features ship; Simple Mode Help offers "Ask family to help" until someone manages the account | Free and MVP users would otherwise hit an empty tab or a "Call Amit" with no Amit |
+| 23 Dec 2026 | Sign-in is phone number, Google and email only. No Apple sign-in, on any phone | The user's choice. Before an iPhone release, check Apple's rule on apps that offer Google sign-in |
 
 ## Example data convention (use in designs, demos and test fixtures)
 
@@ -45,7 +46,7 @@ Today is **5 Dec 2026**.
 | Manual entry example | Havells Room Heater, Croma, 4 Dec 2026, ₹3,499, 2-year warranty, Bedroom (a new item, not in the 38) |
 | Claim | Kit sent 1 Dec 2026 on WhatsApp, technician visited 4 Dec, complaint LG-SR-88231 |
 | Totals | 38 things, ₹4,82,300; 29 covered, 3 expiring, 6 expired |
-| Plans | Free ₹0 (10 items), Plus ₹79/month or ₹599/year, Family ₹129/month or ₹1,099/year (up to 6 people) |
+| Plans | Free ₹0 (10 items), Plus ₹129/month or ₹999/year, Family ₹249/month or ₹1,999/year (up to 6 people); raised 23 December 2026 |
 | Quiet hours | 9 pm – 8 am |
 
 ## Issues found and fixed during design review
@@ -377,7 +378,8 @@ Left, knowingly:
 
 ## Service centres (20 December 2026)
 
-- A wrong number is worse than none. The brands' own sites contradict themselves (Godrej, LG, Whirlpool and Blue Star each list several), so a number counts only after somebody has called it. The rule is in the database, not only in the app.
+- A wrong number is worse than none. The brands' own sites contradict themselves (Godrej, LG, Whirlpool and Blue Star each list several), so a number counts as checked only after somebody has called it. The rule is in the database, not only in the app.
+- Decided by Aryan, 24 December 2026: numbers printed on the brand's own website are shown before anybody has called them, marked "From LG's website, not checked by us". All pages were read again that day: all 18 lines are confirmed (5 had changed). Sony's and Panasonic's sites refuse automated reading, so theirs come from a web search limited to their own sites.
 - `supabase/service_numbers.csv` holds 18 candidates with their official page and what to find out. The numbers are kept on the phone and read again once a day.
 - "Near you" (distances, opening hours) comes from Google Maps when the server has a key; see below. "Find one on the map" always works. Checked centres in a city can be added to the table (`city`, `name`, `address`) and then show, with a choice of city.
 - "This number is wrong" and "Ask us to add it" arrive as feedback (`Service number wrong: ...`, `Add service number: ...`).
@@ -398,6 +400,7 @@ Left, knowingly:
 - The exact position never leaves the phone: the server gets it rounded to two decimals (about a kilometre), and the phone works out the distances. The permission is asked on the first tap, never before; a typed place works without it.
 - Google's rules (Places API policies, read 20 December 2026): results may not be kept, so they are gone when the screen closes; they are shown with the words "Google Maps", never translated, and with anyone else Google names.
 - Only places with the brand in their name and open for business. Anyone can add a place to Google Maps, and fake service centres are a known trick, so the list says it isn't checked by us and to ask the brand first.
+- Changed 24 December 2026: Google is always asked in English (in Hindi the names come as "एलजी", so no centre matched the brand), "Blue Star" also matches "Bluestar", and company words are dropped ("LG Electronics India Pvt Ltd" is LG). For a brand without a checked number, the search comes first on the screen. There is no AI in it: a made-up address or number would be worse than none.
 - Each search costs money: 30 a month for one person, and a limit for everybody together.
 
 ## Phone sign-in (21 December 2026)
@@ -559,3 +562,45 @@ Not tried by hand in this round, but covered by the end-to-end tests: documents,
 - No address is written in the screens: they come from settings. `EXPO_PUBLIC_SITE_URL` and the GitHub variable `SITE_URL` stay empty until the website is published, or links would open nothing.
 - The designs and prompts still show `sambhal.in`. Left as they are: the app never copies an address from them.
 - The name: a web search found no business called Roznio; Rozana (rural shopping, India) sounds close. The owner searched the trademark register (IP India) on 23 December and is fine with the name.
+
+## 23 Dec 2026: AI for paid plans, feedback by email, more on the web
+
+- The owner decided: AI is only on paid plans, wherever it is used. The limits are on the server, so an old app can't get round them.
+- Feedback used to be only in the admin panel. Now every message is emailed too. The website's form needs no account, because somebody who can't log in must be able to say so.
+- The web dashboard got Calendar, Family and Settings, which the design's menu always had.
+
+## Bill reading on the phone, second version (23 Dec 2026)
+
+- Asked by the owner, as AI reading is now only on paid plans. `packages/shared/src/billText.ts` (shop, date, total, GSTIN, brand) and `billThings.ts` (things in the table, model, serial number, IMEI or chassis number, warranties).
+- **Which date:** the invoice's before the order's; never a due, delivery or expiry date, or one in the future.
+- **Which price:** with one thing, what was paid for the bill. With several, or with a protection plan, the first thing's own price with its share of the tax.
+- **Several things:** the others are listed under the form, unticked. A bill's file belongs to one item, so the others get the shop, date and price, and a note of which item has the bill.
+- **Pictures:** a tilted page is straightened before its rows are put together (`rowsOf`); a page with few details found is also tried on its side and upside down; the pictures in a scanned PDF are read.
+- **Tests:** `billCorpus.ts` has 42 made-up bills with their right answers. A bill that is read wrongly is added there first, then fixed.
+- **Measured 23 Dec:** the first version found 72% of the details on the first 22 bills. The new one was tried on two sets of bills before it was changed for them: 91% and 95%. After the changes all 42 are read in full as text. As pictures read by the Mac's text recogniser, flat and tilted, 293 of 295 details. Real bills on a real phone are still to be tried.
+- **Not possible on the phone:** Hindi words (the reader we use knows Latin letters only; numbers are still read), most handwriting, and telling 0 from O in a serial number. So the check step stays.
+
+## 23 Dec 2026: the last four differences from the designs
+
+- **Google sign-in** goes through the phone's browser instead of Google's Android library (reasons in 03_API_DESIGN.md section 3). Until Google has checked the app's name and logo, its page may say `<project>.supabase.co` instead of "Sambhal".
+- **Coming back from Google** is an address, not a screen: `app/+native-intent.ts` keeps the router from opening "page not found".
+- **Resale PDF:** the card on the screen is the summary; "See the PDF" opens the real pages in the phone's PDF viewer. "Download" is Android's own "Save as" page (`ACTION_CREATE_DOCUMENT`), which needs no permission; a folder picker can't choose Downloads on new Android versions.
+- **Family on the website:** everything but joining. An invite opens the app.
+- **Feedback screenshot on the website** is only offered when the build knows the storage (`NEXT_PUBLIC_FILES_URL`).
+- The privacy policy names Google sign-in, so `NOTICE_VERSION` is '2026-12-v3'.
+- **Light or dark on the website:** a switch in the header. The page follows the computer until somebody chooses; the choice is kept in the browser (`localStorage`, `theme`), and a small script in the page's head applies it before anything is drawn. On phones the header shows only the other language, to make room.
+
+## Check of every document and design (23 December 2026)
+
+- **Added in the app:** Save to Sambhal can start or join a renewal and shows a PDF's page count; the toast after saving says when this phone will remind (only if notifications are on and the reminder goes to this person); "Forward an email" on the empty Home once email forwarding is on; Update and Later on the update notification; one toast with Try again when a bill's upload first fails; the missing usage counts.
+- **Also:** swipe actions, the shrinking title, and sliding switches. "Remove animations" on the phone still stops them.
+- **Added on the website:** Export my data on Delete account (spreadsheet), Download as PDF on privacy and terms (the browser's print window), and Upload a PDF instead on Get the app (only when file storage is on).
+- **Different on purpose:** Home has three header buttons, as Settings is there; the vault for a shared bill is chosen on the next screen; App locked has no PIN link, as the phone's own prompt offers the PIN.
+
+## Paid plans with Razorpay (23 December 2026)
+
+- Asked for by Aryan: Razorpay, and new prices (Plus ₹999, Family ₹1,999 a year; ₹129 and ₹249 a month).
+- One plan at a time. To change, cancel it and buy the other when it ends. An upgrade in the middle of a period is left out for now.
+- The refund rule on the website (all of it back within 7 days of the first payment) is a proposal: Aryan and a lawyer should agree to it before plans are sold.
+- Still open while everything is free in the beta: `can_own_family()` lets anybody make a family vault. When plans are sold, decide what happens to the families made before.
+- Before real money: Razorpay's identity check, live keys, a webhook in live mode, and the "free during the beta" lines on the website and in the terms.

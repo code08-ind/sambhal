@@ -1,6 +1,6 @@
 // The complaint letter in two steps (Designs/Complaint - Details, Complaint - Letter; FR-CLM-7): what
 // went wrong and what is wanted, then a letter to read, change and send. Sambhal never sends it.
-import { brandContext, formatDate, localToday } from '@sambhal/shared';
+import { brandContext, formatDate, isJunk, isRealName, localToday } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import { eq } from 'drizzle-orm';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -58,7 +58,7 @@ export function ComplaintScreen({ claimId }: { claimId: string }) {
   const c = useMemo(() => caseOf(db, claimId), [claimId, version]);
   if (c) return <Complaint key={c.claimId} c={c} />;
   return (
-    <SafeAreaView className="flex-1 px-5">
+    <SafeAreaView className="flex-1 px-4">
       <View className="pt-4">
         <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
       </View>
@@ -107,6 +107,7 @@ function Complaint({ c }: { c: Case }) {
   const withAi = ai?.available === true && consent && left > 0;
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState(false);
+  const [wrong, setWrong] = useState<{ name?: string; phone?: string }>({});
   const [letter, setLetter] = useState<{ subject: string; body: string } | null>(null);
   const [step, setStep] = useState<1 | 2>(1);
   const [changed, setChanged] = useState(false);
@@ -124,8 +125,23 @@ function Complaint({ c }: { c: Case }) {
   }, []);
 
   async function write() {
-    if (choices.problem.trim().length < 3) return setMissing(true);
-    setMissing(false);
+    const next: typeof wrong = {};
+    if (withName && name.trim() && !isRealName(name)) next.name = t('common.notReal');
+    const digits = phone.replace(/\D/g, '');
+    if (
+      withName &&
+      phone.trim() &&
+      (digits.length < 10 || digits.length > 13 || /[a-z]/i.test(phone))
+    )
+      next.phone = t('common.notPhone');
+    const said = choices.problem.trim();
+    const noProblem = said.length < 3 || (!said.includes(' ') && isJunk(said));
+    setMissing(noProblem);
+    setWrong(next);
+    if (noProblem || next.name || next.phone) {
+      toast({ message: t('itemForm.checkMarked'), problem: true });
+      return;
+    }
     setBusy(true);
     let middle: Middle = plainMiddle(c, choices);
     if (withAi) {
@@ -219,7 +235,7 @@ function Complaint({ c }: { c: Case }) {
       >
         <ScrollView
           key={step}
-          contentContainerClassName="gap-4 px-5 pb-6"
+          contentContainerClassName="gap-4 px-4 pb-6"
           keyboardShouldPersistTaps="handled"
         >
           <View className="flex-row items-center gap-4 pt-4">
@@ -293,6 +309,7 @@ function Complaint({ c }: { c: Case }) {
                       label={t('complaint.name')}
                       value={name}
                       onChangeText={setName}
+                      error={wrong.name}
                       maxLength={80}
                       autoComplete="name"
                     />
@@ -300,6 +317,7 @@ function Complaint({ c }: { c: Case }) {
                       label={t('complaint.phone')}
                       value={phone}
                       onChangeText={setPhone}
+                      error={wrong.phone}
                       keyboardType="phone-pad"
                       autoComplete="tel"
                       maxLength={20}
@@ -337,6 +355,9 @@ function Complaint({ c }: { c: Case }) {
                 <TextField
                   label={t('complaint.subject')}
                   value={letter.subject}
+                  multiline
+                  numberOfLines={2}
+                  submitBehavior="blurAndSubmit"
                   onChangeText={(subject) => {
                     setLetter({ ...letter, subject });
                     setChanged(true);
@@ -381,7 +402,7 @@ function Complaint({ c }: { c: Case }) {
           )}
         </ScrollView>
 
-        <View className="gap-2 px-5 pb-2 pt-3">
+        <View className="gap-2 px-4 pb-2 pt-3">
           {step === 1 ? (
             <Button
               label={t('complaint.write')}

@@ -55,8 +55,8 @@ Deno.test('a picture with feedback', async (t) => {
       .insert({ id, user_id: me.id, kind: 'bug', message: 'Look' });
     assertEquals(made.error, null);
 
-    await t.step('needs a sign-in, a storage and a picture of a sensible size', async () => {
-      assertEquals((await ask(picture, null)).status, 401);
+    await t.step('needs its writer, a storage and a picture of a sensible size', async () => {
+      assertEquals((await ask(picture, null)).status, 404);
       assertEquals((await ask(picture, me.token, null)).status, 404);
       assertEquals((await ask({ ...picture, bytes: 6 * 1024 * 1024 })).status, 400);
       assertEquals((await ask({ ...picture, mime_type: 'text/html' })).status, 400);
@@ -105,5 +105,33 @@ Deno.test('a picture with feedback', async (t) => {
       await admin.from('vaults').delete().eq('owner_id', p.id);
       await admin.auth.admin.deleteUser(p.id);
     }
+  }
+});
+
+Deno.test('a picture from the website, without an account', async () => {
+  const anon = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    auth: { persistSession: false },
+  });
+  const words = `Website ${crypto.randomUUID()}`;
+  const ask = async (feedback_id: string, sha256 = SHA) => {
+    const body = { feedback_id, mime_type: 'image/png', bytes: 3, sha256 };
+    const res = await handle(
+      new Request('http://x/', { method: 'POST', body: JSON.stringify(body) }),
+      config,
+    );
+    return { status: res.status, body: await res.json() };
+  };
+  try {
+    const { data: id, error } = await anon.rpc('send_feedback', { kind: 'bug', message: words });
+    assertEquals(error, null);
+    const first = await ask(id);
+    assertEquals(first.status, 200);
+    const path = `/docs/feedback/web/${id}-${SHA.slice(0, 16)}.png`;
+    assertEquals(new URL(first.body.upload_url).pathname, path);
+    assertEquals((await ask(id)).status, 200);
+    assertEquals((await ask(id, 'a'.repeat(64))).status, 403);
+    assertEquals((await ask(crypto.randomUUID())).status, 404);
+  } finally {
+    await admin.from('feedback').delete().eq('message', words);
   }
 });

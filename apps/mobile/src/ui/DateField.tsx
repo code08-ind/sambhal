@@ -17,22 +17,31 @@ export interface DateFieldProps {
   /** 'YYYY-MM-DD' or null when not set */
   value: string | null;
   onChange: (date: string) => void;
+  /** Earliest pickable day; 1950 unless given, so the wheel can't be left on 1800 */
+  min?: string;
   /** Latest pickable day, 'YYYY-MM-DD' (e.g. today for a purchase date) */
   max?: string;
   placeholder?: string;
   labelAccessory?: ReactNode;
   /** Amber "Please check" state (see TextField) */
   warn?: string | null;
+  /** Shown under the field, in red */
+  error?: string | null;
+  /** Shows a * after the label */
+  required?: boolean;
 }
 
 export function DateField({
   label,
   value,
   onChange,
+  min = '1950-01-01',
   max,
   placeholder,
   labelAccessory,
   warn,
+  error,
+  required,
 }: DateFieldProps) {
   const { t, language, simple } = useUi();
   const [iosOpen, setIosOpen] = useState(false);
@@ -44,6 +53,7 @@ export function DateField({
       DateTimePickerAndroid.open({
         value: current,
         mode: 'date',
+        minimumDate: toDate(value && value < min ? value : min),
         maximumDate: max ? toDate(max) : undefined,
         onValueChange: (_e, date) => onChange(localToday(date)),
       });
@@ -55,29 +65,39 @@ export function DateField({
 
   const shown = value ? formatDate(value, language) : (placeholder ?? '');
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between gap-2">
-        <Text variant="label">{label}</Text>
-        {warn ? (
-          <Text variant="label" weight="600" tone="expiring-700">
-            {warn}
-          </Text>
-        ) : (
-          labelAccessory
-        )}
+    <View className="gap-1.5">
+      <View className="min-h-5 flex-row items-center justify-between gap-2">
+        <Text variant="label" numberOfLines={1} className="min-w-0 shrink">
+          {required ? `${label} *` : label}
+        </Text>
+        {warn ? null : labelAccessory}
       </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${shown}`}
-        accessibilityHint={warn ?? undefined}
+        accessibilityHint={error ?? warn ?? (required ? t('itemForm.requiredA11y') : undefined)}
         onPress={open}
-        style={{ minHeight: simple ? 64 : 56 }}
-        className={`justify-center rounded-md border-2 bg-surface-2 px-4 active:opacity-80 ${warn ? 'border-expiring-dot' : 'border-transparent'}`}
+        style={{ minHeight: simple ? 64 : 48 }}
+        className={`justify-center rounded-md border-2 bg-surface-2 px-3.5 active:opacity-80 ${error ? 'border-expired-dot' : warn ? 'border-expiring-dot' : 'border-transparent'}`}
       >
         <Text variant="body" tone={value ? 'ink-900' : 'ink-600'} tabular>
           {shown}
         </Text>
       </Pressable>
+      {error ? (
+        <Text
+          variant="caption"
+          tone="expired-700"
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+        >
+          {error}
+        </Text>
+      ) : warn ? (
+        <Text variant="caption" weight="500" tone="expiring-700">
+          {warn}
+        </Text>
+      ) : null}
       {Platform.OS === 'ios' ? (
         <BottomSheet
           visible={iosOpen}

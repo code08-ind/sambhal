@@ -2,8 +2,11 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Text, useUi } from '@/ui';
+import { Button, Text, useUi, useLarge } from '@/ui';
 import type { LucideIcon } from '@/ui/icons';
+
+/** Longer words than this don't fit on half a small phone's dialog */
+const SHORT = 12;
 
 export function ConfirmDialog({
   icon: Icon,
@@ -35,10 +38,14 @@ export function ConfirmDialog({
   children?: ReactNode;
 }) {
   const { t } = useUi();
+  const large = useLarge();
   const { palette, vars } = useTheme();
+  const no = cancel ?? (action ? t('common.cancel') : t('common.close'));
+  // Side by side they would wrap, and the two would differ in height
+  const stacked = large || Math.max(no.length, action?.length ?? 0) > SHORT;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={vars} className="flex-1 items-center justify-center px-5">
+      <View style={vars} className="flex-1 items-center justify-center px-4">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
@@ -67,20 +74,15 @@ export function ConfirmDialog({
               {error}
             </Text>
           ) : null}
-          <View className="flex-row gap-3">
-            <View className="flex-1">
-              <Button
-                label={cancel ?? (action ? t('common.cancel') : t('common.close'))}
-                variant="secondary"
-                block
-                onPress={onClose}
-              />
+          <View className={stacked ? 'flex-col-reverse gap-3' : 'flex-row gap-3'}>
+            <View className={stacked ? '' : 'flex-1'}>
+              <Button label={no} variant="secondary" block onPress={onClose} />
             </View>
             {action ? (
-              <View className="flex-1">
+              <View className={stacked ? '' : 'flex-1'}>
                 <Button
                   label={action}
-                  variant={calm ? 'primary' : 'destructive'}
+                  variant={calm ? 'primary' : 'remove'}
                   block
                   loading={busy}
                   onPress={onConfirm}

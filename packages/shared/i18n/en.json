@@ -4,6 +4,8 @@
     "tagline": "Every bill, warranty and renewal. Safely kept."
   },
   "common": {
+    "notReal": "Write a real name, or leave it empty",
+    "notPhone": "Write a phone number, or leave it empty",
     "save": "Save",
     "cancel": "Cancel",
     "back": "Back",
@@ -13,7 +15,8 @@
     "close": "Close",
     "more": "More",
     "done": "Done",
-    "delete": "Delete"
+    "delete": "Delete",
+    "edit": "Edit"
   },
   "tabs": {
     "label": "Primary navigation",
@@ -23,27 +26,34 @@
     "family": "Family",
     "add": "Add new bill or warranty"
   },
-  "launch": {
-    "motto": "सब संभाल के रखें।",
-    "tagline": "Every bill, warranty and renewal - safely kept.",
-    "getStarted": "Get started",
-    "haveAccount": "Already a member?",
-    "logIn": "Log in",
-    "chipCovered": "Covered",
-    "chipDays": "723 days",
-    "chipRenews": "Renews 16 Dec"
-  },
   "welcome": {
-    "title": "Every bill, warranty and renewal. Safely kept.",
     "body": "Add a bill in seconds. We remind you before anything expires.",
-    "benefitScan": "Scan or forward bills",
-    "benefitReminders": "Reminders before expiry",
-    "benefitFamily": "Share with family",
     "getStarted": "Get started",
     "haveAccount": "I already have an account",
     "logIn": "Log in",
     "language": "Language",
-    "illustration": "A fridge, a washing machine and a phone. Warranty: 723 days left."
+    "illustration": "How Sambhal works: a bill is read, its details are filled in, a reminder comes in time, and a claim is ready.",
+    "headline": "Every bill, warranty and renewal.",
+    "accent": "Safely kept.",
+    "step": {
+      "scan": "Snap the bill",
+      "filled": "It’s filled in",
+      "remind": "Hear in time",
+      "claim": "Claim with proof"
+    },
+    "stepBody": {
+      "scan": "Paper, PDF or a forwarded order.",
+      "filled": "Shop, date, price and warranty.",
+      "remind": "A reminder before anything runs out.",
+      "claim": "Everything in one PDF."
+    },
+    "demo": {
+      "thing": "LG Washing Machine",
+      "total": "Total",
+      "bill": "Bill",
+      "serial": "Model and serial number",
+      "dates": "Warranty dates"
+    }
   },
   "onboarding": {
     "step": "Step {{step}} of {{total}}",
@@ -84,7 +94,9 @@
     "notifyQuiet": "Only useful reminders. Quiet between 9 pm and 8 am.",
     "notifyAllow": "Allow notifications",
     "notifyLater": "Not now",
-    "channelReminders": "Reminders"
+    "channelReminders": "Reminders",
+    "nameTitle": "What should we call you?",
+    "nameBody": "Sambhal greets you by this name. It also goes on your claims."
   },
   "status": {
     "covered": "Covered",
@@ -131,12 +143,16 @@
     "protected_other": "things protected",
     "hello": "Namaste",
     "startScan": "Scan a bill",
-    "startScanHint": "Snap a paper invoice or upload PDF",
+    "startScanHint": "Take a photo or add a PDF",
     "startForward": "Forward on WhatsApp",
     "startForwardHint": "Send bills to Sambhal's chat",
     "startRenewal": "Add a renewal",
     "startRenewalHint": "Car insurance, PUC",
-    "protected_zero": "things protected"
+    "protected_zero": "things protected",
+    "addName": "Add your name",
+    "addNameHint": "So Sambhal can greet you, and put it on claims",
+    "startEmail": "Forward an email",
+    "startEmailHint": "Get your own address for bills"
   },
   "items": {
     "title": "Items",
@@ -175,7 +191,8 @@
       "furniture": "Furniture",
       "gadget": "Gadgets",
       "other": "Other"
-    }
+    },
+    "archivedToast": "{{name}} archived. Its reminders are off."
   },
   "calendar": {
     "title": "Calendar",
@@ -409,7 +426,6 @@
     "profile": "Your account",
     "plan": "Plan",
     "planFree": "Free",
-    "planHint": "Free: 10 items backed up. Plus and Family plans come with the store launch.",
     "remindersRow": "Reminders and quiet hours",
     "appLock": "App lock",
     "privacy": "Privacy and consents",
@@ -462,6 +478,7 @@
     "resent": "We sent a new code.",
     "errorEmail": "Please enter a valid email address.",
     "errorNoAccount": "There's no account with this email yet. Create one instead.",
+    "errorHasAccount": "This email already has an account. Log in instead.",
     "errorCode": "That code didn't work. Check it, or ask for a new one.",
     "errorTooMany": "Too many tries. Please wait a few minutes and try again.",
     "errorNetwork": "Couldn't reach Sambhal. Check your internet and try again.",
@@ -476,10 +493,10 @@
     "filesStayCount_other": "{{count}} bills aren't backed up yet. They stay on this phone, and show again when you sign in here.",
     "methodLabel": "Sign in with",
     "methodEmail": "Email",
-    "methodPhone": "Phone",
+    "methodPhone": "WhatsApp",
     "mobile": "Mobile number",
     "mobilePlaceholder": "98765 43210",
-    "smsNote": "We'll send a 6-digit code by SMS. Your network's charges may apply.",
+    "smsNote": "We'll send a 6-digit code on WhatsApp to this number.",
     "sentToPhone": "Sent to {{phone}}",
     "useEmail": "Use email instead",
     "continue": "Continue",
@@ -487,23 +504,27 @@
     "sendAgain": "Send again",
     "errorPhone": "Please enter a 10-digit Indian mobile number.",
     "errorNoAccountPhone": "There's no account with this number yet. Create one instead.",
+    "errorHasAccountPhone": "This number already has an account. Log in instead.",
     "errorPhoneTaken": "This number is already used by another Sambhal account.",
     "errorEmailTaken": "This email is already used by another Sambhal account.",
-    "errorSms": "Couldn't send the SMS. Check the number, or use email.",
-    "errorSms_add": "Couldn't send the SMS. Check the number and try again.",
+    "errorSms": "Couldn't send the code. Check that this number is on WhatsApp, or use email.",
+    "errorSms_add": "Couldn't send the code. Check that this number is on WhatsApp and try again.",
     "errorPhoneOff": "Signing in with a phone isn't available right now. Please use email.",
     "errorPhoneOff_add": "Adding a phone number isn't available right now.",
     "privateWarning": "Your extra private things stay locked on this phone until you enter your recovery code again.",
-    "errorErased": "This account is being erased. You can use this email or number again 30 days after you deleted it."
+    "errorErased": "This account is being erased. You can use this email or number again 30 days after you deleted it.",
+    "google": "Continue with Google",
+    "or": "or",
+    "errorGoogle": "Google sign-in didn't work. Try again, or use your email.",
+    "errorGoogleTaken": "This Google account is already used by another Sambhal account."
   },
   "itemForm": {
     "addTitle": "Add item",
-    "addSubtitle": "Only the name is needed. Add the rest later.",
+    "addSubtitle": "Fields marked * are needed.",
     "editTitle": "Edit item",
     "name": "What is it?",
     "nameEdit": "Name",
-    "required": "Required",
-    "nameError": "Please enter what it is",
+    "nameError": "Write what it is, like \"LG Fridge\"",
     "namePlaceholder": "e.g. Havells Room Heater",
     "moreDetails": "More details (optional)",
     "brand": "Brand",
@@ -527,7 +548,10 @@
     "addCoverage": "Add coverage",
     "suggest": "Things like this often come with {{length}}. Check the bill or warranty card.",
     "suggestBrand": "{{brand}} often gives {{length}}. Check the bill or warranty card.",
-    "useSuggested": "Use {{length}}"
+    "useSuggested": "Use {{length}}",
+    "dateError": "Pick the date you bought it",
+    "checkMarked": "Please fill in the marked fields.",
+    "requiredA11y": "Needed"
   },
   "itemDetail": {
     "bought": "Bought",
@@ -577,6 +601,8 @@
     "deleteBody": "This removes the item with its bills, warranties, renewals and claims from all your phones. It can't be undone."
   },
   "coverageForm": {
+    "attach": "Attach warranty card (optional)",
+    "attachHint": "Photo or PDF",
     "addTitle": "Add coverage",
     "editTitle": "Edit coverage",
     "partName": "Part name",
@@ -658,7 +684,10 @@
     "failed": "Couldn't make the PDF. Try again.",
     "sold": "Sold it?",
     "fileName": "Handover {{name}}",
-    "serviceHint": "They go in as you wrote them. Check there is no address or phone number."
+    "serviceHint": "They go in as you wrote them. Check there is no address or phone number.",
+    "preview": "See the PDF",
+    "download": "Download",
+    "saved": "PDF saved."
   },
   "insights": {
     "title": "Insights",
@@ -710,7 +739,7 @@
     "tileHint": "Just say it",
     "title": "Add by voice",
     "language": "Speaking in",
-    "tapToSpeak": "Tap the microphone and say what you bought",
+    "tapToSpeak": "Tap the microphone and say everything about it",
     "example": "“Bought a Sony TV from Reliance Digital yesterday for 54,990 with 1 year warranty”",
     "start": "Start speaking",
     "stop": "Stop listening",
@@ -723,7 +752,7 @@
     "looksRight": "Looks right",
     "check": "From what you said. Please check it.",
     "fromVoice": "From what you said",
-    "privacy": "Your phone turns speech into text. On some phones the sound goes to Google or Apple for that. Sambhal keeps only the details you save.",
+    "privacy": "Your phone turns speech into text. On some phones the sound goes to Google or Apple for that. Sambhal never keeps the sound, only the details and the note you save.",
     "openSettings": "Open phone settings",
     "error": {
       "denied": "Sambhal can't use the microphone. Allow it in your phone's settings.",
@@ -731,7 +760,10 @@
       "offline": "This phone needs the internet to understand speech.",
       "language": "This phone can't understand this language yet. Try the other one, or type it in.",
       "failed": "That didn't work. Try again."
-    }
+    },
+    "more": "Take your time. You can also say the model, serial number, room, and warranties on parts. Tap Done when you finish.",
+    "keepNote": "Keep my words as a note on it",
+    "done": "Done"
   },
   "review": {
     "title": "Check details",
@@ -762,14 +794,19 @@
     "aiQuota": "This month's AI readings are used up.",
     "aiLeft_one": "{{count}} AI reading left this month",
     "aiLeft_other": "{{count}} AI readings left this month",
-    "aiMore_one": "This bill has {{count}} more thing. Add it separately.",
-    "aiMore_other": "This bill has {{count}} more things. Add them separately.",
     "aiParts": "Also on this bill",
     "aiPart": "{{part}} warranty, {{length}}",
     "months_one": "{{count}} month",
     "months_other": "{{count}} months",
     "aiImprove": "Improve with AI",
-    "aiImproveBody": "Reads the saved bill and fills in what's empty. Check it, then save."
+    "aiImproveBody": "Reads the saved bill and fills in what's empty. Check it, then save.",
+    "aiPaid": "AI fills this in on a paid plan",
+    "aiPaidBody": "On Plus and Family, AI reads the bill for you. On Free, check what the phone read and fill in the rest.",
+    "warrantyRead": "Your bill says {{length}}. Please check.",
+    "others_one": "{{count}} more thing on this bill",
+    "others_other": "{{count}} more things on this bill",
+    "othersBody": "Tick what you want to save too. It gets the same shop and date.",
+    "otherNote": "On the same bill as {{name}}."
   },
   "duplicate": {
     "title": "You've already saved this bill",
@@ -794,14 +831,24 @@
     "pickItem": "Which item?",
     "save": "Save and review",
     "add": "Add to item",
-    "nothing": "Nothing to save. Share a PDF or a photo of a bill."
+    "nothing": "Nothing to save. Share a PDF or a photo of a bill.",
+    "renewal": "Renewal document",
+    "pickRenewal": "Which renewal?",
+    "newRenewal": "New renewal",
+    "addRenewal": "Add to renewal"
   },
   "toast": {
     "saved": "Saved.",
     "savedCovered": "Saved. Covered until {{date}}.",
     "savedOnline": "Saved. {{store}} orders have a return window.",
     "addReturn": "Add reminder",
-    "added": "Added to {{name}}."
+    "added": "Added to {{name}}.",
+    "savedReminders_one": "Saved. Warranty reminder is on: {{days}} day before {{date}}.",
+    "savedReminders_other": "Saved. Warranty reminders are on: {{days}} days before {{date}}.",
+    "listEnd": "{{list}} and {{last}}",
+    "change": "Change",
+    "notSent_one": "Couldn't back up the bill. It's safe on this phone.",
+    "notSent_other": "Couldn't back up {{count}} bills. They're safe on this phone."
   },
   "docs": {
     "title": "Documents",
@@ -1070,14 +1117,13 @@
     "email": "Email",
     "call": "Call {{brand}}",
     "call_none": "Call customer care",
-    "findNumber": "Find the service number",
+    "findNumber": "Find number",
     "sharePdf": "Share PDF",
     "making": "Making the PDF…",
     "cantOpen": "Couldn't open that app on this phone.",
     "kitFailed": "Couldn't make the PDF. Try again.",
     "emailSubject": "Warranty claim: {{name}}",
-    "kitTitle": "Warranty claim",
-    "kitFooter": "Made with Sambhal. Bills and warranty card follow this page.",
+    "kitTitle": "Warranty claim request",
     "msgHello": "Hello {{brand}} Support,",
     "msgHello_none": "Hello,",
     "msgItem": "my {{name}}{{ids}}",
@@ -1170,9 +1216,37 @@
     "months_one": "{{count}} month",
     "months_other": "{{count}} months",
     "kitSkipped_one": "{{count}} file couldn't be added. It may be damaged or have a password. Send it separately.",
-    "kitSkipped_other": "{{count}} files couldn't be added. They may be damaged or have a password. Send them separately."
+    "kitSkipped_other": "{{count}} files couldn't be added. They may be damaged or have a password. Send them separately.",
+    "pdf": {
+      "to": "To: {{brand}} Customer Care",
+      "customer": "Customer",
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email",
+      "product": "Product",
+      "brand": "Brand",
+      "boughtOn": "Purchase date",
+      "shop": "Bought from",
+      "gstin": "Shop’s GSTIN",
+      "price": "Price paid",
+      "warranty": "Warranty",
+      "kind": "Type",
+      "from": "Starts on",
+      "until": "Ends on",
+      "left": "Time left",
+      "policy": "Policy or contract number",
+      "problem": "Problem reported",
+      "request": "Request",
+      "ask": "Please inspect the product and repair it under warranty, or replace it if it can’t be repaired. Please share a complaint number and the date of the visit.",
+      "message": "Message",
+      "attached": "Attached",
+      "photo": "Photo of the problem (above)",
+      "true": "The details above are true to the best of my knowledge.",
+      "signature": "Signature"
+    }
   },
   "search": {
+    "placeholderShort": "Search your things",
     "placeholder": "Search items, bills, renewals",
     "label": "Search",
     "clear": "Clear search",
@@ -1189,7 +1263,8 @@
     "noResults": "Nothing found for \"{{q}}\"",
     "noResultsHint": "Try the brand, store or serial number, or fewer words.",
     "addInstead": "Add it now",
-    "start": "Search by name, brand, store, serial number or words on the bill."
+    "start": "Search by name, brand, store, serial number or words on the bill.",
+    "startTitle": "Find anything you’ve saved"
   },
   "appLock": {
     "title": "App lock",
@@ -1213,7 +1288,7 @@
     "title": "Privacy and consents",
     "intro": "You choose what Sambhal can do. Change these anytime.",
     "ai_processing": "AI reading",
-    "ai_processingHint": "An AI service reads bills to fill details, and a thing's papers to answer your questions. Not used to train AI.",
+    "ai_processingHint": "On a paid plan, an AI service reads bills to fill details, and a thing's papers to answer your questions. Not used to train AI.",
     "email_ingest": "Bill forwarding",
     "email_ingestHint": "Lets you send bills to Sambhal by email and WhatsApp.",
     "analytics": "Usage analytics",
@@ -1246,14 +1321,28 @@
     "archived": "Include archived items",
     "export": "Export",
     "failed": "Couldn't make the file. Try again.",
-    "pdfTitle": "Sambhal: my items and renewals",
-    "pdfMade": "Made on {{date}}",
+    "pdfTitle": "My items and renewals",
     "items": "Items ({{count}})",
     "coverage": "Coverage",
     "fileName": "Sambhal export",
     "family": "Include family vault items",
     "missing_one": "{{count}} file is not on this phone and is left out",
-    "missing_other": "{{count}} files are not on this phone and are left out"
+    "missing_other": "{{count}} files are not on this phone and are left out",
+    "owner": "Prepared for {{name}}",
+    "tItems": "Items",
+    "tValue": "Total value",
+    "tCovered": "Covered now",
+    "tSoon": "Ending in 30 days",
+    "colItem": "Item",
+    "colBought": "Bought",
+    "colCover": "Warranty and cover",
+    "service": "Service history",
+    "date": "Date",
+    "work": "Work done",
+    "cost": "Cost",
+    "noCover": "None saved",
+    "archivedMark": "Archived",
+    "nothing": "Nothing saved yet."
   },
   "help": {
     "title": "Help",
@@ -1360,8 +1449,14 @@
     "lose": "If you lose this phone, items that aren't backed up are lost too",
     "plans": "See plans",
     "notNow": "Not now",
-    "plusLine": "Plus · ₹599/year · unlimited items",
-    "plansSoon": "Plans come with the Play Store launch."
+    "plusLine": "Plus · ₹999/year · unlimited items",
+    "used": "Free plan backup",
+    "ofLimit": "{{count}} of {{limit}} items",
+    "left_one": "Room for {{count}} more item.",
+    "left_other": "Room for {{count}} more items.",
+    "fullNow": "Backup is full. New items stay on this phone only.",
+    "over_one": "{{count}} item is on this phone only.",
+    "over_other": "{{count}} items are on this phone only."
   },
   "forwarding": {
     "cardTitle": "Forward bills to Sambhal",
@@ -1387,6 +1482,7 @@
     "unlinked": "WhatsApp unlinked.",
     "used": "This month: {{used}} of {{limit}} forwarded bills used (Free)",
     "seeBills": "See forwarded bills",
+    "sentTo": "Bills you sent to {{address}}",
     "listTitle": "Forwarded bills",
     "photo": "Photo of a bill",
     "message": "Your message",
@@ -1602,7 +1698,9 @@
       "noBackup": "Scans can be read once file backup is on. Until then, paste the text.",
       "needsCoverage": "Add the warranty first, so the terms have a place.",
       "failed": "That didn't work. Try again."
-    }
+    },
+    "paid": "Answers come with a paid plan",
+    "paidBody": "On Plus and Family, AI reads this thing’s papers and tells you what is covered. You can still read the papers yourself."
   },
   "complaint": {
     "refusedTitle": "Claim refused",
@@ -1695,9 +1793,13 @@
     "mapNote": "Opens your maps app. Check that the centre is the brand's own before you pay.",
     "wrong": "This number is wrong",
     "told": "Thank you. We'll check it.",
-    "noneTitle": "We don't have {{brand}} yet",
+    "noneTitle": "We don't have {{brand}}'s number yet",
     "emptyTitle": "No numbers yet",
-    "onlyChecked": "We only list numbers we have checked.",
+    "nearBrand": "{{brand}} centres near you",
+    "typeBrand": "Type a brand above to find its centres near you.",
+    "fromSite": "From {{brand}}'s website, not checked by us",
+    "unchecked": "not checked",
+    "onlyChecked": "We only list numbers we have checked, or seen on the brand's own website.",
     "web": "Search the web",
     "ask": "Ask us to add it",
     "openUntil": "Open until {{time}}",
@@ -1773,7 +1875,7 @@
     "added": "Added",
     "simWarning": "If you lose your phone number, whoever gets it next could receive your codes. Keep your email up to date.",
     "addPhoneTitle": "Add your phone",
-    "addPhoneBody": "Then you can also sign in with a code sent by SMS.",
+    "addPhoneBody": "Then you can also sign in with a code sent on WhatsApp.",
     "addEmailTitle": "Add your email",
     "addEmailBody": "Then you can also sign in with a code sent by email, and use the website and the monthly summary.",
     "phoneAdded": "Phone added. You can sign in with it now.",
@@ -1783,14 +1885,20 @@
     "changeEmailTitle": "Change your email",
     "changeEmailBody": "We'll send a code to the new address, and one to your current address to make sure it's you.",
     "changePhoneTitle": "Change your phone number",
-    "changePhoneBody": "We'll send a code by SMS to the new number. The old one then stops working for signing in.",
+    "changePhoneBody": "We'll send a code on WhatsApp to the new number. The old one then stops working for signing in.",
     "confirmOld": "We also sent a code to your current email, {{email}}. Enter it to finish the change.",
     "emailChanged": "Email changed. Sign in with the new one from now on.",
     "phoneChanged": "Phone number changed. Sign in with the new one from now on.",
     "removePhoneTitle": "Remove your phone number?",
     "removePhoneBody": "{{phone}} will no longer sign you in. You'll sign in with your email, {{email}}. You can add a number again later.",
     "phoneRemoved": "Phone number removed.",
-    "removeFailed": "Couldn't remove it. Check your internet and try again."
+    "removeFailed": "Couldn't remove it. Check your internet and try again.",
+    "notLinked": "Not linked",
+    "link": "Link",
+    "googleLinked": "Google linked. You can sign in with it now.",
+    "removeGoogleTitle": "Remove your Google account?",
+    "removeGoogleBody": "{{google}} will no longer sign you in. You'll sign in with a code sent to {{email}}.",
+    "googleRemoved": "Google account removed."
   },
   "private": {
     "title": "Extra private",
@@ -1937,11 +2045,83 @@
     "take": "Take a photo",
     "choose": "Choose from this phone",
     "remove": "Remove photo",
-    "failed": "Couldn't get the photo. Check that Sambhal may use the camera, or choose one from this phone."
+    "failed": "Couldn't get the photo. Check that Sambhal may use the camera, or choose one from this phone.",
+    "open": "Open the photo"
   },
   "notice": {
     "ok": "OK",
     "more": "Read more",
     "cantOpen": "Couldn't open the page"
+  },
+  "paper": {
+    "tag": "Bills, warranties and renewals, safely kept",
+    "date": "Date",
+    "reference": "Reference",
+    "made": "Made with Sambhal"
+  },
+  "inbox": {
+    "title": "Notifications",
+    "open": "Notifications",
+    "openNew": "Notifications, {{count}} new",
+    "markAll": "Mark all read",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "earlier": "Earlier",
+    "new": "New",
+    "emptyTitle": "Nothing new",
+    "empty": "Reminders, forwarded bills and what your family adds show here for 30 days.",
+    "fromEmail": "Bill added from email",
+    "fromWhatsApp": "Bill added from WhatsApp",
+    "toReview": "{{name}} is ready to review",
+    "aBill": "A bill",
+    "familyAdded": "{{name}} added {{item}}"
+  },
+  "plans": {
+    "title": "Never miss a warranty again",
+    "sub": "Unlimited bills, family sharing and smart reminders",
+    "period": "Pay",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "free": "Free",
+    "plus": "Plus",
+    "family": "Family",
+    "popular": "Most popular",
+    "save": "Save {{percent}}%",
+    "perYear": "{{price}}/year",
+    "perMonth": "{{price}}/month",
+    "freeLine": "{{count}} items backed up",
+    "plusLine": "Everything for 1 person",
+    "familyLine": "Up to 6 members",
+    "has": {
+      "backup10": "{{count}} items backed up",
+      "reminders": "Reminders before anything ends",
+      "claims": "Claim kits in one tap",
+      "unlimited": "Unlimited bills and renewals",
+      "ai": "AI reads your bills for you",
+      "voice": "Voice add in Hindi and English",
+      "letters": "“Is this covered?” and complaint letters",
+      "allPlus": "Everything in Plus, for each person",
+      "six": "One family vault for 6 people",
+      "storage20": "20 GB to share"
+    },
+    "onFree": "You're on this plan",
+    "yours": "Your plan",
+    "active": "Active plan",
+    "freePrice": "Free · ₹0",
+    "freeForever": "No end date",
+    "items": "Items backed up",
+    "ofItems": "{{used}} of {{limit}}",
+    "storage": "Storage",
+    "ofStorage": "{{used}} of {{limit}}",
+    "forwarded": "Forwarded bills this month",
+    "see": "See plans",
+    "keeps": "If a paid plan ends, everything you saved stays on your phone.",
+    "notHereTitle": "Plans can’t be bought in the app",
+    "notHere": "If you have a paid plan, log in with the same account and it turns on by itself.",
+    "renewsOn": "Renews on {{date}}",
+    "endsOn": "Ends on {{date}}",
+    "fromFamily": "From your family’s plan",
+    "payFailed": "The last payment didn’t go through. It will be tried again.",
+    "unlimitedItems": "Unlimited items"
   }
 }

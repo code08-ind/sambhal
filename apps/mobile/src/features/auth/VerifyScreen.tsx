@@ -16,14 +16,13 @@ import {
 } from '@/auth/phoneCode';
 import { renewDraft } from '@/features/private/server';
 import { useSetUp } from '@/features/private/setUpStore';
-import { recordSignUpNotice } from '@/features/settings/account';
-import { goBack, resetTo } from '@/lib/nav';
+import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
-import { usePrefs } from '@/prefs/store';
 import { Button, IconButton, Text, toast, useUi } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
 import type { EntryMode } from './EmailEntryScreen';
+import { enter } from './enter';
 
 export interface CodeTarget {
   kind: SignInKind;
@@ -78,12 +77,13 @@ export function VerifyScreen({
         : phone
           ? await verifyPhoneCode(supabase, target.value, value)
           : await verifyCode(supabase, target.value, value);
-    setBusy(false);
     if (!result.ok) {
+      setBusy(false);
       setError(result.error);
       setCode('');
       return;
     }
+    if (mode === 'add' || mode === 'renew') setBusy(false);
     if (mode === 'add') {
       if (!phone && changeFrom && !(await hasEmail(supabase, target.value))) {
         // Now the code sent to the current address
@@ -113,19 +113,8 @@ export function VerifyScreen({
       router.replace('/private/code');
       return;
     }
-    const prefs = usePrefs.getState();
-    if (mode === 'signUp') {
-      // Proof of the notice they agreed to; never in the way of getting in
-      void recordSignUpNotice();
-      // New account: set it up (Choose mode, What do you own, Allow notifications)
-      prefs.setSetupDone(false);
-      resetTo('/onboarding/mode');
-    } else {
-      // Returning: take mode and theme from the account once its profile has synced
-      prefs.setSetupDone(true);
-      prefs.setProfileSync('pull');
-      resetTo('/home');
-    }
+    await enter(mode === 'signUp');
+    setBusy(false);
   }
 
   async function resend() {
@@ -146,7 +135,7 @@ export function VerifyScreen({
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="grow px-5 pb-10" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="grow px-4 pb-10" keyboardShouldPersistTaps="handled">
         <View className="pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
@@ -156,15 +145,17 @@ export function VerifyScreen({
         <View className="mt-3 flex-row flex-wrap items-center gap-x-1">
           <Text variant="body" tone="ink-600">
             {confirmFor
-              ? t('signIn.confirmOld', { email: shown })
+              ? t('signIn.confirmOld', { email: `\n${shown}` })
               : phone
                 ? t('auth.sentToPhone', { phone: shown })
-                : t('auth.sentTo', { email: shown })}
+                : // On a line of its own, so the address isn't broken at a dot or a dash
+                  t('auth.sentTo', { email: `\n${shown}` })}
           </Text>
           <Pressable
             accessibilityRole="link"
             onPress={() => goBack()}
-            className="min-h-12 justify-center"
+            hitSlop={6}
+            className="min-h-10 justify-center"
           >
             <Text variant="body" weight="600" tone="brand-600">
               {t('auth.change')}

@@ -39,7 +39,7 @@ export function FeedbackScreen() {
     );
   const info = deviceInfo();
   const infoLine = [
-    `Sambhal ${info.app_version}`,
+    t('settings.version', { version: info.app_version }),
     info.os_version,
     info.device_model,
     language === 'hi' ? 'हिंदी' : 'English',
@@ -90,7 +90,7 @@ export function FeedbackScreen() {
   if (sent) {
     return (
       <SafeAreaView className="flex-1">
-        <ScrollView contentContainerClassName="gap-5 px-5 pb-10">
+        <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
           <View className="pt-4">
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           </View>
@@ -114,7 +114,7 @@ export function FeedbackScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10" keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center gap-3 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">

@@ -26,7 +26,7 @@ export function PrivacyScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="title" className="flex-1">
@@ -53,7 +53,7 @@ export function PrivacyScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/settings/export')}
-          className="min-h-16 flex-row items-center rounded-lg bg-surface px-5"
+          className="min-h-14 flex-row items-center rounded-lg bg-surface px-4"
         >
           <Text variant="bodyL" weight="600" className="flex-1">
             {t('privacy.export')}
@@ -63,7 +63,7 @@ export function PrivacyScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/private')}
-          className="min-h-16 flex-row items-center rounded-lg bg-surface px-5 py-4"
+          className="min-h-14 flex-row items-center rounded-lg bg-surface px-4 py-4"
         >
           <View className="flex-1 gap-1">
             <Text variant="bodyL" weight="600">
@@ -79,7 +79,7 @@ export function PrivacyScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/private/new-code')}
-            className="min-h-16 flex-row items-center rounded-lg bg-surface px-5 py-4"
+            className="min-h-14 flex-row items-center rounded-lg bg-surface px-4 py-4"
           >
             <View className="flex-1 gap-1">
               <Text variant="bodyL" weight="600">
@@ -96,7 +96,7 @@ export function PrivacyScreen() {
           accessibilityRole="button"
           accessibilityLabel={`${t('privacy.delete')}. ${t('privacy.deleteHint')}`}
           onPress={() => setDeleting(true)}
-          className="min-h-16 justify-center gap-1 rounded-lg bg-expired-50 px-5 py-4"
+          className="min-h-14 justify-center gap-1 rounded-lg bg-expired-50 px-4 py-4"
         >
           <Text variant="bodyL" weight="600" tone="expired-700">
             {t('privacy.delete')}

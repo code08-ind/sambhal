@@ -3,7 +3,9 @@
 // message in English or Hindi), then send it by WhatsApp, email, a call or a shared PDF.
 import { doneTap } from '@/lib/haptics';
 import { goBack } from '@/lib/nav';
-import { addDays, formatDate } from '@sambhal/shared';
+import { addDays, coverageTitle, formatDate, warrantyLeft } from '@sambhal/shared';
+import i18n from '@/lib/i18n';
+import { myDetails } from '@/features/settings/myDetails';
 import type { Language } from '@sambhal/shared/i18n';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -30,6 +32,7 @@ import {
   SwitchRow,
   Text,
   toast,
+  useLarge,
   useUi,
 } from '@/ui';
 import { textStyle } from '@/ui/typography';
@@ -109,7 +112,7 @@ function LinkRow({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className={`min-h-16 flex-row items-center gap-4 py-3 ${last ? '' : 'border-b border-line'}`}
+      className={`min-h-14 flex-row items-center gap-4 py-3 ${last ? '' : 'border-b border-line'}`}
     >
       <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
         <Icon size={22} color={palette.ink900} strokeWidth={1.75} />
@@ -147,7 +150,7 @@ function Expired({
     .join(' ');
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-3 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <View className="flex-1 items-center">
@@ -160,7 +163,7 @@ function Expired({
           </View>
           <View className="w-12" />
         </View>
-        <View className="flex-row gap-4 rounded-lg bg-expired-50 p-5" accessibilityRole="alert">
+        <View className="flex-row gap-4 rounded-lg bg-expired-50 p-4" accessibilityRole="alert">
           <View className="h-12 w-12 items-center justify-center rounded-pill bg-surface">
             <ShieldAlert size={24} color={palette.expired700} strokeWidth={1.75} />
           </View>
@@ -205,7 +208,7 @@ function Expired({
           />
         </Card>
       </ScrollView>
-      <View className="gap-3 px-5 pb-2">
+      <View className="gap-3 px-4 pb-2">
         <Button
           label={t('claim.addAmc')}
           variant="tonal"
@@ -232,17 +235,18 @@ function SendTile({
   onPress: () => void;
 }) {
   const { palette } = useTheme();
+  const large = useLarge();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={sub ? `${label}, ${sub}` : label}
       onPress={onPress}
-      className="min-h-16 flex-1 basis-[45%] gap-2 rounded-lg bg-surface-2 px-3 py-3 active:opacity-80"
+      className={`min-h-16 flex-1 flex-row items-center gap-2.5 rounded-lg bg-surface-2 px-3 py-2.5 active:opacity-80 ${large ? 'basis-full' : 'basis-[45%]'}`}
     >
       <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface">
         <Icon size={20} color={palette.ink900} strokeWidth={1.75} />
       </View>
-      <View>
+      <View className="min-w-0 flex-1">
         <Text variant="body" weight="500" numberOfLines={2}>
           {label}
         </Text>
@@ -282,7 +286,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
 
   if (!detail) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
@@ -297,7 +301,8 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
 
   const { item } = detail;
   const brand = brandOf(item);
-  const care = careOf(centres, brand)?.phone ?? null;
+  const care = careOf(centres, brand);
+  const carePhone = care?.phone ?? null;
   const faultKeys = Object.keys(
     t(`claim.fault.${item.category}`, { returnObjects: true }) as Record<string, string>,
   ).filter((k) => k !== 'otherFault'); // always offered last, for every category
@@ -344,7 +349,28 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
     setError(null);
     try {
       const { uri, skipped } = await buildKitPdf(
-        kitCoverHtml(facts(msgLang), message, msgLang, withPhoto && (await photoData(withPhoto))),
+        kitCoverHtml(
+          facts(msgLang),
+          {
+            customer: myDetails(),
+            maker: makerOf(item),
+            gstin: item.store_gstin,
+            pricePaise: item.price_paise,
+            warranty: coverage && {
+              kind: coverageTitle(coverage, i18n.getFixedT(msgLang)),
+              from: coverage.starts_on,
+              left: warrantyLeft(coverage, today, i18n.getFixedT(msgLang), true),
+              provider: coverage.provider,
+              number: coverage.policy_no,
+            },
+            photo: withPhoto && (await photoData(withPhoto)),
+            attached: chosenDocs.map((d) => t(`docs.kind.${d.kind}`, { lng: msgLang })),
+            reference: `${today.slice(2).replaceAll('-', '')}-${item.id.slice(-4).toUpperCase()}`,
+            today,
+          },
+          message,
+          msgLang,
+        ),
         [...chosenDocs.map((d) => ({ uri: d.localUri!, mime: d.mime_type }))],
         `${brand} claim ${item.name}`,
       );
@@ -382,7 +408,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6" keyboardShouldPersistTaps="handled">
         <Header
           title={t('claim.title')}
           sub={stepSub}
@@ -393,7 +419,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
         {step === 1 ? (
           <>
             <Card className="flex-row items-center gap-4">
-              <View className="h-14 w-14 items-center justify-center rounded-pill bg-surface-2">
+              <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
                 <ItemIcon
                   name={item.name}
                   category={item.category}
@@ -425,6 +451,11 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
                 />
               ))}
             </ChipRow>
+            {error ? (
+              <Text variant="caption" tone="expired-700" accessibilityRole="alert">
+                {error}
+              </Text>
+            ) : null}
 
             <Pressable
               accessibilityRole="button"
@@ -465,11 +496,6 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
                 style={[textStyle('body', language, mode), { textAlignVertical: 'top' }]}
               />
             </View>
-            {error ? (
-              <Text variant="caption" tone="expired-700" accessibilityRole="alert">
-                {error}
-              </Text>
-            ) : null}
           </>
         ) : (
           <>
@@ -581,7 +607,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
         )}
       </ScrollView>
 
-      <View className="flex-row gap-3 px-5 pb-2 pt-3">
+      <View className="flex-row gap-3 px-4 pb-2 pt-3">
         <View className="flex-1">
           <Button
             label={step === 1 ? t('common.cancel') : t('common.back')}
@@ -598,6 +624,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
               if (step === 1) {
                 if (!faults.length && !text.trim()) {
                   setError(t('claim.pickFault'));
+                  toast({ message: t('claim.pickFault'), problem: true });
                   return;
                 }
                 setError(null);
@@ -624,7 +651,7 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
           accessibilityRole="button"
           accessibilityLabel={t('claim.followUp')}
           onPress={followUp}
-          className="mb-3 min-h-16 flex-row items-center gap-3 rounded-lg bg-brand-50 px-4"
+          className="mb-3 min-h-14 flex-row items-center gap-3 rounded-lg bg-brand-50 px-4"
         >
           <CalendarPlus size={22} color={palette.brand700} strokeWidth={1.75} />
           <Text variant="bodyL" tone="brand-700" className="flex-1">
@@ -658,9 +685,19 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
           <SendTile
             icon={Phone}
             label={t('claim.call', brandContext(brand))}
-            sub={care ?? t('claim.findNumber')}
+            sub={
+              carePhone
+                ? [carePhone, care?.verified_at ? null : t('centres.unchecked')]
+                    .filter(Boolean)
+                    .join(' · ')
+                : t('claim.findNumber')
+            }
             onPress={() =>
-              void open(care ? telUrl(care) : webSearchUrl(brand || item.name), null, 'call')
+              void open(
+                carePhone ? telUrl(carePhone) : webSearchUrl(brand || item.name),
+                null,
+                'call',
+              )
             }
           />
           <SendTile icon={Share2} label={t('claim.sharePdf')} onPress={() => void share()} />

@@ -43,7 +43,7 @@ export function ShareLinkScreen({ itemId }: { itemId: string }) {
   // An extra-private thing is never shared (the More sheet hides this; a typed address lands here)
   if (!detail || detail.item.sealed) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">{back}</View>
         <Text variant="bodyL" className="mt-8">
           {detail ? t('shareLink.notPrivate') : t('itemDetail.notFound')}
@@ -73,7 +73,7 @@ export function ShareLinkScreen({ itemId }: { itemId: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-4 pt-4">
           {back}
           <View className="flex-1">
@@ -168,7 +168,7 @@ export function ShareLinkScreen({ itemId }: { itemId: string }) {
           </View>
         </Card>
 
-        <View className="flex-row items-start gap-3 rounded-lg bg-surface-2 p-5">
+        <View className="flex-row items-start gap-3 rounded-lg bg-surface-2 p-4">
           <EyeOff size={20} color={palette.ink600} strokeWidth={1.75} />
           <Text variant="body" tone="ink-600" className="flex-1">
             {t('shareLink.hidden')}
@@ -180,7 +180,7 @@ export function ShareLinkScreen({ itemId }: { itemId: string }) {
           </Text>
         ) : null}
       </ScrollView>
-      <View className="px-5 pb-2 pt-3">
+      <View className="px-4 pb-2 pt-3">
         <Button label={t('shareLink.make')} block loading={busy} onPress={() => void make()} />
       </View>
       {made ? <ReadySheet link={made} name={item.name} onClose={() => setMade(null)} /> : null}

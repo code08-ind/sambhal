@@ -7,10 +7,13 @@ import {
   Car,
   CookingPot,
   Droplets,
+  Gem,
+  IdCard,
   Laptop,
   type LucideIcon,
   Package,
   Refrigerator,
+  ShieldCheck,
   Smartphone,
   Sofa,
   Tv,
@@ -33,6 +36,9 @@ const icons: Record<ItemLook, LucideIcon> = {
   bike: Bike,
   car: Car,
   furniture: Sofa,
+  papers: IdCard,
+  policy: ShieldCheck,
+  jewel: Gem,
   other: Package,
 };
 

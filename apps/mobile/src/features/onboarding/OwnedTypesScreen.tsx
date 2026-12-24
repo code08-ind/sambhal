@@ -1,4 +1,4 @@
-// What do you own, step 2 of 3 (Designs/What do you own, FR-AUTH-4). The picks are saved on the
+// What do you own, step 3 of 4 (Designs/What do you own, FR-AUTH-4). The picks are saved on the
 // profile and used later to suggest items and renewal reminders.
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -74,7 +74,8 @@ function Tile({
         />
       </View>
       <Text variant="label" weight="600" className="text-center">
-        {t(`onboarding.own.${type}`)}
+        {/* May be broken after the slash: "Bike/Scooter" is as wide as its tile */}
+        {t(`onboarding.own.${type}`).replace('/', '/\u200b')}
       </Text>
       {selected ? (
         <View className="absolute right-2 top-2 h-6 w-6 items-center justify-center rounded-pill bg-brand-600">
@@ -101,8 +102,8 @@ export function OwnedTypesScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="grow px-5 pb-6">
-        <OnboardingHeader step={2} onSkip={next} />
+      <ScrollView contentContainerClassName="px-4 pb-6">
+        <OnboardingHeader step={3} onSkip={next} />
         <Text accessibilityRole="header" variant="display" className="mt-6">
           {t('onboarding.ownTitle')}
         </Text>
@@ -124,14 +125,14 @@ export function OwnedTypesScreen() {
             </View>
           ))}
         </View>
-
-        <View className="min-h-8 flex-1" />
+      </ScrollView>
+      <View className="px-4 pb-4 pt-3">
         {picked.size > 0 ? (
           <Text
             variant="body"
             tone="ink-600"
             accessibilityLiveRegion="polite"
-            className="mb-3 text-center"
+            className="mb-2 text-center"
           >
             {t('onboarding.ownSelected', { count: picked.size })}
           </Text>
@@ -144,7 +145,7 @@ export function OwnedTypesScreen() {
           }}
           block
         />
-      </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
+import { OnCardProvider } from './onCard';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /** Base card: surface, radius 24, padding 20 (section 5.5). High contrast adds a 1 dp ink outline (section 2.3). */
@@ -17,9 +18,9 @@ export function Card({
   return (
     <View
       {...rest}
-      className={`rounded-lg bg-surface ${flush ? '' : 'p-5'} ${name === 'highContrast' ? 'border border-ink-900' : ''} ${className ?? ''}`}
+      className={`rounded-lg bg-surface ${flush ? '' : 'p-4'} ${name === 'highContrast' ? 'border border-ink-900' : ''} ${className ?? ''}`}
     >
-      {children}
+      <OnCardProvider value={true}>{children}</OnCardProvider>
     </View>
   );
 }

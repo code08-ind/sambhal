@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export type AuthErrorKey =
   | 'errorEmail'
   | 'errorNoAccount'
+  | 'errorHasAccount'
   | 'errorCode'
   | 'errorErased'
   | 'errorTooMany'
@@ -12,10 +13,14 @@ export type AuthErrorKey =
   // Phone sign-in and adding a way to sign in (phoneCode.ts)
   | 'errorPhone'
   | 'errorNoAccountPhone'
+  | 'errorHasAccountPhone'
   | 'errorPhoneTaken'
   | 'errorEmailTaken'
   | 'errorSms'
-  | 'errorPhoneOff';
+  | 'errorPhoneOff'
+  // google.ts
+  | 'errorGoogle'
+  | 'errorGoogleTaken';
 
 export type AuthResult = { ok: true } | { ok: false; error: AuthErrorKey };
 
@@ -42,14 +47,17 @@ export function authErrorKey(
   if (code === 'email_address_invalid' || code === 'validation_failed') return 'errorEmail';
   if (code === 'phone_exists') return 'errorPhoneTaken';
   if (code === 'email_exists') return 'errorEmailTaken';
-  if (code === 'sms_send_failed') return 'errorSms';
+  // 422 without a code of its own: our sender's answer (functions/auth-send-code)
+  if (code === 'sms_send_failed' || (code === 'unknown' && error?.status === 422))
+    return 'errorSms';
   if (code === 'phone_provider_disabled') return 'errorPhoneOff';
   return 'errorNetwork';
 }
 
 /**
  * Sends a 6-digit code. `createUser` is true on Create account and false on Log in,
- * so a typo on Log in doesn't silently make a new account.
+ * so a typo on Log in doesn't silently make a new account, and Create account sends nothing to an address
+ * that has one.
  */
 export async function requestCode(
   client: SupabaseClient,
@@ -57,6 +65,10 @@ export async function requestCode(
   options: { createUser: boolean; language: 'en' | 'hi' },
 ): Promise<AuthResult> {
   if (!isValidEmail(email)) return { ok: false, error: 'errorEmail' };
+  if (options.createUser) {
+    const may = await mayCreate(client, normaliseEmail(email));
+    if (!may.ok) return may;
+  }
   const { error } = await client.auth.signInWithOtp({
     email: normaliseEmail(email),
     options: { shouldCreateUser: options.createUser, data: { language: options.language } },
@@ -77,4 +89,17 @@ export async function verifyCode(
     type: 'email',
   });
   return error ? { ok: false, error: authErrorKey(error) } : { ok: true };
+}
+
+/**
+ * Whether an email or a number (+91...) may get a new account. The auth server would send a code either
+ * way, so our own function is asked first (supabase/migrations/20261224200000_account_taken.sql): one that
+ * has an account gets no code. Without an answer none is sent either.
+ */
+export async function mayCreate(client: SupabaseClient, address: string): Promise<AuthResult> {
+  const { data, error } = await client.rpc('account_taken', { address });
+  if (error) return { ok: false, error: authErrorKey(error) };
+  if (data === 'no') return { ok: true };
+  if (data === 'wait') return { ok: false, error: 'errorTooMany' };
+  return { ok: false, error: address.includes('@') ? 'errorHasAccount' : 'errorHasAccountPhone' };
 }

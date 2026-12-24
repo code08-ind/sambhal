@@ -11,7 +11,7 @@ import { useBackup } from '@/features/backup/store';
 import { privateCount } from '@/features/private/model';
 import { pendingCount } from '@/sync/local';
 import { syncNow } from '@/sync/runner';
-import { Button, Card, Text, useUi } from '@/ui';
+import { BottomSheet, Button, Text, useUi } from '@/ui';
 
 const countOnlyHere = () =>
   listFiles(db).filter((f) => f.localUri && f.doc.upload_state !== 'uploaded').length;
@@ -30,7 +30,7 @@ export function SignOutSection() {
   async function confirm() {
     setBusy(true);
     if (pending === 0) {
-      await syncNow();
+      await syncNow({ leaving: true });
       await runBackup().catch(() => undefined);
       setOnlyHere(countOnlyHere());
       const left = pendingCount(db);
@@ -45,61 +45,56 @@ export function SignOutSection() {
     router.replace('/welcome');
   }
 
-  if (!confirming) {
-    return (
+  const close = () => {
+    setConfirming(false);
+    setPending(0);
+  };
+  return (
+    <>
       <Button
         label={t('auth.signOut')}
         variant="destructive"
         block
         onPress={() => setConfirming(true)}
       />
-    );
-  }
-
-  return (
-    <Card className="gap-4" accessibilityRole="alert">
-      <Text variant="title">{t('auth.signOutTitle')}</Text>
-      <Text variant="body" tone="ink-600">
-        {t('auth.signOutBody')}
-      </Text>
-      {onlyHere ? (
-        <Text variant="body" tone="ink-600">
-          {backupOn ? t('auth.filesStayCount', { count: onlyHere }) : t('auth.filesStay')}
-        </Text>
-      ) : null}
-      {hasPrivate ? (
-        <Text variant="body" tone="ink-600">
-          {t('auth.privateWarning')}
-        </Text>
-      ) : null}
-      {pending > 0 ? (
-        <Text variant="body" tone="expired-700">
-          {t('auth.pendingWarning', { count: pending })}
-        </Text>
-      ) : null}
-      {/* Dialog pattern (section 5.12): two buttons, the destructive one on the right */}
-      <View className="flex-row gap-3">
-        <View className="flex-1">
-          <Button
-            label={t('common.cancel')}
-            variant="secondary"
-            block
-            onPress={() => {
-              setConfirming(false);
-              setPending(0);
-            }}
-          />
+      <BottomSheet
+        visible={confirming}
+        onClose={close}
+        title={t('auth.signOutTitle')}
+        footer={
+          <View className="gap-2">
+            <Button
+              label={pending > 0 ? t('auth.signOutAnyway') : t('auth.signOut')}
+              variant="destructive"
+              block
+              loading={busy}
+              onPress={() => void confirm()}
+            />
+            <Button label={t('common.cancel')} variant="secondary" block onPress={close} />
+          </View>
+        }
+      >
+        <View className="gap-3">
+          <Text variant="body" tone="ink-600">
+            {t('auth.signOutBody')}
+          </Text>
+          {onlyHere ? (
+            <Text variant="body" tone="ink-600">
+              {backupOn ? t('auth.filesStayCount', { count: onlyHere }) : t('auth.filesStay')}
+            </Text>
+          ) : null}
+          {hasPrivate ? (
+            <Text variant="body" tone="ink-600">
+              {t('auth.privateWarning')}
+            </Text>
+          ) : null}
+          {pending > 0 ? (
+            <Text variant="body" tone="expired-700">
+              {t('auth.pendingWarning', { count: pending })}
+            </Text>
+          ) : null}
         </View>
-        <View className="flex-1">
-          <Button
-            label={pending > 0 ? t('auth.signOutAnyway') : t('auth.signOut')}
-            variant="destructive"
-            block
-            loading={busy}
-            onPress={() => void confirm()}
-          />
-        </View>
-      </View>
-    </Card>
+      </BottomSheet>
+    </>
   );
 }

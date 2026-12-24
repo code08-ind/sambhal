@@ -10,13 +10,19 @@ const {
   NEXT_PUBLIC_SENTRY_DSN: sentry,
 } = settings();
 const origins = (...urls) => urls.map((u) => (u ? ` ${new URL(u).origin}` : '')).join('');
-const policy = (scripts) => [
+// The same project's "something changed" messages (src/dash/live.ts)
+const live = api ? ` ${new URL(api).origin.replace(/^http/, 'ws')}` : '';
+// Razorpay's payment window, on the dashboard only (src/dash/plan.ts)
+const PAY = ' https://checkout.razorpay.com';
+const PAY_ALL = ' https://*.razorpay.com';
+const policy = (scripts, pay = false) => [
   "default-src 'self'",
   // Next puts its start-up data in inline scripts: only the ones this page was built with may run
-  `script-src 'self' ${scripts.join(' ')}`,
+  `script-src 'self' ${scripts.join(' ')}${pay ? PAY : ''}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data:${origins(files)}`,
-  `connect-src 'self'${origins(api, files, sentry)}`,
+  `connect-src 'self'${origins(api, files, sentry)}${live}${pay ? PAY_ALL : ''}`,
+  ...(pay ? [`frame-src${PAY_ALL}`] : []),
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -42,7 +48,7 @@ const hashes = (files) => [
     ),
   ),
 ];
-const csp = (...files) => `  Content-Security-Policy: ${policy(hashes(files)).join('; ')}`;
+const csp = (files, pay) => `  Content-Security-Policy: ${policy(hashes(files), pay).join('; ')}`;
 const rule = (path, lines) => [path, ...lines].join('\n');
 
 const pages = readdirSync('out', { recursive: true })
@@ -53,7 +59,7 @@ const rules = [
   // doesn't work for "/".
   rule('/*', [
     ...Object.entries(headers).map(([k, v]) => `  ${k}: ${v}`),
-    csp('index.html', '404.html'),
+    csp(['index.html', '404.html']),
   ]),
   ...pages.flatMap((file) => {
     const path = `/${file.replace(/\.html$/, '')}`;
@@ -64,7 +70,15 @@ const rules = [
         ? [`${path}/*`]
         : [];
     // "!" takes away the one from /*, or a browser would want both
-    return [path, ...also].map((p) => rule(p, ['  ! Content-Security-Policy', csp(file)]));
+    return [path, ...also].map((p) => {
+      const pay = /^(\/hi)?\/app$/.test(path);
+      return rule(p, [
+        '  ! Content-Security-Policy',
+        csp([file], pay),
+        // Razorpay checks which website opened it: the site's name, never the page
+        ...(pay ? ['  ! Referrer-Policy', '  Referrer-Policy: strict-origin'] : []),
+      ]);
+    });
   }),
 ];
 const long = rules

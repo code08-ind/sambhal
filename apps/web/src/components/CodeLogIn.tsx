@@ -4,9 +4,14 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { type FormEvent, useEffect, useState } from 'react';
 import { authProblem, type AuthProblem } from '@/auth';
-import { type Lang, site } from '@/site';
+import { href, type Lang, site } from '@/site';
 import { fill, text } from '@/text';
-import { Field, input, primary } from './form';
+import { goToGoogle } from '@/google';
+import { Field, input, primary, secondary } from './form';
+import { GoogleLogo } from './GoogleLogo';
+import Link from 'next/link';
+
+const AGAIN_S = 60;
 
 export function CodeLogIn({
   lang,
@@ -14,6 +19,8 @@ export function CodeLogIn({
   note,
   client,
   onSession,
+  google,
+  startProblem = null,
 }: {
   lang: Lang;
   title: string;
@@ -21,15 +28,21 @@ export function CodeLogIn({
   client: SupabaseClient;
   /** Runs while the button is still busy; if it fails, the form says so */
   onSession: (session: Session) => void | Promise<void>;
+  /** Offer Google too, when the auth server has it on. The page must finish it (finishGoogle). */
+  google?: boolean;
+  /** Said from the start: how coming back from Google went */
+  startProblem?: AuthProblem | null;
 }) {
   const t = text[lang].logIn;
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [byPhone, setByPhone] = useState(false);
   const [phoneOn, setPhoneOn] = useState(false);
+  const [googleOn, setGoogleOn] = useState(false);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [wait, setWait] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<AuthProblem | null>(null);
+  const [error, setError] = useState<AuthProblem | null>(startProblem);
   const address = email.trim().toLowerCase();
   const phone = mobileDigits(email);
 
@@ -38,8 +51,10 @@ export function CodeLogIn({
     let live = true;
     fetch(`${site.supabaseUrl}/auth/v1/settings`, { headers: { apikey: site.supabaseKey ?? '' } })
       .then((r) => (r.ok ? r.json() : null))
-      .then((b: { external?: { phone?: boolean } } | null) => {
-        if (live) setPhoneOn(b?.external?.phone === true);
+      .then((b: { external?: { phone?: boolean; google?: boolean } } | null) => {
+        if (!live) return;
+        setPhoneOn(b?.external?.phone === true);
+        setGoogleOn(b?.external?.google === true);
       })
       .catch(() => undefined);
     return () => {
@@ -55,27 +70,38 @@ export function CodeLogIn({
     setError(await work().catch((): AuthProblem => 'failed'));
     setBusy(false);
   };
-  const sendCode = run(async () => {
-    if (byPhone) {
-      if (!phone) return 'phone';
-      const { error: e } = await client.auth.signInWithOtp({
-        phone: `+91${phone}`,
-        options: { shouldCreateUser: false },
-      });
-      if (e) return authProblem(e, 'phone');
-      setStep('code');
-      return null;
-    }
+  const ask = async (): Promise<AuthProblem | null> => {
+    if (byPhone && !phone) return 'phone';
     // The server would say "no account" for something that isn't an address
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return 'email';
-    const { error: e } = await client.auth.signInWithOtp({
-      email: address,
-      options: { shouldCreateUser: false },
-    });
-    if (e) return authProblem(e);
-    setStep('code');
-    return null;
+    if (!byPhone && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return 'email';
+    const options = { shouldCreateUser: false };
+    const { error: e } = await client.auth.signInWithOtp(
+      byPhone ? { phone: `+91${phone}`, options } : { email: address, options },
+    );
+    return e ? authProblem(e, byPhone ? 'phone' : 'email') : null;
+  };
+  const sendCode = run(async () => {
+    const problem = await ask();
+    if (!problem) {
+      setStep('code');
+      setWait(AGAIN_S);
+    }
+    return problem;
   });
+  // The server sends one code a minute to an address
+  useEffect(() => {
+    if (wait <= 0) return;
+    const id = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(id);
+  }, [wait]);
+  const again = async () => {
+    setBusy(true);
+    setCode('');
+    const problem = await ask().catch((): AuthProblem => 'failed');
+    setError(problem);
+    if (!problem) setWait(AGAIN_S);
+    setBusy(false);
+  };
   const checkCode = run(async () => {
     const { data, error: e } = byPhone
       ? await client.auth.verifyOtp({ phone: `+91${phone}`, token: code.trim(), type: 'sms' })
@@ -96,9 +122,44 @@ export function CodeLogIn({
     return (
       <form onSubmit={(e) => void sendCode(e)} noValidate className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 className="text-title font-semibold">{title}</h2>
+          <h2 className="text-[28px] font-semibold leading-tight">{title}</h2>
           {note ? <p className="text-body text-ink-600">{note}</p> : null}
         </div>
+        {google && googleOn ? (
+          <>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                setError(null);
+                void goToGoogle()
+                  .catch((): AuthProblem => 'failed')
+                  .then((e) => {
+                    setError(e);
+                    setBusy(false);
+                  });
+              }}
+              className={secondary}
+            >
+              <GoogleLogo />
+              {t.google}
+            </button>
+            <p className="text-caption text-ink-600">
+              {t.googleAgree}{' '}
+              <Link href={href(lang, 'terms')} className="underline">
+                {text[lang].footer.terms}
+              </Link>
+              {' · '}
+              <Link href={href(lang, 'privacy')} className="underline">
+                {text[lang].footer.privacy}
+              </Link>
+            </p>
+            <p className="flex items-center gap-4 text-label font-normal text-ink-600 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+              {t.or}
+            </p>
+          </>
+        ) : null}
         {byPhone ? (
           <Field id="phone" label={t.phone}>
             <div className="flex items-center gap-2">
@@ -120,6 +181,7 @@ export function CodeLogIn({
             <input
               id="email"
               type="email"
+              placeholder="name@example.com"
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -168,6 +230,14 @@ export function CodeLogIn({
       {problem}
       <button type="submit" disabled={busy || code.length !== 6} className={primary}>
         {t.check}
+      </button>
+      <button
+        type="button"
+        disabled={busy || wait > 0}
+        onClick={() => void again()}
+        className="min-h-12 text-label font-semibold text-brand-700 disabled:font-normal disabled:text-ink-600"
+      >
+        {wait > 0 ? fill(t.againIn, { seconds: String(wait) }) : t.again}
       </button>
       <button
         type="button"

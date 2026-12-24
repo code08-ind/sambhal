@@ -47,7 +47,7 @@ function Tile({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`min-h-32 flex-1 gap-3 rounded-lg bg-surface p-5 active:opacity-80 ${disabled ? 'opacity-50' : ''}`}
+      className={`min-h-32 flex-1 gap-3 rounded-lg bg-surface p-4 active:opacity-80 ${disabled ? 'opacity-50' : ''}`}
     >
       <Icon size={26} color={palette.brand600} strokeWidth={1.75} />
       <View>
@@ -112,7 +112,7 @@ export function TermsScreen({ itemId }: { itemId: string }) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
       >
-        <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerClassName="gap-4 px-4 pb-6" keyboardShouldPersistTaps="handled">
           <View className="flex-row items-center gap-4 pt-4">
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
             <View className="flex-1">
@@ -182,7 +182,7 @@ export function TermsScreen({ itemId }: { itemId: string }) {
             </>
           ) : null}
         </ScrollView>
-        <View className="flex-row gap-3 px-5 pb-2 pt-3">
+        <View className="flex-row gap-3 px-4 pb-2 pt-3">
           <View className="flex-1">
             <Button label={t('common.cancel')} variant="secondary" block onPress={() => goBack()} />
           </View>

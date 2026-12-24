@@ -10,9 +10,9 @@ export interface Doc {
   short?: string[];
   sections: { title: string; text?: string[]; list?: string[] }[];
 }
-type LegalPage = 'privacy' | 'terms' | 'support';
+type LegalPage = 'privacy' | 'terms' | 'refunds' | 'support';
 
-const UPDATED = '2026-12-18';
+const UPDATED = '2026-12-23';
 
 const en: Record<LegalPage, Doc> = {
   privacy: {
@@ -22,18 +22,18 @@ const en: Record<LegalPage, Doc> = {
     updated: UPDATED,
     short: [
       'No ads. We never sell your data.',
-      'AI reads your bills only if you turn it on.',
+      'AI reads your bills only on a paid plan, and only if you turn it on.',
       'Delete your account any time. It’s erased within 30 days.',
     ],
     sections: [
       {
         title: 'What we keep',
         list: [
-          'Your account: email address, phone number if you sign in with one or give it to a family member you help, the name you choose, language and display settings.',
+          'Your account: email address, phone number if you sign in with one or give it to a family member you help, the name you choose, language and display settings. If you sign in with Google, Google gives us your name, email address and profile picture’s address, nothing else.',
           'What you add: bills and warranty cards, item details, prices, dates, renewals, claims and notes.',
           'Your family vault, if you join one: who is in it and what is shared there.',
           'Bills you forward by email or WhatsApp. For WhatsApp, also the number you link.',
-          'Feedback you send, with your app version and phone model.',
+          'Feedback you send from the app or this website, with your app version and phone model, or your browser’s name, and your email if you give it. A screenshot, if you add one. Feedback sent without an account is deleted after a year, with its screenshot.',
           'On this website: your email, if you join the waitlist. If you log in here, your browser keeps the log-in until you close the tab.',
         ],
       },
@@ -49,7 +49,7 @@ const en: Record<LegalPage, Doc> = {
           'These are off until you turn them on in the app, and you can turn them off again: Settings, Privacy and consents.',
         ],
         list: [
-          'AI reading: an AI service reads a bill to find the shop, date and warranty, or a thing’s papers to answer your question about its warranty. It can also draft a complaint letter from your claim, without your name or phone number.',
+          'AI reading, on paid plans: an AI service reads a bill to find the shop, date and warranty, or a thing’s papers to answer your question about its warranty. It can also draft a complaint letter from your claim, without your name or phone number.',
           'Your location, only when you tap “Use my location” to find service centres. The exact place stays on your phone. A rough one, to about a kilometre, goes to Google Maps for the search, without your name, and isn’t kept.',
           'Adding by voice: your phone turns what you say into text. Some phones send the sound to Google or Apple for that, under their own privacy policies. We never get or keep the sound, or the sentence: only the details you save.',
           'Bill forwarding: we take in bills you forward by email or WhatsApp. We never see your inbox or your other chats.',
@@ -61,7 +61,7 @@ const en: Record<LegalPage, Doc> = {
         text: [
           'You, and the people in your family vault for what is shared there. They also see your name and email. If you help a family member in Simple Mode and add your phone number, only that person sees it. Your own things stay private.',
           'Anyone you send a share link to, for that one thing, until the link ends or you stop it. The page never shows your name, address, phone number or bill.',
-          'Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email and this website), Meta, if you forward bills or get reminders on WhatsApp, Resend, if you turn on the monthly email, Google, if you turn on AI reading, and Sentry and PostHog (both in the European Union), if you turn on usage analytics. If a page on this website or one of our servers breaks, Sentry also gets a technical report of the error, without your name, email or things. Google reads the bill, or the papers and your question, once, and doesn’t keep them for us or train its AI on them. We don’t keep your questions or the answers either, only whether an answer helped, if you tell us. Reminders sent from our server go through Expo and then Google or Apple to your phone.',
+          'Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email and this website), Meta, if you log in with a code on WhatsApp, forward bills or get reminders there, Resend, if you turn on the monthly email, Google, if you sign in with Google or turn on AI reading, and Sentry and PostHog (both in the European Union), if you turn on usage analytics. If a page on this website or one of our servers breaks, Sentry also gets a technical report of the error, without your name, email or things. Google reads the bill, or the papers and your question, once, and doesn’t keep them for us or train its AI on them. We don’t keep your questions or the answers either, only whether an answer helped, if you tell us. Reminders sent from our server go through Expo and then Google or Apple to your phone.',
           'Authorities, when the law requires it.',
         ],
       },
@@ -147,7 +147,8 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'Plans and price',
         text: [
-          'Everything is free during the beta. When paid plans start, you choose whether to buy one; the price, renewal and how to cancel are shown first, and Google Play or the App Store takes the payment.',
+          'Everything is free during the beta. When paid plans start, you choose whether to buy one on this website; the price, renewal and how to cancel are shown first.',
+          'A plan renews by itself, every month or every year, until you cancel it. Razorpay takes the payment; we never see your card number or UPI PIN. If a price changes, we tell you before it applies to you. Cancelling and refunds has its own page.',
         ],
       },
       {
@@ -172,6 +173,40 @@ const en: Record<LegalPage, Doc> = {
         title: 'Law and changes',
         text: [
           'Indian law applies. If these terms change in a way that matters, we will tell you in the app first.',
+        ],
+      },
+    ],
+  },
+  refunds: {
+    title: 'Cancelling and refunds',
+    description: 'How to cancel a paid Sambhal plan, and when you get your money back.',
+    version: '1',
+    updated: UPDATED,
+    sections: [
+      {
+        title: 'Cancelling',
+        text: [
+          'Log in on this website, open Settings, then Your plan, and choose Cancel plan. It takes effect at once and nothing more is taken. Your plan stays on until the end of the time you paid for.',
+        ],
+      },
+      {
+        title: 'Your money back',
+        text: [
+          'If you’re not happy with a new plan, write to us within 7 days of your first payment and we return all of it. The plan then ends.',
+          'We also return a payment that was taken twice, or taken after you cancelled, whenever you tell us.',
+          'Otherwise, time you don’t use isn’t refunded.',
+        ],
+      },
+      {
+        title: 'How to ask',
+        text: [
+          'Write to us from your account’s email address, with the date and amount of the payment. We answer within 7 days. Refunds go back the way you paid, usually within 5 to 7 working days after we approve them.',
+        ],
+      },
+      {
+        title: 'What happens to your things',
+        text: [
+          'When a plan ends you are on the Free plan. Everything you saved stays on your phone, and what is already backed up stays backed up.',
         ],
       },
     ],
@@ -216,7 +251,9 @@ const en: Record<LegalPage, Doc> = {
       },
       {
         title: 'Something else?',
-        text: ['Write to us at the address below, or in the app: Settings, Send feedback.'],
+        text: [
+          'Use Send feedback on this website or in the app (Settings), or write to us at the address below.',
+        ],
       },
     ],
   },
@@ -230,18 +267,18 @@ const hi: Record<LegalPage, Doc> = {
     updated: UPDATED,
     short: [
       'कोई विज्ञापन नहीं। हम आपका डेटा कभी नहीं बेचते।',
-      'AI आपके बिल तभी पढ़ता है जब आप इसे चालू करते हैं।',
+      'AI आपके बिल सिर्फ़ पेड प्लान में पढ़ता है, और तभी जब आप इसे चालू करते हैं।',
       'कभी भी अपना अकाउंट हटाएँ। यह 30 दिनों में मिटा दिया जाता है।',
     ],
     sections: [
       {
         title: 'हम क्या रखते हैं',
         list: [
-          'आपका अकाउंट: ईमेल पता, फ़ोन नंबर अगर आप उससे लॉग इन करते हैं, आपका चुना हुआ नाम, भाषा और डिस्प्ले सेटिंग्स।',
+          'आपका अकाउंट: ईमेल पता, फ़ोन नंबर अगर आप उससे लॉग इन करते हैं, आपका चुना हुआ नाम, भाषा और डिस्प्ले सेटिंग्स। अगर आप Google से साइन इन करते हैं, तो Google हमें आपका नाम, ईमेल पता और प्रोफ़ाइल फ़ोटो का पता देता है, और कुछ नहीं।',
           'जो आप जोड़ते हैं: बिल और वारंटी कार्ड, चीज़ों की जानकारी, कीमतें, तारीखें, रिन्यूअल, क्लेम और नोट।',
           'आपका परिवार वॉल्ट, अगर आप किसी में हैं: उसमें कौन है और क्या शेयर है।',
           'ईमेल या WhatsApp से फ़ॉरवर्ड किए गए बिल। WhatsApp के लिए, आपका जोड़ा हुआ नंबर भी।',
-          'आपकी भेजी हुई प्रतिक्रिया, ऐप के वर्ज़न और फ़ोन के मॉडल के साथ।',
+          'ऐप या इस वेबसाइट से आपकी भेजी हुई प्रतिक्रिया, ऐप के वर्ज़न और फ़ोन के मॉडल या ब्राउज़र के नाम के साथ, और आपका ईमेल और स्क्रीनशॉट अगर आप दें। बिना अकाउंट भेजी गई प्रतिक्रिया, स्क्रीनशॉट समेत, एक साल बाद मिटा दी जाती है।',
           'इस वेबसाइट पर: आपका ईमेल, अगर आप वेटलिस्ट में जुड़ते हैं। अगर आप यहाँ लॉग इन करते हैं, तो टैब बंद करने तक आपका ब्राउज़र लॉग इन याद रखता है।',
         ],
       },
@@ -257,7 +294,7 @@ const hi: Record<LegalPage, Doc> = {
           'ये तब तक बंद रहते हैं जब तक आप इन्हें ऐप में चालू न करें, और आप इन्हें फिर बंद कर सकते हैं: सेटिंग्स, गोपनीयता और सहमति।',
         ],
         list: [
-          'AI रीडिंग: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है, या किसी चीज़ के कागज़ पढ़कर उसकी वारंटी के बारे में आपके सवाल का जवाब देती है। यह आपके क्लेम से शिकायत की चिट्ठी भी लिख सकती है, आपके नाम और फ़ोन नंबर के बिना।',
+          'AI रीडिंग, पेड प्लान में: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है, या किसी चीज़ के कागज़ पढ़कर उसकी वारंटी के बारे में आपके सवाल का जवाब देती है। यह आपके क्लेम से शिकायत की चिट्ठी भी लिख सकती है, आपके नाम और फ़ोन नंबर के बिना।',
           'आपकी जगह, सिर्फ़ तब जब आप सर्विस सेंटर ढूँढने के लिए “मेरी जगह इस्तेमाल करें” दबाते हैं। सही जगह आपके फ़ोन पर ही रहती है। खोज के लिए Google Maps को आपके नाम के बिना सिर्फ़ मोटी जगह (लगभग एक किलोमीटर तक) जाती है, और उसे रखा नहीं जाता।',
           'बोलकर जोड़ना: आपका फ़ोन आपकी बात को शब्दों में बदलता है। कुछ फ़ोन इसके लिए आवाज़ Google या Apple को भेजते हैं, उनकी अपनी प्राइवेसी पॉलिसी के अनुसार। आवाज़ या पूरा वाक्य हमें नहीं मिलता और हम उसे नहीं रखते: सिर्फ़ वही जानकारी जो आप सेव करते हैं।',
           'बिल फ़ॉरवर्डिंग: हम वे बिल लेते हैं जो आप ईमेल या WhatsApp से भेजते हैं। हम आपका इनबॉक्स या दूसरी चैट कभी नहीं देखते।',
@@ -269,7 +306,7 @@ const hi: Record<LegalPage, Doc> = {
         text: [
           'आप, और परिवार वॉल्ट में शेयर की गई चीज़ों के लिए उसके सदस्य। वे आपका नाम और ईमेल भी देखते हैं। अगर आप सिंपल मोड वाले किसी सदस्य की मदद करते हैं और अपना फ़ोन नंबर जोड़ते हैं, तो वह केवल उसी को दिखता है। आपकी अपनी चीज़ें प्राइवेट रहती हैं।',
           'जिसे आप किसी चीज़ का लिंक भेजते हैं, वह सिर्फ़ उसी चीज़ को देख सकता है, जब तक लिंक चले या आप उसे बंद न करें। उस पेज पर आपका नाम, पता, फ़ोन नंबर या बिल कभी नहीं दिखता।',
-          'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), Meta, अगर आप WhatsApp पर बिल भेजते हैं या रिमाइंडर पाते हैं, Resend, अगर आप मासिक ईमेल चालू करते हैं, Google, अगर आप AI रीडिंग चालू करते हैं, और Sentry और PostHog (दोनों यूरोपीय संघ में), अगर आप इस्तेमाल के आँकड़े चालू करते हैं। अगर इस वेबसाइट का कोई पेज या हमारा कोई सर्वर रुक जाए, तो Sentry को गड़बड़ी की तकनीकी रिपोर्ट भी जाती है, आपके नाम, ईमेल या चीज़ों के बिना। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।',
+          'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), Meta, अगर आप WhatsApp पर आए कोड से लॉग इन करते हैं, वहाँ बिल भेजते हैं या रिमाइंडर पाते हैं, Resend, अगर आप मासिक ईमेल चालू करते हैं, Google, अगर आप Google से साइन इन करते हैं या AI रीडिंग चालू करते हैं, और Sentry और PostHog (दोनों यूरोपीय संघ में), अगर आप इस्तेमाल के आँकड़े चालू करते हैं। अगर इस वेबसाइट का कोई पेज या हमारा कोई सर्वर रुक जाए, तो Sentry को गड़बड़ी की तकनीकी रिपोर्ट भी जाती है, आपके नाम, ईमेल या चीज़ों के बिना। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।',
           'सरकारी अधिकारी, जब कानून के अनुसार ज़रूरी हो।',
         ],
       },
@@ -353,7 +390,8 @@ const hi: Record<LegalPage, Doc> = {
       {
         title: 'प्लान और कीमत',
         text: [
-          'बीटा के दौरान सब कुछ मुफ़्त है। पेड प्लान शुरू होने पर खरीदना या न खरीदना आपकी मर्ज़ी है; कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है, और भुगतान Google Play या App Store लेता है।',
+          'बीटा के दौरान सब कुछ मुफ़्त है। पेड प्लान शुरू होने पर इस वेबसाइट से खरीदना या न खरीदना आपकी मर्ज़ी है; कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है।',
+          'प्लान हर महीने या हर साल अपने आप रिन्यू होता है, जब तक आप रद्द न करें। भुगतान Razorpay लेता है; आपका कार्ड नंबर या UPI पिन हमें कभी नहीं दिखता। कीमत बदलने पर आप पर लागू होने से पहले बताया जाएगा। रद्द करने और रिफ़ंड का अलग पेज है।',
         ],
       },
       {
@@ -376,6 +414,40 @@ const hi: Record<LegalPage, Doc> = {
         title: 'कानून और बदलाव',
         text: [
           'भारतीय कानून लागू होता है। अगर इन शर्तों में कोई ज़रूरी बदलाव होता है, तो हम पहले आपको ऐप में बताएँगे।',
+        ],
+      },
+    ],
+  },
+  refunds: {
+    title: 'रद्द करना और रिफ़ंड',
+    description: 'संभाल का पेड प्लान कैसे रद्द करें, और पैसा कब वापस मिलता है।',
+    version: '1',
+    updated: UPDATED,
+    sections: [
+      {
+        title: 'रद्द करना',
+        text: [
+          'इस वेबसाइट पर लॉग इन करें, सेटिंग्स में आपका प्लान खोलें और प्लान रद्द करें चुनें। यह तुरंत लागू होता है और आगे कोई पैसा नहीं कटता। जितने समय का भुगतान किया है, प्लान तब तक चालू रहता है।',
+        ],
+      },
+      {
+        title: 'पैसा वापस',
+        text: [
+          'नया प्लान पसंद न आए तो पहले भुगतान के 7 दिन के अंदर हमें लिखें, हम पूरा पैसा लौटा देंगे। फिर प्लान ख़त्म हो जाता है।',
+          'दो बार कटा या रद्द करने के बाद कटा पैसा भी हम लौटाते हैं, जब भी आप बताएँ।',
+          'इसके अलावा, बचे हुए समय का पैसा वापस नहीं होता।',
+        ],
+      },
+      {
+        title: 'कैसे माँगें',
+        text: [
+          'अपने अकाउंट के ईमेल पते से हमें भुगतान की तारीख और रकम लिखें। हम 7 दिन के अंदर जवाब देते हैं। मंज़ूरी के बाद पैसा उसी तरीके से लौटता है जिससे आपने चुकाया था, आमतौर पर 5 से 7 कामकाजी दिनों में।',
+        ],
+      },
+      {
+        title: 'आपकी चीज़ों का क्या होगा',
+        text: [
+          'प्लान ख़त्म होने पर आप फ़्री प्लान पर आ जाते हैं। आपका सहेजा हुआ सब कुछ फ़ोन पर रहता है, और जिसका बैकअप हो चुका है वह बना रहता है।',
         ],
       },
     ],
@@ -418,7 +490,7 @@ const hi: Record<LegalPage, Doc> = {
       },
       {
         title: 'कुछ और?',
-        text: ['नीचे दिए पते पर हमें लिखें, या ऐप में: सेटिंग्स, प्रतिक्रिया भेजें।'],
+        text: ['इस वेबसाइट पर या ऐप की सेटिंग्स में “प्रतिक्रिया भेजें” इस्तेमाल करें, या नीचे दिए पते पर हमें लिखें।'],
       },
     ],
   },

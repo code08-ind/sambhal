@@ -7,6 +7,7 @@ import type { Language } from '@sambhal/shared/i18n';
 import { formatDate, localStamp, localToday } from '@sambhal/shared';
 import {
   DEFAULT_ACTION_IDENTIFIER,
+  dismissNotificationAsync,
   type NotificationResponse,
   useLastNotificationResponse,
 } from 'expo-notifications';
@@ -18,10 +19,13 @@ import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
 import { canEditVault } from '@/features/family/model';
 import { getRenewal, markRenewed } from '@/features/renewals/model';
+import { openStore, useUpdate } from '@/features/update/update';
 import i18n from '@/lib/i18n';
 import {
+  ACTION_LATER,
   ACTION_RENEW,
   ACTION_SNOOZE,
+  ACTION_UPDATE,
   nativeNotifications,
   notificationsAllowed,
   notificationsSupported,
@@ -75,12 +79,22 @@ export async function rescheduleReminders(): Promise<void> {
 /** What a tap on a reminder (or one of its buttons) does */
 export function handleReminderResponse(
   actionId: string,
-  data: { url?: unknown; table?: unknown; id?: unknown },
+  data: { url?: unknown; table?: unknown; id?: unknown; offset?: unknown },
   userId: string | null,
 ): void {
   const t = i18n.t.bind(i18n);
+  if (actionId === ACTION_LATER) return;
+  if (actionId === ACTION_UPDATE) {
+    void openStore(useUpdate.getState().release).then((ok) => {
+      if (!ok) toast({ message: t('update.cantOpen'), problem: true });
+    });
+    return;
+  }
   if (data.table === 'renewals' || data.table === 'coverages')
-    track('reminder_opened', { kind: data.table === 'renewals' ? 'renewal' : 'coverage' });
+    track('reminder_opened', {
+      kind: data.table === 'renewals' ? 'renewal' : 'coverage',
+      days_before: typeof data.offset === 'number' && data.offset >= 0 ? data.offset : null,
+    });
   const url = typeof data.url === 'string' ? data.url : null;
   const table =
     data.table === 'renewals' || data.table === 'coverages' ? (data.table as SourceTable) : null;
@@ -142,8 +156,14 @@ export function ReminderHost() {
     const key = `${response.notification.request.identifier}|${response.notification.date}|${response.actionIdentifier}`;
     if (handled.current === key) return;
     handled.current = key;
+    const action = responseAction(response);
+    // Its button leaves the notification up on Android
+    if (action === ACTION_LATER || action === ACTION_UPDATE)
+      void dismissNotificationAsync(response.notification.request.identifier).catch(
+        () => undefined,
+      );
     handleReminderResponse(
-      responseAction(response),
+      action,
       (response.notification.request.content.data ?? {}) as Record<string, unknown>,
       userId,
     );

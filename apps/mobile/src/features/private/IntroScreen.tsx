@@ -58,7 +58,7 @@ export function IntroScreen({ itemId }: { itemId: string }) {
   const giveUp = ['giveUp1', 'giveUp2', 'giveUp3', 'giveUp4'] as const;
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <View className="flex-1">
@@ -100,7 +100,7 @@ export function IntroScreen({ itemId }: { itemId: string }) {
           </Text>
         </Card>
 
-        <View className="flex-row items-start gap-3 rounded-lg bg-expired-50 p-5">
+        <View className="flex-row items-start gap-3 rounded-lg bg-expired-50 p-4">
           <TriangleAlert size={22} color={palette.expired700} />
           <Text variant="body" tone="expired-700" className="flex-1">
             {t('private.loseWarning')}

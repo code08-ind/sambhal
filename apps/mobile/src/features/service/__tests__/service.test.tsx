@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { pickToday } from '@/test/pickToday';
 import { useSession } from '@/auth/session';
 import { documents, outbox, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
@@ -205,10 +206,11 @@ describe('Suggested warranty', () => {
     });
     await render(<ItemFormScreen />);
     expect(screen.queryByText(/often/)).toBeNull(); // not known what it is yet
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Samsung fridge');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Samsung fridge');
     expect(screen.getByText(/often come with 1 year/)).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: '1 year' })).not.toBeChecked();
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Voltas AC');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Voltas AC');
+    await pickToday();
     await fireEvent.press(screen.getByRole('button', { name: 'Use 18 months' }));
     expect(screen.queryByText(/often/)).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));

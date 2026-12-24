@@ -3,7 +3,7 @@ import { goBack } from '@/lib/nav';
 import { formatDate } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
@@ -13,10 +13,23 @@ import { leadLabel } from '@/features/items/look';
 import type { ItemSummary } from '@/features/items/model';
 import { RenewalCard } from '@/features/renewals/RenewalCard';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Chip, ChipRow, StatusChip, Text, useUi } from '@/ui';
+import { Button, Chip, ChipRow, Rise, StatusChip, Text, useLarge, useUi } from '@/ui';
 import { textStyle } from '@/ui/typography';
 import { ChevronRight, FileText, Search, X } from '@/ui/icons';
 import { highlight, search } from './model';
+
+function Magnifier() {
+  return (
+    <Image
+      accessibilityIgnoresInvertColors
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      source={require('../../../assets/search.jpg')}
+      // Not classes: in the web preview the picture's own size would win over them
+      style={{ width: 112, height: 112, borderRadius: 24 }}
+    />
+  );
+}
 
 type Scope = 'all' | 'items' | 'documents' | 'renewals';
 
@@ -53,7 +66,7 @@ function ItemHit({ item, query }: { item: ItemSummary; query: string }) {
       onPress={() => router.push({ pathname: '/items/[id]', params: { id: item.id } })}
       className="flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90"
     >
-      <View className="h-14 w-14 items-center justify-center rounded-pill bg-surface-2">
+      <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
         <ItemIcon
           name={item.name}
           category={item.category}
@@ -64,20 +77,23 @@ function ItemHit({ item, query }: { item: ItemSummary; query: string }) {
       <View className="flex-1 gap-1">
         <Highlighted text={item.name} query={query} />
         {sub ? (
-          <Text variant="body" tone="ink-600" numberOfLines={1}>
+          <Text variant="body" tone="ink-600" numberOfLines={2}>
             {sub}
           </Text>
         ) : null}
+        {item.lead && status && !item.inactive ? (
+          <View className="mt-1 flex-row">
+            <StatusChip status={item.lead.status} label={status} />
+          </View>
+        ) : null}
       </View>
-      {item.lead && status && !item.inactive ? (
-        <StatusChip status={item.lead.status} label={status} />
-      ) : null}
     </Pressable>
   );
 }
 
 export function SearchScreen() {
   const { t, language, mode } = useUi();
+  const large = useLarge();
   const { palette } = useTheme();
   const today = useToday();
   const version = useDataVersion((s) => s.version);
@@ -99,8 +115,8 @@ export function SearchScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <View className="flex-row items-center gap-3 px-5 pt-4">
-        <View className="min-h-14 flex-1 flex-row items-center gap-2 rounded-pill border-2 border-brand-600 bg-surface-2 pl-4 pr-1">
+      <View className="flex-row items-center gap-3 px-4 pt-4">
+        <View className="min-h-12 flex-1 flex-row items-center gap-2 rounded-pill border-2 border-brand-600 bg-surface-2 pl-4 pr-1">
           <Search size={20} color={palette.ink600} />
           <TextInput
             accessibilityLabel={t('search.label')}
@@ -108,17 +124,22 @@ export function SearchScreen() {
             onChangeText={setQuery}
             autoFocus
             returnKeyType="search"
-            placeholder={t('search.placeholder')}
+            placeholder={t(large ? 'search.placeholderShort' : 'search.placeholder')}
             placeholderTextColor={palette.ink400}
-            className="min-h-12 min-w-0 flex-1 text-ink-900"
-            style={textStyle('body', language, mode)}
+            className="min-h-11 min-w-0 flex-1 text-ink-900"
+            style={[
+              textStyle('body', language, mode),
+              // The pill round it shows focus (web preview)
+              Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
+            ]}
           />
           {query ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('search.clear')}
               onPress={() => setQuery('')}
-              className="h-11 w-11 items-center justify-center rounded-pill bg-line"
+              className="h-8 w-8 items-center justify-center rounded-pill bg-line"
+              hitSlop={8}
             >
               <X size={18} color={palette.ink900} />
             </Pressable>
@@ -137,7 +158,7 @@ export function SearchScreen() {
       </View>
 
       <ScrollView
-        contentContainerClassName="gap-2 px-5 pb-10 pt-3"
+        contentContainerClassName="gap-2 px-4 pb-10 pt-3"
         keyboardShouldPersistTaps="handled"
       >
         <ChipRow>
@@ -153,22 +174,33 @@ export function SearchScreen() {
         </ChipRow>
 
         {!query.trim() ? (
-          <Text variant="body" tone="ink-600" className="mt-6 text-center">
-            {t('search.start')}
-          </Text>
+          <Rise>
+            <View className="mt-10 items-center gap-2 px-4">
+              <Magnifier />
+              <Text variant="title" className="mt-2 text-center">
+                {t('search.startTitle')}
+              </Text>
+              <Text variant="body" tone="ink-600" className="text-center">
+                {t('search.start')}
+              </Text>
+            </View>
+          </Rise>
         ) : total === 0 ? (
-          <View className="mt-10 items-center gap-3" accessibilityLiveRegion="polite">
+          <View className="mt-10 items-center gap-3 px-4" accessibilityLiveRegion="polite">
+            <Magnifier />
             <Text variant="headline" className="max-w-full text-center">
               {t('search.noResults', { q: query.trim() })}
             </Text>
             <Text variant="body" tone="ink-600" className="text-center">
               {t('search.noResultsHint')}
             </Text>
-            <Button
-              label={t('search.addInstead')}
-              variant="tonal"
-              onPress={() => useAddSheet.getState().show()}
-            />
+            <View>
+              <Button
+                label={t('search.addInstead')}
+                variant="tonal"
+                onPress={() => useAddSheet.getState().show()}
+              />
+            </View>
           </View>
         ) : (
           <>

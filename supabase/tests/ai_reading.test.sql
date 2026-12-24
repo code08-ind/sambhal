@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(23);
 insert into auth.users (id, email) values ('a1000000-0000-4000-8000-000000000001', 'ai@example.com');
 create function pg_temp.start() returns jsonb language sql as $$ select public.ai_start('a1000000-0000-4000-8000-000000000001', 'test') $$;
 create function pg_temp.used() returns int language sql as $$
@@ -7,6 +7,8 @@ create function pg_temp.used() returns int language sql as $$
 
 select is(pg_temp.start()->>'outcome', 'consent_off', 'nothing without the consent');
 insert into public.consents (user_id, purpose, granted, notice_version) values ('a1000000-0000-4000-8000-000000000001', 'ai_processing', true, 'v1');
+select is(pg_temp.start()->>'outcome', 'quota', 'nothing on the free plan');
+update public.entitlements set plan = 'plus' where user_id = 'a1000000-0000-4000-8000-000000000001';
 create temp table j as select pg_temp.start() r;
 select is((select r->>'outcome' from j), 'ok', 'with it, a reading starts');
 select is(pg_temp.used(), 1, 'and counts');
@@ -14,10 +16,7 @@ select lives_ok($$select public.ai_finish((select (r->>'job')::uuid from j), 'ti
 select is(pg_temp.used(), 0, 'so it does not count');
 select public.ai_finish((select (r->>'job')::uuid from j), 'timeout', null, null);
 select is(pg_temp.used(), 0, 'ending twice changes nothing');
-select is((select count(*)::int from generate_series(1, 5) n where pg_temp.start()->>'outcome' = 'ok'), 5, 'five a month on the free plan');
-select is(pg_temp.start()->>'outcome', 'quota', 'the sixth is refused');
-update public.entitlements set plan = 'plus' where user_id = 'a1000000-0000-4000-8000-000000000001';
-select is((select count(*)::int from generate_series(1, 6) n where pg_temp.start()->>'outcome' = 'ok'), 4, 'ten a minute at most');
+select is((select count(*)::int from generate_series(1, 12) n where pg_temp.start()->>'outcome' = 'ok'), 9, 'ten a minute at most');
 select is(pg_temp.start()->>'outcome', 'too_fast', 'and says so');
 set local request.jwt.claims = '{"sub":"a1000000-0000-4000-8000-000000000001","role":"authenticated"}';
 set local role authenticated;
@@ -29,7 +28,12 @@ select throws_ok($$select * from public.ai_jobs$$, '42501', null, 'or read the l
 reset role;
 set local request.jwt.claims = '';
 update public.ai_jobs set created_at = now() - interval '1 hour';
+update public.usage_counters set value = 300 where metric = 'ai_extract';
+select is(pg_temp.start()->>'outcome', 'quota', 'three hundred readings a month');
+update public.usage_counters set value = 9 where metric = 'ai_extract';
 update public.entitlements set plan = 'free' where user_id = 'a1000000-0000-4000-8000-000000000001';
+select is(public.ai_start('a1000000-0000-4000-8000-000000000001', 'test', 'qa')->>'outcome', 'quota', 'no questions on the free plan');
+update public.entitlements set plan = 'plus' where user_id = 'a1000000-0000-4000-8000-000000000001';
 create temp table q as select public.ai_start('a1000000-0000-4000-8000-000000000001', 'test', 'qa') r;
 grant select on q to authenticated;
 select is((select r->>'outcome' from q), 'ok', 'a question can be asked with no bill readings left');
@@ -41,7 +45,7 @@ select is((select value::int from public.usage_counters where metric = 'ai_qa'),
 select is(pg_temp.used(), 9, 'bill readings are untouched');
 set local request.jwt.claims = '{"sub":"a1000000-0000-4000-8000-000000000001","role":"authenticated"}';
 set local role authenticated;
-select is(public.ai_usage('qa'), '{"used": 1, "limit": 20}'::jsonb, 'the app sees its own number');
+select is(public.ai_usage('qa'), '{"used": 1, "limit": 100}'::jsonb, 'the app sees its own number');
 select public.ai_rate((select (r->>'job')::uuid from q), true);
 reset role;
 select is((select helpful from public.ai_jobs where id = (select (r->>'job')::uuid from q)), true, 'a thumbs up is kept');
@@ -50,7 +54,7 @@ set local role authenticated;
 select public.ai_rate((select (r->>'job')::uuid from q), false);
 reset role;
 select is((select helpful from public.ai_jobs where id = (select (r->>'job')::uuid from q)), true, 'only from the one who asked');
-update public.usage_counters set value = 20 where metric = 'ai_qa';
-select is(public.ai_start('a1000000-0000-4000-8000-000000000001', 'test', 'qa')->>'outcome', 'quota', 'twenty a month');
+update public.usage_counters set value = 100 where metric = 'ai_qa';
+select is(public.ai_start('a1000000-0000-4000-8000-000000000001', 'test', 'qa')->>'outcome', 'quota', 'a hundred a month');
 select * from finish();
 rollback;

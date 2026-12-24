@@ -10,6 +10,7 @@ import { Button, Card, IconButton, SwitchRow, Text, toast, useUi } from '@/ui';
 import { ArrowLeft } from '@/ui/icons';
 import { bringHere } from '@/features/backup/engine';
 import { backupFiles } from './exportBackup';
+import { myDetails } from './myDetails';
 import { buildCsv, buildPdfHtml } from './exportData';
 import { shareCsv, sharePdfHtml, shareZip } from './exportNative';
 
@@ -42,7 +43,8 @@ export function ExportScreen() {
         const missing = files.length - here.length;
         if (missing) toast({ message: t('exportData.missing', { count: missing }), problem: true });
       } else if (format === 'csv') await shareCsv(buildCsv(db, today, options), name);
-      else await sharePdfHtml(buildPdfHtml(db, today, options, t, language), name);
+      else
+        await sharePdfHtml(buildPdfHtml(db, today, options, t, language, myDetails().name), name);
     } catch {
       toast({ message: t('exportData.failed'), problem: true });
     } finally {
@@ -59,7 +61,7 @@ export function ExportScreen() {
         accessibilityLabel={`${title}. ${hint}`}
         accessibilityState={{ checked: on }}
         onPress={() => setFormat(f)}
-        className={`flex-row items-center gap-4 rounded-lg bg-surface p-5 ${on ? 'border-2 border-ink-900' : 'border border-line'}`}
+        className={`flex-row items-center gap-4 rounded-lg bg-surface p-4 ${on ? 'border-2 border-ink-900' : 'border border-line'}`}
       >
         <View className="flex-1 gap-1">
           <Text variant="headline">{title}</Text>
@@ -78,7 +80,7 @@ export function ExportScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-3 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
@@ -106,7 +108,7 @@ export function ExportScreen() {
           ) : null}
         </Card>
       </ScrollView>
-      <View className="px-5 pb-2 pt-3">
+      <View className="px-4 pb-2 pt-3">
         <Button label={t('exportData.export')} block loading={busy} onPress={() => void run()} />
       </View>
     </SafeAreaView>

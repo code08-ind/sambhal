@@ -17,12 +17,12 @@ const flat = (el: { props: { style?: unknown } }) =>
   StyleSheet.flatten(el.props.style as never) as Record<string, unknown>;
 
 describe('Text', () => {
-  it('uses Inter in English and Noto Sans Devanagari with 4 more line height in Hindi', async () => {
+  it('uses DM Sans in English, Anek Devanagari for a Hindi title, with 4 more line height in Hindi', async () => {
     await render(<Text variant="body">Hello</Text>);
     expect(flat(screen.getByText('Hello'))).toMatchObject({
-      fontFamily: 'Inter_400Regular',
-      fontSize: 16,
-      lineHeight: 24,
+      fontFamily: 'DMSans_400Regular',
+      fontSize: 14,
+      lineHeight: 20,
     });
 
     await act(async () => {
@@ -30,8 +30,8 @@ describe('Text', () => {
     });
     await render(<Text variant="display">चीज़ें</Text>);
     expect(flat(screen.getByText('चीज़ें'))).toMatchObject({
-      fontFamily: 'NotoSansDevanagari_600SemiBold',
-      lineHeight: 44,
+      fontFamily: 'AnekDevanagari_600SemiBold',
+      lineHeight: 36,
       letterSpacing: 0,
     });
   });
@@ -42,9 +42,9 @@ describe('Text', () => {
     });
     await render(<Text variant="body">Big</Text>);
     expect(flat(screen.getByText('Big'))).toMatchObject({
-      fontSize: 20,
-      lineHeight: 36,
-      fontFamily: 'Inter_500Medium',
+      fontSize: 17,
+      lineHeight: 25,
+      fontFamily: 'DMSans_500Medium',
     });
   });
 });

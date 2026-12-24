@@ -12,12 +12,13 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatPhone } from '@/auth/phoneCode';
 import { checkPhoneSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
-import { useSession } from '@/auth/session';
+import { refreshAccount, useSession } from '@/auth/session';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
 import { formatBytes } from '@/features/backup/model';
 import { useBackup } from '@/features/backup/store';
+import { usePlan } from '@/features/plans/model';
 import {
   canForward,
   forwardingOn,
@@ -31,7 +32,7 @@ import { requestProfilePush } from '@/prefs/profile';
 import { type ThemeChoice, type UiMode, usePrefs } from '@/prefs/store';
 import { useReminderSettings } from '@/reminders/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BottomSheet, Card, IconButton, SegmentedControl, Text, toast, useUi } from '@/ui';
+import { BottomSheet, Button, Card, IconButton, Text, useUi } from '@/ui';
 import {
   ArrowLeft,
   Bell,
@@ -56,6 +57,7 @@ import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { NotBackedUpCard } from './NotBackedUpCard';
 import { RowGroup, SettingsRow } from './SettingsRow';
 import { SignOutSection } from './SignOutSection';
+import { ThemePicker } from './ThemePicker';
 import { YourNameSheet } from './YourNameSheet';
 
 type Sheet = 'language' | 'mode' | 'theme' | null;
@@ -80,7 +82,7 @@ function Choice<T extends string>({
             accessibilityLabel={o.label}
             accessibilityState={{ checked: on }}
             onPress={() => onChange(o.value)}
-            className={`min-h-16 flex-row items-center gap-4 rounded-md px-4 py-3 ${on ? 'border-2 border-ink-900 bg-surface' : 'bg-surface-2'}`}
+            className={`min-h-14 flex-row items-center gap-4 rounded-md px-4 py-3 ${on ? 'border-2 border-ink-900 bg-surface' : 'bg-surface-2'}`}
           >
             <View className="flex-1">
               <Text variant="bodyL">{o.label}</Text>
@@ -113,6 +115,7 @@ export function SettingsScreen() {
   const { theme, uiMode, setTheme, setUiMode, appLock } = usePrefs();
   const reminders = useReminderSettings();
   const forwarding = useForwarding((s) => s.status);
+  const plan = usePlan((s) => s.status?.plan) ?? 'free';
   useEffect(() => {
     if (signedIn) void loadForwardingStatus().catch(() => false);
   }, [signedIn]);
@@ -134,14 +137,17 @@ export function SettingsScreen() {
   );
   const phoneOn = usePhoneSignIn((s) => s.on) === true;
   useEffect(() => {
-    if (signedIn) void checkPhoneSignIn();
+    if (!signedIn) return;
+    void checkPhoneSignIn();
+    void refreshAccount();
   }, [signedIn]);
   // An account made with a phone number may have no email
   const email = session?.user.email ?? '';
   const phone = session?.user.phone ? formatPhone(session.user.phone) : '';
   const contact = email || phone;
   const showMethods = phoneOn || !email || phone !== '';
-  const shown = name ?? email.split('@')[0] ?? '';
+  const givenName = usePrefs((s) => s.givenName);
+  const shown = givenName ?? name ?? email.split('@')[0] ?? '';
 
   // Signed in: also save to the profile, so the choice follows the account to other phones
   const andSave =
@@ -159,7 +165,7 @@ export function SettingsScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-12">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-12">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="display">
@@ -189,7 +195,7 @@ export function SettingsScreen() {
                 <Text variant="headline" numberOfLines={1}>
                   {shown}
                 </Text>
-                <Text variant="body" tone="ink-600" numberOfLines={1}>
+                <Text variant="label" tone="ink-600" numberOfLines={2}>
                   {contact}
                 </Text>
               </View>
@@ -289,8 +295,8 @@ export function SettingsScreen() {
               <SettingsRow
                 icon={Sparkles}
                 label={t('settings.plan')}
-                value={t('settings.planFree')}
-                onPress={() => toast({ message: t('settings.planHint') })}
+                value={t(`plans.${plan}`)}
+                onPress={() => router.push('/settings/plan')}
               />
               <SettingsRow
                 icon={CircleHelp}
@@ -305,19 +311,13 @@ export function SettingsScreen() {
               />
             </RowGroup>
             <SignOutSection />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('settings.deleteAccount')}
+            <Button
+              label={t('settings.deleteAccount')}
+              variant="destructive"
+              block
+              icon={<Trash2 size={20} color={palette.expired700} strokeWidth={1.75} />}
               onPress={() => setDeleting(true)}
-              className="min-h-16 flex-row items-center gap-4 rounded-lg bg-expired-50 px-5"
-            >
-              <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface">
-                <Trash2 size={22} color={palette.expired700} strokeWidth={1.75} />
-              </View>
-              <Text variant="bodyL" weight="600" tone="expired-700">
-                {t('settings.deleteAccount')}
-              </Text>
-            </Pressable>
+            />
           </>
         ) : null}
         {signedIn ? (
@@ -381,15 +381,7 @@ export function SettingsScreen() {
         title={t('settings.chooseTheme')}
       >
         <View className="gap-3">
-          <SegmentedControl<ThemeChoice>
-            label={t('settings.theme')}
-            value={theme}
-            onChange={andSave(setTheme)}
-            options={(['system', 'light', 'dark', 'highContrast'] as const).map((v) => ({
-              value: v,
-              label: themeLabel[v],
-            }))}
-          />
+          <ThemePicker value={theme} onChange={andSave(setTheme)} names={themeLabel} />
           <Text variant="caption" tone="ink-600">
             {t('settings.highContrastHint')}
           </Text>

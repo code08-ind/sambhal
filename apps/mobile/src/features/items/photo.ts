@@ -1,7 +1,6 @@
 // An item's photo (FR-ITEM-1; Designs/Edit item, Item Detail): a document of kind 'photo' that
 // items.cover_document_id points to, so it syncs, backs up and is encrypted like a bill.
 import { and, eq, isNull } from 'drizzle-orm';
-import { useMemo } from 'react';
 import { dataChanged, useDataVersion } from '@/data/changes';
 import { db as appDb } from '@/db/client';
 import { documents, local_files } from '@/db/schema';
@@ -95,9 +94,20 @@ export function saveItemPhoto(
   dataChanged();
 }
 
+// Looked up once for each change of the data: a card that scrolls into view again asks neither the
+// database nor the storage
+const looked = { db: null as Db | null, version: -1, uris: new Map<string, string | null>() };
+function photoAt(version: number, coverId: string | null): string | null {
+  if (!coverId) return null;
+  if (looked.version !== version || looked.db !== appDb)
+    Object.assign(looked, { db: appDb, version, uris: new Map() });
+  let uri = looked.uris.get(coverId);
+  if (uri === undefined) looked.uris.set(coverId, (uri = photoUri(appDb, coverId)));
+  return uri;
+}
+
 /** The photo to show for an item; re-read when it is changed or has come from the backup */
 export function useItemPhoto(coverId: string | null): string | null {
-  const version = useDataVersion((s) => s.version);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
-  return useMemo(() => photoUri(appDb, coverId), [coverId, version]);
+  // Looked up at every change, but a card is drawn again only when its own photo is another one
+  return useDataVersion((s) => photoAt(s.version, coverId));
 }

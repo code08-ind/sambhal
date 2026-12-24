@@ -29,6 +29,8 @@ interface Backup extends Saved {
   /** The last upload was refused because the storage is full. `mine`: it is this person's own. */
   full: { mine: boolean } | null;
   fullSheet: boolean;
+  /** Bills whose upload has just failed for the first time: said once, with Retry */
+  notSent: readonly string[];
   /** Bills to bring back on a new phone */
   restoring: boolean;
   set: (change: Partial<Saved>) => void;
@@ -48,6 +50,7 @@ export const useBackup = create<Backup>()(
       progress: {},
       full: null,
       fullSheet: false,
+      notSent: [],
       restoring: false,
       set: (change) => set(change),
       clear: () =>
@@ -58,6 +61,7 @@ export const useBackup = create<Backup>()(
           progress: {},
           full: null,
           fullSheet: false,
+          notSent: [],
           restoring: false,
         }),
     }),

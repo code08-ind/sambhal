@@ -4,7 +4,7 @@
 import { getNetworkStateAsync, type NetworkStateType } from 'expo-network';
 import { eq } from 'drizzle-orm';
 import { useSession } from '@/auth/session';
-import { dataChanged } from '@/data/changes';
+import { dataChanged, dataChangedSoon } from '@/data/changes';
 import { db } from '@/db/client';
 import { documents } from '@/db/schema';
 import {
@@ -173,7 +173,7 @@ async function download(who: string | null, files: readonly FileRow[]): Promise<
       markFile(db, f, { localUri: keepFile(uri, keptName(f.doc)), state: 'uploaded', attempts: 0 });
       if (f.doc.sealed) dropFile(uri);
       arrived++;
-      dataChanged();
+      dataChangedSoon();
     } finally {
       setProgress(id, null);
     }
@@ -221,14 +221,18 @@ async function run(byHand: boolean): Promise<void> {
   let went = 0;
   /** By vault (each has its owner's storage): no room for files of this size or more */
   const tooBig = new Map<string, number>();
+  const notSent: string[] = [];
   for (const f of toUpload(listFiles(db), new Date(), byHand)) {
     const { vault_id: vault, bytes } = f.doc;
     if (bytes >= (tooBig.get(vault) ?? Infinity)) continue;
     const result = await upload(who, f);
     if (result === 'full') tooBig.set(vault, bytes);
     else if (result) went++;
-    dataChanged();
+    else if (!f.attempts && listFiles(db).find((x) => x.doc.id === f.doc.id)?.local === 'failed')
+      notSent.push(f.doc.id);
+    dataChangedSoon();
   }
+  if (notSent.length) useBackup.setState({ notSent });
   if (!tooBig.size) useBackup.setState({ full: null });
   const { full, fullShownAt } = useBackup.getState();
   if (full?.mine && Date.now() - new Date(fullShownAt ?? 0).getTime() > FULL_AGAIN_MS) {
@@ -255,11 +259,11 @@ export function runBackup(byHand = false): Promise<void> {
   return running;
 }
 
-/** One bill again, after "Couldn't back up" */
-export async function retryUpload(id: string): Promise<void> {
-  const f = listFiles(db).find((x) => x.doc.id === id);
-  if (!f) return;
-  markFile(db, f, { state: 'pending', attempts: 0 });
+/** These bills again, after "Couldn't back up" */
+export async function retryUpload(...ids: string[]): Promise<void> {
+  const files = listFiles(db).filter((x) => ids.includes(x.doc.id));
+  if (!files.length) return;
+  for (const f of files) markFile(db, f, { state: 'pending', attempts: 0 });
   dataChanged();
   await runBackup(false);
 }

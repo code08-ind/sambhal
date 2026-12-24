@@ -4,7 +4,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Text, type Tone } from './Text';
 import { useUi } from './useUi';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'destructive';
+export type ButtonVariant =
+  'primary' | 'secondary' | 'tonal' | 'ghost' | 'destructive' | 'danger' | 'quiet' | 'remove';
 export type ButtonSize = 'L' | 'M' | 'S';
 
 // 06_DESIGN_DOC.md section 5.3
@@ -14,6 +15,9 @@ const fill: Record<ButtonVariant, string> = {
   tonal: 'bg-brand-50',
   ghost: '',
   destructive: 'bg-expired-50',
+  remove: 'bg-expired-700', // the answer to "are you sure?"
+  quiet: '', // beside the main button, for what is seldom wanted
+  danger: '', // the red words alone, where a filled button would shout
 };
 const textTone: Record<ButtonVariant, Tone> = {
   primary: 'on-primary',
@@ -21,8 +25,11 @@ const textTone: Record<ButtonVariant, Tone> = {
   tonal: 'brand-700',
   ghost: 'brand-600',
   destructive: 'expired-700',
+  danger: 'expired-700',
+  quiet: 'ink-600',
+  remove: 'on-primary',
 };
-const height: Record<ButtonSize, number> = { L: 56, M: 48, S: 40 };
+const height: Record<ButtonSize, number> = { L: 48, M: 44, S: 36 };
 
 export interface ButtonProps {
   label: string;
@@ -60,12 +67,15 @@ export function Button({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       disabled={inactive}
+      hitSlop={size === 'S' ? 6 : undefined}
       onPress={onPress}
       style={{ minHeight }}
-      className={`flex-row items-center justify-center gap-2 rounded-pill px-6 ${fill[variant]} ${block ? 'self-stretch' : 'self-start'} ${disabled ? 'opacity-40' : ''} active:scale-[0.97] active:opacity-90`}
+      className={`flex-row items-center justify-center gap-2 rounded-pill px-4 py-2 ${fill[variant]} ${block ? 'self-stretch' : 'self-start'} ${disabled ? 'opacity-40' : ''} active:scale-[0.97] active:opacity-90`}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? palette.onPrimary : palette.ink900} />
+        <ActivityIndicator
+          color={variant === 'primary' || variant === 'remove' ? palette.onPrimary : palette.ink900}
+        />
       ) : (
         <>
           {icon ? <View importantForAccessibility="no">{icon}</View> : null}

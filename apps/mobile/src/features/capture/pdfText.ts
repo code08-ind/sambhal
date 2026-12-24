@@ -452,7 +452,7 @@ function readContent(
   }
 }
 
-/** Pieces at the same height are one line, left to right; a gap between them is a space */
+/** Pieces at the same height are one line, left to right; a gap between them is a space, a column's gap two */
 function toLines(pieces: Piece[]): string[] {
   const rows: Piece[][] = [];
   for (const p of [...pieces].sort((a, b) => b.y - a.y)) {
@@ -465,12 +465,41 @@ function toLines(pieces: Piece[]): string[] {
     let out = '';
     let end = 0;
     for (const p of row) {
-      if (out && p.x - end > p.size * 0.15) out += ' ';
-      out += p.text;
+      const gap = p.x - end;
+      if (out && gap > p.size * 0.15) out += gap > p.size * 1.2 ? '  ' : ' ';
+      out += p.text.replace(/\s+/g, ' ');
       end = p.end;
     }
-    return out.replace(/\s+/g, ' ').trim();
+    return out.replace(/\s{3,}/g, '  ').trim();
   });
+}
+
+/**
+ * The pictures of a scanned PDF (JPEG, as scanner apps make them), page by page, for the phone to read
+ * as photos. Small ones are logos.
+ */
+export async function pdfPictures(data: Uint8Array): Promise<Uint8Array[]> {
+  const out: Uint8Array[] = [];
+  try {
+    const doc = await PDFDocument.load(data, { ignoreEncryption: true, updateMetadata: false });
+    if (doc.isEncrypted) return [];
+    for (const page of doc.getPages().slice(0, MAX_PAGES)) {
+      const all = page.node.Resources()?.lookup(PDFName.of('XObject'));
+      if (!(all instanceof PDFDict)) continue;
+      for (const [key] of all.entries()) {
+        const image = all.lookup(key);
+        if (!(image instanceof PDFRawStream)) continue;
+        const width = image.dict.lookup(PDFName.of('Width'));
+        const filter = image.dict.lookup(PDFName.of('Filter'));
+        const kind = filter instanceof PDFArray && filter.size() === 1 ? filter.lookup(0) : filter;
+        if (kind !== PDFName.of('DCTDecode')) continue;
+        if (width instanceof PDFNumber && width.asNumber() >= 500) out.push(image.contents);
+      }
+    }
+  } catch {
+    // Damaged: kept as it is, just not read
+  }
+  return out.slice(0, MAX_PAGES);
 }
 
 export async function readPdfText(data: Uint8Array): Promise<string> {

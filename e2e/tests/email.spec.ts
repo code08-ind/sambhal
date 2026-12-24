@@ -13,6 +13,8 @@ import {
   test,
   text,
   userId,
+  today,
+  ymd,
 } from '../helpers';
 
 // The made-up values the functions are served with (README.md)
@@ -32,9 +34,8 @@ test('forwarded email: from the address to a saved item with its PDF', async ({
   await button(page, 'Settings').click();
   await button(page, /^Bill forwarding/).click();
   await button(page, 'Turn on', true).click();
-  const address = (await page
-    .getByText(/^[a-z0-9]+\.[a-z0-9]{6}@bills\.example\.com$/)
-    .textContent())!;
+  // The empty Home behind shows it too
+  const address = (await text(page, /^[a-z0-9]+\.[a-z0-9]{6}@bills\.example\.com$/).textContent())!;
 
   // Stands in for the Email Worker: signs the webhook call, and hands out the file it kept
   const key = `inbound/${crypto.randomUUID()}/0.pdf`;
@@ -77,6 +78,7 @@ test('forwarded email: from the address to a saved item with its PDF', async ({
     await expect(text(page, 'Croma · ₹32,990')).toBeVisible();
     await button(page, 'Review', true).click();
     await field(page, 'Item name').fill('LG Washing Machine');
+    await field(page, /^Purchase date/).fill(ymd(today())); // needed, and not on the bill
     await button(page, 'Save', true).click();
     await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/);
     await expect(button(page, /PDF/).first()).toBeVisible();

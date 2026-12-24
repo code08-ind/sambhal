@@ -1,27 +1,49 @@
 'use client';
 // The web dashboard (FR-WEB-2 to 5; Designs/Web - Items, Add item, Log in, Get the app). One static
 // page that signs in and reads in the browser; ?view= and ?item= say what is open.
+import { Loader } from '@/components/Loader';
 import { localToday } from '@sambhal/shared';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, LogOut, Package, Plus, Search, Smartphone } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarDays,
+  LogOut,
+  MessageSquare,
+  Package,
+  Plus,
+  Search,
+  Settings,
+  Smartphone,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CodeLogIn } from '@/components/CodeLogIn';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Logo, SkipLink } from '@/components/Shell';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
+import { Dashboard as Window } from '@/components/home/Dashboard';
 import { Stores } from '@/components/Stores';
+import type { AuthProblem } from '@/auth';
+import { backFromGoogle, finishGoogle } from '@/google';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
+import { CalendarView } from './CalendarView';
 import { ClaimKit } from './ClaimKit';
+import { FamilyView } from './FamilyView';
+import { SettingsView } from './SettingsView';
 import { filesOn, type FileProblem, sendBill } from './files';
 import { client, type Data, load, push, type SaveProblem, toItems } from './data';
+import { follow } from './live';
 import { DRAFT, ItemForm } from './ItemForm';
 import { ItemPanel } from './ItemPanel';
 import { ItemsView } from './ItemsView';
 import { type PageWords, translator } from './words';
 
-type View = 'items' | 'new' | 'edit' | 'claim' | 'app';
+type View = 'items' | 'new' | 'edit' | 'claim' | 'app' | 'calendar' | 'family' | 'settings';
+/** Pages of their own in the menu: no item is open in them */
+const PAGES: readonly View[] = ['calendar', 'family', 'settings', 'app'];
 
 /** Changes what is open without loading a page; Next keeps useSearchParams in step */
 function go(view: View, item?: string) {
@@ -42,13 +64,24 @@ export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
     const { data } = db.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, [db]);
+  // Back from Google. The code works once: out of the address first, so a reload doesn't try it again
+  const [google, setGoogle] = useState<{ busy: boolean; problem: AuthProblem | null }>({
+    busy: false,
+    problem: null,
+  });
+  useEffect(() => {
+    const back = db && backFromGoogle(window.location.search);
+    if (!back) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (!('code' in back)) return setGoogle({ busy: false, problem: back.problem });
+    setGoogle({ busy: true, problem: null });
+    void finishGoogle(db, back.code)
+      .catch((): AuthProblem => 'failed')
+      .then((problem) => setGoogle({ busy: false, problem }));
+  }, [db]);
 
-  if (db && session === undefined) {
-    return (
-      <p role="status" className="p-8 text-body text-ink-600">
-        {t.dash.loading}
-      </p>
-    );
+  if (db && (session === undefined || google.busy)) {
+    return <Loader label={t.dash.loading} className="min-h-screen" />;
   }
   if (db && session) {
     return <SignedIn key={session.user.id} db={db} user={session.user} lang={lang} words={words} />;
@@ -57,32 +90,42 @@ export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
     <>
       <SkipLink lang={lang} />
       <div className="grid flex-1 lg:grid-cols-2">
-        <div className="hidden flex-col justify-between bg-gradient-to-br from-brand-start to-brand-end p-12 text-white lg:flex">
+        <div className="relative hidden flex-col gap-14 overflow-hidden bg-gradient-to-br from-brand-start to-brand-end p-12 text-white lg:flex">
           <Link href={href(lang, '')} className="self-start">
             <Logo lang={lang} />
           </Link>
           <div className="flex max-w-[480px] flex-col gap-4">
-            <p className="text-metric-l font-semibold">{t.dash.welcome}</p>
-            <p className="text-body-l">{t.dash.welcomeBody}</p>
+            <p className="section-title font-display font-semibold">{t.dash.welcome}</p>
+            <p className="text-body-l font-normal">{t.dash.welcomeBody}</p>
           </div>
-          <p className="text-label">{t.footer.made}</p>
+          {/* The window runs off the edge */}
+          <div className="h-[520px] w-[740px]">
+            <Window lang={lang} step={1} />
+          </div>
         </div>
-        <main id="main" className="flex flex-col gap-8 p-5">
+        <main id="main" className="glow flex flex-col gap-8 p-5">
           <div className="flex items-center justify-between">
             <Link href={href(lang, '')} className="lg:invisible">
               <Logo lang={lang} />
             </Link>
-            <LanguageSwitch lang={lang} label={t.language} />
+            <div className="flex items-center gap-2">
+              <ThemeSwitch lang={lang} />
+              <LanguageSwitch lang={lang} label={t.language} />
+            </div>
           </div>
-          <div className="m-auto flex w-full max-w-[440px] flex-col gap-5 rounded-lg bg-surface p-6 sm:p-8">
+          <div className="m-auto flex w-full max-w-[440px] flex-col gap-5 rounded-lg border border-line bg-surface p-6 shadow-1 sm:p-8">
             <h1 className="sr-only">{t.dash.logInTitle}</h1>
             {db ? (
               <CodeLogIn
+                // The form may be up before the problem is known: start it again with it
+                key={google.problem ?? 'form'}
                 lang={lang}
                 title={t.dash.logInTitle}
                 note={t.dash.logInNote}
                 client={db}
                 onSession={setSession}
+                google
+                startProblem={google.problem}
               />
             ) : (
               <p className="text-body">{t.dash.unavailable}</p>
@@ -134,13 +177,8 @@ function SignedIn({
       if (mine === latest.current) setFailed(true);
     }
   }, [db, user.id]);
-  useEffect(() => {
-    // Phones change things too: read again whenever the tab is looked at
-    const seen = () => document.visibilityState === 'visible' && void refresh();
-    seen();
-    document.addEventListener('visibilitychange', seen);
-    return () => document.removeEventListener('visibilitychange', seen);
-  }, [refresh]);
+  // Phones and family members change things too
+  useEffect(() => follow(db, user.id, () => void refresh()), [db, user.id, refresh]);
 
   const [withFiles, setWithFiles] = useState(false);
   useEffect(() => void filesOn(db).then(setWithFiles), [db]);
@@ -174,20 +212,36 @@ function SignedIn({
     if (panelId) document.getElementById('item-title')?.focus({ preventScroll: true });
   }, [panelId]);
 
-  const listing = view === 'items' || (view !== 'new' && view !== 'app' && !item);
+  const page = PAGES.includes(view);
+  const listing = view === 'items' || (view !== 'new' && !page && !item);
   const title =
     view === 'new'
       ? t('itemForm.addTitle')
       : view === 'app'
         ? d.appTitle
-        : view === 'edit' && item
-          ? t('itemForm.editTitle')
-          : view === 'claim' && item
-            ? d.claimTitle
-            : t('items.title');
+        : page
+          ? t(`${view}.title`)
+          : view === 'edit' && item
+            ? t('itemForm.editTitle')
+            : view === 'claim' && item
+              ? d.claimTitle
+              : t('items.title');
 
   const nav = [
-    { to: 'items' as const, label: t('items.title'), icon: Package, on: view !== 'app' },
+    { to: 'items' as const, label: t('items.title'), icon: Package, on: !page },
+    {
+      to: 'calendar' as const,
+      label: t('calendar.title'),
+      icon: CalendarDays,
+      on: view === 'calendar',
+    },
+    { to: 'family' as const, label: t('family.title'), icon: Users, on: view === 'family' },
+    {
+      to: 'settings' as const,
+      label: t('settings.title'),
+      icon: Settings,
+      on: view === 'settings',
+    },
     { to: 'app' as const, label: text[lang].nav.getApp, icon: Smartphone, on: view === 'app' },
   ];
 
@@ -209,7 +263,7 @@ function SignedIn({
                 type="button"
                 onClick={() => go(to)}
                 aria-current={on ? 'page' : undefined}
-                className={`flex min-h-12 items-center gap-3 rounded-pill px-4 text-label font-semibold ${on ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-surface-2'}`}
+                className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-1 text-caption font-semibold leading-tight sm:min-h-12 sm:flex-none sm:flex-row sm:justify-start sm:gap-3 sm:rounded-pill sm:px-4 sm:text-label ${on ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-surface-2'}`}
               >
                 <Icon size={18} aria-hidden />
                 {label}
@@ -217,13 +271,21 @@ function SignedIn({
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-3">
-            <div className="lg:self-start">
+            <div className="flex items-center gap-2 lg:self-start">
+              <ThemeSwitch lang={lang} />
               <LanguageSwitch lang={lang} label={text[lang].language} />
             </div>
             <div className="hidden min-w-0 border-t border-line px-2 pt-4 lg:block">
               <p className="truncate text-label font-semibold">{name}</p>
               {family ? <p className="truncate text-caption text-ink-600">{family.name}</p> : null}
             </div>
+            <Link
+              href={href(lang, 'feedback')}
+              className="hidden min-h-11 items-center gap-2 rounded-pill px-2 text-label font-semibold text-ink-600 lg:flex"
+            >
+              <MessageSquare size={18} aria-hidden />
+              {text[lang].footer.feedback}
+            </Link>
             <button
               type="button"
               // Only this browser: the phone stays signed in
@@ -234,7 +296,7 @@ function SignedIn({
               className="flex min-h-11 items-center gap-2 rounded-pill px-2 text-label font-semibold text-ink-600"
             >
               <LogOut size={18} aria-hidden />
-              {d.logOut}
+              <span className="max-sm:sr-only">{d.logOut}</span>
             </button>
           </div>
         </header>
@@ -243,22 +305,28 @@ function SignedIn({
           <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 print:hidden">
             {listing ? (
               <h1 className="sr-only">{title}</h1>
+            ) : page ? (
+              <h1 className="flex min-h-12 items-center text-[22px] font-semibold leading-tight sm:text-[26px]">
+                {title}
+              </h1>
             ) : (
               <>
                 <button
                   type="button"
                   onClick={() => go('items', item?.id)}
                   aria-label={t('common.back')}
-                  className="flex h-11 w-11 items-center justify-center rounded-pill bg-surface"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-surface"
                 >
                   <ArrowLeft size={20} aria-hidden />
                 </button>
-                <h1 className="text-headline font-semibold">{title}</h1>
+                <h1 className="min-w-0 flex-1 text-[22px] font-semibold leading-tight sm:text-[26px]">
+                  {title}
+                </h1>
               </>
             )}
             {listing && data ? (
               <>
-                <label className="flex min-h-12 min-w-0 flex-1 basis-60 items-center gap-3 rounded-pill border border-line bg-surface px-4 sm:max-w-[440px]">
+                <label className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-pill border border-line bg-surface px-4 sm:max-w-[440px]">
                   <Search size={18} aria-hidden className="shrink-0 text-ink-600" />
                   <span className="sr-only">{d.search}</span>
                   <input
@@ -272,10 +340,10 @@ function SignedIn({
                 <button
                   type="button"
                   onClick={() => go('new')}
-                  className="ml-auto flex min-h-12 items-center gap-2 rounded-pill bg-primary px-5 text-label font-semibold text-on-primary"
+                  className="ml-auto flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-pill bg-primary text-label font-semibold text-on-primary sm:px-5"
                 >
                   <Plus size={18} aria-hidden />
-                  {t('items.add')}
+                  <span className="sr-only sm:not-sr-only">{t('items.add')}</span>
                 </button>
               </>
             ) : null}
@@ -301,13 +369,38 @@ function SignedIn({
               </span>
               <p className="text-body-l">{d.appBody}</p>
               <Stores lang={lang} />
+              {withFiles && vaults.length ? (
+                <button
+                  type="button"
+                  onClick={() => go('new')}
+                  className="min-h-11 text-label font-semibold text-brand-700 underline underline-offset-4"
+                >
+                  {d.uploadInstead}
+                </button>
+              ) : null}
             </div>
           ) : !data ? (
             failed ? null : (
-              <p role="status" className="p-5 text-body text-ink-600">
-                {d.loading}
-              </p>
+              <Loader label={d.loading} />
             )
+          ) : view === 'calendar' ? (
+            <CalendarView
+              items={items}
+              renewals={data.renewals}
+              onOpen={(id) => go('items', id)}
+              ui={ui}
+            />
+          ) : view === 'family' ? (
+            <FamilyView
+              db={db}
+              data={data}
+              items={items}
+              userId={user.id}
+              refresh={refresh}
+              ui={ui}
+            />
+          ) : view === 'settings' ? (
+            <SettingsView db={db} user={user} data={data} items={items} refresh={refresh} ui={ui} />
           ) : view === 'new' || (view === 'edit' && item?.canEdit) ? (
             <div className="p-5">
               <ItemForm
@@ -339,6 +432,12 @@ function SignedIn({
               <ClaimKit
                 key={item.id}
                 item={item}
+                customer={{
+                  // A profile nobody has named is called after the email address
+                  name: data?.name && data.name !== user.email?.split('@')[0] ? data.name : null,
+                  phone: user.phone ? `+${user.phone}` : null,
+                  email: user.email ?? null,
+                }}
                 words={words.claim}
                 db={withFiles ? db : null}
                 ui={ui}

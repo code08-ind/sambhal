@@ -60,7 +60,7 @@ export function openDraft(draft: CaptureDraft, attachTo: DocumentOwner | null, t
     toast({ message: t('toast.added', { name: attachTo.name }) });
     return;
   }
-  if (attachTo?.kind === 'renewal') {
+  if (attachTo?.kind === 'renewal' || (attachTo && draft.duplicate?.itemId === attachTo.id)) {
     // Check details makes items; for a renewal, just say the file is already kept
     toast({ message: t('capture.alreadyKept') });
     return;

@@ -30,3 +30,11 @@ export async function openUrl(url: string): Promise<boolean> {
     return false;
   }
 }
+
+export async function savePdf(uri: string, name: string): Promise<boolean> {
+  const a = document.createElement('a');
+  a.href = uri;
+  a.download = `${name}.html`; // the preview's "PDF" is a page
+  a.click();
+  return true;
+}

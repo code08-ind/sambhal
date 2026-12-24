@@ -9,7 +9,8 @@ import { db } from '@/db/client';
 import { documentLabel } from '@/features/capture/documentText';
 import { useBringHere } from '@/features/backup/useBringHere';
 import { documentsFor } from '@/features/capture/documents';
-import { buildKitPdf, sharePdf } from '@/features/claims/native';
+import { openFile } from '@/features/capture/native';
+import { buildKitPdf, savePdf, sharePdf } from '@/features/claims/native';
 import { getItem, setItemStatus } from '@/features/items/model';
 import { serviceFor } from '@/features/service/model';
 import { goBack } from '@/lib/nav';
@@ -25,7 +26,7 @@ import {
   toast,
   useUi,
 } from '@/ui';
-import { ArrowLeft, Share2, ShieldCheck } from '@/ui/icons';
+import { ArrowLeft, Download, EyeOff, FileText, Share2, ShieldCheck } from '@/ui/icons';
 import { handoverHtml, handoverOf } from './handover';
 
 function Fact({ label, value, sub }: { label: string; value: string; sub?: string | null }) {
@@ -45,6 +46,9 @@ function Fact({ label, value, sub }: { label: string; value: string; sub?: strin
     </View>
   );
 }
+
+/** What the PDF is made for */
+type Use = 'look' | 'save' | 'share';
 
 export function HandoverScreen({ itemId }: { itemId: string }) {
   const { t, language } = useUi();
@@ -66,14 +70,14 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
   const [hidePrice, setHidePrice] = useState(false);
   const [withService, setWithService] = useState(true);
   const [picked, setPicked] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<Use | null>(null);
   const [failed, setFailed] = useState(false);
   const [shared, setShared] = useState(false);
 
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!detail) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">{back}</View>
         <Text variant="bodyL" className="mt-8">
           {t('itemDetail.notFound')}
@@ -85,29 +89,34 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
   const h = handoverOf(detail, records, { hideName, hidePrice, withService }, today, t, language);
   const canAttach = !hideName && !hidePrice;
 
-  async function share() {
-    setBusy(true);
+  async function make(use: Use) {
+    if (busy) return;
+    setBusy(use);
     setFailed(false);
     try {
       const files = canAttach ? docs.filter((d) => picked.includes(d.id)) : [];
       const { uri, skipped } = await buildKitPdf(
-        handoverHtml(h, hideName, t),
+        handoverHtml(h, hideName, t, today, language),
         files.map((d) => ({ uri: d.localUri!, mime: d.mime_type })),
         t('handover.fileName', { name: item.name }),
       );
       if (skipped) toast({ message: t('claim.kitSkipped', { count: skipped }), problem: true });
-      await sharePdf(uri, t('handover.title'));
+      if (use === 'look') return await openFile(uri);
+      if (use === 'share') await sharePdf(uri, t('handover.title'));
+      else if (await savePdf(uri, t('handover.fileName', { name: item.name })))
+        toast({ message: t('handover.saved') });
+      else return;
       setShared(true);
     } catch {
       setFailed(true);
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-4 pt-4">
           {back}
           <Text accessibilityRole="header" variant="headline" className="flex-1">
@@ -165,14 +174,30 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
               ))}
             </View>
           ) : null}
+          {hideName ? (
+            <View className="flex-row items-center gap-2 rounded-md bg-surface-2 p-3">
+              <EyeOff size={18} color={palette.ink600} />
+              <Text variant="caption" tone="ink-600" className="flex-1">
+                {t('handover.nameHidden')}
+              </Text>
+            </View>
+          ) : null}
           <View className="flex-row items-center gap-2 border-t border-line pt-4">
             <ShieldCheck size={18} color={palette.brand700} />
             <Text variant="caption" tone="ink-600" className="flex-1">
-              {[hideName ? t('handover.nameHidden') : null, t('handover.made')]
-                .filter(Boolean)
-                .join(' · ')}
+              {t('handover.made')}
             </Text>
           </View>
+          {/* The real pages, in the phone's own PDF viewer */}
+          <Button
+            label={t('handover.preview')}
+            variant="tonal"
+            block
+            disabled={!!busy}
+            loading={busy === 'look'}
+            icon={<FileText size={20} color={palette.brand700} />}
+            onPress={() => void make('look')}
+          />
         </Card>
 
         <Card className="py-1">
@@ -242,14 +267,28 @@ export function HandoverScreen({ itemId }: { itemId: string }) {
           </Text>
         ) : null}
       </ScrollView>
-      <View className="px-5 pb-2 pt-3">
-        <Button
-          label={t('claim.sharePdf')}
-          block
-          disabled={busy}
-          icon={<Share2 size={20} color={palette.onPrimary} />}
-          onPress={() => void share()}
-        />
+      <View className="flex-row flex-wrap gap-3 px-4 pb-2 pt-3">
+        <View className="min-w-36 flex-1">
+          <Button
+            label={t('handover.download')}
+            variant="secondary"
+            block
+            disabled={!!busy}
+            loading={busy === 'save'}
+            icon={<Download size={20} color={palette.ink900} />}
+            onPress={() => void make('save')}
+          />
+        </View>
+        <View className="min-w-36 flex-1">
+          <Button
+            label={t('claim.sharePdf')}
+            block
+            disabled={!!busy}
+            loading={busy === 'share'}
+            icon={<Share2 size={20} color={palette.onPrimary} />}
+            onPress={() => void make('share')}
+          />
+        </View>
       </View>
     </SafeAreaView>
   );

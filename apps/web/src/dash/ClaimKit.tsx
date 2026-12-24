@@ -1,6 +1,16 @@
 // The claim kit on a computer (FR-WEB-4): the item's facts and a message to the brand. The browser
 // makes the PDF ("Save as PDF" in its print window), which gets Hindi right without a PDF library.
-import { brandOf, claimCoverageOf, claimMessage, kitRows } from '@sambhal/shared';
+import {
+  brandOf,
+  claimCoverageOf,
+  claimMessage,
+  coverageTitle,
+  kitPaper,
+  localToday,
+  makerOf,
+  paperInside,
+  warrantyLeft,
+} from '@sambhal/shared';
 import { Check, Copy, Printer } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Field, input, secondary } from '@/components/form';
@@ -15,11 +25,14 @@ import { type PageWords, translator } from './words';
 
 export function ClaimKit({
   item,
+  customer,
   words,
   db,
   ui,
 }: {
   item: Item;
+  /** Who signs it */
+  customer: { name: string | null; phone: string | null; email: string | null };
   words: PageWords['claim'];
   /** Null until there is file storage */
   db: SupabaseClient | null;
@@ -55,6 +68,30 @@ export function ClaimKit({
   };
   const message = claimMessage(facts, language, say);
 
+  const today = localToday();
+  const paper = kitPaper(
+    facts,
+    {
+      customer,
+      maker: makerOf(item),
+      pricePaise: item.price_paise,
+      warranty:
+        live && coverage
+          ? {
+              kind: coverageTitle(coverage, say),
+              from: coverage.starts_on,
+              left: warrantyLeft(coverage, today, say, true),
+            }
+          : null,
+      attached: papers.filter((x) => !left.includes(x.id)).map((x) => say(`docs.kind.${x.kind}`)),
+      reference: `${today.slice(2).replaceAll('-', '')}-${item.id.slice(-4).toUpperCase()}`,
+      today,
+    },
+    message,
+    language,
+    say,
+  );
+
   function print() {
     // Browsers name the PDF after the page's title
     const title = document.title;
@@ -65,7 +102,7 @@ export function ClaimKit({
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-2 print:block">
-      <div className="flex flex-col gap-5 rounded-lg bg-surface p-6 print:hidden">
+      <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 print:hidden">
         {live ? null : (
           <p className="rounded-md bg-expiring-50 p-4 text-body text-expiring-700">
             {d.notCovered}
@@ -146,22 +183,15 @@ export function ClaimKit({
         ) : null}
       </div>
 
-      <article lang={language} className="flex flex-col gap-5 rounded-lg bg-surface p-6 print:p-0">
-        <div>
-          <h2 className="text-title font-semibold">{say('claim.kitTitle')}</h2>
-          <p className="text-body text-ink-600 [overflow-wrap:anywhere]">
-            {[facts.brand, item.name].filter(Boolean).join(' · ')}
-          </p>
-        </div>
-        <dl>
-          {kitRows(facts, language, say).map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[1fr_2fr] gap-4 border-b border-line py-2">
-              <dt className="text-ink-600">{k}</dt>
-              <dd className="[overflow-wrap:anywhere]">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="rounded-md bg-surface-2 p-4 text-body [overflow-wrap:anywhere]">{message}</p>
+      <article
+        lang={language}
+        className="flex flex-col gap-5 rounded-lg border border-line bg-white print:border-0"
+      >
+        {/* The app's own document. Everything typed in it is escaped by kitPaper. */}
+        <div
+          className="overflow-x-auto [overflow-wrap:anywhere]"
+          dangerouslySetInnerHTML={{ __html: paperInside(paper, say) }}
+        />
         {pictures
           .filter((x) => urls[x.id] && !left.includes(x.id))
           .map((x) => (

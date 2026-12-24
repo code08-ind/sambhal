@@ -95,7 +95,7 @@ export function ServiceNumbers() {
                           {c.brand}
                         </button>
                       </td>
-                      <td className={td}>
+                      <td className={`${td} min-w-44`}>
                         {c.city ? [c.city, c.name].filter(Boolean).join(', ') : n.allIndia}
                       </td>
                       <td className={`${td} whitespace-nowrap tabular-nums`}>
@@ -208,7 +208,7 @@ function Edit({
         e.preventDefault();
         void save(false);
       }}
-      className="order-1 flex flex-col gap-4 rounded-lg bg-surface p-6 xl:order-2"
+      className="order-1 flex flex-col gap-4 rounded-lg border border-line bg-surface p-6 xl:order-2"
     >
       <h2 id="centre-title" className="break-words text-headline font-semibold">
         {c?.brand ?? n.add}

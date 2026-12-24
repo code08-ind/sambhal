@@ -10,6 +10,9 @@ import {
   defaultRepeat,
   formatDate,
   formatMoney,
+  addDays,
+  isJunk,
+  isRealName,
   parseRupees,
   type Repeat,
   type RenewalKind,
@@ -17,13 +20,15 @@ import {
   renewalGroup,
 } from '@sambhal/shared';
 import { router } from 'expo-router';
-import { createElement, useMemo, useState } from 'react';
+import { createElement, useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
 import { currentVault } from '@/features/capture/actions';
+import { findDocumentBySha } from '@/features/capture/documents';
+import { attachToRenewal, useCapture } from '@/features/capture/draft';
 import { useFamily } from '@/features/family/useFamily';
 import { listItems } from '@/features/items/model';
 import { ReminderChips } from '@/reminders/ReminderChips';
@@ -57,13 +62,21 @@ export function RenewalFormScreen({
   id,
   kind: startKind,
   itemId: startItem,
+  withPaper = false,
 }: {
   id?: string;
   /** Kind to start on (suggestions on the empty list) */
   kind?: string;
   /** Item to link (Add a renewal from Item Detail) */
   itemId?: string;
+  /** With the paper shared into the app (Save to Sambhal), waiting in useCapture */
+  withPaper?: boolean;
 }) {
+  const [paper] = useState(() => (withPaper ? useCapture.getState().draft : null));
+  // It is this form's now: leaving without saving leaves nothing behind
+  useEffect(() => {
+    if (withPaper) useCapture.getState().set(null);
+  }, [withPaper]);
   const { t, language } = useUi();
   const { palette, name: theme } = useTheme();
   const today = useToday();
@@ -84,10 +97,11 @@ export function RenewalFormScreen({
   const [kind, setKind] = useState<RenewalKind>(firstKind);
   const [title, setTitle] = useState(existing?.title ?? '');
   const [itemId, setItemId] = useState<string | null>(existing?.item_id ?? startItem ?? null);
-  const [provider, setProvider] = useState(existing?.provider ?? '');
+  const [provider, setProvider] = useState(existing?.provider ?? paper?.fields.store?.value ?? '');
   const [reference, setReference] = useState(existing?.reference_no ?? '');
+  const startAmount = existing?.amount_paise ?? (paper?.fields.total ?? paper?.fields.price)?.value;
   const [amount, setAmount] = useState(
-    existing?.amount_paise != null ? formatMoney(existing.amount_paise).replace('₹', '') : '',
+    startAmount != null ? formatMoney(startAmount).replace('₹', '') : '',
   );
   const [due, setDue] = useState<string | null>(existing?.due_on ?? null);
   const [repeat, setRepeat] = useState<Repeat | null>(
@@ -100,11 +114,16 @@ export function RenewalFormScreen({
   const [timing, setTiming] = useState(false);
   const [picker, setPicker] = useState(false);
   const [unlinking, setUnlinking] = useState<'ask' | 'busy' | null>(null);
-  const [errors, setErrors] = useState<{ title?: string; amount?: string; due?: string }>({});
+  const [errors, setErrors] = useState<{
+    title?: string;
+    provider?: string;
+    amount?: string;
+    due?: string;
+  }>({});
 
   if (id && !existing) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
@@ -145,9 +164,16 @@ export function RenewalFormScreen({
     const name = title.trim() || t(`renewalTitle.${kind}`);
     const paise = amount.trim() ? parseRupees(amount) : null;
     if (amount.trim() && paise === null) next.amount = t('renewalForm.amountError');
+    if (title.trim() && !isRealName(title) && title !== existing?.title)
+      next.title = t('common.notReal');
+    if (provider.trim() && isJunk(provider) && provider !== existing?.provider)
+      next.provider = t('common.notReal');
     if (!due) next.due = t('renewalForm.dueError');
     setErrors(next);
-    if (Object.keys(next).length || !due) return;
+    if (Object.keys(next).length || !due) {
+      toast({ message: t('itemForm.checkMarked'), problem: true });
+      return;
+    }
     const fields = {
       kind,
       title: name,
@@ -172,8 +198,10 @@ export function RenewalFormScreen({
       return;
     }
     const newId = createRenewal(db, vault, fields);
+    const kept = paper && !!findDocumentBySha(db, vault, paper.sha);
+    if (paper && !kept) attachToRenewal(db, paper, vault, newId);
     doneTap();
-    toast({ message: t('renewalForm.saved', { name }) });
+    toast({ message: kept ? t('capture.alreadyKept') : t('renewalForm.saved', { name }) });
     router.replace({ pathname: '/renewals/[id]', params: { id: newId } });
   }
 
@@ -189,7 +217,7 @@ export function RenewalFormScreen({
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerClassName="gap-4 px-4 pb-6" keyboardShouldPersistTaps="handled">
           <View className="flex-row items-center gap-4 pt-4">
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
             <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
@@ -212,10 +240,10 @@ export function RenewalFormScreen({
                   accessibilityLabel={t(`renewalKind.${k}`)}
                   accessibilityState={{ checked: on }}
                   onPress={() => changeKind(k)}
-                  className={`min-h-12 w-[48.5%] flex-row items-center gap-2 rounded-pill px-4 ${on ? 'bg-primary' : 'bg-surface'} ${theme === 'highContrast' && !on ? 'border border-ink-900' : ''}`}
+                  className={`min-h-12 w-[48.5%] flex-row items-center gap-1.5 rounded-pill px-2.5 ${on ? 'bg-primary' : 'bg-surface'} ${theme === 'highContrast' && !on ? 'border border-ink-900' : ''}`}
                 >
                   {createElement(kindIcon[k], {
-                    size: 18,
+                    size: 16,
                     color: on ? palette.onPrimary : palette.ink900,
                     strokeWidth: 1.75,
                   })}
@@ -233,7 +261,7 @@ export function RenewalFormScreen({
             })}
           </View>
 
-          <Card className="gap-5">
+          <Card className="gap-4">
             <TextField
               label={t('renewalForm.name')}
               value={title}
@@ -260,6 +288,8 @@ export function RenewalFormScreen({
               label={t('renewalForm.provider')}
               value={provider}
               onChangeText={setProvider}
+              maxLength={80}
+              error={errors.provider}
             />
             <TextField
               label={isInsurance(kind) ? t('renewalForm.policyNo') : t('renewalForm.referenceNo')}
@@ -283,15 +313,14 @@ export function RenewalFormScreen({
                   label={t('renewalForm.dueDate')}
                   value={due}
                   onChange={setDue}
+                  required
+                  error={errors.due}
+                  // A renewal from years ago is a slip: what is already late by a year is over
+                  min={existing ? undefined : addDays(today, -365)}
                   placeholder={t('itemForm.pickDate')}
                 />
               </View>
             </View>
-            {errors.due ? (
-              <Text variant="caption" tone="expired-700" accessibilityRole="alert">
-                {errors.due}
-              </Text>
-            ) : null}
           </Card>
 
           {!existing && !item && writable ? (
@@ -362,14 +391,14 @@ export function RenewalFormScreen({
               <Text variant="label" tone="ink-600">
                 {t('renewalForm.attach')}
               </Text>
-              <Text variant="body" tone="ink-600">
-                {t('renewalForm.attachAfter')}
+              <Text variant="body" tone={paper ? 'ink-900' : 'ink-600'} numberOfLines={2}>
+                {paper ? paper.name : t('renewalForm.attachAfter')}
               </Text>
             </Card>
           )}
         </ScrollView>
 
-        <View className="flex-row gap-3 border-t border-line px-5 pb-2 pt-3">
+        <View className="flex-row gap-3 border-t border-line px-4 pb-2 pt-3">
           <View className="flex-1">
             <Button label={t('common.cancel')} variant="secondary" block onPress={() => goBack()} />
           </View>

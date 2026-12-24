@@ -94,7 +94,7 @@ export function ClaimStatusScreen({ id }: { id: string }) {
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!d) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">{back}</View>
         <Text variant="bodyL" className="mt-8">
           {t('claim.notFound')}
@@ -126,7 +126,7 @@ export function ClaimStatusScreen({ id }: { id: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
         <View className="flex-row items-center gap-4 pt-4">
           {back}
           <Text accessibilityRole="header" variant="title" className="flex-1">
@@ -136,7 +136,7 @@ export function ClaimStatusScreen({ id }: { id: string }) {
 
         {item ? (
           <Card className="flex-row items-center gap-4">
-            <View className="h-14 w-14 items-center justify-center rounded-pill bg-surface-2">
+            <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
               <ItemIcon
                 name={item.name}
                 category={asCategory(item.category)}
@@ -256,7 +256,7 @@ export function ClaimStatusScreen({ id }: { id: string }) {
       </ScrollView>
 
       {isOpen(claim) ? (
-        <View className="flex-row gap-3 px-5 pb-2 pt-3">
+        <View className="flex-row gap-3 px-4 pb-2 pt-3">
           <View className="flex-1">
             <Button
               label={t('claim.addUpdate')}
@@ -280,7 +280,7 @@ export function ClaimStatusScreen({ id }: { id: string }) {
 
       {claim.status === 'rejected' && item ? (
         // Add update too: a brand can change its mind after the complaint letter
-        <View className="flex-row gap-3 px-5 pb-2 pt-3">
+        <View className="flex-row gap-3 px-4 pb-2 pt-3">
           <View className="flex-1">
             <Button
               label={t('claim.addUpdate')}

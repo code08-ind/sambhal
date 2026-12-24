@@ -78,6 +78,41 @@ function Row({
 
 const CHART_HEIGHT = 120;
 
+/** One bar in parts, and under it what each colour is (Designs/Insights) */
+function Shares({ of, parts }: { of: number; parts: (readonly [string, number, string])[] }) {
+  return (
+    <View className="gap-3">
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        className="h-3 flex-row gap-0.5 overflow-hidden rounded-pill"
+      >
+        {parts
+          .filter(([, n]) => n)
+          .map(([label, n, color]) => (
+            <View key={label} className={color} style={{ flex: n / of }} />
+          ))}
+      </View>
+      {parts.map(([label, n, color]) => (
+        <View
+          key={label}
+          accessible
+          accessibilityLabel={`${label}, ${n}`}
+          className="flex-row items-center gap-2"
+        >
+          <View className={`h-2.5 w-2.5 rounded-pill ${color}`} />
+          <Text variant="body" className="flex-1">
+            {label}
+          </Text>
+          <Text variant="body" weight="600" tabular>
+            {String(n)}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function InsightsScreen() {
   const { t } = useUi();
   const today = useToday();
@@ -106,7 +141,7 @@ export function InsightsScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-12">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-12">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="headline" className="flex-1">
@@ -244,16 +279,15 @@ export function InsightsScreen() {
             title={t('insights.coverage')}
             note={t('insights.coverageLine', { covered: covered + expiring, count: owned })}
           >
-            {(
-              [
+            <Shares
+              of={owned}
+              parts={[
                 [t('status.covered'), covered, 'bg-covered-dot'],
                 [t('status.expiring'), expiring, 'bg-expiring-dot'],
                 [t('status.expired'), expired, 'bg-expired-dot'],
                 [t('insights.noWarranty'), none, 'bg-line-strong'],
-              ] as const
-            ).map(([label, n, color]) => (
-              <Row key={label} label={label} value={String(n)} fill={n / owned} color={color} />
-            ))}
+              ]}
+            />
           </Section>
         ) : null}
       </ScrollView>

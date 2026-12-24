@@ -11,7 +11,17 @@ import {
   userId,
 } from '../helpers';
 
-const PAGES = ['', 'privacy', 'terms', 'support', 'delete-account', 'join', 'app'];
+const PAGES = [
+  '',
+  'privacy',
+  'terms',
+  'refunds',
+  'support',
+  'delete-account',
+  'feedback',
+  'join',
+  'app',
+];
 
 test('every page in both languages, on a small phone', async ({ newApp }) => {
   const page = await newApp({ viewport: { width: 320, height: 700 } });
@@ -115,6 +125,9 @@ test('deletes an account without the app, after handing over the family vault', 
   await page.getByRole('button', { name: 'Continue' }).click();
 
   await expect(page.getByText(/You own Garg family/)).toBeVisible();
+  const file = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export my data' }).click();
+  expect((await file).suggestedFilename()).toMatch(/^Sambhal data .*\.csv$/);
   await page.getByRole('combobox', { name: 'New owner' }).selectOption({ label: 'Rohan Garg' });
   const remove = page.getByRole('button', { name: 'Delete my account' });
   await expect(remove).toBeDisabled();
@@ -129,4 +142,36 @@ test('deletes an account without the app, after handing over the family vault', 
     sql(`select v.owner_id = ${id(second)} from public.vaults v where v.name = 'Garg family'
       and v.id in (select vault_id from public.vault_members where user_id = ${id(second)})`),
   ).toBe('t');
+});
+
+test('light or dark: follows the computer until chosen, then stays', async ({ newApp }) => {
+  const page = await newApp({ viewport: { width: 320, height: 700 } });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const look = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const [light, dark] = ['rgb(243, 243, 241)', 'rgb(15, 16, 17)'];
+  await page.goto(`${SITE}/support`);
+  expect(await look()).toBe(dark);
+  await page.getByRole('button', { name: 'Light or dark' }).click();
+  expect(await look()).toBe(light);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
+  // Another page, in Hindi, keeps it
+  await page.goto(`${SITE}/hi/app`);
+  await expect(page.locator('#email')).toBeVisible();
+  expect(await look()).toBe(light);
+  await page.getByRole('button', { name: 'लाइट या डार्क' }).click();
+  expect(await look()).toBe(dark);
+});
+
+test('the privacy policy prints without the menus', async ({ newApp }) => {
+  const page = await newApp();
+  await page.goto(`${SITE}/privacy`);
+  await expect(page.getByRole('button', { name: 'Download as PDF' })).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('button', { name: 'Download as PDF' })).toBeHidden();
+  await expect(page.getByRole('banner')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Privacy policy' })).toBeVisible();
 });

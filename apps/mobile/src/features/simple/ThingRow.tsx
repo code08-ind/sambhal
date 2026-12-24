@@ -1,10 +1,10 @@
 // A thing in Simple Mode (Designs/Simple Mode - My things): its name and one plain line on cover.
 import type { TFunction } from 'i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { ItemIcon } from '@/features/items/ItemIcon';
 import type { CoverageNow, ItemSummary } from '@/features/items/model';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Text, type Tone, useUi } from '@/ui';
+import { PressCard, Text, type Tone, useUi } from '@/ui';
 import { ChevronRight } from '@/ui/icons';
 
 type Look = { text: string; tone: Tone; dot: string | null };
@@ -50,13 +50,13 @@ export function ThingRow({ item, onPress }: { item: ItemSummary; onPress: () => 
   const { name, palette } = useTheme();
   const cover = coverLine(item.lead, t);
   return (
-    <Pressable
+    <PressCard
       accessibilityRole="button"
       accessibilityLabel={`${item.name}, ${cover.text}`}
       onPress={onPress}
-      className={`min-h-[88px] flex-row items-center gap-4 rounded-lg bg-surface p-4 active:opacity-90 ${name === 'highContrast' ? 'border border-ink-900' : ''}`}
+      className={`min-h-[88px] flex-row items-center gap-3 rounded-lg bg-surface p-3.5 ${name === 'highContrast' ? 'border border-ink-900' : ''}`}
     >
-      <View className="h-14 w-14 items-center justify-center rounded-md bg-surface-2">
+      <View className="h-11 w-11 items-center justify-center rounded-md bg-surface-2">
         <ItemIcon
           name={item.name}
           category={item.category}
@@ -65,15 +65,17 @@ export function ThingRow({ item, onPress }: { item: ItemSummary; onPress: () => 
         />
       </View>
       <View className="flex-1 gap-1">
-        <Text variant="headline">{item.name}</Text>
-        <View className="flex-row items-center gap-2">
-          {cover.dot ? <View className={`h-2.5 w-2.5 rounded-pill ${cover.dot}`} /> : null}
+        <Text variant="headline" numberOfLines={3}>
+          {item.name}
+        </Text>
+        <View className="flex-row items-start gap-2">
+          {cover.dot ? <View className={`mt-1.5 h-2.5 w-2.5 rounded-pill ${cover.dot}`} /> : null}
           <Text variant="label" weight="600" tone={cover.tone} className="flex-1">
             {cover.text}
           </Text>
         </View>
       </View>
-      <ChevronRight size={24} color={palette.ink600} />
-    </Pressable>
+      <ChevronRight size={20} color={palette.ink600} />
+    </PressCard>
   );
 }

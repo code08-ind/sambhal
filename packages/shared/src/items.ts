@@ -267,6 +267,9 @@ export type ItemLook =
   | 'bike'
   | 'car'
   | 'furniture'
+  | 'papers'
+  | 'policy'
+  | 'jewel'
   | 'other';
 
 // Words in the name that say what it is, English and Hindi (checked in order)
@@ -283,6 +286,9 @@ const byName: readonly [RegExp, ItemLook, ItemCategory][] = [
   [/scooter|bike|activa|motorcycle|बाइक|स्कूटर/i, 'bike', 'vehicle'],
   [/\bcar\b|kia|maruti|hyundai|कार/i, 'car', 'vehicle'],
   [/sofa|bed|table|chair|wardrobe|सोफ़ा|सोफा/i, 'furniture', 'furniture'],
+  [/passport|aadhaar|licen[cs]e|certificate|\bdeed\b|पासपोर्ट|आधार|लाइसेंस/i, 'papers', 'other'],
+  [/polic(y|ies)|insurance|पॉलिसी|बीमा/i, 'policy', 'other'],
+  [/jewel|\bgold\b|necklace|bangle|\bring\b|गहने|ज़ेवर|सोने/i, 'jewel', 'other'],
 ];
 
 const byCategory: Record<ItemCategory, ItemLook> = {

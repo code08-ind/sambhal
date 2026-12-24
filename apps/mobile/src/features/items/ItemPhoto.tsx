@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BottomSheet, Button, Card, Text, useUi } from '@/ui';
+import { BottomSheet, Button, Card, PhotoViewer, Text, useUi } from '@/ui';
 import { Camera, Image as ImageIcon, Trash2 } from '@/ui/icons';
 import { ActionRow } from './ItemActionsSheet';
 import { ItemIcon } from './ItemIcon';
@@ -86,11 +86,14 @@ export function PhotoSheet({
 
 export function PhotoField({
   uri,
+  coming,
   name,
   category,
   onChange,
 }: {
   uri: string | null;
+  /** There is one, but it isn't on this phone yet */
+  coming?: boolean;
   name: string;
   category: Category;
   /** Null: the photo was taken away */
@@ -99,14 +102,15 @@ export function PhotoField({
   const { t } = useUi();
   const { name: theme, palette } = useTheme();
   const [open, setOpen] = useState(false);
-  const label = t(uri ? 'photo.change' : 'photo.add');
+  const [viewing, setViewing] = useState(false);
+  const label = t(uri || coming ? 'photo.change' : 'photo.add');
   return (
     <>
       <Card className="flex-row items-center gap-4">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={label}
-          onPress={() => setOpen(true)}
+          accessibilityLabel={uri ? t('photo.open') : t('photo.hint')}
+          onPress={() => (uri ? setViewing(true) : setOpen(true))}
           className={`h-20 w-20 items-center justify-center overflow-hidden rounded-lg bg-surface-2 ${uri ? '' : 'border-2 border-dashed border-line-strong'}`}
         >
           {uri ? (
@@ -121,7 +125,7 @@ export function PhotoField({
           )}
         </Pressable>
         <View className="flex-1 items-start gap-2">
-          {uri ? null : (
+          {uri || coming ? null : (
             <Text variant="body" tone="ink-600">
               {t('photo.hint')}
             </Text>
@@ -135,11 +139,14 @@ export function PhotoField({
           />
         </View>
       </Card>
+      {uri ? (
+        <PhotoViewer uri={uri} label={name} visible={viewing} onClose={() => setViewing(false)} />
+      ) : null}
       <PhotoSheet
         visible={open}
         onClose={() => setOpen(false)}
         onPick={onChange}
-        onRemove={uri ? () => onChange(null) : undefined}
+        onRemove={uri || coming ? () => onChange(null) : undefined}
       />
     </>
   );

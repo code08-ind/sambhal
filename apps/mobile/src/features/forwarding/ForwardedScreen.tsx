@@ -26,6 +26,10 @@ import {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** A long file name keeps its start and its end, on one line */
+const shortFile = (name: string) =>
+  name.length > 30 ? `${name.slice(0, 16)}…${name.slice(-12)}` : name;
+
 function BillCard({
   bill,
   busy,
@@ -49,8 +53,9 @@ function BillCard({
     said.total ? formatMoney(said.total.value) : null,
   ]
     .filter(Boolean)
-    .join(' · ');
-  const title = bill.title ?? t('forwarding.photo');
+    .join('\u00a0· ');
+  // The Hindi heading font pulls an ordinary space after a dot shut
+  const title = (bill.title ?? t('forwarding.photo')).replaceAll('· ', '·\u00a0');
   const Channel = bill.channel === 'email' ? Mail : MessageCircle;
   return (
     <Card className="gap-4">
@@ -65,11 +70,13 @@ function BillCard({
           </Text>
         </View>
       </View>
-      {bill.file_name && bill.file_name !== title ? (
-        <View className="flex-row items-center gap-2 self-start rounded-pill bg-surface-2 px-3 py-2">
-          <Paperclip size={16} color={palette.ink600} />
-          <Text variant="label" numberOfLines={1} className="shrink">
-            {bill.file_name}
+      {bill.file_name && bill.file_name !== bill.title ? (
+        <View className="max-w-full flex-row items-center gap-2 self-start rounded-pill bg-surface-2 px-3 py-2">
+          <View className="shrink-0">
+            <Paperclip size={16} color={palette.ink600} />
+          </View>
+          <Text variant="label" numberOfLines={1} className="min-w-0 shrink">
+            {shortFile(bill.file_name)}
           </Text>
         </View>
       ) : null}
@@ -84,7 +91,7 @@ function BillCard({
       <View className="flex-row justify-end gap-2">
         <Button
           label={t('forwarding.discard')}
-          variant="ghost"
+          variant="quiet"
           size="M"
           disabled={disabled}
           accessibilityHint={title}
@@ -136,13 +143,18 @@ export function ForwardedScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
         <View className="flex-row items-center gap-4 pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
           <Text accessibilityRole="header" variant="title" className="flex-1">
             {t('forwarding.listTitle')}
           </Text>
         </View>
+        {status?.email?.address && bills.length ? (
+          <Text variant="body" tone="ink-600">
+            {t('forwarding.sentTo', { address: status.email.address })}
+          </Text>
+        ) : null}
         {offline ? (
           <Text variant="body" tone="ink-600">
             {t('forwarding.offline')}

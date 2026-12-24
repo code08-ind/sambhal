@@ -87,7 +87,7 @@ The free tier must be useful by itself, so people trust the app and tell others.
 | Capture | Import photos and PDFs; share from any app | Yes | Yes | Yes |
 | Capture | On-device text reading fills date, store and amount | Yes | Yes | Yes |
 | Capture | Personal forwarding address (name@roznio.com) for e-bills | 10 bills a month | Unlimited | Unlimited |
-| Capture | AI extraction: product, model, serial, warranty period, GST, line items | 5 a month | Unlimited (fair use) | Unlimited (fair use) |
+| Capture | AI extraction: product, model, serial, warranty period, GST, line items | No | Unlimited (fair use) | Unlimited (fair use) |
 | Capture | Add by voice in English and Hindi | No | Yes | Yes |
 | Track | Warranty, extended warranty and per-part warranty (for example a compressor) | Yes | Yes | Yes |
 | Track | Return windows on online orders | Yes | Yes | Yes |
@@ -113,8 +113,8 @@ The free tier must be useful by itself, so people trust the app and tell others.
 | Plan | Monthly | Yearly |
 | --- | --- | --- |
 | Free | ₹0 | ₹0 |
-| Plus | ₹79 | ₹599 |
-| Family (up to 6 people) | ₹129 | ₹1,099 |
+| Plus | ₹129 | ₹999 |
+| Family (up to 6 people) | ₹249 | ₹1,999 |
 
 There is no lifetime plan, because AI and storage keep costing money for every user. Yearly is 37% below monthly for Plus and 29% below for Family, to push people toward yearly. The Play Store and App Store take a commission and GST is added on top, so confirm net revenue before launch. Launch offer: Plus free for the first 1,000 users for 6 months, in return for feedback.
 
@@ -126,7 +126,7 @@ Each main flow should take under 30 seconds and at most three taps before the us
 
 ### Onboarding (under 60 seconds)
 
-1. Choose a language. Phone number login by one-time password, or Google or Apple sign-in.
+1. Choose a language. Log in by email or mobile number with a one-time code, or with Google.
 2. Choose a mode: Standard or Simple.
 3. Pick what you own (fridge, AC, phone, car, bike) to set up reminder templates.
 4. Allow notifications, with an explanation of why. Camera access is asked only on first scan.
@@ -229,19 +229,19 @@ The phone holds a full copy of the user's data. The server adds backup, family s
 | Sync | Custom sync: change log plus updated\_at timestamps; consider PowerSync later | Simple at first, no extra cost |
 | State and data fetching | Zustand and TanStack Query | Small, well-known, easy to test |
 | Document scanner | react-native-document-scanner-plugin (ML Kit on Android, VisionKit on iOS) | Native edge detection and PDF output |
-| On-device text reading | Google ML Kit text recognition v2 | Free, offline; reads Latin and Devanagari text |
+| On-device text reading | Google ML Kit text recognition v2 | Free, offline; reads Latin text (the package we use has no Devanagari) |
 | Secure storage | expo-secure-store (Keychain and Keystore), expo-local-authentication | App lock and key storage |
 | Notifications | expo-notifications for reminders scheduled on the phone; Expo push service (FCM and APNs) from the server | Reminders work offline; server push as a backup |
 | Backend | [Supabase](https://supabase.com/docs/pricing): Postgres, Auth, Edge Functions, row-level security | Managed Postgres that scales; can self-host later |
 | File storage | Cloudflare R2 from the start | Supabase Free holds only 1 GB of files; R2 charges no egress fees |
 | Email ingestion | [Cloudflare Email Routing and Email Workers](https://developers.cloudflare.com/email-routing/llms-full.txt), postal-mime parser | Free inbound email handled in code |
 | AI | Gemini Flash-Lite-class vision model, called only from the server | Cheap per bill; API keys never ship in the app |
-| Payments | RevenueCat over Google Play Billing and App Store purchases | Handles subscriptions, renewals and receipts |
+| Payments | Razorpay, on the website (it was RevenueCat with the app stores until 23 Dec 2026) | Handles subscriptions, renewals and receipts |
 | Builds and releases | EAS Build, EAS Submit, EAS Update ([free plan](https://expo.dev/pricing.md) to start) | No Mac needed for iOS builds |
 | Monitoring | Sentry for crashes, PostHog for product analytics (free tiers) | Find bugs and drop-off points |
 | Testing | Jest, React Native Testing Library, Maestro for end-to-end flows | Tests each main flow before release |
 
-**Login:** Google and Apple sign-in and email one-time codes are free. Phone OTP needs an SMS provider (such as MSG91) and costs money per SMS, so add it once revenue covers it. Languages: i18next with English and Hindi text files from day one; every screen is tested in both, and a native speaker checks the Hindi.
+**Login:** Google sign-in and email one-time codes are free. Phone codes go out on WhatsApp, about ₹0.14 each, not SMS (dearer, and needs DLT registration). Languages: i18next with English and Hindi text files from day one; every screen is tested in both, and a native speaker checks the Hindi.
 
 ### Website and web dashboard
 
@@ -300,8 +300,8 @@ Every bill passes through the same pipeline whatever its source: capture, read, 
 
 ### Reading a bill
 
-1. **On the phone (all users):** ML Kit reads the text offline. Simple rules find the date, total, GSTIN and store name. Free and private.
-2. **AI (Plus and Family, or a free user's 5 a month):** the server sends the image or PDF to a vision model with a fixed JSON schema. It returns product, brand, model, serial, purchase date, price, GST, line items and any warranty terms printed on the bill.
+1. **On the phone (all users):** ML Kit reads the text offline. Rules find the date, price, GSTIN, store, name, brand, model, serial number and warranty. Free and private.
+2. **AI (Plus and Family only):** the server sends the image or PDF to a vision model with a fixed JSON schema. It returns product, brand, model, serial, purchase date, price, GST, line items and any warranty terms printed on the bill.
 3. **Warranty defaults:** if the bill gives no warranty period, the app suggests the usual period for that category and brand from a lookup table we build up over time.
 4. **User review:** the user always confirms. Fields the AI is unsure of are highlighted.
 

@@ -39,6 +39,7 @@ test('a viewer sees family things but cannot change them, and the server refuses
   // Amit puts an item and a renewal straight into the family vault
   await addMenu(a, /^Type it in/);
   await field(a, /What is it/).fill('Family Fridge');
+  await field(a, /^Purchase date/).fill(ymd(today())); // needed
   await radio(a, 'Garg family').click();
   await radio(a, '2 years').click();
   await button(a, 'Save', true).click();

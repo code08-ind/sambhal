@@ -1,5 +1,8 @@
 // Every main screen opens with the designs' household in English and Hindi, Standard and Simple Mode:
 // no crash, no raw translation key, no English left in Hindi, and every button has a name.
+import { InboxScreen } from '@/features/inbox/InboxScreen';
+import { PlansScreen } from '@/features/plans/PlansScreen';
+import { YourPlanScreen } from '@/features/plans/YourPlanScreen';
 import { act, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { useSession } from '@/auth/session';
@@ -44,7 +47,7 @@ import { DigestScreen } from '@/features/messages/DigestScreen';
 import { EmailEntryScreen } from '@/features/auth/EmailEntryScreen';
 import { SignInMethodsScreen } from '@/features/auth/SignInMethodsScreen';
 import { VerifyScreen } from '@/features/auth/VerifyScreen';
-import { usePhoneSignIn } from '@/auth/phoneSignIn';
+import { useGoogleSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
 import { useMessages } from '@/features/messages/store';
 import { WhatsAppRemindersScreen } from '@/features/messages/WhatsAppRemindersScreen';
 import { OwnedTypesScreen } from '@/features/onboarding/OwnedTypesScreen';
@@ -87,6 +90,8 @@ jest.mock('@/data/changes', () => ({
   useToday: () => '2026-12-05',
 }));
 jest.mock('expo-router', () => ({
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factories can't use import
+  useFocusEffect: (run: () => void) => require('react').useEffect(run, [run]),
   router: {
     push: jest.fn(),
     replace: jest.fn(),
@@ -222,6 +227,9 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
   Feedback: () => <FeedbackScreen />,
   'Delete account': () => <DeleteAccountDialog onClose={jest.fn()} />,
   'Please update': () => <PleaseUpdateScreen />,
+  Notifications: () => <InboxScreen />,
+  Plans: () => <PlansScreen />,
+  'Your plan': () => <YourPlanScreen />,
   'My things': () => <SimpleThingsScreen />,
   'What broke': () => <WhatBrokeScreen />,
 };
@@ -230,7 +238,7 @@ const screens: Record<string, (ids: Ids) => ReactElement> = {
 const OWN = new Set(
   `lg washing machine croma samsung fridge boat airdopes amazon voltas ac vijay sales honda city mh ab acko ack
   car insurance puc certificate ro purifier service health policy star amit garg gmail com kent netflix passport
-  fhm bdl kwxy sambhal whatsapp pdf csv zip plus qr english excel google sheets delete amc id tv am pm ios web
+  gupta electronics fhm bdl kwxy sambhal whatsapp pdf csv zip plus qr english excel google sheets delete amc id tv am pm ios web
   android meta google maps wi fi gb mb kb jpeg abcde fghjk ai apple inr gst upi havells pin family floater en mock sms you example`.split(
     /\s+/,
   ),
@@ -268,6 +276,7 @@ beforeEach(() => {
   useAddSheet.setState({ open: true, attachTo: null });
   useNear.setState({ available: true });
   usePhoneSignIn.setState({ on: true });
+  useGoogleSignIn.setState({ on: true });
   // No two letters together, so the Hindi check doesn't read the code as English
   useSetUp.setState({
     draft: { key: new Uint8Array(32), code: 'K7Q2 7X4P 9R3T 6H4W 8C8F 2R5S' },

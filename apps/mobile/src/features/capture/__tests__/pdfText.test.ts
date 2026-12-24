@@ -1,6 +1,6 @@
 import { readBill } from '@sambhal/shared';
 import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
-import { readPdfText } from '../pdfText';
+import { pdfPictures, readPdfText } from '../pdfText';
 
 async function bill(): Promise<PDFDocument> {
   const doc = await PDFDocument.create();
@@ -32,8 +32,8 @@ it('puts a shop’s own invoice back into lines, and the bill reader finds its f
   expect(text.split('\n')).toEqual([
     'Croma',
     'Invoice Date: 28 Nov 2026',
-    'LG Washing Machine (FHM1408BDL) 27,957.62',
-    'Grand Total 32,990.00',
+    'LG Washing Machine (FHM1408BDL)  27,957.62',
+    'Grand Total  32,990.00',
   ]);
   expect(readBill(text)).toMatchObject({
     store: { value: 'Croma' },
@@ -61,7 +61,27 @@ it('understands escapes, a jump to the next column, and a picture inside the pag
     'BI /W 1 /H 1 ID (Tj \x01) EI BT /F1 10 Tf 40 700 Td [(Total \\(Rs\\)) -9000 (1,4\\0719)] TJ ET',
     () => ({ Type: 'Font', Subtype: 'TrueType' }),
   );
-  expect(text).toBe('Total (Rs) 1,499');
+  expect(text).toBe('Total (Rs)  1,499');
+});
+
+it('takes the pages of a scanned PDF as pictures, and leaves out logos', async () => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage();
+  const jpeg = (width: number, byte: number) =>
+    doc.context.register(
+      doc.context.stream(new Uint8Array([0xff, 0xd8, byte]), {
+        Type: 'XObject',
+        Subtype: 'Image',
+        Width: width,
+        Height: 800,
+        Filter: 'DCTDecode',
+      }),
+    );
+  page.node.setXObject(PDFName.of('Logo'), jpeg(80, 1));
+  page.node.setXObject(PDFName.of('Page'), jpeg(1600, 2));
+  const found = await pdfPictures(await doc.save());
+  expect(found.map((b) => [...b])).toEqual([[0xff, 0xd8, 2]]);
+  expect(await pdfPictures(new TextEncoder().encode('%PDF nothing'))).toEqual([]);
 });
 
 it('gives nothing for a scan, a damaged file or one with a password', async () => {

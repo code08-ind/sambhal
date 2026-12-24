@@ -2,6 +2,8 @@
 // is no "Save anyway" (the database keeps one copy per vault).
 import { formatDate, formatMoney, localDay } from '@sambhal/shared';
 import { View } from 'react-native';
+import { ItemIcon } from '@/features/items/ItemIcon';
+import { guessCategory } from '@/features/items/look';
 import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Button, Text, useUi } from '@/ui';
 import { FileCheck } from '@/ui/icons';
@@ -27,7 +29,7 @@ export function DuplicateSheet({
     .join(' · ');
   return (
     <BottomSheet visible onClose={onDiscard} title={t('duplicate.title')}>
-      <View className="gap-5">
+      <View className="gap-4">
         <View className="flex-row items-start gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-pill bg-covered-50">
             <FileCheck size={22} color={palette.covered600} />
@@ -38,6 +40,14 @@ export function DuplicateSheet({
         </View>
         {duplicate.itemName ? (
           <View className="flex-row items-center gap-3 rounded-lg border border-line bg-surface-2 p-4">
+            <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface">
+              <ItemIcon
+                name={duplicate.itemName}
+                category={guessCategory(duplicate.itemName) ?? 'other'}
+                size={22}
+                color={palette.brand700}
+              />
+            </View>
             <View className="flex-1 gap-1">
               <Text variant="headline">{duplicate.itemName}</Text>
               {sub ? (

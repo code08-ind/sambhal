@@ -136,7 +136,7 @@ export function OpenScreen({ then }: { then?: string }) {
   if (asking) {
     return (
       <SafeAreaView className="flex-1">
-        <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
+        <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
           <View className="pt-4">
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => setAsking(null)} />
           </View>
@@ -200,7 +200,7 @@ export function OpenScreen({ then }: { then?: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10" keyboardShouldPersistTaps="handled">
         <View className="pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
@@ -228,7 +228,7 @@ export function OpenScreen({ then }: { then?: string }) {
               maxLength={i === 0 ? 40 : 4}
               onFocus={() => setFocused(i)}
               onBlur={() => setFocused((f) => (f === i ? -1 : f))}
-              className={`w-[48%] rounded-md border-2 bg-surface-2 px-4 text-center text-ink-900 ${focused === i ? 'border-brand-600' : 'border-transparent'}`}
+              className={`w-[48%] rounded-md border-2 bg-surface px-4 text-center text-ink-900 ${focused === i ? 'border-brand-600' : 'border-line-strong'}`}
               style={[
                 textStyle('title', language, mode),
                 { minHeight: 56, letterSpacing: 3 },

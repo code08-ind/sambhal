@@ -81,3 +81,13 @@ export function monthsLeft(today: string, end: string): number {
   const months = (y2 - y1) * 12 + (m2 - m1);
   return addMonths(today, months) > end ? months - 1 : months;
 }
+
+/** Days of the month's grid, Monday first; null pads the first week */
+export function monthGrid(month: string): (string | null)[] {
+  const first = `${month}-01`;
+  const pad = (new Date(`${first}T12:00:00`).getDay() + 6) % 7;
+  const days: (string | null)[] = Array.from({ length: pad }, () => null);
+  for (let d = first; d.slice(0, 7) === month; d = addDays(d, 1)) days.push(d);
+  while (days.length % 7) days.push(null);
+  return days;
+}

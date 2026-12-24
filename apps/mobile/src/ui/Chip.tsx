@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Check, ChevronDown } from './icons';
+import { useOnCard } from './onCard';
 import { Text } from './Text';
 import { useUi } from './useUi';
 
@@ -13,20 +14,24 @@ export interface ChipProps {
   role?: 'radio' | 'checkbox';
 }
 
-/** Choice chip (section 5.4): grey when off; ink with a check when on. Wraps in rows. */
+/** Choice chip (section 5.4): grey when off; ink when on, with a check when several can be. Wraps in rows. */
 export function Chip({ label, selected, onPress, role = 'checkbox' }: ChipProps) {
   const { simple } = useUi();
   const { palette } = useTheme();
+  const off = useOnCard() ? 'bg-surface-2' : 'bg-surface';
   return (
     <Pressable
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      style={{ minHeight: simple ? 56 : 44 }}
-      className={`max-w-full flex-row items-center justify-center gap-1.5 rounded-pill px-4 ${selected ? 'bg-primary' : 'bg-surface-2'} active:opacity-80`}
+      hitSlop={4}
+      style={{ minHeight: simple ? 56 : 36 }}
+      className={`max-w-full flex-row items-center justify-center gap-1.5 rounded-pill px-3.5 ${selected ? 'bg-primary' : off} active:opacity-80`}
     >
-      {selected ? <Check size={16} color={palette.onPrimary} strokeWidth={2.5} /> : null}
+      {selected && role === 'checkbox' ? (
+        <Check size={14} color={palette.onPrimary} strokeWidth={2.5} />
+      ) : null}
       <Text
         variant="label"
         weight="600"
@@ -57,7 +62,8 @@ export function DropdownChip({
       accessibilityRole="button"
       accessibilityLabel={on ? `${label}, ${count}` : label}
       onPress={onPress}
-      className={`min-h-11 flex-row items-center gap-1.5 rounded-pill px-4 ${on ? 'bg-primary' : 'bg-surface'} active:opacity-80`}
+      hitSlop={4}
+      className={`min-h-9 flex-row items-center gap-1.5 rounded-pill px-3.5 ${on ? 'bg-primary' : 'bg-surface'} active:opacity-80`}
     >
       <Text variant="label" weight="600" tone={on ? 'on-primary' : 'ink-900'}>
         {on ? `${label} · ${count}` : label}

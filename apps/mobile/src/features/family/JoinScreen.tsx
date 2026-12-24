@@ -2,11 +2,11 @@
 import { track } from '@/lib/track';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { resetTo } from '@/lib/nav';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, GradientCard, Text, toast, useUi } from '@/ui';
+import { Button, Card, GradientCard, Text, toast, useUi, Loader } from '@/ui';
 import { Bell, Lock, ReceiptIndianRupee, ShieldCheck, UserCheck } from '@/ui/icons';
 import { AvatarStack } from './Avatar';
 import { firstName } from './model';
@@ -33,18 +33,20 @@ export function JoinScreen({ code }: { code: string }) {
 
   if (!invite) {
     return (
-      <SafeAreaView className="flex-1 justify-center gap-4 px-5">
-        {error ? (
-          <>
-            <Text variant="title" accessibilityRole="alert" className="text-center">
-              {error}
-            </Text>
-            <Button label={t('family.tryAgain')} block onPress={() => void load()} />
-            <Button label={t('family.notNow')} variant="ghost" block onPress={home} />
-          </>
-        ) : (
-          <ActivityIndicator color={palette.ink900} />
-        )}
+      <SafeAreaView className="flex-1">
+        <View className="flex-1 justify-center gap-4 px-4">
+          {error ? (
+            <>
+              <Text variant="title" accessibilityRole="alert" className="text-center">
+                {error}
+              </Text>
+              <Button label={t('family.tryAgain')} block onPress={() => void load()} />
+              <Button label={t('family.notNow')} variant="ghost" block onPress={home} />
+            </>
+          ) : (
+            <Loader label={t('messages.loading')} size={48} />
+          )}
+        </View>
       </SafeAreaView>
     );
   }
@@ -60,8 +62,8 @@ export function JoinScreen({ code }: { code: string }) {
   ];
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="items-center gap-5 px-5 pb-6 pt-10">
-        <GradientCard flush className="h-14 w-14 items-center justify-center rounded-pill">
+      <ScrollView contentContainerClassName="items-center gap-4 px-4 pb-6 pt-10">
+        <GradientCard flush className="h-11 w-11 items-center justify-center rounded-pill">
           {/* In a View, so the web draws it over the gradient */}
           <View>
             <ShieldCheck size={28} color="#FFFFFF" strokeWidth={1.75} />
@@ -80,7 +82,7 @@ export function JoinScreen({ code }: { code: string }) {
             {t('family.yourRole', { role: t(`family.role.${invite.role}`) })}
           </Text>
         </View>
-        <Card className="gap-5 self-stretch">
+        <Card className="gap-4 self-stretch">
           {points.map(({ icon: Icon, title, hint }) => (
             <View key={title} className="flex-row items-start gap-4">
               <View className="h-10 w-10 items-center justify-center rounded-pill bg-surface-2">
@@ -96,7 +98,7 @@ export function JoinScreen({ code }: { code: string }) {
           ))}
         </Card>
       </ScrollView>
-      <View className="gap-2 px-5 pb-2 pt-3">
+      <View className="gap-2 px-4 pb-2 pt-3">
         {error || invite.state !== 'open' ? (
           <Text
             variant="body"
@@ -116,7 +118,7 @@ export function JoinScreen({ code }: { code: string }) {
               void act(
                 () => joinFamily(code),
                 () => {
-                  track('family_joined', {});
+                  track('family_joined', { role: invite.role });
                   toast({ message: t('family.joined', { name: invite.vault_name }) });
                   openFamily();
                 },

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Last updated | 20 December 2026 |
+| Last updated | 23 December 2026 |
 | Design source | Google Stitch project: https://stitch.google.com/projects/15366964742358407206 |
 | Related docs | 01_PRD.md, 05_TECH_STACK.md, 04_SYSTEM_DESIGN.md, 06_DESIGN_DOC.md (v1.2), Project Notes.md |
 
@@ -225,7 +225,7 @@ Phases run in order, with no fixed calendar dates: a phase ends when its exit cr
 **Build and develop**
 - [x] SQL migrations for the full schema in 02_DB_DESIGN.md section 4 (enums, profiles, vaults, items, documents, coverages, renewals, service records, claims, reminders, devices, consents, entitlements, usage, audit, reference data, triggers).
 - [x] Row-level security policies (02_DB_DESIGN.md section 5) and seed data (warranty defaults by category). *(Changes from the doc: 02_DB_DESIGN.md section 12.1. The 12-month warranty defaults are starting values to check.)*
-- [ ] Auth: Google and email one-time code (FR-AUTH-1); Apple sign-in added when iOS starts. Profile created on first sign-in. *(Email code done 13 Dec: Create account, Log in, Enter the code, sign-out (clears the phone's copy, warns about changes not yet backed up), session in Keychain / Keystore, profile and personal vault on first sign-in. Tested against the local auth server, including the email. Google sign-in waits for the Google Cloud and Supabase accounts.)*
+- [ ] Auth: Google and email one-time code (FR-AUTH-1). No Apple sign-in (decided 23 Dec). Profile created on first sign-in. *(Email code done 13 Dec: Create account, Log in, Enter the code, sign-out (clears the phone's copy, warns about changes not yet backed up), session in Keychain / Keystore, profile and personal vault on first sign-in. Tested against the local auth server, including the email. Google sign-in waits for the Google Cloud and Supabase accounts.)*
 - [x] Device database: `expo-sqlite` + Drizzle schema mirroring the server tables, with FTS5 for search (02_DB_DESIGN.md section 6). *(`apps/mobile/src/db`, migrations in `apps/mobile/drizzle`; English and Hindi prefix search tested.)*
 - [x] Sync engine: outbox, `POST /sync-push`, `GET /sync-pull` with the `server_seq` cursor (02_DB_DESIGN.md section 7, 03_API_DESIGN.md section 4). *(Server: 03_API_DESIGN.md section 4.3. Phone: `apps/mobile/src/sync`. Runs on sign-in, when the app comes to the foreground, and every 60 seconds while open.)*
 - [x] Files: `files-upload-url`, `files-complete`, `files-download-url` Edge Functions with R2 signed URLs; upload queue on the phone (20 Dec; off until the R2 settings exist).
@@ -263,7 +263,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Routing: a new account goes from Enter the code to onboarding; a returning account goes to Home and takes its mode, theme and owned types from the profile after the first sync (a language picked on Welcome is kept and saved). An onboarding left half-way resumes on the next start. Settings changes are saved to the profile too (`apps/mobile/src/prefs/profile.ts`).
 - [x] Tests: screen tests in English, Hindi and Simple Mode; profile push and pull against the device database; start routing.
 - [x] Launch screen with its motion (Design Doc 6.0), 14 Dec. Shown on a new install, before Welcome. The six household objects are the design's own vector drawings, ported to `react-native-svg` (`apps/mobile/src/features/launch/LaunchArt.tsx`); swap in the commissioned illustrations there when they arrive. Motion uses Reanimated: objects spring in from their corners (600 ms, 60 ms stagger), logo scales 0.6 → 1 with a 400 ms fade, tagline fades up 300 ms later, buttons slide up last; Reduce Motion fades only. Tested in English and Hindi.
-- [ ] Continue with Google: moved to later (14 Dec), done together with creating the accounts (Google Cloud, Supabase hosted).
+- [ ] Continue with Google: built 23 Dec for the app and the website, hidden until the server has it. Left: the Google Cloud client and the Supabase settings (03_API_DESIGN.md section 3), then a try on a phone.
 - [ ] Check on a real phone (needs a dev build); no emulator on the development Mac.
 
 **Step 2 status (started 14 Dec 2026):**
@@ -362,9 +362,11 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Server reminders (FR-REM-4), code and tests, 19 Dec: pushes to phones that haven't heard of a deadline, "new bill to review", delivery receipts. Off until the accounts exist.
 - [ ] Server reminders, once the Expo and Supabase accounts exist: `EAS_PROJECT_ID`, the FCM key in EAS, `CRON_SECRET`, and the two vault secrets (end of `20261219120000_push_reminders.sql`); then check on a real phone.
 - [x] AI bill reading (FR-CAP-7), code and tests, 19 Dec: offered on Check details, with its own consent and monthly quota. Off until the server has a key.
+- [x] Bill reading on the phone, second version, 23 Dec: model, serial or IMEI, warranty, several things on a bill, tilted photos and scanned PDFs (Project Notes).
+- [ ] Bill reading: try 10 or more real bills on a real phone, and add what is read wrongly to `billCorpus.ts`.
 - [ ] AI bill reading, once there is a Google AI key on a project with billing on (free projects may be used to improve Google's products): set `AI_API_KEY`, then try 20 or more real bills, Hindi ones too, and compare with what is printed.
 - [x] Duplicate detection (FR-CAP-9): the exact same file (Phase 2), and the same shop, date and amount, which can be saved anyway (19 Dec).
-- [x] Website (FR-WEB-1), 18 Dec 2026: home page with the waitlist, privacy policy, terms, support, delete account (works without the app, hands over a family vault first) and the page behind invite links, in English and Hindi, light and dark (`apps/web`).
+- [x] Website (FR-WEB-1), 18 Dec 2026: home page with the waitlist, privacy policy, terms, support, delete account (works without the app, hands over a family vault first) and the page behind invite links, in English and Hindi, light and dark (`apps/web`). *(23 Dec: redesigned throughout; the home page plays the app in four steps.)*
 - [ ] Website, before it is published: the address `sambhal.roznio.com` given to the worker in Cloudflare, a contact mailbox someone reads, and the legal review. Then `pnpm run deploy` in `apps/web`.
 - [ ] Fix what testers report.
 
@@ -387,7 +389,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 ### Phase 4: v1 launch
 
 **Build and develop**
-- [ ] Paid plans through RevenueCat: Paywall, Manage plan, entitlements from the server, `webhook-revenuecat` (FR-SET-5). Launch offer: Plus free for 6 months for the first 1,000 users.
+- [x] Paid plans through Razorpay on the website: buying, cancelling, `subscription` and `webhook-razorpay`, the plan in the app (FR-SET-5, built 23 Dec 2026; tried with test keys 24 Dec 2026: bought, noticed, cancelled; still to do: live keys, after deploying `subscription` again). Launch offer: Plus free for 6 months for the first 1,000 users.
 - [x] Service history (FR-ITEM-6), 19 Dec 2026: on Item Detail, a list with the total spent; add, edit and delete a record (date, work, cost, technician, note, receipt, under warranty). On the web dashboard (view only) and in the CSV export.
 - [x] Default warranty suggestions (FR-ITEM-4), 19 Dec 2026: Add item, in the app and on the web, offers the usual period for the brand or category when none is set.
 - [ ] Brand periods for the suggestions (`warranty_defaults`): only the 1-year category values are filled in. Add brands once checked against real warranty cards.
@@ -400,8 +402,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Voice add, with paid plans: Plus only (`voice.add`).
 - [x] Web dashboard, 19 Dec 2026 (`apps/web/src/dash`, at `/app` and `/hi/app`): log in with an email code, items table with search, filters and sorting, item panel, add and edit by typing (with a warranty, and the same-bill warning), claim kit in English or Hindi saved as a PDF from the browser's print window (FR-WEB-2 to 5).
 - [x] Web dashboard: upload a bill with a new or saved item, open bills, and print photos of papers with the claim kit (22 Dec). Off until R2 and `NEXT_PUBLIC_FILES_URL` exist.
-- [ ] Web dashboard, once R2 exists: allow the site in the bucket's CORS rule and try upload and download for real. Once the Google and Apple accounts exist: their log-in buttons.
-- [ ] iOS: Apple sign-in, share extension, VisionKit scanner, TestFlight build.
+- [ ] Web dashboard, once R2 exists: allow the site in the bucket's CORS rule and try upload and download for real. Once the Google account exists: its log-in button.
+- [ ] iOS: share extension, VisionKit scanner, TestFlight build.
 
 **Test**
 - [ ] Purchases in Play and App Store sandbox: buy, renew, cancel, restore, family sharing.
@@ -432,7 +434,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 ### Phase 5: v2
 
 - [x] AI "Is this covered?" (FR-CLM-6), 20 Dec: server and the five Batch 3 screens. Off until there is an AI key; reads scans only with file backup on.
-- [ ] "Is this covered?", once there is an AI key: try 30 or more real questions on real cards (English and Hindi, good and bad photos), and check every quote against the card. At launch set the free plan's number in `ai_qa_limit` to 0 (01_PRD.md).
+- [ ] "Is this covered?", once there is an AI key: try 30 or more real questions on real cards (English and Hindi, good and bad photos), and check every quote against the card. The free plan has none since 23 Dec 2026.md).
 - [x] Complaint when a claim is refused (FR-CLM-7), 20 Dec: the three Batch 4 screens, the plain letter (works now, no account needed) and the AI's (off until there is an AI key).
 - [ ] Have the plain complaint letter and "What you can do" read by the lawyer and the Hindi reviewer. Check 1915 and e-jagriti.gov.in again before launch.
 - [x] Monthly summary email (FR-REM-6) and WhatsApp reminders (FR-REM-7), 20 Dec: the three Batch 6 screens, sending, and stopping from the message itself. Off until the accounts exist.
@@ -441,14 +443,15 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] At launch: limit both to paid plans (`messages_allowed` in the database; 01_PRD.md section 6).
 - [x] Time-limited share links (FR-SHR-3), 20 Dec: make, list and stop on the phone; the page on the website. Needs the app's `EXPO_PUBLIC_SITE_URL`.
 - [x] Service centres, 20 Dec: the two Batch 5 screens, used by claims, "Is this covered?" and Item actions. Shows nothing until numbers are checked.
-- [ ] *(Left for the very end, just before launch: decided 20 Dec 2026.)* Call each number in `supabase/service_numbers.csv` (18 lines, from the brands' own sites on 20 Dec 2026), correct it, and write the day in `checked_on`; then `pnpm --silent service-numbers` makes the SQL for the hosted database. Again every three months.
+- [x] *(Decided 24 Dec 2026: the app launches with all 18 marked "from the brand's website, not checked", so nobody has to call them first.)* Optional, later: call each number in `supabase/service_numbers.csv` (18 lines, from the brands' own sites on 20 Dec 2026), correct it, and write the day in `checked_on`; then `pnpm --silent service-numbers` makes the SQL for the hosted database. Again every three months.
 - [x] Service centres "Near you" as designed, 20 Dec: distance, opening hours, call and directions, from Google Maps through our server, with the person's location only when they tap, or a place they type. Off until there is a Maps key.
 - [ ] "Near you", once there is a Google Cloud account: a key for the Places API (New) only, `GOOGLE_MAPS_KEY`, `GOOGLE_MAPS_MONTHLY_MAX`, a budget alert, and the price per search; then try it for five brands in three cities. Say in the stores' forms that the app uses location (approximate, not kept).
 - [x] Extra-private (end-to-end encrypted) things, 21 Dec: the five Batch 8 screens, the recovery code (PDF and print), opening on a new phone with the code or by approving it from another phone, encrypted bills, and the server keeping only placeholders. Works now: no account needed.
 - [x] Extra private: the encryption read again with fresh eyes and what it found fixed, and what stays readable said in the privacy policy, 22 Dec (03_API_DESIGN.md section 14; Project Notes).
 - [ ] Extra private, before launch: try it on two real phones (Keychain, Keystore, printing, screenshots, the recovery code PDF).
 - [x] Phone number sign-in (FR-AUTH-7), 21 Dec: the three Batch 7 screens (Email or Phone on Create account and Log in, the SMS code, Settings > Ways to sign in), adding an email to a phone account or a phone to an email account, and log-in by phone on the website. Off until a hosted project has an SMS sender; on locally with test numbers.
-- [ ] Phone sign-in, once SMS cost is covered: an SMS sender, DLT registration of the sender and text, and the settings in 03_API_DESIGN.md section 3; then try it on a real phone (Android code autofill) with Jio, Airtel and Vi numbers.
+- [x] Phone codes on WhatsApp instead of SMS (cheaper, no DLT), 23 Dec: `auth-send-code`, limits on how many are sent, new wording. Tried locally against the real auth server with a stand-in for Meta.
+- [ ] Turn phone sign-in on: Meta app, number and approved code template, and the settings in 03_API_DESIGN.md section 3; then try it on a real phone.
 - [ ] Move to Supabase Pro when the upgrade triggers in 04_SYSTEM_DESIGN.md section 6 are hit.
 
 ### After launch (ongoing)

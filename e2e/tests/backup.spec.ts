@@ -16,6 +16,8 @@ import {
   text,
   userId,
   lit,
+  today,
+  ymd,
 } from '../helpers';
 import type { Page } from '@playwright/test';
 
@@ -28,6 +30,7 @@ async function addBill(page: Page, name: string) {
   ).setFiles({ name: `${name}.pdf`, mimeType: 'application/pdf', buffer: samplePdf(name) });
   await expect(text(page, 'Check details')).toBeVisible();
   await field(page, 'Item name').fill(name);
+  await field(page, /^Purchase date/).fill(ymd(today())); // needed, and not on the bill
   await button(page, 'Save', true).click();
   await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/);
 }

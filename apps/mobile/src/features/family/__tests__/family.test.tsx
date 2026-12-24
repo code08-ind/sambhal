@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
+import { pickToday } from '@/test/pickToday';
 import { useSession } from '@/auth/session';
 import { dataChanged } from '@/data/changes';
 import { coverages, items, renewals, vault_members } from '@/db/schema';
@@ -27,7 +28,7 @@ import { memoryDb } from '@/test/memoryDb';
 import { VAULT } from '@/test/renewalSeed';
 import { useToast } from '@/ui';
 import { EditGate } from '../EditGate';
-import { FamilyScreen } from '../FamilyScreen';
+import { FamilyScreen, LOOK_MS } from '../FamilyScreen';
 import { clearHelperPhones, useHelperPhones } from '../helperPhoneStore';
 import { JoinScreen } from '../JoinScreen';
 import { MemberScreen } from '../MemberScreen';
@@ -46,6 +47,8 @@ jest.mock('@/data/changes', () => ({
   useToday: () => '2026-12-05',
 }));
 jest.mock('expo-router', () => ({
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factories can't use import
+  useFocusEffect: (run: () => void) => require('react').useEffect(run, [run]),
   router: {
     push: jest.fn(),
     replace: jest.fn(),
@@ -232,6 +235,35 @@ describe('Family screen', () => {
     await waitFor(() => expect(screen.queryByText('Pending')).toBeNull());
   });
 
+  it('brings a new member here as soon as their invite is used', async () => {
+    seedFamily(mockDb);
+    mockServer.waiting = [{ id: 'i1', role: 'member', expires_at: '2026-12-12T10:00:00Z' }];
+    jest.useFakeTimers();
+    try {
+      await render(<FamilyScreen />);
+      await act(async () => void (await jest.advanceTimersByTimeAsync(LOOK_MS)));
+      const before = mockSync.mock.calls.length;
+      await act(async () => void (await jest.advanceTimersByTimeAsync(LOOK_MS)));
+      expect(mockSync).toHaveBeenCalledTimes(before); // nothing new, nothing asked for
+      mockServer.waiting = [];
+      await act(async () => void (await jest.advanceTimersByTimeAsync(LOOK_MS)));
+      expect(mockSync).toHaveBeenCalledTimes(before + 1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('also when another part of the app read the list of invites first', async () => {
+    seedFamily(mockDb);
+    mockServer.waiting = [{ id: 'i1', role: 'member', expires_at: '2026-12-12T10:00:00Z' }];
+    await render(<FamilyScreen />);
+    expect(await screen.findByText('Pending')).toBeOnTheScreen();
+    const before = mockSync.mock.calls.length;
+    mockServer.waiting = [];
+    await act(async () => dataChanged());
+    await waitFor(() => expect(mockSync).toHaveBeenCalledTimes(before + 1));
+  });
+
   it('asks an owner to hand over before leaving, and lets a member leave', async () => {
     seedFamily(mockDb);
     const view = await render(<FamilyScreen />);
@@ -333,7 +365,7 @@ describe('Member', () => {
       'vault_member_update',
       { v: FAMILY, member: SUNITA, new_role: 'admin' },
     ]);
-    await fireEvent.press(screen.getByRole('radio', { name: 'हिन्दी' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'हिंदी' }));
     await waitFor(() =>
       expect(mockServer.calls.at(-1)).toEqual([
         'helped_settings',
@@ -507,6 +539,7 @@ describe('Items in the family vault', () => {
     seedFamily(mockDb);
     await render(<ItemFormScreen />);
     await fireEvent.changeText(screen.getByLabelText(/What is it/), 'Geyser');
+    await pickToday();
     await fireEvent.press(screen.getByRole('radio', { name: 'Garg family' }));
     await fireEvent.press(button('Save'));
     expect(mockDb.select().from(items).get()?.vault_id).toBe(FAMILY);

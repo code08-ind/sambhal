@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 import { useSession } from '@/auth/session';
 import { usePrefs } from '@/prefs/store';
+import { useGreeting } from '@/features/welcome/Greeting';
 import { AppLockGate } from '../AppLockGate';
 import { nothingToUnlockWith, unlock } from '../appLockNative';
 
@@ -34,6 +35,17 @@ it('is locked from the first frame, before the saved session is read', async () 
   await act(async () => useSession.setState({ session: { user: {} } as never, ready: true }));
   await waitFor(() => expect(mockUnlock).toHaveBeenCalledTimes(1));
   expect(screen.getByRole('header')).toBeOnTheScreen();
+});
+
+it('asks only after the logo that is shown at start', async () => {
+  useGreeting.setState({ since: 1, starting: true });
+  useSession.setState({ session: { user: {} } as never, ready: true });
+  await render(<AppLockGate />);
+  await go('background');
+  await go('active');
+  expect(mockUnlock).not.toHaveBeenCalled();
+  await act(async () => useGreeting.setState({ since: null, starting: false }));
+  await waitFor(() => expect(mockUnlock).toHaveBeenCalledTimes(1));
 });
 
 it('gets out of the way when nobody is signed in', async () => {

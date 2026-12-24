@@ -42,7 +42,7 @@ export function SimilarSheet({
   ];
   return (
     <BottomSheet visible onClose={onClose} title={t('duplicate.similarTitle')}>
-      <View className="gap-5">
+      <View className="gap-4">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-pill bg-expiring-50">
             <TriangleAlert size={22} color={palette.expiring700} />
@@ -57,7 +57,12 @@ export function SimilarSheet({
               key={c.title}
               className={`flex-1 gap-2 rounded-lg border p-4 ${c.saved ? 'border-covered-600 bg-covered-50' : 'border-line bg-surface-2'}`}
             >
-              <Text variant="label" tone={c.saved ? 'covered-600' : 'ink-600'}>
+              <Text
+                variant="label"
+                tone={c.saved ? 'covered-600' : 'ink-600'}
+                // Two lines in both, so the rows beneath stand level
+                style={{ minHeight: 36 }}
+              >
                 {c.title}
               </Text>
               {c.rows.map((r, i) => {

@@ -1,13 +1,13 @@
 // What's coming up (Home, Calendar; FR-ORG-3): every coverage end of an item in use and every
 // renewal due, as dated entries with how urgent they are.
-import { daysBetween } from '@sambhal/shared';
+import { daysBetween, type Urgency, urgencyOf } from '@sambhal/shared';
 import type { Db } from '@/db/types';
 import { listItems, type ItemSummary } from '@/features/items/model';
 import { listRenewals, type RenewalNow } from '@/features/renewals/model';
 import { isNull } from 'drizzle-orm';
 import { coverages } from '@/db/schema';
 
-export type Urgency = 'urgent' | 'soon' | 'later' | 'past';
+export { type Urgency, urgencyOf };
 
 export interface AgendaEntry {
   key: string;
@@ -21,14 +21,6 @@ export interface AgendaEntry {
   coverageKind: string | null;
   partName: string | null;
   url: string;
-}
-
-/** Red within 2 days or late, amber within 30, green after */
-export function urgencyOf(daysLeft: number): Urgency {
-  if (daysLeft < 0) return 'past';
-  if (daysLeft <= 2) return 'urgent';
-  if (daysLeft <= 30) return 'soon';
-  return 'later';
 }
 
 export function agenda(db: Db, today: string): AgendaEntry[] {

@@ -7,6 +7,7 @@ import {
   type AuthResult,
   authErrorKey,
   isValidEmail,
+  mayCreate,
   normaliseEmail,
 } from './emailCode';
 
@@ -39,6 +40,10 @@ export async function requestPhoneCode(
 ): Promise<AuthResult> {
   const d = mobileDigits(phone);
   if (!d) return { ok: false, error: 'errorPhone' };
+  if (options.createUser) {
+    const may = await mayCreate(client, e164(d));
+    if (!may.ok) return may;
+  }
   const { error } = await client.auth.signInWithOtp({
     phone: e164(d),
     options: { shouldCreateUser: options.createUser, data: { language: options.language } },

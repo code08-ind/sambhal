@@ -18,7 +18,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button, Card, CoverageBars, IconButton, StatusChip, Text, toast, useUi } from '@/ui';
+import {
+  Button,
+  Card,
+  CoverageBars,
+  IconButton,
+  PhotoViewer,
+  StatusChip,
+  Text,
+  toast,
+  useUi,
+  Stagger,
+} from '@/ui';
 import { ArrowLeft, Camera, ChevronRight, Ellipsis, Lock, LockOpen, Sparkles } from '@/ui/icons';
 import { ConfirmDialog } from '@/features/family/ConfirmDialog';
 import { useFamily } from '@/features/family/useFamily';
@@ -28,6 +39,7 @@ import { syncNow } from '@/sync/runner';
 import { MoveSheet } from '@/features/family/MoveSheet';
 import { setItemRecipients } from '@/features/family/model';
 import { RecipientsCard } from '@/features/family/Recipients';
+import { documentsFor } from '@/features/capture/documents';
 import { DocumentsSection } from '@/features/capture/DocumentsSection';
 import { loadAskStatus, useAsk } from '@/features/ask/model';
 import { claimsForItem, isOpen } from '@/features/claims/model';
@@ -54,7 +66,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   const width = simple ? 'min-w-full' : value.length > 11 ? 'min-w-[45%]' : 'min-w-24';
   return (
     // A long amount gets half the row, so it isn't broken in the middle
-    <View className={`flex-1 gap-1 rounded-lg bg-surface px-3 py-4 ${width}`}>
+    <View className={`flex-1 gap-1 rounded-lg bg-surface px-2.5 py-3.5 ${width}`}>
       <Text variant="label" tone="ink-600">
         {label}
       </Text>
@@ -175,6 +187,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
   const cover = detail?.item.cover_document_id ?? null;
   const photo = useItemPhoto(cover);
   const [photoSheet, setPhotoSheet] = useState(false);
+  const [viewing, setViewing] = useState(false);
   // An older item's photo may be only in the backup
   useEffect(() => {
     if (cover && !photo) void bringHere([cover]);
@@ -190,7 +203,7 @@ export function ItemDetailScreen({ id }: { id: string }) {
   const back = <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />;
   if (!detail) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">{back}</View>
         <Text variant="bodyL" className="mt-8">
           {t('itemDetail.notFound')}
@@ -226,281 +239,304 @@ export function ItemDetailScreen({ id }: { id: string }) {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView contentContainerClassName="gap-4 px-5 pb-10">
-        <View className="flex-row items-center gap-3 pt-4">
-          {back}
-          <View className="flex-1 items-center">
-            <Text
-              accessibilityRole="header"
-              variant="headline"
-              className="text-center"
-              numberOfLines={2}
-            >
-              {item.name}
-            </Text>
-            {item.model ? (
-              <Text variant="body" tone="ink-600">
-                {item.model}
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-10">
+        <Stagger>
+          <View className="flex-row items-center gap-3 pt-4">
+            {back}
+            <View className="flex-1 items-center">
+              <Text
+                accessibilityRole="header"
+                variant="headline"
+                className="text-center"
+                numberOfLines={2}
+              >
+                {item.name}
               </Text>
-            ) : null}
-          </View>
-          {canEdit ? (
-            <IconButton icon={Ellipsis} label={t('common.more')} onPress={() => setActions(true)} />
-          ) : (
-            <View className="w-12" />
-          )}
-        </View>
-
-        <View className="h-44 overflow-hidden rounded-xl bg-surface">
-          <View
-            className="flex-1 items-center justify-center"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            {photo ? (
-              <Photo uri={photo} />
-            ) : (
-              <ItemIcon
-                name={item.name}
-                category={item.category}
-                size={72}
-                color={name === 'dark' ? palette.brand600 : palette.brand700}
-                strokeWidth={1.25}
+              {item.model ? (
+                <Text variant="body" tone="ink-600">
+                  {item.model}
+                </Text>
+              ) : null}
+            </View>
+            {canEdit ? (
+              <IconButton
+                icon={Ellipsis}
+                label={t('common.more')}
+                onPress={() => setActions(true)}
               />
+            ) : (
+              <View className="w-11" />
             )}
-            {isPrivate ? (
-              <View className="absolute bottom-3 left-3 h-8 w-8 items-center justify-center rounded-pill bg-brand-600">
-                <Lock size={16} color={palette.onPrimary} strokeWidth={2} />
+          </View>
+
+          <View className={`${photo ? 'h-44' : 'h-28'} overflow-hidden rounded-xl bg-surface`}>
+            <View
+              className="flex-1 items-center justify-center"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              {photo ? (
+                <Photo uri={photo} />
+              ) : (
+                <ItemIcon
+                  name={item.name}
+                  category={item.category}
+                  size={48}
+                  color={name === 'dark' ? palette.brand600 : palette.brand700}
+                  strokeWidth={1.25}
+                />
+              )}
+              {isPrivate ? (
+                <View className="absolute bottom-3 left-3 h-8 w-8 items-center justify-center rounded-pill bg-brand-600">
+                  <Lock size={16} color={palette.onPrimary} strokeWidth={2} />
+                </View>
+              ) : null}
+            </View>
+            {photo ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('photo.open')}
+                onPress={() => setViewing(true)}
+                className="absolute inset-0"
+              />
+            ) : null}
+            {canEdit && !cover ? (
+              <View className="absolute bottom-3 right-3">
+                <IconButton
+                  icon={Camera}
+                  label={t('photo.add')}
+                  onPress={() => setPhotoSheet(true)}
+                />
               </View>
             ) : null}
           </View>
-          {canEdit && !cover ? (
-            <View className="absolute bottom-3 right-3">
-              <IconButton
-                icon={Camera}
-                label={t('photo.add')}
-                onPress={() => setPhotoSheet(true)}
-              />
+
+          {isPrivate ? (
+            <View className="flex-row">
+              <View className="flex-row items-center gap-2 rounded-pill bg-brand-50 px-3 py-1.5">
+                <Lock size={16} color={palette.brand700} />
+                <Text variant="label" weight="600" tone="brand-700">
+                  {t('private.chip')}
+                </Text>
+              </View>
             </View>
           ) : null}
-        </View>
 
-        {isPrivate ? (
-          <View className="flex-row">
-            <View className="flex-row items-center gap-2 rounded-pill bg-brand-50 px-3 py-1.5">
-              <Lock size={16} color={palette.brand700} />
-              <Text variant="label" weight="600" tone="brand-700">
-                {t('private.chip')}
-              </Text>
-            </View>
-          </View>
-        ) : null}
-
-        {item.status !== 'active' || item.archived_at ? (
-          <Card className="gap-3 bg-surface-2">
-            <Text variant="body">
-              {item.archived_at
-                ? t('itemDetail.archivedNote', {
-                    date: formatDate(localDay(item.archived_at), language),
-                  })
-                : t('itemDetail.inactive', {
-                    state: t(`items.state.${item.status}`),
-                    date: formatDate(localDay(changed), language),
-                  })}
-            </Text>
-          </Card>
-        ) : null}
-
-        {canEdit ? null : (
-          <Card className="bg-surface-2">
-            <Text variant="body">{t('family.viewOnly')}</Text>
-          </Card>
-        )}
-
-        {stats.length ? (
-          <View className="flex-row flex-wrap gap-3">
-            {stats.map((s) => (
-              <Stat key={s.label} {...s} />
-            ))}
-          </View>
-        ) : null}
-
-        {lead ? (
-          <LeadCard c={lead} onPress={() => editCoverage(lead.id)} />
-        ) : (
-          <Card className="gap-3">
-            <Text variant="title">{t('itemDetail.noCoverageTitle')}</Text>
-            <Text variant="body" tone="ink-600">
-              {t('itemDetail.noCoverageBody')}
-            </Text>
-            {canEdit ? (
-              <Button label={t('itemActions.addCoverage')} onPress={() => editCoverage()} />
-            ) : null}
-          </Card>
-        )}
-
-        {canEdit && item.status === 'active' && !item.archived_at ? (
-          <Button
-            label={t('itemDetail.claim')}
-            block
-            onPress={() => router.push({ pathname: '/items/[id]/claim', params: { id: item.id } })}
-          />
-        ) : null}
-
-        {canAsk && lead && !item.archived_at && !isPrivate ? (
-          <Button
-            label={t('ask.title')}
-            variant="tonal"
-            block
-            icon={<Sparkles size={20} color={palette.brand700} />}
-            onPress={() => router.push({ pathname: '/items/[id]/ask', params: { id: item.id } })}
-          />
-        ) : null}
-
-        {claims.map((c) => (
-          <Pressable
-            key={c.id}
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: '/claims/[id]', params: { id: c.id } })}
-          >
-            <Card className="flex-row items-center gap-3">
-              <View
-                className={`h-2.5 w-2.5 rounded-pill ${isOpen(c) ? 'bg-expiring-dot' : 'bg-covered-dot'}`}
-              />
-              <Text variant="body" weight="500" className="flex-1">
-                {isOpen(c)
-                  ? c.status === 'open'
-                    ? t('claim.openClaimNew') // not "Claim open · Open"
-                    : t('claim.openClaim', { status: t(`claim.${c.status}`) })
-                  : t('claim.pastClaim', {
-                      status: t(`claim.${c.status}`),
-                      date: formatDate(c.closed_on ?? c.opened_on, language),
+          {item.status !== 'active' || item.archived_at ? (
+            <Card className="gap-3 bg-surface-2">
+              <Text variant="body">
+                {item.archived_at
+                  ? t('itemDetail.archivedNote', {
+                      date: formatDate(localDay(item.archived_at), language),
+                    })
+                  : t('itemDetail.inactive', {
+                      state: t(`items.state.${item.status}`),
+                      date: formatDate(localDay(changed), language),
                     })}
               </Text>
-              <ChevronRight size={20} color={palette.ink600} />
             </Card>
-          </Pressable>
-        ))}
+          ) : null}
 
-        {lead && lead.status !== 'expired' && !item.archived_at && item.status === 'active' ? (
-          <>
-            {canEdit ? (
-              <ReminderChips
-                title={t('itemDetail.reminders')}
-                offsets={lead.reminder_offsets ?? settings.offsets[coverageGroup(lead.kind)]}
-                onEdit={() => setTiming(true)}
-              />
-            ) : null}
-            {shared ? (
-              <RecipientsCard
-                family={shared}
-                name={item.name}
-                picked={lead.remind_user_ids}
-                readOnly={!canEdit}
-                onSave={(ids) => setItemRecipients(db, item.id, ids)}
-              />
-            ) : null}
-          </>
-        ) : null}
+          {canEdit ? null : (
+            <Card className="bg-surface-2">
+              <Text variant="body">{t('family.viewOnly')}</Text>
+            </Card>
+          )}
 
-        {coverages
-          .filter((c) => c !== lead)
-          .map((c) => (
-            <OtherCoverage key={c.id} c={c} onPress={() => editCoverage(c.id)} />
+          {stats.length ? (
+            <View className="flex-row flex-wrap gap-2">
+              {stats.map((s) => (
+                <Stat key={s.label} {...s} />
+              ))}
+            </View>
+          ) : null}
+
+          {lead ? (
+            <LeadCard c={lead} onPress={() => editCoverage(lead.id)} />
+          ) : (
+            <Card className="gap-3">
+              <Text variant="title">{t('itemDetail.noCoverageTitle')}</Text>
+              <Text variant="body" tone="ink-600">
+                {t('itemDetail.noCoverageBody')}
+              </Text>
+              {canEdit ? (
+                <Button label={t('itemActions.addCoverage')} onPress={() => editCoverage()} />
+              ) : null}
+            </Card>
+          )}
+
+          {canEdit && item.status === 'active' && !item.archived_at ? (
+            <Button
+              label={t('itemDetail.claim')}
+              // With no warranty yet, adding one comes first
+              variant={lead ? 'primary' : 'secondary'}
+              block
+              onPress={() =>
+                router.push({ pathname: '/items/[id]/claim', params: { id: item.id } })
+              }
+            />
+          ) : null}
+
+          {canAsk && lead && !item.archived_at && !isPrivate ? (
+            <Button
+              label={t('ask.title')}
+              variant="tonal"
+              block
+              icon={<Sparkles size={20} color={palette.brand700} />}
+              onPress={() => router.push({ pathname: '/items/[id]/ask', params: { id: item.id } })}
+            />
+          ) : null}
+
+          {claims.map((c) => (
+            <Pressable
+              key={c.id}
+              accessibilityRole="button"
+              onPress={() => router.push({ pathname: '/claims/[id]', params: { id: c.id } })}
+            >
+              <Card className="flex-row items-center gap-3">
+                <View
+                  className={`h-2.5 w-2.5 rounded-pill ${isOpen(c) ? 'bg-expiring-dot' : c.status === 'rejected' ? 'bg-expired-dot' : 'bg-covered-dot'}`}
+                />
+                <Text variant="body" weight="500" className="flex-1">
+                  {isOpen(c)
+                    ? c.status === 'open'
+                      ? t('claim.openClaimNew') // not "Claim open · Open"
+                      : t('claim.openClaim', { status: t(`claim.${c.status}`) })
+                    : t('claim.pastClaim', {
+                        status: t(`claim.${c.status}`),
+                        date: formatDate(c.closed_on ?? c.opened_on, language),
+                      })}
+                </Text>
+                <ChevronRight size={20} color={palette.ink600} />
+              </Card>
+            </Pressable>
           ))}
 
-        {item.notes ? (
-          <Card className="gap-2">
-            <Text variant="title">{t('itemDetail.notes')}</Text>
-            <Text variant="body" selectable>
-              {item.notes}
-            </Text>
-          </Card>
-        ) : null}
+          {lead && lead.status !== 'expired' && !item.archived_at && item.status === 'active' ? (
+            <View className="gap-4">
+              {canEdit ? (
+                <ReminderChips
+                  title={t('itemDetail.reminders')}
+                  offsets={lead.reminder_offsets ?? settings.offsets[coverageGroup(lead.kind)]}
+                  onEdit={() => setTiming(true)}
+                />
+              ) : null}
+              {shared ? (
+                <RecipientsCard
+                  family={shared}
+                  name={item.name}
+                  picked={lead.remind_user_ids}
+                  readOnly={!canEdit}
+                  onSave={(ids) => setItemRecipients(db, item.id, ids)}
+                />
+              ) : null}
+            </View>
+          ) : null}
 
-        <DocumentsSection
-          owner={{ kind: 'item', id: item.id, name: item.name }}
-          readOnly={!canEdit}
-          locked={isPrivate}
-          coverId={photo ? cover : null}
-        />
-
-        {isPrivate ? (
-          <Card className="bg-surface-2">
-            <Text variant="body">{t('private.lockedNote')}</Text>
-          </Card>
-        ) : null}
-        {unlocked ? (
-          <Card className="bg-expiring-50">
-            <Text variant="body" tone="expiring-700" accessibilityLiveRegion="polite">
-              {t('private.notLocked', { count: unlocked })}
-            </Text>
-          </Card>
-        ) : null}
-
-        {canEdit || services ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() =>
-              router.push({ pathname: '/items/[id]/service', params: { id: item.id } })
-            }
-          >
-            <Card className="flex-row items-center gap-3">
-              <View className="flex-1">
-                <Text variant="headline">{t('service.title')}</Text>
-                {services ? (
-                  <Text variant="body" tone="ink-600">
-                    {t('service.count', { count: services })}
-                  </Text>
-                ) : null}
-              </View>
-              <ChevronRight size={20} color={palette.ink600} />
-            </Card>
-          </Pressable>
-        ) : null}
-
-        {renewals.length ? (
-          <View className="gap-3">
-            <Text variant="headline" accessibilityRole="header" className="mt-2">
-              {t('itemDetail.renewalsTitle')}
-            </Text>
-            {renewals.map((r) => (
-              <RenewalCard
-                key={r.id}
-                r={r}
-                today={today}
-                onPress={() => router.push({ pathname: '/renewals/[id]', params: { id: r.id } })}
-              />
+          {coverages
+            .filter((c) => c !== lead)
+            .map((c) => (
+              <OtherCoverage key={c.id} c={c} onPress={() => editCoverage(c.id)} />
             ))}
-          </View>
-        ) : null}
-        {canEdit && (item.category === 'vehicle' || renewals.length) ? (
-          <Button
-            label={t('itemDetail.addRenewal')}
-            variant="tonal"
-            block
-            onPress={() => router.push({ pathname: '/renewals/new', params: { itemId: item.id } })}
-          />
-        ) : null}
 
-        {canEdit && lead ? (
-          <Button
-            label={t('itemActions.addCoverage')}
-            variant="tonal"
-            block
-            onPress={() => editCoverage()}
-          />
-        ) : null}
+          {item.notes ? (
+            <Card className="gap-2">
+              <Text variant="title">{t('itemDetail.notes')}</Text>
+              <Text variant="body" selectable>
+                {item.notes}
+              </Text>
+            </Card>
+          ) : null}
 
-        {isPrivate && canEdit ? (
-          <Button
-            label={t('private.turnOff')}
-            variant="secondary"
-            block
-            icon={<LockOpen size={18} color={palette.ink900} />}
-            onPress={() => setTurningOff(true)}
-          />
-        ) : null}
+          {canEdit ||
+          documentsFor(db, { kind: 'item', id: item.id }).some((d) => d.id !== cover) ? (
+            <DocumentsSection
+              owner={{ kind: 'item', id: item.id, name: item.name }}
+              readOnly={!canEdit}
+              locked={isPrivate}
+              coverId={photo ? cover : null}
+            />
+          ) : null}
+
+          {isPrivate ? (
+            <Card className="bg-surface-2">
+              <Text variant="body">{t('private.lockedNote')}</Text>
+            </Card>
+          ) : null}
+          {unlocked ? (
+            <Card className="bg-expiring-50">
+              <Text variant="body" tone="expiring-700" accessibilityLiveRegion="polite">
+                {t('private.notLocked', { count: unlocked })}
+              </Text>
+            </Card>
+          ) : null}
+
+          {canEdit || services ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.push({ pathname: '/items/[id]/service', params: { id: item.id } })
+              }
+            >
+              <Card className="flex-row items-center gap-3">
+                <View className="flex-1">
+                  <Text variant="headline">{t('service.title')}</Text>
+                  {services ? (
+                    <Text variant="body" tone="ink-600">
+                      {t('service.count', { count: services })}
+                    </Text>
+                  ) : null}
+                </View>
+                <ChevronRight size={20} color={palette.ink600} />
+              </Card>
+            </Pressable>
+          ) : null}
+
+          {renewals.length ? (
+            <View className="gap-3">
+              <Text variant="headline" accessibilityRole="header" className="mt-2">
+                {t('itemDetail.renewalsTitle')}
+              </Text>
+              {renewals.map((r) => (
+                <RenewalCard
+                  key={r.id}
+                  r={r}
+                  today={today}
+                  onPress={() => router.push({ pathname: '/renewals/[id]', params: { id: r.id } })}
+                />
+              ))}
+            </View>
+          ) : null}
+          {canEdit && (item.category === 'vehicle' || renewals.length) ? (
+            <Button
+              label={t('itemDetail.addRenewal')}
+              variant="tonal"
+              block
+              onPress={() =>
+                router.push({ pathname: '/renewals/new', params: { itemId: item.id } })
+              }
+            />
+          ) : null}
+
+          {canEdit && lead ? (
+            <Button
+              label={t('itemActions.addCoverage')}
+              variant="tonal"
+              block
+              onPress={() => editCoverage()}
+            />
+          ) : null}
+
+          {isPrivate && canEdit ? (
+            <Button
+              label={t('private.turnOff')}
+              variant="secondary"
+              block
+              icon={<LockOpen size={18} color={palette.ink900} />}
+              onPress={() => setTurningOff(true)}
+            />
+          ) : null}
+        </Stagger>
       </ScrollView>
       {turningOff ? (
         <ConfirmDialog
@@ -522,6 +558,14 @@ export function ItemDetailScreen({ id }: { id: string }) {
         />
       ) : null}
 
+      {photo ? (
+        <PhotoViewer
+          uri={photo}
+          label={item.name}
+          visible={viewing}
+          onClose={() => setViewing(false)}
+        />
+      ) : null}
       <PhotoSheet
         visible={photoSheet}
         onClose={() => setPhotoSheet(false)}

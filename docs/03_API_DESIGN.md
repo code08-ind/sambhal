@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | **PostgREST** (supabase-js) | Web dashboard; app for simple reads | Direct table reads and writes, always under row-level security |
 | **Edge Functions** (`/functions/v1/*`) | App, web, workers | Anything that needs server logic: sync, signed URLs, AI, invites, billing, export, deletion |
-| **Webhooks in** | RevenueCat, Cloudflare Email Worker, WhatsApp Cloud API | Subscription changes, forwarded bills |
+| **Webhooks in** | Razorpay, Cloudflare Email Worker, WhatsApp Cloud API | Subscription changes, forwarded bills |
 | **Scheduled functions** | Supabase cron (`pg_cron` + `pg_net`) | Daily reminders, purge, usage resets |
 
 The phone app writes through **sync** (section 4), never row by row, so offline edits and online edits follow one path.
@@ -94,16 +94,19 @@ Built 22 December 2026 (`20261222122000_limits.sql`, `_shared/rate.ts`): `rate_t
 
 | Method | Flow |
 | --- | --- |
-| Google | Native Google sign-in on device, then `supabase.auth.signInWithIdToken({ provider: 'google' })` |
-| Apple (iOS) | Native Apple sign-in, then `signInWithIdToken({ provider: 'apple' })` |
+| Google | `signInWithOAuth({ provider: 'google' })` with PKCE: Google's page in the phone's browser, back to `sambhal://google` (the website: `/app`) with a one-time code, then `exchangeCodeForSession` |
 | Email code | `signInWithOtp({ email })`, then `verifyOtp({ email, token, type: 'email' })` |
 | Phone code (FR-AUTH-7) | `signInWithOtp({ phone: '+91…' })`, then `verifyOtp({ phone, token, type: 'sms' })` |
 | Add a way in | `updateUser({ email })` or `updateUser({ phone })`, then `verifyOtp` with `type: 'email_change'` or `'phone_change'` |
 
 - Email code, as built: **Create account** calls `signInWithOtp` with `shouldCreateUser: true`; **Log in** uses `false`, so a mistyped email shows "no account with this email" instead of quietly making a new account. Codes are 6 digits and last 10 minutes; one email template (`supabase/templates/code.html`, English and Hindi) serves new and returning users. The app's language goes into the new user's metadata (`language`).
 - Phone code, as built (21 Dec 2026): beside email, never instead of it. Only Indian mobile numbers (10 digits starting 6 to 9, shown with a fixed +91), which also keeps SMS fraud to other countries out. **Log in** uses `shouldCreateUser: false` as for email. The app and the website show Phone only when the auth server's `GET /auth/v1/settings` says `external.phone` is true, so it stays hidden until a hosted project has an SMS sender. Locally it is on, with made-up numbers in `supabase/config.jsonc` (`auth.sms.test_otp`) that get a fixed code and send nothing. Code in `apps/mobile/src/auth/phoneCode.ts` and `phoneSignIn.ts`.
+- Google, as built (23 Dec 2026), app `src/auth/google.ts`, website `src/google.ts`: through the browser, not Google's Android library. That library's free version uses a Google service that is being retired, and needs a client for each signing key (ours and, later, Google Play's); this way needs one web client, the same for the app and the website, and no Google settings in the app. Shown only when `GET /auth/v1/settings` says `external.google` is true. A separate client makes the trip and keeps the PKCE secret; its session then goes to the app's own client. The auth server makes an account for an address it doesn't know, also from **Log in**, so the age and terms line shows there too, and a new account goes through the set-up screens. The same confirmed email joins the account that has it. Settings > Ways to sign in links a Google account of any address (`linkIdentity`) and removes it (`unlinkIdentity`) while there is an email and another way in.
+- To turn Google sign-in on in a hosted project: a Google Cloud OAuth client of type "Web application" with the redirect address `https://<project>.supabase.co/auth/v1/callback`; its ID and secret in Supabase, Authentication, Sign In / Providers, Google; "Allow manual linking" on; and in URL Configuration the redirect addresses `sambhal://google`, `https://sambhal.roznio.com/app` and `https://sambhal.roznio.com/hi/app`.
 - An account made with a phone has no email. Settings > Ways to sign in adds one (or adds a phone to an email account): the auth server sends a code to the new address or number and changes the account only when it is typed. The email template is `supabase/templates/email-change.html`. A database trigger then copies the confirmed email to `profiles.email`, which the monthly summary and email forwarding use; both ask for an email first when there is none. A number or email already on another account is refused (`phone_exists`, `email_exists`). The same page changes either: a new email needs the codes sent to the new and the current address (`double_confirm_changes`, which must stay on in the hosted projects too). The number can be taken off with `rpc('remove_sign_in_phone')` (`20261221110000_remove_phone.sql`), only while the account has a confirmed email, as the auth API can't remove one.
-- To turn phone sign-in on in a hosted project: an SMS sender (Twilio Verify, or the Send SMS hook with an Indian provider such as MSG91), the sender and the SMS text registered on India's DLT platform (needed for any SMS to Indian numbers), `max_frequency` 60 seconds, a sensible "SMS sent per hour" limit, SMS fraud protection (CAPTCHA on the sign-in, or the provider's own), and India only at the provider.
+- **Create account sends no code to an address that has an account.** The app first asks `account_taken(address)` (`20261224200000_account_taken.sql`): `no` sends the code, `yes` shows the error with Log in beside it, `wait` means 30 questions in 10 minutes from one internet address. Without an answer nothing is sent. An address whose first code was never typed counts as new. Log in doesn't ask.
+- Phone codes go out on **WhatsApp**, not SMS (decided 23 Dec 2026: cheaper, and no DLT registration). The auth server's "Send SMS" hook calls `auth-send-code`, which checks the signature (standardwebhooks.com), takes only Indian numbers, counts the code with `code_take` (one a minute and 5 a day for a number, 200 a day for everybody; `20261223210000_code_limits.sql`) and sends Meta's Authentication template. The number is `sms.phone`: while a number is being changed, `user.phone` is still the old one. Refusals are a 200 answer with `error.http_code`, 429 (limit) or 422 (not sent). WhatsApp may accept a code for a number that isn't on WhatsApp; the person then just doesn't get it.
+- To turn it on in a hosted project: the migration and the function; an approved Authentication template with a "Copy code" button in `en` and `hi`; the settings `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_CODE_TEMPLATE`, `SEND_SMS_HOOK_SECRET`; the hook and the Phone provider on in Supabase (Authentication), and `max_frequency` 60 seconds.
 - Access tokens last 1 hour; refresh tokens rotate and are stored in Keychain or Keystore through `expo-secure-store`.
 - The web dashboard, as built (19 Dec 2026), signs in and reads in the browser, with no server of its own. The session is in `sessionStorage`: a reload keeps it, closing the tab ends it. Logging out there doesn't sign out the phone (`scope: 'local'`). The site's Content-Security-Policy allows connections only to itself and the Supabase project, and to the bill storage once `NEXT_PUBLIC_FILES_URL` is set (22 Dec 2026): bills can then be opened, added and put in a claim kit there, with the same signed addresses as the phone (section 5).
 - Every Edge Function creates a Supabase client **with the caller's JWT**, so RLS applies. The service role is used only for server-only tables, after the function has checked access itself.
@@ -189,7 +192,9 @@ Returns rows in all the caller's vaults with `server_seq > since`, ordered by `s
 
 - `removed_vaults` lists vaults the user has left or been removed from; the device deletes their local data.
 - When a user joins a vault, the next pull includes that vault's full contents (the server treats `since` as 0 for that vault).
-- The device pulls on app open, on resume, every 60 seconds while in the foreground, and on a silent push "sync" hint.
+- The device pushes right after every local change, and pulls on app open, on resume, and as soon as the server says something changed (24 Dec 2026). The message goes over Supabase Realtime on a private channel for each person, `user:<id>`, event `changed`, sent by triggers on every synced table (`supabase/migrations/20261224180000_live_changes.sql`) to everyone who can see the change. It carries no data: the device then syncs as always. One message for each person and transaction.
+- Behind that is a timer while in the foreground: every 60 seconds, or every 15 while the channel isn't joined. The website's dashboard listens and falls back in the same way (`apps/web/src/dash/live.ts`).
+- Display choices (mode, language, theme, owned things) are taken over from the profile whenever this device has nothing of its own waiting. App lock and text size stay on each device.
 
 ### 4.3 As built (13 December 2026)
 
@@ -244,6 +249,8 @@ Every hour, with the cron secret (section 11): deletes the files in `files_to_de
 `POST { "feedback_id", "mime_type", "bytes", "sha256" }` (a JPEG, PNG or WebP up to 5 MB) after the message is saved. Returns `{ "upload_url", "headers" }` for a `PUT`, as in 5.1. Only the writer of the message, one picture for each, and five a day (429). The key is on the `feedback` row; a trigger lists it for deletion when the message goes with its account.
 
 `GET ?id=<feedback_id>`, for the admin panel (04_SYSTEM_DESIGN.md section 7a): `{ "url" }`, an address that shows the picture for 10 minutes. 403 for anybody who isn't on the team with a fresh code, the writer included.
+
+Without a sign-in (23 Dec 2026, the website's form): `rpc('send_feedback')` answers with the message's id, which nobody else knows, and that is the right to add its one picture, within 15 minutes. At most 20 such pictures a day from everybody together. `verify_jwt` is off for this function; for signed-in callers the database checks the token.
 
 Not built: thumbnails and stored OCR text (the phone makes both itself).
 
@@ -382,6 +389,8 @@ Reasons: `already_in_family`, `bad_name`, `bad_role`, `duplicate_file`, `forbidd
 
 ## 9. Account and privacy
 
+> As built, three of these are not server functions. Consents are rows the app and website add to `consents`; the export is made on the phone or in the browser; and what `GET /me` was for comes with sync and `message-settings`.
+
 | Endpoint | Purpose |
 | --- | --- |
 | `POST /consent` `{ "purpose", "granted", "notice_version" }` | Records a consent change (append-only) |
@@ -407,12 +416,19 @@ Reasons: `already_in_family`, `bad_name`, `bad_role`, `duplicate_file`, `forbidd
 
 ## 10. Webhooks in
 
-### 10.1 `POST /webhook-revenuecat`
+### 10.1 Paid plans: `GET`/`POST /subscription` and `POST /webhook-razorpay`
 
-- Auth: shared secret in the `Authorization` header, compared in constant time.
-- Handles `INITIAL_PURCHASE`, `RENEWAL`, `PRODUCT_CHANGE`, `CANCELLATION`, `EXPIRATION`, `BILLING_ISSUE`.
-- Updates `entitlements` and stores the event ID to ignore duplicates.
-- A Family purchase creates the family vault if the user has none.
+Built 23 December 2026 (`_shared/razorpay.ts`). Off until `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are set; the webhook also needs `RAZORPAY_WEBHOOK_SECRET`.
+
+- `GET /subscription` (signed in): `{ "plan", "from_family", "period", "paid_until", "amount_paise", "renews", "payment_failed", "available", "test" }`. The app and the website both use it.
+- `POST { "action": "start", "plan": "plus"|"family", "period": "month"|"year" }`: `{ "outcome": "ok", "subscription_id", "key_id" }` for Razorpay's window, or `already`. The price is the server's; the caller can't send one.
+- `POST { "action": "confirm", "subscription_id", "payment_id", "signature" }`: checks the signature, that the subscription is the caller's, and asks Razorpay.
+- `POST { "action": "cancel" }`: no more charges; the plan stays until the end of the time paid for.
+- `POST /webhook-razorpay`: `X-Razorpay-Signature` is HMAC-SHA256 of the body. Events: every `subscription.*`. What the notice says is not used: Razorpay is asked for the subscription, so notices that are late, repeated or out of order do no harm. A problem answers 500 and Razorpay sends it again.
+- While `RAZORPAY_TEST_EMAILS` has anybody in it, only they can buy, with live keys too. With live keys, emptying it sells to everybody; with test keys nobody else ever can, because anybody can pay with a test card.
+- Only a charge that went through (`paid_count` went up) moves the end date. A failed renewal leaves the plan on for four days, while Razorpay tries again.
+- Everyone in a family vault has Plus while its owner pays for Family (`current_plan`).
+- Deleting an account stops its renewals first; if Razorpay can't be reached, nothing is deleted and the person is asked to try again.
 
 ### 10.2 `POST /webhook-inbound` (from the Cloudflare Email Worker; FR-CAP-6)
 
@@ -478,6 +494,7 @@ Streams the file of one of the caller's forwarded bills (RLS decides). Once the 
 | `cron-reminders` | Every 15 minutes | Built 19 Dec 2026: pushes reminders to phones that haven't synced them, and "new bill to review" (02_DB_DESIGN.md 12.10). In batches, each written down before the next, for 40 seconds at most; the rest goes with a later run. There is no separate planning job |
 | `cron-purge` | Daily 03:30 | Built 18 Dec 2026 as the database function `purge()`, run by `pg_cron` (02_DB_DESIGN.md 12.8): erases deleted accounts, blanks rows deleted over 30 days ago, deletes old reminders, forwarded bills and messages |
 | `cron-usage-reset` | 1st of month 00:05 | Start new monthly usage counters |
+| `cron-feedback` | Every 5 minutes | Built 23 Dec 2026: emails the team new feedback from the app and the website, all that waits in one email. Off (404) until `FEEDBACK_EMAIL`, `EMAIL_API_KEY`, `EMAIL_FROM` and `SITE_URL` are set; messages wait until then. The team's address is only in that setting and must never be shown to users: no Reply-To is set, and the email says not to answer from that mailbox |
 | `cron-health` | Hourly | Check database size, MAU and egress against upgrade triggers; alert by email |
 
 ## 12. Web dashboard routes (Next.js)
@@ -486,7 +503,9 @@ Streams the file of one of the caller's forwarded bills (RLS decides). Once the 
 | --- | --- |
 | `/` | Static home page |
 | `/privacy`, `/terms`, `/support`, `/delete-account` | Static pages, English and Hindi |
-| `/app` (`/hi/app`) | One static page reading via supabase-js under RLS. What is open is in the address: `?item=<id>`, `?view=new`, `edit`, `claim` or `app` |
+| `/app` (`/hi/app`) | One static page reading via supabase-js under RLS. What is open is in the address: `?item=<id>`, `?view=new`, `edit`, `claim`, `calendar`, `family`, `settings` or `app` |
+| Family on the web | The app's functions: `vault_member_update`, `vault_invite`, `vault_invite_cancel` |
+| `/feedback` (`/hi/feedback`) | `rpc('send_feedback')`, no account needed |
 | Saving an item | `rpc('sync_push')`, the function the phones' sync uses, so roles, the free limit and edits from two devices follow the same rules. An edit sends only the fields that changed, without `updated_at` (the server's clock decides) |
 | Bill files | `/files-download-url` and `/files-upload-url`, once `NEXT_PUBLIC_FILES_URL` and R2 are set |
 | `/s/TOKEN` (`/hi/s/TOKEN`) | One static page reading `rpc('shared_item')` without an account (section 7.2) |

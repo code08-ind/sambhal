@@ -67,7 +67,7 @@ export function ItemPanel({
         <h2
           id="item-title"
           tabIndex={-1}
-          className="text-title font-semibold outline-none [overflow-wrap:anywhere]"
+          className="text-[28px] font-semibold leading-tight outline-none [overflow-wrap:anywhere]"
         >
           {item.name}
         </h2>

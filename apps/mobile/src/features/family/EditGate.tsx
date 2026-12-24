@@ -28,7 +28,7 @@ export function EditGate({
   });
   if (!vault || canEdit(vault)) return children; // the form says when there is no such thing
   return (
-    <SafeAreaView className="flex-1 px-5">
+    <SafeAreaView className="flex-1 px-4">
       <View className="pt-4">
         <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
       </View>

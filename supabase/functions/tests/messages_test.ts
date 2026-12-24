@@ -51,7 +51,8 @@ Deno.test('the email says what needs doing, safely', () => {
     'covered until 27 Nov 2028',
     'https://site.example/stop-emails#TOKEN',
   ])
-    assertStringIncludes(e.html, part);
+    // Dates and counts are kept together with spaces that don't break
+    assertStringIncludes(e.html.replace(/\u00a0/g, ' '), part);
   assert(!e.html.includes('<script>') && !/undefined|NaN|null/.test(e.html + e.text));
   assertStringIncludes(e.text, '- LG Washing Machine · covered until 27 Nov 2028');
 

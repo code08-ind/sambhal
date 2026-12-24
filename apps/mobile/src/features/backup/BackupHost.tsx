@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { BottomSheet, Button, Text, toast, useUi } from '@/ui';
 import { ChevronRight, CloudAlert, FolderOpen, Sparkles } from '@/ui/icons';
+import { retryUpload } from './engine';
 import { formatBytes } from './model';
 import { Bar } from './parts';
 import { useBackup } from './store';
@@ -26,14 +27,14 @@ export function StorageFullSheet({ onClose }: { onClose: () => void }) {
       label: t('freeLimit.plans'),
       onPress: () => {
         onClose();
-        toast({ message: t('freeLimit.plansSoon') });
+        router.push('/plans');
       },
       plus: true,
     },
   ];
   return (
     <BottomSheet visible onClose={onClose} title={t('backup.fullTitle')}>
-      <View className="gap-5">
+      <View className="gap-4">
         <View className="flex-row items-start gap-4">
           <View className="h-12 w-12 items-center justify-center rounded-pill bg-expiring-50">
             <CloudAlert size={24} color={palette.expiring700} strokeWidth={1.75} />
@@ -48,7 +49,7 @@ export function StorageFullSheet({ onClose }: { onClose: () => void }) {
             {t('backup.used', { used, limit })}
           </Text>
         </View>
-        <View className="rounded-lg bg-surface-2 px-5">
+        <View className="rounded-lg bg-surface-2 px-4">
           {rows.map(({ icon: Icon, label, onPress, plus }, n) => (
             <Pressable
               key={label}
@@ -84,7 +85,17 @@ export function StorageFullSheet({ onClose }: { onClose: () => void }) {
 }
 
 export function BackupHost() {
-  const { restoring, fullSheet } = useBackup();
+  const { t } = useUi();
+  const { restoring, fullSheet, notSent } = useBackup();
+  useEffect(() => {
+    if (!notSent.length) return;
+    useBackup.setState({ notSent: [] });
+    toast({
+      message: t('toast.notSent', { count: notSent.length }),
+      problem: true,
+      action: { label: t('backup.tryAgain'), onPress: () => void retryUpload(...notSent) },
+    });
+  }, [notSent, t]);
   const path = usePathname();
   useEffect(() => {
     if (!restoring) return;

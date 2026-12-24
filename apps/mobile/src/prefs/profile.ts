@@ -6,12 +6,14 @@
 // - 'push': this phone's choices win (after onboarding, or a change in Settings).
 // - 'pull': the account's choices win (after logging in on this phone), so a parent who uses
 //   Simple Mode gets it back on a new phone. The language picked on Welcome is kept and saved.
+// Without a flag nothing here is waiting, so what the account says is newer: a change made on another
+// phone, or by the family member who helps, is taken over.
 import { eq } from 'drizzle-orm';
 import { readOwnedTypes } from '@sambhal/shared';
 import { profiles } from '@/db/schema';
 import type { Db } from '@/db/types';
-import { setLanguage } from '@/lib/i18n';
-import { saveRow } from '@/sync/local';
+import i18n, { setLanguage } from '@/lib/i18n';
+import { localChanged, saveRow } from '@/sync/local';
 import { type ThemeChoice, usePrefs } from './store';
 
 /** This phone's time zone: reminders from the server and the monthly summary follow it */
@@ -33,6 +35,7 @@ const fromProfileTheme = (t: ProfileTheme): ThemeChoice =>
 /** Asks for this phone's choices to be saved to the profile at the next chance */
 export function requestProfilePush(): void {
   usePrefs.getState().setProfileSync('push');
+  localChanged();
 }
 
 /**
@@ -49,10 +52,13 @@ export function applyProfileSync(db: Db, userId: string): 'pushed' | 'done' | 'w
   if (moved) prefs.setTimeZone(zone);
   const newZone = moved && zone !== row.time_zone ? { time_zone: zone } : {};
   if (!prefs.profileSync) {
-    // The family member who helps this person changed their language or mode (FR-FAM-5)
-    if (row?.updated_by && row.updated_by !== userId) {
+    // Not while a new account is being set up: its choices are saved at the end
+    if (row && row.server_seq > 0 && prefs.setupDone) {
       if (row.ui_mode !== prefs.uiMode) prefs.setUiMode(row.ui_mode);
-      if (row.language !== prefs.language) setLanguage(row.language);
+      if (row.language !== (prefs.language ?? i18n.language)) setLanguage(row.language);
+      if (fromProfileTheme(row.theme) !== prefs.theme) prefs.setTheme(fromProfileTheme(row.theme));
+      const owned = readOwnedTypes(row.reminder_defaults.owned_types);
+      if (JSON.stringify(owned) !== JSON.stringify(prefs.ownedTypes)) prefs.setOwnedTypes(owned);
     }
     if (!newZone.time_zone) return 'done';
     saveRow(db, 'profiles', { id: userId, ...newZone });
@@ -67,17 +73,22 @@ export function applyProfileSync(db: Db, userId: string): 'pushed' | 'done' | 'w
     if (!prefs.language) setLanguage(row.language);
   }
 
+  // Set up is told by the owned types being there, also when none were picked (features/auth/enter.ts)
+  const setUp = prefs.profileSync === 'push' && !('owned_types' in row.reminder_defaults);
   // After a pull only the language can differ (when it was picked on this phone)
   const now = usePrefs.getState();
   const wanted = {
     ui_mode: now.uiMode,
     theme: toProfileTheme(now.theme),
-    language: now.language ?? row.language,
+    language: now.language ?? (i18n.language === 'hi' ? 'hi' : 'en'),
     reminder_defaults: { ...row.reminder_defaults, owned_types: now.ownedTypes },
     ...newZone,
+    ...(now.givenName ? { display_name: now.givenName } : {}),
   };
   const changed =
+    setUp ||
     !!newZone.time_zone ||
+    (!!now.givenName && now.givenName !== row.display_name) ||
     wanted.ui_mode !== row.ui_mode ||
     wanted.theme !== row.theme ||
     wanted.language !== row.language ||
@@ -85,6 +96,7 @@ export function applyProfileSync(db: Db, userId: string): 'pushed' | 'done' | 'w
       JSON.stringify(now.ownedTypes);
 
   now.setProfileSync(null);
+  now.setGivenName(null);
   if (!changed) return 'done';
   saveRow(db, 'profiles', { id: userId, ...wanted });
   return 'pushed';

@@ -1,3 +1,4 @@
+import { showGreeting } from '@/features/welcome/Greeting';
 import i18n from '@/lib/i18n';
 import { resetTo } from '@/lib/nav';
 import { track } from '@/lib/track';
@@ -15,6 +16,7 @@ export function finishSetup(): void {
     mode: uiMode,
     item_types_count: ownedTypes.length,
   });
+  showGreeting();
   void syncNow();
   resetTo('/home');
 }

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
+import { pickToday } from '@/test/pickToday';
 import { useSession } from '@/auth/session';
 import { vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
@@ -291,6 +292,7 @@ describe('Forwarded bills', () => {
     expect(screen.getByText('Your message')).toBeOnTheScreen();
     expect(screen.getByLabelText('Store')).toHaveDisplayValue('Croma');
     await fireEvent.changeText(screen.getByLabelText('Item name'), 'LG Washing Machine');
+    await pickToday();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
 
     const [item] = listItems(mockDb, '2026-12-05');
@@ -316,6 +318,7 @@ describe('Forwarded bills', () => {
     expect(draft).toMatchObject({ name: 'invoice_4471.pdf', source: 'whatsapp' });
     await render(<ItemFormScreen draft={draft} />);
     await fireEvent.changeText(screen.getByLabelText('Item name'), 'Mixer');
+    await pickToday();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     const [item] = listItems(mockDb, '2026-12-05');
     expect(documentsFor(mockDb, { kind: 'item', id: item!.id })[0]?.source).toBe('whatsapp');

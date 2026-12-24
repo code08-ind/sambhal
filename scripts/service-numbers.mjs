@@ -1,7 +1,8 @@
 // Turns supabase/service_numbers.csv into SQL for the hosted database:
 //   pnpm --silent service-numbers > numbers.sql   then run it in the Supabase SQL editor
-// Only lines with a date in checked_on count: somebody called the number that day and the brand
-// answered. Lines without one are left out, and taken off the list if they were on it.
+// checked_on: somebody called the number that day and the brand answered. seen_on: it was read that day on
+// the brand's own page (url); the app then says it isn't checked. Lines with neither are left out, and
+// taken off the list if they were on it.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -25,18 +26,20 @@ export function problem(r, today) {
   if (r.phone && !/^\+?[0-9][0-9 -]{3,18}$/.test(r.phone)) return `phone "${r.phone}"`;
   if (r.whatsapp && !/^91\d{10}$/.test(r.whatsapp)) return `whatsapp "${r.whatsapp}"`;
   if (!/^https:\/\//.test(r.url)) return 'no official page';
-  if (r.checked_on && !(/^\d{4}-\d\d-\d\d$/.test(r.checked_on) && r.checked_on <= today))
-    return `checked_on "${r.checked_on}"`;
+  for (const day of ['checked_on', 'seen_on'])
+    if (r[day] && !(/^\d{4}-\d\d-\d\d$/.test(r[day]) && r[day] <= today))
+      return `${day} "${r[day]}"`;
   return null;
 }
 
 const sql = (v) => (v ? `'${v.replaceAll("'", "''")}'` : 'null');
 
 export function toSql(rows) {
-  const ready = rows.filter((r) => r.checked_on);
+  const ready = rows.filter((r) => r.checked_on || r.seen_on);
+  const day = (v) => (v ? `${sql(v)}::date` : 'null::date');
   const values = ready.map(
     (r) =>
-      `  (${[r.brand, r.phone, r.whatsapp, r.url].map(sql).join(', ')}, ${sql(r.checked_on)}::date)`,
+      `  (${[r.brand, r.phone, r.whatsapp, r.url].map(sql).join(', ')}, ${day(r.checked_on)}, ${day(r.seen_on)})`,
   );
   return [
     'begin;',
@@ -44,7 +47,7 @@ export function toSql(rows) {
     'delete from public.service_centres where city is null;',
     ...(ready.length
       ? [
-          'insert into public.service_centres (brand, phone, whatsapp, url, verified_at) values',
+          'insert into public.service_centres (brand, phone, whatsapp, url, verified_at, seen_at) values',
           `${values.join(',\n')};`,
         ]
       : []),
@@ -64,6 +67,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (bad.length) process.exit(1);
   if (process.argv.includes('--check')) {
     const checked = rows.filter((r) => r.checked_on).length;
-    console.log(`service numbers: ${checked} of ${rows.length} checked by phone`);
+    console.log(
+      `service numbers: ${checked} of ${rows.length} checked by phone, ${rows.filter((r) => !r.checked_on && r.seen_on).length} only seen on the brand's site`,
+    );
   } else console.log(toSql(rows));
 }

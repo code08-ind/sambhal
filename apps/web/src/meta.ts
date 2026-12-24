@@ -7,11 +7,13 @@ import { text } from './text';
 export function pageMeta(lang: Lang, page: PageName): Metadata {
   const t = text[lang];
   const doc =
-    page === 'privacy' || page === 'terms' || page === 'support' ? legal[lang][page] : null;
+    page === 'privacy' || page === 'terms' || page === 'refunds' || page === 'support'
+      ? legal[lang][page]
+      : null;
   const title =
     page === ''
       ? t.homeTitle
-      : `${doc?.title ?? (page === 'join' ? t.join.title : page === 's' ? t.shared.title : page === 'stop-emails' ? t.stopEmails.title : page === 'app' ? t.dash.title : t.remove.title)} · ${t.name}`;
+      : `${doc?.title ?? (page === 'join' ? t.join.title : page === 's' ? t.shared.title : page === 'stop-emails' ? t.stopEmails.title : page === 'app' ? t.dash.title : page === 'feedback' ? t.feedback.title : t.remove.title)} · ${t.name}`;
   const description =
     doc?.description ??
     (page === 'join'
@@ -24,7 +26,9 @@ export function pageMeta(lang: Lang, page: PageName): Metadata {
             ? t.dash.welcomeBody
             : page === 'delete-account'
               ? t.remove.intro
-              : t.homeDescription);
+              : page === 'feedback'
+                ? t.feedback.intro
+                : t.homeDescription);
   return {
     metadataBase: new URL(site.url),
     title,

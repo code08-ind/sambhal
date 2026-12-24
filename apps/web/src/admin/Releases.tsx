@@ -108,7 +108,7 @@ function Form({
         e.preventDefault();
         void submit();
       }}
-      className="flex flex-col gap-4 rounded-lg bg-surface p-6"
+      className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-6"
     >
       <h2 id={id('title')} className="text-headline font-semibold">
         {r[platform]}

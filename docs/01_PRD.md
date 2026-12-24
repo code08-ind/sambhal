@@ -82,11 +82,11 @@ Design rule: if Sunita can add a bill and find it again without help, the app is
 | Plan | Monthly | Yearly |
 | --- | --- | --- |
 | Free | ₹0 | ₹0 |
-| Plus | ₹79 | ₹599 |
-| Family (up to 6 people) | ₹129 | ₹1,099 |
+| Plus | ₹129 | ₹999 |
+| Family (up to 6 people) | ₹249 | ₹1,999 |
 
 - No lifetime plan.
-- Plans are bought only in the phone app (Google Play Billing, App Store) through RevenueCat. The web dashboard links to the app.
+- Plans are bought and cancelled on the website, through Razorpay (UPI, cards); the app turns the plan on after log-in (decided 23 December 2026; it was RevenueCat with the app stores). The app sells nothing and doesn't point to the website, because Google Play wants its own payment for digital plans sold inside an app.
 - Launch offer: Plus free for 6 months for the first 1,000 users, in return for feedback.
 - Store commission and GST reduce net revenue; confirm net figures before launch.
 
@@ -98,13 +98,15 @@ Design rule: if Sunita can add a bill and find it again without help, the app is
 | `storage.bytes` | Within 10 items | 5 GB | 20 GB shared |
 | `renewals.limit` | 10 | Unlimited | Unlimited |
 | `inbound.monthly` (forwarded bills, email and WhatsApp together) | 10 | Unlimited | Unlimited |
-| `ai.extract.monthly` | 5 | Unlimited, fair use (300) | Unlimited, fair use (300 per member) |
+| `ai.extract.monthly` | No | Unlimited, fair use (300) | Unlimited, fair use (300 per member) |
 | `ai.qa` ("Is this covered?") | No | Yes | Yes |
 | `ai.complaint_draft` | No | Yes | Yes |
 | `voice.add` | No | Yes | Yes |
 | `insights.full` | Basic | Full | Full |
 | `email.digest` | No | Yes | Yes |
 | `family.owner` | Join 1 vault | Join 1 vault | Own 1 vault, up to 6 members |
+
+AI is only on paid plans, everywhere it is used (decided 23 December 2026): reading bills, "Is this covered?" and the AI's complaint letter. The Free plan keeps what the phone reads by itself, and a simple letter. Until payment opens nobody has a paid plan, so AI is off for everyone.
 
 Fair-use numbers are starting values, set in server configuration so they can change without an app release.
 
@@ -125,7 +127,7 @@ Priority: **P0** = MVP, **P1** = beta or v1, **P2** = v2.
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| FR-AUTH-1 | Sign in with Google, Apple (iOS) or an email one-time code | P0 |
+| FR-AUTH-1 | Sign in with a phone number, Google or an email one-time code (no Apple sign-in: decided 23 Dec 2026) | P0 |
 | FR-AUTH-2 | Choose language (English or Hindi) on the first screen; change it later in Settings | P0 |
 | FR-AUTH-3 | Choose Standard or Simple Mode during onboarding; change it later | P0 |
 | FR-AUTH-4 | Pick owned item types (fridge, AC, phone, car, bike) to pre-create reminder templates | P0 |
@@ -142,7 +144,7 @@ Acceptance: a new user goes from install to their first saved item in under 60 s
 | FR-CAP-1 | Document scanner with auto edge detection, multi-page, saved as one PDF | P0 |
 | FR-CAP-2 | Import images and PDFs from the gallery and files | P0 |
 | FR-CAP-3 | Share-in from any app (Android share target, iOS share extension) | P0 |
-| FR-CAP-4 | On-device text reading fills date, total, store name and GSTIN where found | P0 |
+| FR-CAP-4 | On-device text reading fills the store, date, price, GSTIN, name, brand, model, serial number or IMEI and warranty where found; other things on the same bill can be saved too. Anything not sure says "Please check" | P0 |
 | FR-CAP-5 | Manual entry with only the item name required | P0 |
 | FR-CAP-6 | Personal forwarding address; forwarded bills become drafts to review | P1 |
 | FR-CAP-7 | AI extraction: product, brand, model, serial, purchase date, price, GST, line items, printed warranty terms | P1 |
@@ -241,6 +243,7 @@ Acceptance: every reminder opens the exact item or renewal it refers to.
 | FR-WEB-3 | Add and edit items by typing or uploading a bill | P1 |
 | FR-WEB-4 | Download bills and claim kits | P1 |
 | FR-WEB-5 | No purchases, scanning, reminders or Simple Mode on the web; link to the app instead | P1 |
+| FR-WEB-6 | Calendar (month and list), Family (members, who gets reminders, invites) and Settings (name, plan, consents, spreadsheet, delete account) on the web dashboard (added 23 December 2026) | P1 |
 
 ### 8.11 Settings, privacy and account
 
@@ -251,7 +254,7 @@ Acceptance: every reminder opens the exact item or renewal it refers to.
 | FR-SET-3 | Light, dark and high-contrast themes; follow the system by default | P0 |
 | FR-SET-4 | Simple Mode switch | P0 |
 | FR-SET-5 | Manage plan (opens the store subscription page) | P1 |
-| FR-SET-6 | Send feedback from Settings: report a bug, an issue or an idea with a message (and optionally a screenshot and a reply email); app version, phone model, OS and language are attached automatically. Works offline: kept on the phone and sent when online. The user sees "Sent, thank you" and a list of what they sent | P0 |
+| FR-SET-6 | Send feedback from Settings: report a bug, an issue or an idea with a message (and optionally a screenshot and a reply email); app version, phone model, OS and language are attached automatically. Works offline: kept on the phone and sent when online. The user sees "Sent, thank you" and a list of what they sent. The same form is on the website for anybody, without an account (`/feedback`), and every message, from either, is emailed to the team (added 23 December 2026) | P0 |
 | FR-SET-7 | Updates: the app checks for a newer version (an over-the-air update or a new store release). When one is found it shows a notification ("Sambhal 1.2 is ready"), once per version and outside quiet hours, and an "Update available" row at the top of Settings with what's new; tapping it restarts into the update or opens the store page. A version below the minimum supported one shows a full-screen "Please update" | P0 |
 
 ## 9. Non-functional requirements
@@ -281,7 +284,7 @@ Analytics are opt-in. No bill content, amounts or names are sent.
 | `reminder_opened` | kind, days_before |
 | `claim_started` / `claim_kit_shared` | channel (call, whatsapp, email, pdf) |
 | `family_invite_sent` / `family_joined` | role |
-| `paywall_viewed` / `purchase_completed` | plan, period, trigger |
+| `paywall_viewed` / `purchase_completed` | plan, period (`trigger` comes with payment) |
 | `simple_mode_toggled` | on |
 
 ## 11. Release criteria

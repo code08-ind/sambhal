@@ -1,6 +1,13 @@
 // Add or edit a service record (Designs/Add service record; FR-ITEM-6). The receipt is kept when the
 // record is saved, with the item's documents.
-import { coverageTitle, formatDate, formatMoney, localToday, parseRupees } from '@sambhal/shared';
+import {
+  coverageTitle,
+  formatDate,
+  formatMoney,
+  isRealName,
+  localToday,
+  parseRupees,
+} from '@sambhal/shared';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -54,7 +61,7 @@ export function ServiceFormScreen({ itemId, recordId }: { itemId: string; record
   const item = detail?.item;
   if (!item || (recordId && !existing)) {
     return (
-      <SafeAreaView className="flex-1 px-5">
+      <SafeAreaView className="flex-1 px-4">
         <View className="pt-4">
           <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
         </View>
@@ -89,10 +96,14 @@ export function ServiceFormScreen({ itemId, recordId }: { itemId: string; record
     const next: typeof errors = {};
     const paise = cost.trim() ? parseRupees(cost) : null;
     if (!date || date > today) next.date = t('service.dateError');
-    if (!what.trim()) next.what = t('service.whatError');
+    if (!isRealName(what) && !(what.trim() && what === existing?.summary))
+      next.what = t('service.whatError');
     if (cost.trim() && paise === null) next.cost = t('itemForm.priceError');
     setErrors(next);
-    if (Object.keys(next).length || !date) return;
+    if (Object.keys(next).length || !date) {
+      toast({ message: t('itemForm.checkMarked'), problem: true });
+      return;
+    }
     doneTap();
     saveService(
       db,
@@ -119,7 +130,7 @@ export function ServiceFormScreen({ itemId, recordId }: { itemId: string; record
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerClassName="gap-4 px-5 pb-6" keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerClassName="gap-4 px-4 pb-6" keyboardShouldPersistTaps="handled">
           <View className="flex-row items-center gap-4 pt-4">
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
             <View className="flex-1">
@@ -132,13 +143,14 @@ export function ServiceFormScreen({ itemId, recordId }: { itemId: string; record
             </View>
           </View>
 
-          <Card className="gap-5">
+          <Card className="gap-4">
             <View className="gap-2">
               <DateField
                 label={t('service.date')}
                 value={date}
                 onChange={setDate}
                 max={today}
+                min={item.purchase_date ?? undefined}
                 placeholder={t('itemForm.pickDate')}
               />
               {errors.date ? (
@@ -226,7 +238,7 @@ export function ServiceFormScreen({ itemId, recordId }: { itemId: string; record
           ) : null}
         </ScrollView>
 
-        <View className="flex-row gap-3 border-t border-line px-5 pb-2 pt-3">
+        <View className="flex-row gap-3 border-t border-line px-4 pb-2 pt-3">
           <View className="flex-1">
             <Button label={t('common.cancel')} variant="secondary" block onPress={() => goBack()} />
           </View>

@@ -1,6 +1,7 @@
 import { coverageEnd } from '@sambhal/shared';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { pickToday } from '@/test/pickToday';
 import { useSession } from '@/auth/session';
 import { useAddSheet } from '@/features/capture/actions';
 import { eq } from 'drizzle-orm';
@@ -11,6 +12,7 @@ import { saveRow } from '@/sync/local';
 import type { Db } from '@/db/types';
 import i18n from '@/lib/i18n';
 import { memoryDb } from '@/test/memoryDb';
+import { useToast } from '@/ui';
 import { CoverageFormScreen } from '../CoverageFormScreen';
 import { ItemDetailScreen } from '../ItemDetailScreen';
 import { ItemFormScreen } from '../ItemFormScreen';
@@ -209,14 +211,21 @@ describe('Items list', () => {
 });
 
 describe('Add item', () => {
-  it('needs only the name, and guesses the category from it', async () => {
+  it('needs a real name and the date, and guesses the category', async () => {
     await render(<ItemFormScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Please enter what it is');
+    expect(screen.getAllByRole('alert').map((a) => a.props.children)).toEqual([
+      'Write what it is, like "LG Fridge"',
+      'Pick the date you bought it',
+    ]);
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'asdfgh');
+    await pickToday();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(listItems(mockDb, TODAY)).toHaveLength(0);
 
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Havells Room Heater');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Havells Room Heater');
     expect(screen.getByRole('radio', { name: 'Other' })).toBeChecked();
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Samsung fridge');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Samsung fridge');
     expect(screen.getByRole('radio', { name: 'Appliances' })).toBeChecked();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
@@ -228,9 +237,10 @@ describe('Add item', () => {
     });
   });
 
-  it('saves the price and a 2-year warranty from the purchase date (today if none)', async () => {
+  it('saves the price and a 2-year warranty from the purchase date', async () => {
     await render(<ItemFormScreen />);
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Havells Room Heater');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Havells Room Heater');
+    await pickToday();
     await fireEvent.changeText(screen.getByLabelText('Price (₹)'), '₹3,499');
     await fireEvent.press(screen.getByRole('radio', { name: '2 years' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
@@ -245,7 +255,8 @@ describe('Add item', () => {
 
   it('explains a price it cannot read', async () => {
     await render(<ItemFormScreen />);
-    await fireEvent.changeText(screen.getByLabelText('What is it? *'), 'Heater');
+    await fireEvent.changeText(screen.getByLabelText('What is it?'), 'Heater');
+    await pickToday();
     await fireEvent.changeText(screen.getByLabelText('Price (₹)'), 'about 3k');
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Enter the price in rupees, like 3,499');
@@ -324,7 +335,7 @@ describe('Edit item', () => {
     await render(<ItemFormScreen itemId={washer} />);
     expect(screen.getByLabelText('Name')).toHaveDisplayValue('LG Washing Machine');
     expect(screen.getByLabelText('Price (₹)')).toHaveDisplayValue('32,990');
-    expect(screen.getByText('Warranty · Covered until 27 Nov 2028')).toBeOnTheScreen();
+    expect(screen.getByText('Covered until 27 Nov 2028')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('Serial'), 'sn123');
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(getItem(mockDb, washer, TODAY)?.item).toMatchObject({
@@ -509,4 +520,49 @@ describe('Deleting an item', () => {
     setArchived(mockDb, washer, true);
     expect(has()).toBe(false);
   });
+});
+
+it('archives from a swipe, with Undo', async () => {
+  const id = createItem(mockDb, VAULT, { name: 'Old TV', category: 'electronics' });
+  await render(<ItemsScreen />);
+  // Drawn at the first drag, not for every card in the list
+  expect(screen.queryByRole('button', { name: 'Archive', includeHiddenElements: true })).toBeNull();
+  // To the side; down is a scroll
+  const touch = (x: number, y: number, t: number) => ({
+    nativeEvent: { touches: [{}], pageX: x, pageY: y, timestamp: t },
+    touchHistory: {
+      numberActiveTouches: 1,
+      indexOfSingleActiveTouch: 0,
+      mostRecentTimeStamp: t,
+      touchBank: [
+        {
+          touchActive: true,
+          startPageX: 300,
+          startPageY: 100,
+          startTimeStamp: 1,
+          currentPageX: x,
+          currentPageY: y,
+          currentTimeStamp: t,
+          previousPageX: 300,
+          previousPageY: 100,
+          previousTimeStamp: 1,
+        },
+      ],
+    },
+  });
+  const row = () => {
+    let at = screen.getByRole('button', { name: /^Old TV/ }).parent;
+    while (at && !at.props.onMoveShouldSetResponderCapture) at = at.parent;
+    return at!.props;
+  };
+  row().onStartShouldSetResponderCapture(touch(300, 100, 1));
+  expect(row().onMoveShouldSetResponderCapture(touch(280, 180, 20))).toBe(false);
+  expect(row().onMoveShouldSetResponderCapture(touch(240, 184, 40))).toBe(false);
+  await act(async () => row().onResponderGrant(touch(240, 184, 40)));
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Archive', includeHiddenElements: true }),
+  );
+  await waitFor(() => expect(getItem(mockDb, id, TODAY)?.item.archived_at).toBeTruthy());
+  await act(async () => useToast.getState().toast?.action?.onPress());
+  expect(getItem(mockDb, id, TODAY)?.item.archived_at).toBeNull();
 });

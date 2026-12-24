@@ -2,14 +2,15 @@
 // reminders, or what a family vault gives and the two ways into one.
 import { formatDate, localDay } from '@sambhal/shared';
 import { eq } from 'drizzle-orm';
-import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
 import { TabScreen } from '@/features/shell/TabScreen';
+import { syncNow } from '@/sync/runner';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, IconButton, StatusChip, SwitchTrack, Text, toast, useUi } from '@/ui';
 import {
@@ -43,9 +44,14 @@ import {
 import { useAct } from './useAct';
 import { useFamily } from './useFamily';
 
+/** How often to ask whether an invite was used, while somebody is looking */
+export const LOOK_MS = 5000;
+
 export function FamilyScreen() {
   const { t } = useUi();
   const { family } = useFamily();
+  // Others change the family on their phones: up to date when this is opened, not a minute later
+  useFocusEffect(useCallback(() => void syncNow(), []));
   return (
     <TabScreen title={t('family.title')}>
       {family ? <Vault family={family} /> : <NoVault />}
@@ -80,13 +86,13 @@ function NoVault() {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <View className="h-14 w-14 items-center justify-center rounded-pill bg-brand-50">
+          <View className="h-11 w-11 items-center justify-center rounded-pill bg-brand-50">
             <User size={24} color={palette.brand600} />
           </View>
-          <View className="-ml-2 h-14 w-14 items-center justify-center rounded-pill border-2 border-surface bg-expiring-50">
+          <View className="-ml-2 h-11 w-11 items-center justify-center rounded-pill border-2 border-surface bg-expiring-50">
             <HeartHandshake size={24} color={palette.expiring700} />
           </View>
-          <View className="-ml-2 h-14 w-14 items-center justify-center rounded-pill border-2 border-surface bg-covered-50">
+          <View className="-ml-2 h-11 w-11 items-center justify-center rounded-pill border-2 border-surface bg-covered-50">
             <Users size={24} color={palette.covered600} />
           </View>
         </View>
@@ -178,7 +184,7 @@ function MemberRow({
         accessibilityRole="button"
         accessibilityLabel={`${member.name}${mine ? ` (${t('family.you')})` : ''}, ${line}`}
         onPress={() => router.push({ pathname: '/family/[id]', params: { id: member.id } })}
-        className="min-h-16 flex-1 flex-row items-center gap-3 py-3 active:opacity-80"
+        className="min-h-14 flex-1 flex-row items-center gap-3 py-3 active:opacity-80"
       >
         <Avatar name={member.name} index={index} />
         <View className="flex-1">
@@ -219,16 +225,47 @@ function Vault({ family }: { family: Family }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
   const stats = useMemo(() => familyStats(db, family.id, today), [family.id, today, version]);
 
+  // An invite that was here and is gone, and wasn't cancelled here, was used: whoever read the list
+  // first, the new member is fetched
+  const known = useRef<string[]>([]);
+  const take = useCallback((list: WaitingInvite[]) => {
+    const ids = list.map((w) => w.id);
+    const used = known.current.some((id) => !ids.includes(id));
+    known.current = ids;
+    setWaiting(list);
+    if (used) void syncNow();
+  }, []);
+
   useEffect(() => {
     if (!family.canManage) return;
     let gone = false;
     void waitingInvites(family.id).then((list) => {
-      if (list && !gone) setWaiting(list);
+      if (list && !gone) take(list);
     });
     return () => {
       gone = true;
     };
-  }, [family.id, family.canManage, version, reload]);
+  }, [family.id, family.canManage, version, reload, take]);
+
+  // An invite was sent: as soon as it is used, the new member is brought here
+  const watching = family.canManage && (waiting.length > 0 || sheet === 'invite');
+  useFocusEffect(
+    useCallback(() => {
+      if (!watching) return;
+      let gone = false;
+      const look = async () => {
+        if (AppState.currentState === 'background') return;
+        const list = await waitingInvites(family.id);
+        if (list && !gone) take(list);
+      };
+      void look();
+      const timer = setInterval(() => void look(), LOOK_MS);
+      return () => {
+        gone = true;
+        clearInterval(timer);
+      };
+    }, [watching, family.id, take]),
+  );
 
   const count = family.members.length;
   const shownWaiting = family.canManage ? waiting : [];
@@ -286,7 +323,7 @@ function Vault({ family }: { family: Family }) {
         {shownWaiting.map((w, i) => (
           <View
             key={w.id}
-            className={`min-h-16 flex-row items-center gap-3 py-3 ${i < shownWaiting.length - 1 ? 'border-b border-line' : ''}`}
+            className={`min-h-14 flex-row items-center gap-3 py-3 ${i < shownWaiting.length - 1 ? 'border-b border-line' : ''}`}
           >
             <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">
               <UserPlus size={20} color={palette.ink600} />
@@ -310,6 +347,7 @@ function Vault({ family }: { family: Family }) {
                 void invites.act(
                   () => cancelInvite(w.id),
                   () => {
+                    known.current = known.current.filter((id) => id !== w.id);
                     setWaiting((list) => list.filter((x) => x.id !== w.id));
                     toast({ message: t('family.inviteCancelled') });
                   },

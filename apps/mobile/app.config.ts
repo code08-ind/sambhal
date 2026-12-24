@@ -73,6 +73,8 @@ const config: ExpoConfig = {
         },
       },
     ],
+    // The phone's own buttons (back, home) on the app's colour, not on the grey strip Android adds
+    ['expo-navigation-bar', { enforceContrast: false }],
     'expo-localization',
     // "Near you" on Service centres, only when somebody taps "Use my location"
     [
@@ -85,7 +87,8 @@ const config: ExpoConfig = {
       },
     ],
     'expo-font',
-    'expo-notifications',
+    // The mark in white, as Android wants it in the status bar
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#0F6B3A' }],
     [
       'react-native-document-scanner-plugin',
       { cameraPermission: 'Sambhal uses the camera to scan your bills and warranty cards.' },

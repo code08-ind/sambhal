@@ -22,7 +22,7 @@ export function ForwardCard({
   const address = status.email?.address ?? null;
   return (
     <View className="mt-3 gap-3">
-      <View className="gap-3 rounded-lg bg-surface-2 p-5">
+      <View className="gap-3 rounded-lg bg-surface-2 p-4">
         <Text variant="headline">{t('forwarding.cardTitle')}</Text>
         {status.email?.available ? (
           <View className="flex-row items-center gap-3">
@@ -100,7 +100,7 @@ export function ToReviewCard() {
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => router.push('/forwarded')}
-      className="min-h-16 flex-row items-center gap-4 rounded-lg bg-covered-50 px-5 py-3 active:opacity-90"
+      className="min-h-14 flex-row items-center gap-4 rounded-lg bg-covered-50 px-4 py-3 active:opacity-90"
     >
       <MessageCircle size={22} color={palette.covered600} />
       <Text variant="bodyL" weight="600" tone="covered-600" className="flex-1">

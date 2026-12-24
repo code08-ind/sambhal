@@ -6,6 +6,7 @@ import {
   coverageNow,
   type ItemCategory,
   leadCoverage,
+  type RepeatUnit,
   sortCoverages,
   type WarrantyDefault,
   type WithStatus,
@@ -46,6 +47,7 @@ export interface ItemRow {
   delivery_date: string | null;
   price_paise: number | null;
   store_name: string | null;
+  store_gstin: string | null;
   status: string;
   archived_at: string | null;
   created_at: string;
@@ -59,7 +61,31 @@ interface CoverageRow {
   part_name: string | null;
   starts_on: string;
   ends_on: string;
+  provider: string | null;
+  policy_no: string | null;
 }
+export interface RenewalRow {
+  id: string;
+  item_id: string | null;
+  kind: string;
+  title: string;
+  due_on: string;
+  repeat_unit: RepeatUnit | null;
+  repeat_every: number | null;
+  amount_paise: number | null;
+  provider: string | null;
+  reference_no: string | null;
+  last_done_on: string | null;
+}
+export interface MemberRow {
+  vault_id: string;
+  user_id: string;
+  role: Role;
+  gets_reminders: boolean;
+  managed_by: string | null;
+  joined_at: string;
+}
+export type Role = 'owner' | 'admin' | 'member' | 'viewer';
 export interface DocumentRow {
   id: string;
   item_id: string | null;
@@ -85,6 +111,12 @@ export interface Vault {
 }
 export interface Data {
   name: string;
+  /** Things counted against the plan's limit: in vaults this person owns */
+  backedUp: number;
+  /** Everyone in a vault with this person, by id */
+  people: Map<string, { name: string; simple: boolean }>;
+  members: MemberRow[];
+  renewals: RenewalRow[];
   vaults: Vault[];
   items: ItemRow[];
   coverages: CoverageRow[];
@@ -112,33 +144,59 @@ async function all<T>(db: SupabaseClient, table: string, columns: string): Promi
 }
 
 export async function load(db: SupabaseClient, userId: string): Promise<Data> {
-  const [profile, vaults, members, items, coverages, documents, services, defaults] =
+  const [profiles, vaults, members, items, coverages, documents, services, renewals, defaults] =
     await Promise.all([
-      db.from('profiles').select('display_name').eq('id', userId).maybeSingle(),
+      // Their own, and those of people they share a vault with
+      db.from('profiles').select('id, display_name, ui_mode'),
       all<Omit<Vault, 'canEdit'>>(db, 'vaults', 'id, kind, name'),
       db
         .from('vault_members')
-        .select('vault_id, role')
-        .eq('user_id', userId)
-        .is('deleted_at', null),
+        .select('vault_id, user_id, role, gets_reminders, managed_by, joined_at')
+        .is('deleted_at', null)
+        .order('joined_at'),
       all<ItemRow & { sealed: string | null }>(
         db,
         'items',
-        'id, vault_id, name, category, room, brand, model, serial_no, purchase_date, delivery_date, price_paise, store_name, status, archived_at, created_at, cover_document_id, sealed',
+        'id, vault_id, name, category, room, brand, model, serial_no, purchase_date, delivery_date, price_paise, store_name, store_gstin, status, archived_at, created_at, cover_document_id, sealed',
       ),
-      all<CoverageRow>(db, 'coverages', 'id, item_id, kind, part_name, starts_on, ends_on'),
+      all<CoverageRow>(
+        db,
+        'coverages',
+        'id, item_id, kind, part_name, starts_on, ends_on, provider, policy_no',
+      ),
       all<DocumentRow>(db, 'documents', 'id, item_id, kind, mime_type, upload_state'),
       all<ServiceRow>(
         db,
         'service_events',
         'id, item_id, happened_on, summary, cost_paise, provider, note, under_warranty',
       ),
+      all<RenewalRow & { sealed: string | null }>(
+        db,
+        'renewals',
+        'id, item_id, kind, title, due_on, repeat_unit, repeat_every, amount_paise, provider, reference_no, last_done_on, sealed',
+      ),
       db.from('warranty_defaults').select('category, brand, part_name, months'),
     ]);
-  if (profile.error || members.error) throw new Error('Could not read the profile');
-  const role = new Map(members.data.map((m) => [m.vault_id as string, m.role as string]));
+  if (profiles.error || members.error) throw new Error('Could not read the profile');
+  const people = new Map(
+    profiles.data.map((p) => [
+      p.id as string,
+      { name: p.display_name as string, simple: p.ui_mode === 'simple' },
+    ]),
+  );
+  const everyone = members.data as MemberRow[];
+  const role = new Map(
+    everyone.filter((m) => m.user_id === userId).map((m) => [m.vault_id, m.role]),
+  );
+  const locked = new Set(items.filter((i) => i.sealed !== null).map((i) => i.id));
   return {
-    name: (profile.data?.display_name as string | undefined) ?? '',
+    name: people.get(userId)?.name ?? '',
+    backedUp: items.filter((i) => role.get(i.vault_id) === 'owner').length,
+    people,
+    members: everyone,
+    renewals: renewals
+      .filter((r) => r.sealed === null && !(r.item_id && locked.has(r.item_id)))
+      .map(({ sealed: _sealed, ...r }) => r),
     vaults: vaults
       .map((v) => ({ ...v, canEdit: ['owner', 'admin', 'member'].includes(role.get(v.id) ?? '') }))
       .sort((a, b) => b.kind.localeCompare(a.kind)), // personal first
@@ -154,7 +212,10 @@ export async function load(db: SupabaseClient, userId: string): Promise<Data> {
 
 // For the screens ---------------------------------------------------------------------------------
 
-export type Coverage = WithStatus<CoverageRow>;
+/** A new one in the form has no insurer or policy number yet */
+export type Coverage = WithStatus<
+  Omit<CoverageRow, 'provider' | 'policy_no'> & Partial<Pick<CoverageRow, 'provider' | 'policy_no'>>
+>;
 export interface Item extends Omit<ItemRow, 'category'> {
   category: ItemCategory;
   coverages: Coverage[];
@@ -219,7 +280,7 @@ export function matches(item: Item, query: string): boolean {
 
 export type SaveProblem = keyof (typeof text)['en']['dash']['saveErrors'];
 export interface Change {
-  table: 'items' | 'coverages';
+  table: 'items' | 'coverages' | 'profiles';
   /** For an existing row, only the fields that changed: the rest keep what another device wrote */
   row: { id: string } & Record<string, unknown>;
 }

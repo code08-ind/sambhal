@@ -52,10 +52,10 @@ export function TimeField({ label, value, onChange, look = 'tile' }: TimeFieldPr
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${shown}`}
         onPress={open}
-        style={{ minHeight: simple ? 64 : 56 }}
+        style={{ minHeight: simple ? 64 : 48 }}
         className={
           look === 'tile'
-            ? 'flex-1 flex-row items-center justify-between gap-2 rounded-md bg-surface-2 px-4 py-3'
+            ? 'flex-1 flex-row items-center justify-between gap-2 rounded-md bg-surface-2 px-3.5 py-2'
             : 'flex-row items-center justify-between gap-2'
         }
       >

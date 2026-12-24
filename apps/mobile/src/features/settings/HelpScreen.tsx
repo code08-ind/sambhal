@@ -119,7 +119,7 @@ export function HelpScreen({ tab = false }: { tab?: boolean }) {
 
   return (
     <SafeAreaView edges={tab ? ['top'] : undefined} className="flex-1">
-      <ScrollView contentContainerClassName="gap-3 px-5 pb-32">
+      <ScrollView contentContainerClassName="gap-3 px-4 pb-32">
         <View className="flex-row items-center gap-4 pb-2 pt-4">
           {tab ? null : (
             <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
