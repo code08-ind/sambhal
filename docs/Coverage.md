@@ -84,7 +84,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-CLM-5 Tracking | Done | `ClaimStatusScreen.tsx`, `claims/model.ts` | |
 | FR-CLM-6 "Is this covered?" | Waits (account) | `functions/ai-ask`, `features/ask` | An AI key |
 | FR-CLM-7 Complaint | Done without AI | `features/complaint`, `functions/ai-complaint-draft` | An AI key for the AI's version; the lawyer's reading |
-| Service centre numbers | Waits (person) | `features/serviceCentres`, `supabase/service_numbers.csv` | All 18 are shown as "from the brand's website, not checked" (24 Dec 2026). Call each before launch |
+| Service centre numbers | Done | `features/serviceCentres`, `supabase/service_numbers.csv` | All 18 are shown as "from the brand's website, not checked": the owner's decision for launch (24 Dec 2026). Calling them is optional |
 | "Near you" | Waits (account) | `functions/service-centres-near` | A Maps key |
 | `POST /claim-kit` on the server | Changed | The phone and the website make the kit | |
 
