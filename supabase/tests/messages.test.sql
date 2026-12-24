@@ -6,6 +6,8 @@ select plan(42);
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'amit@example.com',  '{"name":"Amit"}', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-00000000000b', 'priya@example.com', '{"name":"Priya"}', 'authenticated', 'authenticated');
+-- (without a plan: paid_rules.test.sql)
+insert into public.entitlements (user_id, plan, source) select id, 'plus', 'manual' from auth.users on conflict (user_id) do update set plan = excluded.plan, source = excluded.source;
 create temp table v as select (select id from public.vaults where owner_id = '00000000-0000-0000-0000-00000000000a') id;
 grant select on v to authenticated, service_role;
 insert into public.items (id, vault_id, name, created_at) select x.id::uuid, v.id, x.name, x.at::timestamptz from v, (values
@@ -102,6 +104,7 @@ select is(public.whatsapp_receive('{"wamid":"m2","wa_user_id":"WA2","kind":"stop
 reset role;
 insert into auth.users (id, email, aud, role)
   select ('00000000-0000-0000-0001-00000000000' || n)::uuid, 'wa' || n || '@example.com', 'authenticated', 'authenticated' from generate_series(1, 8) n;
+insert into public.entitlements (user_id, plan, source) select id, 'plus', 'manual' from public.profiles where email like 'wa_@example.com' on conflict (user_id) do update set plan = excluded.plan, source = excluded.source;
 insert into public.whatsapp_links (user_id, wa_user_id) select id, 'WA-' || id from public.profiles where email like 'wa_@example.com';
 insert into public.message_prefs (user_id, wa_on) select id, true from public.profiles where email like 'wa_@example.com'
   on conflict (user_id) do update set wa_on = true;

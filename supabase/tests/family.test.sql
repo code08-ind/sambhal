@@ -25,6 +25,8 @@ end $$;
 create function pg_temp.val(key text) returns text language sql as $$ select v from got where k = key $$;
 
 -- Create ------------------------------------------------------------------------------------------
+-- (who may: paid_rules.test.sql)
+insert into public.entitlements (user_id, plan, source) select id, 'family', 'manual' from auth.users on conflict (user_id) do update set plan = excluded.plan, source = excluded.source;
 select pg_temp.as_user(1);
 select throws_ok($$select public.vault_create('  ')$$, 'P0001', 'bad_name', 'a vault needs a name');
 insert into got values ('v', public.vault_create(' Garg family vault '));

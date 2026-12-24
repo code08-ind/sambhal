@@ -2,6 +2,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { PaidOnly } from '@/features/plans/PaidOnly';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, Chip, ChipRow, SwitchRow, Text, toast, useUi } from '@/ui';
 import { Check } from '@/ui/icons';
@@ -31,7 +32,9 @@ export function DigestScreen() {
   return (
     <MessagePage title={t('messages.digestTitle')}>
       {(s, save) =>
-        // An account made with a phone number has no email to send to until one is added
+        s.email.paid_only ? (
+          <PaidOnly title={t('messages.paid')} body={t('messages.paidDigest')} />
+        ) : // An account made with a phone number has no email to send to until one is added
         !s.email.address ? (
           <Card className="gap-4">
             <Text variant="body">{t('messages.needEmail')}</Text>

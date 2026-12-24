@@ -116,3 +116,25 @@ it('Settings - Reminders leads there only when the server can send', async () =>
   await press('button', 'WhatsApp reminders, On');
   expect(router.push).toHaveBeenLastCalledWith('/settings/whatsapp-reminders');
 });
+
+it('without a paid plan both say so, and lead to the plans', async () => {
+  serve({
+    email: { available: false, paid_only: true, address: 'amit@example.com' },
+    whatsapp: { available: false, paid_only: true },
+  });
+  await show(<ReminderSettingsScreen />);
+  await press('button', /^Monthly summary/);
+  expect(router.push).toHaveBeenLastCalledWith('/settings/monthly-summary');
+  await press('button', /^WhatsApp reminders/);
+  expect(router.push).toHaveBeenLastCalledWith('/settings/whatsapp-reminders');
+  await act(async () => screen.unmount());
+
+  for (const page of [<DigestScreen key="d" />, <WhatsAppRemindersScreen key="w" />]) {
+    await show(page);
+    expect(screen.getByText('This comes with a paid plan')).toBeOnTheScreen();
+    expect(screen.queryByRole('switch')).toBeNull();
+    await press('button', 'See plans');
+    expect(router.push).toHaveBeenLastCalledWith('/plans');
+    await act(async () => screen.unmount());
+  }
+});

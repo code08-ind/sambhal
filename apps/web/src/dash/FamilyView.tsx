@@ -12,6 +12,7 @@ import type { Data, Item, Role, Vault } from './data';
 import { Confirm } from './Confirm';
 import type { Ui } from './parts';
 import { Switch } from './Switch';
+import { type PlanStatus, planStatus } from './plan';
 
 interface Waiting {
   id: string;
@@ -135,6 +136,9 @@ function NoVault({
   say,
 }: Props & { say: (s: string) => void }) {
   const { busy, problem, ask } = useAsk(db, t);
+  // Not known yet: the server decides
+  const [now, setNow] = useState<PlanStatus | null>(null);
+  useEffect(() => void planStatus(db).then(setNow), [db]);
   // The family's name, as the app suggests it
   const last = data.name?.trim().split(/\s+/).pop();
   return (
@@ -144,24 +148,34 @@ function NoVault({
       </span>
       <h2 className="text-headline font-semibold">{t('family.noVaultTitle')}</h2>
       <p className="text-body text-ink-600">{t('family.noVaultBody')}</p>
-      <section className={`${card} mt-2 flex w-full flex-col gap-4`}>
-        <h3 className="text-left text-body-l font-semibold">{t('family.create')}</h3>
-        <NameForm
-          start={last && isRealName(last) ? t('family.nameDefault', { name: last }) : ''}
-          action={t('family.createAction')}
-          busy={busy}
-          problem={problem}
-          onSave={(name) =>
-            void ask('vault_create', { name }).then((ok) => {
-              if (!ok) return;
-              say(t('family.created', { name }));
-              return refresh();
-            })
-          }
-          t={t}
-        />
-        <p className="text-left text-label font-normal text-ink-600">{t('family.createHint')}</p>
-      </section>
+      {now && now.plan !== 'family' ? (
+        <section className={`${card} mt-2 flex w-full flex-col gap-2 text-left`}>
+          <h3 className="text-body-l font-semibold">{t('family.paid')}</h3>
+          <p className="text-body text-ink-600">{t('family.paidBody')}</p>
+          {now.available && now.plan === 'free' ? (
+            <p className="text-body text-ink-600">{text[lang].dash.pages.familyPlan}</p>
+          ) : null}
+        </section>
+      ) : (
+        <section className={`${card} mt-2 flex w-full flex-col gap-4`}>
+          <h3 className="text-left text-body-l font-semibold">{t('family.create')}</h3>
+          <NameForm
+            start={last && isRealName(last) ? t('family.nameDefault', { name: last }) : ''}
+            action={t('family.createAction')}
+            busy={busy}
+            problem={problem}
+            onSave={(name) =>
+              void ask('vault_create', { name }).then((ok) => {
+                if (!ok) return;
+                say(t('family.created', { name }));
+                return refresh();
+              })
+            }
+            t={t}
+          />
+          <p className="text-left text-label font-normal text-ink-600">{t('family.createHint')}</p>
+        </section>
+      )}
       <p className="text-label font-normal text-ink-600">{text[lang].dash.pages.joinInApp}</p>
     </div>
   );

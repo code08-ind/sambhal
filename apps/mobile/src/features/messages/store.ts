@@ -3,8 +3,9 @@ import { create } from 'zustand';
 export type WaKind = 'warranty' | 'return_window' | 'renewal';
 export interface MessageStatus {
   /** `available` is false until the server has an email sender: the app then hides it */
-  email: { available: boolean; address: string | null };
-  whatsapp: { available: boolean };
+  email: { available: boolean; paid_only?: boolean; address: string | null };
+  /** `paid_only`: there, but not on this plan */
+  whatsapp: { available: boolean; paid_only?: boolean };
   digest_on: boolean;
   digest_language: 'en' | 'hi';
   wa_on: boolean;

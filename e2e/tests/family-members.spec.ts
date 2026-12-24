@@ -93,7 +93,7 @@ test('changing your name reaches the family, and removing a member takes family 
   });
   await expect(button(b, /^Sunita Private Phone/)).toBeVisible();
   await tab(b, 'Family').click();
-  await expect(button(b, 'Create a family vault')).toBeVisible();
+  await expect(button(b, 'Join with an invite')).toBeVisible();
 
   // On the server her own item is still hers, and the family keeps what she added
   await forceSync(b);
@@ -127,7 +127,7 @@ test('the owner alone closes the vault and everything moves back to their own th
   await expect(text(page, 'Close Solo family?')).toBeVisible();
   await expect(text(page, /You are the only one here/)).toBeVisible();
   await button(page, 'Close vault').click();
-  await expect(button(page, 'Create a family vault')).toBeVisible();
+  await expect(button(page, 'Join with an invite')).toBeVisible();
 
   await tab(page, 'Items').click();
   await expect(button(page, /^Solo Cooler/)).toBeVisible();

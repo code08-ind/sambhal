@@ -148,12 +148,22 @@ Deno.test('choices, a sample, and stopping', async (t) => {
     return { status: res.status, body: await res.json() };
   };
   try {
+    await t.step('only on a paid plan', async () => {
+      const { body } = await call('GET');
+      assertEquals(body.email, { available: false, paid_only: true, address });
+      assertEquals((await call('POST', { sample: true })).status, 403);
+      await admin.from('entitlements').upsert({ user_id: userId, plan: 'plus', source: 'manual' });
+    });
     await t.step('says what is on', async () => {
       assertEquals((await call('GET', undefined, true, anonKey)).status, 401);
       const { body } = await call('GET');
       assertEquals(
         [body.email, body.whatsapp, body.digest_on],
-        [{ available: true, address }, { available: false }, false],
+        [
+          { available: true, paid_only: false, address },
+          { available: false, paid_only: false },
+          false,
+        ],
       );
       assertEquals((await call('GET', undefined, false)).body.email.available, false);
       assertEquals((await call('POST', { sample: true }, false)).status, 404);

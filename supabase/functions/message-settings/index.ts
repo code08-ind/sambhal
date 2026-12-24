@@ -30,8 +30,13 @@ export async function handle(
     const { allowed, email: address, ...choices } = data;
     return json(
       {
-        email: { available: email !== null && allowed, address },
-        whatsapp: { available: whatsapp && allowed },
+        // `paid_only`: it is on, but not on this person's plan
+        email: {
+          available: email !== null && allowed,
+          paid_only: email !== null && !allowed,
+          address,
+        },
+        whatsapp: { available: whatsapp && allowed, paid_only: whatsapp && !allowed },
         ...choices,
       },
       requestId,
@@ -45,6 +50,8 @@ export async function handle(
   if (!body.success) return fail('invalid_request', requestId);
   const { data: me, error: who } = await supabase.auth.getUser();
   if (who || !me.user) return fail('unauthenticated', requestId);
+  const { data: prefs } = await supabase.rpc('message_prefs_get');
+  if (!prefs?.allowed) return fail('forbidden', requestId);
   const { data, error } = await admin().rpc('digest_sample', { uid: me.user.id });
   if (error) {
     logProblem(requestId, `digest_sample failed: ${error.code}`);

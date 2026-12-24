@@ -12,7 +12,7 @@ export interface Doc {
 }
 type LegalPage = 'privacy' | 'terms' | 'refunds' | 'support';
 
-const UPDATED = '2026-12-23';
+const UPDATED = '2026-12-24';
 
 const en: Record<LegalPage, Doc> = {
   privacy: {
@@ -147,14 +147,14 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'Plans and price',
         text: [
-          'Everything is free during the beta. When paid plans start, you choose whether to buy one on this website; the price, renewal and how to cancel are shown first.',
+          'The Free plan costs nothing. Whether to buy a paid plan is your choice; they are sold on this website, and the price, renewal and how to cancel are shown first.',
           'A plan renews by itself, every month or every year, until you cancel it. Razorpay takes the payment; we never see your card number or UPI PIN. If a price changes, we tell you before it applies to you. Cancelling and refunds has its own page.',
         ],
       },
       {
-        title: 'The beta',
+        title: 'Changes to Sambhal',
         text: [
-          'Sambhal is still being tested. Things may change or break. Export your data now and then.',
+          'Sambhal is new and we keep improving it, so things may change or break. Export your data now and then.',
         ],
       },
       {
@@ -224,7 +224,7 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'I have a new phone. Are my things safe?',
         text: [
-          'Log in with the same email and your items, warranties and renewals come back. During the beta, photos and PDFs of bills stay on the phone that added them, so keep the old phone or share the files first.',
+          'Log in with the same email and your items, warranties and renewals come back. Photos and PDFs of bills come back too if they were backed up: on the old phone, look in Settings, Backup before you stop using it.',
         ],
       },
       {
@@ -390,13 +390,15 @@ const hi: Record<LegalPage, Doc> = {
       {
         title: 'प्लान और कीमत',
         text: [
-          'बीटा के दौरान सब कुछ मुफ़्त है। पेड प्लान शुरू होने पर इस वेबसाइट से खरीदना या न खरीदना आपकी मर्ज़ी है; कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है।',
+          'फ़्री प्लान का कोई पैसा नहीं लगता। पेड प्लान खरीदना या न खरीदना आपकी मर्ज़ी है; ये इस वेबसाइट पर मिलते हैं, और कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है।',
           'प्लान हर महीने या हर साल अपने आप रिन्यू होता है, जब तक आप रद्द न करें। भुगतान Razorpay लेता है; आपका कार्ड नंबर या UPI पिन हमें कभी नहीं दिखता। कीमत बदलने पर आप पर लागू होने से पहले बताया जाएगा। रद्द करने और रिफ़ंड का अलग पेज है।',
         ],
       },
       {
-        title: 'बीटा',
-        text: ['संभाल की अभी जाँच चल रही है। चीज़ें बदल या बिगड़ सकती हैं। समय-समय पर अपना डेटा एक्सपोर्ट करें।'],
+        title: 'संभाल में बदलाव',
+        text: [
+          'संभाल नया है और हम इसे बेहतर बनाते रहते हैं, इसलिए चीज़ें बदल या बिगड़ सकती हैं। समय-समय पर अपना डेटा एक्सपोर्ट करें।',
+        ],
       },
       {
         title: 'इसे खत्म करना',
@@ -465,7 +467,7 @@ const hi: Record<LegalPage, Doc> = {
       {
         title: 'मेरा फ़ोन नया है। क्या मेरी चीज़ें सुरक्षित हैं?',
         text: [
-          'उसी ईमेल से लॉग इन करें और आपकी चीज़ें, वारंटी और रिन्यूअल वापस आ जाएँगे। बीटा के दौरान बिल की फ़ोटो और PDF उसी फ़ोन पर रहती हैं जिससे जोड़ी गईं, इसलिए पुराना फ़ोन रखें या पहले फ़ाइलें शेयर कर लें।',
+          'उसी ईमेल से लॉग इन करें और आपकी चीज़ें, वारंटी और रिन्यूअल वापस आ जाएँगे। बिल की फ़ोटो और PDF का बैकअप हुआ हो तो वे भी वापस आती हैं: पुराना फ़ोन छोड़ने से पहले उसमें सेटिंग्स, बैकअप देख लें।',
         ],
       },
       {

@@ -17,6 +17,8 @@ const reasons = [
   'bad_name',
   'bad_phone',
   'duplicate_file',
+  'family_plan',
+  'family_plan_owner',
   'forbidden',
   'invite_expired',
   'invite_not_found',

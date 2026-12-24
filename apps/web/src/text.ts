@@ -73,7 +73,7 @@ const en = {
   },
   pricing: {
     title: 'Simple pricing',
-    beta: 'Everything is free during the beta. Paid plans start later, and we’ll tell you before they do.',
+    intro: 'Start free, for as long as you like. Reminders on your phone are on every plan.',
     plans: [
       { name: 'Free', price: '₹0', about: '10 items backed up' },
       {
@@ -251,6 +251,7 @@ const en = {
     nav: 'Dashboard',
     pages: {
       renewalsInApp: 'Add and renew these in the app.',
+      familyPlan: 'You can get it in Settings, under Your plan.',
       joinInApp: 'Got an invite? Open its link on your phone to join in the app.',
       leaveOwner: 'You own this vault. Choose “Owner” under a member’s name first, then leave.',
       inviteLink: 'Send this link. It works once.',
@@ -425,7 +426,7 @@ const hi: Text = {
   },
   pricing: {
     title: 'आसान प्लान',
-    beta: 'बीटा के दौरान सब कुछ मुफ़्त है। पेड प्लान बाद में शुरू होंगे, और उससे पहले हम आपको बताएँगे।',
+    intro: 'मुफ़्त शुरू करें, जब तक चाहें। फ़ोन पर रिमाइंडर हर प्लान में हैं।',
     plans: [
       { name: 'फ़्री', price: '₹0', about: '10 चीज़ों का बैकअप' },
       {
@@ -600,6 +601,7 @@ const hi: Text = {
     nav: 'डैशबोर्ड',
     pages: {
       renewalsInApp: 'इन्हें ऐप में जोड़ें और रिन्यू करें।',
+      familyPlan: 'यह सेटिंग्स में, आपका प्लान के नीचे मिलेगा।',
       joinInApp: 'न्योता मिला है? ऐप में जुड़ने के लिए उसका लिंक अपने फ़ोन पर खोलें।',
       leaveOwner: 'यह वॉल्ट आपका है। पहले किसी सदस्य के नाम के नीचे “ओनर” चुनें, फिर छोड़ें।',
       inviteLink: 'यह लिंक भेजें। यह एक बार काम करता है।',

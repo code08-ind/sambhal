@@ -18,6 +18,7 @@ import {
   noFilters,
   saveCoverage,
 } from '@/features/items/model';
+import { usePlan } from '@/features/plans/model';
 import { createRenewal } from '@/features/renewals/model';
 import { HelpScreen } from '@/features/settings/HelpScreen';
 import i18n from '@/lib/i18n';
@@ -203,6 +204,29 @@ describe('family model', () => {
 });
 
 describe('Family screen', () => {
+  it('needs the Family plan to make a vault, not to join one', async () => {
+    mockDb = await memoryDb();
+    usePlan.setState({
+      status: {
+        plan: 'plus',
+        from_family: false,
+        period: 'year',
+        paid_until: null,
+        renews: true,
+        payment_failed: false,
+      },
+    });
+    await render(<FamilyScreen />);
+    expect(screen.getByText('A family vault comes with the Family plan')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Create a family vault' })).toBeNull();
+    expect(button('Join with an invite')).toBeOnTheScreen();
+    await fireEvent.press(button('See plans'));
+    expect(router.push).toHaveBeenCalledWith('/plans');
+    await act(() => usePlan.setState((s) => ({ status: { ...s.status!, plan: 'family' } })));
+    expect(button('Create a family vault')).toBeOnTheScreen();
+    await act(() => usePlan.setState({ status: null }));
+  });
+
   it('creates a vault, and says why when it cannot', async () => {
     await render(<FamilyScreen />);
     await fireEvent.press(button('Create a family vault'));

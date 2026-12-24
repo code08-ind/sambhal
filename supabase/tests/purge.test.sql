@@ -12,6 +12,7 @@ create function pg_temp.act(n int) returns void language sql as
 
 -- Person 1 leaves; 2 left only 10 days ago; 3 stays. 1 and 3 share a vault that 1 owns.
 select pg_temp.act(1);
+insert into public.entitlements (user_id, plan, source) select pg_temp.u(1), 'family', 'manual' on conflict (user_id) do update set plan = excluded.plan, source = excluded.source;
 create temp table f as select public.vault_create('Family') v;
 create temp table inv as select public.vault_invite((select v from f))->>'code' code;
 create temp table spare as select public.vault_invite((select v from f)) j;

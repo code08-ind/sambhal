@@ -136,11 +136,15 @@ export function ReminderSettingsScreen() {
             divider
             onPress={() => router.push('/family')}
           />
-          {messages?.email.available ? (
+          {messages?.email.available || messages?.email.paid_only ? (
             <LinkRow
               label={t('messages.digestTitle')}
-              value={t(messages.digest_on ? 'settings.on' : 'settings.off')}
-              divider={messages.whatsapp.available}
+              value={
+                messages.email.paid_only
+                  ? t('reminders.plus')
+                  : t(messages.digest_on ? 'settings.on' : 'settings.off')
+              }
+              divider={messages.whatsapp.available || messages.whatsapp.paid_only}
               onPress={() => router.push('/settings/monthly-summary')}
             />
           ) : (
@@ -161,10 +165,14 @@ export function ReminderSettingsScreen() {
               <ChevronRight size={20} color={palette.ink600} />
             </Pressable>
           )}
-          {messages?.whatsapp.available ? (
+          {messages?.whatsapp.available || messages?.whatsapp.paid_only ? (
             <LinkRow
               label={t('messages.waTitle')}
-              value={t(messages.wa_on ? 'settings.on' : 'settings.off')}
+              value={
+                messages.whatsapp.paid_only
+                  ? t('reminders.plus')
+                  : t(messages.wa_on ? 'settings.on' : 'settings.off')
+              }
               onPress={() => router.push('/settings/whatsapp-reminders')}
             />
           ) : null}

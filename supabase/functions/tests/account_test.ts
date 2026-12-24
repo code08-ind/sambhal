@@ -71,6 +71,9 @@ Deno.test('account-delete passes the family vault on', async () => {
   }
   const [owner, member] = people;
   try {
+    await admin
+      .from('entitlements')
+      .upsert({ user_id: owner!.id, plan: 'family', source: 'manual' });
     const vault = await owner!.client.rpc('vault_create', { name: 'Test family' });
     const invite = await owner!.client.rpc('vault_invite', { v: vault.data });
     const joined = await member!.client.rpc('vault_join', { code: invite.data.code });

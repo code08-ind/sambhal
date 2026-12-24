@@ -9,6 +9,8 @@ import { useSession } from '@/auth/session';
 import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
+import { loadPlan, usePlan } from '@/features/plans/model';
+import { PaidOnly } from '@/features/plans/PaidOnly';
 import { TabScreen } from '@/features/shell/TabScreen';
 import { syncNow } from '@/sync/runner';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -64,6 +66,9 @@ function NoVault() {
   const { palette } = useTheme();
   const userId = useSession((s) => s.session?.user.id ?? '');
   const [sheet, setSheet] = useState<'create' | 'join' | null>(null);
+  // Bought a moment ago on the website: asked when this is opened. Not known yet: the server decides.
+  const plan = usePlan((s) => s.status?.plan);
+  useFocusEffect(useCallback(() => void loadPlan().catch(() => undefined), []));
   const points = [
     [Bell, 'pointReminders'],
     [HandHeart, 'pointParents'],
@@ -116,12 +121,16 @@ function NoVault() {
           </View>
         ))}
       </Card>
-      <View className="gap-2">
-        <Button label={t('family.create')} block onPress={() => setSheet('create')} />
-        <Text variant="body" tone="ink-600" className="text-center">
-          {t('family.createHint')}
-        </Text>
-      </View>
+      {plan && plan !== 'family' ? (
+        <PaidOnly title={t('family.paid')} body={t('family.paidBody')} />
+      ) : (
+        <View className="gap-2">
+          <Button label={t('family.create')} block onPress={() => setSheet('create')} />
+          <Text variant="body" tone="ink-600" className="text-center">
+            {t('family.createHint')}
+          </Text>
+        </View>
+      )}
       <View className="gap-2">
         <Button
           label={t('family.join')}
