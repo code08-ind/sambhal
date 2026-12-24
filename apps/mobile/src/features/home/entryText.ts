@@ -2,6 +2,7 @@
 import type { TFunction } from 'i18next';
 import { itemIcon } from '@/features/items/look';
 import { renewalIcon, renewalSubtitle } from '@/features/renewals/look';
+import { renewalVerb } from '@/features/renewals/model';
 import type { LucideIcon } from '@/ui/icons';
 import type { AgendaEntry } from './agenda';
 
@@ -19,7 +20,7 @@ export function attentionTitle(e: AgendaEntry, t: TFunction): string {
     const title = short(e.renewal.title);
     if (e.daysLeft < 0) return t('home.renewalLate', { title, count: -e.daysLeft });
     if (e.daysLeft === 0) return t('home.renewsToday', { title });
-    return t('home.renewsIn', { title, count: e.daysLeft });
+    return t(`home.${renewalVerb(e.renewal.kind)}In`, { title, count: e.daysLeft });
   }
   if (e.kind === 'return') {
     return e.daysLeft === 0 ? t('home.returnToday') : t('home.returnInDays', { count: e.daysLeft });

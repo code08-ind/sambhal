@@ -379,7 +379,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [ ] Native-speaker review of all Hindi strings starts.
 
 **Deploy**
-- [ ] Production Supabase project, Worker and R2 bucket live; `production` update channel.
+- [x] Production Supabase project, Worker and R2 buckets live (24 Dec 2026): the website and the app's `live` build use it; sign-up by code, Google, bills on phone and website, nightly backup with a trial restore, the second copy of bills, and a real payment of ₹129 all tried on it. `production` update channel: with `expo-updates`.
 - [x] Workflows written and linted, 19 Dec, each off until its accounts exist (the settings are at the top of each file): `mobile-release.yml`, `web-deploy.yml`, `db-migrate.yml`, `backup.yml`, `health.yml`.
 - [ ] Turn the workflows on and run each once. In EAS, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` for `preview` and `production`: a build stops without them.
 - [ ] Recruit at least 12 testers and keep them opted in for 14 days in a row (needed for a new personal Play account).

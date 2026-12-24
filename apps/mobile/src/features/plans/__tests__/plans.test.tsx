@@ -19,9 +19,23 @@ jest.mock('@/db/client', () => ({
   },
 }));
 let mockAnswer: object | null = null;
+let mockRefused = false;
 jest.mock('@/lib/functions', () => ({
   callFunction: async (path: string) =>
-    path === 'subscription' && mockAnswer ? { ok: true, json: async () => mockAnswer } : null,
+    mockRefused
+      ? { ok: false, status: 401 }
+      : path === 'subscription' && mockAnswer
+        ? { ok: true, json: async () => mockAnswer }
+        : null,
+}));
+const mockGetUser = jest.fn();
+jest.mock('@/lib/supabase', () => ({
+  supabase: { auth: { getUser: () => mockGetUser(), signOut: async () => ({ error: null }) } },
+}));
+const mockResetTo = jest.fn();
+jest.mock('@/lib/nav', () => ({
+  ...jest.requireActual('@/lib/nav'),
+  resetTo: (to: string) => mockResetTo(to),
 }));
 jest.mock('@/sync/runner', () => ({ syncNow: jest.fn(async () => undefined) }));
 
@@ -55,6 +69,31 @@ beforeEach(() => {
       server_seq: 1,
     })
     .run();
+});
+
+test('a login the server ended leaves the app at once; one it only could not check does not', async () => {
+  mockRefused = true;
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  try {
+    for (const error of [null, { name: 'AuthRetryableFetchError' }]) {
+      mockGetUser.mockResolvedValueOnce({ data: { user: null }, error });
+      expect(await loadPlan()).toBe(false);
+      await settle();
+    }
+    expect(mockResetTo).not.toHaveBeenCalled();
+    for (const error of [
+      { name: 'AuthSessionMissingError' },
+      { name: 'AuthApiError', code: 'user_banned' }, // the account is being deleted
+    ]) {
+      mockResetTo.mockClear();
+      mockGetUser.mockResolvedValueOnce({ data: { user: null }, error });
+      await loadPlan();
+      await settle();
+      expect(mockResetTo).toHaveBeenCalledWith('/welcome');
+    }
+  } finally {
+    mockRefused = false;
+  }
 });
 
 test('a new plan is noticed once, and lifts the limit; no answer changes nothing', async () => {

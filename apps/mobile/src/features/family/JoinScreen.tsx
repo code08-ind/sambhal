@@ -9,6 +9,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, GradientCard, Text, toast, useUi, Loader } from '@/ui';
 import { Bell, Lock, ReceiptIndianRupee, ShieldCheck, UserCheck } from '@/ui/icons';
 import { AvatarStack } from './Avatar';
+import { JoinSheet } from './JoinSheet';
 import { firstName } from './model';
 import { type InvitePreview, joinFamily, previewInvite } from './server';
 import { useAct } from './useAct';
@@ -17,7 +18,8 @@ export function JoinScreen({ code }: { code: string }) {
   const { t } = useUi();
   const { palette } = useTheme();
   const [invite, setInvite] = useState<InvitePreview | null>(null);
-  const { busy, error, act } = useAct();
+  const { busy, error, reason, act } = useAct();
+  const [again, setAgain] = useState(false);
 
   const load = () => act(() => previewInvite(code), setInvite);
   useEffect(() => {
@@ -40,13 +42,18 @@ export function JoinScreen({ code }: { code: string }) {
               <Text variant="title" accessibilityRole="alert" className="text-center">
                 {error}
               </Text>
-              <Button label={t('family.tryAgain')} block onPress={() => void load()} />
+              {reason === 'invite_not_found' ? (
+                <Button label={t('family.otherCode')} block onPress={() => setAgain(true)} />
+              ) : (
+                <Button label={t('family.tryAgain')} block onPress={() => void load()} />
+              )}
               <Button label={t('family.notNow')} variant="ghost" block onPress={home} />
             </>
           ) : (
             <Loader label={t('messages.loading')} size={48} />
           )}
         </View>
+        {again ? <JoinSheet replace onClose={() => setAgain(false)} /> : null}
       </SafeAreaView>
     );
   }

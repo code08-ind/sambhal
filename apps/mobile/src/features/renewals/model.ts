@@ -35,6 +35,14 @@ export const renewalKinds: readonly RenewalKind[] = [
 ];
 
 /** Today's state: overdue (past due, not renewed), due (within 30 days), later */
+/** What a renewal does on its day, in Home's words and in reminders */
+export const renewalVerb = (kind: string): 'expires' | 'due' | 'renews' =>
+  kind === 'id_document'
+    ? 'expires'
+    : kind === 'servicing' || kind === 'other' // "Follow up LG claim" too
+      ? 'due'
+      : 'renews';
+
 export type RenewalState = 'overdue' | 'due' | 'later' | 'done';
 
 export interface RenewalNow extends Renewal {

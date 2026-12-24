@@ -8,7 +8,14 @@ import { QrCode as QrIcon } from '@/ui/icons';
 import { canScan, Scanner } from './Scanner';
 import { readInviteCode } from './server';
 
-export function JoinSheet({ onClose }: { onClose: () => void }) {
+/** `replace`: after a wrong code, in place of the screen that said so */
+export function JoinSheet({
+  onClose,
+  replace = false,
+}: {
+  onClose: () => void;
+  replace?: boolean;
+}) {
   const { t } = useUi();
   const { palette } = useTheme();
   const [text, setText] = useState('');
@@ -16,7 +23,7 @@ export function JoinSheet({ onClose }: { onClose: () => void }) {
   const [scan, setScan] = useState(false);
   const open = (code: string) => {
     onClose();
-    router.push({ pathname: '/j/[code]', params: { code } });
+    router[replace ? 'replace' : 'push']({ pathname: '/j/[code]', params: { code } });
   };
   const submit = () => {
     const code = readInviteCode(text);
