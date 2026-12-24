@@ -17,6 +17,11 @@
       "environment": "preview",
       "android": { "buildType": "apk" }
     },
+    "live": {
+      "extends": "production",
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
     "production": {
       "channel": "production",
       "environment": "production",

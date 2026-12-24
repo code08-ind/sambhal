@@ -2,8 +2,10 @@ import {
   button,
   expect,
   field,
+  forceSync,
   latestCode,
   live,
+  makeAccount,
   userId,
   newUser,
   sql,
@@ -37,4 +39,28 @@ test('delete account blocks logging in again', async ({ newApp, account, allowEr
   await expect(text(page, /This account is being erased/)).toBeVisible();
   await expect(page.getByRole('tablist').and(live(page))).toHaveCount(0);
   await expect(page).not.toHaveURL(/home/);
+});
+
+test('an account deleted on the website: the open app goes to the landing screen by itself', async ({
+  newApp,
+  account,
+  allowError,
+}) => {
+  allowError(/status of 40[0-4]/); // the login that is gone, refused
+  const email = account();
+  const page = await newApp();
+  await newUser(page, email);
+  // Another device of the same person
+  const website = await makeAccount(email);
+  await forceSync(page);
+  await expect(page).toHaveURL(/home/);
+  const { error } = await website.functions.invoke('account-delete', {
+    body: { confirm: 'DELETE' },
+  });
+  expect(error).toBeNull();
+  await expect(async () => {
+    await forceSync(page);
+    await expect(page).toHaveURL(/welcome/, { timeout: 5_000 });
+  }).toPass({ timeout: 60_000 });
+  await expect(page.getByRole('tablist').and(live(page))).toHaveCount(0);
 });

@@ -95,7 +95,7 @@ export function ClaimKit({
   function print() {
     // Browsers name the PDF after the page's title
     const title = document.title;
-    document.title = `${say('claim.kitTitle')} - ${item.name}`;
+    document.title = `${paper.title} - ${item.name}`;
     window.addEventListener('afterprint', () => (document.title = title), { once: true });
     window.print();
   }

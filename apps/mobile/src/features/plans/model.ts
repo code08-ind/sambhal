@@ -4,6 +4,7 @@ import { FREE_ITEM_LIMIT } from '@sambhal/shared';
 import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { leaveIfEnded } from '@/auth/ended';
 import { useSession } from '@/auth/session';
 import { callFunction } from '@/lib/functions';
 import type { Plan } from './prices';
@@ -47,6 +48,7 @@ export const itemLimit = () =>
 export async function loadPlan(): Promise<boolean> {
   const who = useSession.getState().session?.user.id;
   const res = await callFunction('subscription');
+  if (res?.status === 401) void leaveIfEnded();
   if (!res?.ok) return false;
   const s = (await res.json()) as PlanStatus;
   // Signed out, or somebody else, while it was asked

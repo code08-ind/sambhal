@@ -21,8 +21,10 @@ import {
 test('a family vault: create, invite, join, move an item, hand over and leave', async ({
   newApp,
   account,
+  allowError,
 }) => {
   test.setTimeout(240_000);
+  allowError(/status of 400/); // the wrong invite code below
   const [amit, sunita] = [account(), account()];
   const a = await newApp();
   const b = await newApp();
@@ -60,6 +62,11 @@ test('a family vault: create, invite, join, move an item, hand over and leave', 
   await field(b, 'Invite code').fill('nope');
   await button(b, 'Continue').click();
   await expect(b.getByText(/Check the code/)).toBeVisible();
+  // One that looks right but isn't: another can be typed there
+  await field(b, 'Invite code').fill('AAAAA-AAAAA');
+  await button(b, 'Continue').click();
+  await expect(b.getByText(/This invite doesn't exist/)).toBeVisible();
+  await button(b, 'Enter another code').click();
   await field(b, 'Invite code').fill(code.toLowerCase());
   await button(b, 'Continue').click();
   await expect(text(b, 'Amit invited you to Garg family')).toBeVisible();

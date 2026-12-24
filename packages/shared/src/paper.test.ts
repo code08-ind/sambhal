@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kitPaper } from './claimKit';
+import { claimMessage, kitPaper } from './claimKit';
 import type { Translate } from './items';
 import { esc, paperFacts, paperHtml, paperSection, paperTable } from './paper';
 
@@ -16,6 +16,31 @@ describe('paper', () => {
       ]),
     ).toBe('<table class="facts"><tr><td>Name</td><td>&lt;i&gt;</td></tr></table>');
     expect(paperSection('Service', paperTable(['Date'], []))).toBe('');
+  });
+
+  it('without a warranty asks for service, in whole sentences, not for a warranty repair', () => {
+    const facts = {
+      brand: 'LG',
+      name: 'Fan',
+      model: null,
+      serial: null,
+      boughtOn: '2020-01-05',
+      store: 'Croma',
+      coveredUntil: null,
+      fault: 'It does not spin',
+    };
+    const say = ((k: string, o?: Record<string, string>) =>
+      k === 'claim.msgItemHelp'
+        ? `I need help with my ${o!.name}`
+        : k === 'claim.msgBoughtAt'
+          ? `bought on ${o!.date} at ${o!.store}`
+          : k) as Translate;
+    expect(claimMessage(facts, 'en', say)).toBe(
+      'claim.msgHello I need help with my Fan bought on 5 Jan 2020 at Croma. It does not spin. claim.msgAsk',
+    );
+    const paper = kitPaper(facts, { today: '2026-12-24' }, 'm', 'en', t);
+    expect(paper.title).toBe('claim.serviceTitle');
+    expect(paper.body).toContain('claim.pdf.askService');
   });
 
   it('makes a claim with the customer, product, warranty, problem and papers', () => {

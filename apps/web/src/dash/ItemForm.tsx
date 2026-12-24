@@ -320,7 +320,11 @@ export function ItemForm({
         {pair(box('brand', t('itemForm.brand')), box('store_name', t('itemForm.store')))}
         {pair(box('model', t('itemForm.model')), box('serial_no', t('itemForm.serial')))}
         {pair(
-          box('purchase_date', t('itemForm.purchaseDate'), { type: 'date', max: today }),
+          box(
+            'purchase_date',
+            `${t('itemForm.purchaseDate')}${start && !start.purchase_date ? '' : ' *'}`,
+            { type: 'date', max: today },
+          ),
           box('delivery_date', t('itemForm.deliveryDate'), { type: 'date', max: today }),
         )}
         {pair(

@@ -225,7 +225,9 @@ test('Continue with Google: goes there and comes back signed in', async ({ newAp
   await page.locator('#code').fill(await latestCode(email, used));
   await page.locator('#code').press('Enter');
   const session = (await (await answer).json()) as object;
-  await expect(page.getByRole('navigation').getByRole('button').first()).toBeVisible();
+  // Loaded: a request still under way would go out without the login that is cleared next
+  await expect(page.getByText('Samsung Fridge').first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
   await page.evaluate(() => sessionStorage.clear());
   let asked: { auth_code?: string; code_verifier?: string } = {};
   await page.route('**/auth/v1/token?grant_type=pkce', (r) => {

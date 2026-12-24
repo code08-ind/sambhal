@@ -171,7 +171,7 @@ sambhal/
 
 Hotfixes to JavaScript will ship through EAS Update, once the app has `expo-updates`; until then, and always for native changes, a fix needs a store release.
 
-Actions are pinned to a commit, and `scripts/workflows.test.mjs` checks it in CI, with the workflows' permissions and the app's build settings. An app build needs `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` in EAS's `preview` and `production` environments, and stops without them.
+Actions are pinned to a commit, and `scripts/workflows.test.mjs` checks it in CI, with the workflows' permissions and the app's build settings. An app build needs `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` in EAS's `preview` and `production` environments, and stops without them. The profile `live` is the store's app as an APK: the live database, installed by hand.
 
 ## 10. Accounts and secrets
 

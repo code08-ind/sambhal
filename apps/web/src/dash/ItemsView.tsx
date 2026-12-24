@@ -110,7 +110,7 @@ function Table({
                 </div>
                 <div className="pb-1 pl-[52px] sm:hidden">{status(i)}</div>
               </td>
-              <td className={`px-4 py-2 [overflow-wrap:anywhere] ${store}`}>
+              <td className={`min-w-32 px-4 py-2 [overflow-wrap:anywhere] ${store}`}>
                 {i.store_name ?? '–'}
               </td>
               <td className={`whitespace-nowrap px-4 py-2 text-ink-600 ${wide}`}>

@@ -66,7 +66,7 @@ export function claimMessage(f: KitFacts, language: Language, t: Translate): str
   ].filter(Boolean);
   const parts = [
     t('claim.msgHello', brandContext(f.brand)),
-    t('claim.msgItem', {
+    t(f.coveredUntil ? 'claim.msgItem' : 'claim.msgItemHelp', {
       name: f.name,
       ids: ids.length ? ` (${ids.join(', ')})` : '',
     }),
@@ -81,11 +81,9 @@ export function claimMessage(f: KitFacts, language: Language, t: Translate): str
   const fault = f.fault.trim()
     ? f.fault.trim().replace(/[.।]?$/, language === 'hi' ? '।' : '.')
     : '';
-  return [parts.join(' '), fault, t('claim.msgAsk')]
-    .filter(Boolean)
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  // "... is covered until 5 Jan 2027." has its full stop; without a warranty the sentence ends here
+  const about = parts.join(' ') + (f.coveredUntil ? '' : language === 'hi' ? '।' : '.');
+  return [about, fault, t('claim.msgAsk')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
 }
 
 /** What the claim document says besides the message's facts. All of it may be missing. */
@@ -126,7 +124,7 @@ export function kitPaper(
     (a): a is string => !!a,
   );
   return {
-    title: t('claim.kitTitle'),
+    title: t(f.coveredUntil ? 'claim.kitTitle' : 'claim.serviceTitle'),
     sub: [f.brand ? t('claim.pdf.to', { brand: f.brand }) : null, f.name]
       .filter(Boolean)
       .join(' · '),
@@ -172,7 +170,10 @@ export function kitPaper(
           ? `${f.fault.trim() ? `<div class="box">${esc(f.fault.trim())}</div>` : ''}${more.photo ? `<img class="photo" src="${more.photo}"/>` : ''}`
           : '',
       ),
-      paperSection(t('claim.pdf.request'), `<div>${esc(t('claim.pdf.ask'))}</div>`),
+      paperSection(
+        t('claim.pdf.request'),
+        `<div>${esc(t(f.coveredUntil ? 'claim.pdf.ask' : 'claim.pdf.askService'))}</div>`,
+      ),
       paperSection(t('claim.pdf.message'), `<div class="box">${esc(message)}</div>`),
       paperSection(
         t('claim.pdf.attached'),

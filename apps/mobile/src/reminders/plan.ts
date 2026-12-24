@@ -15,7 +15,7 @@ import type { TFunction } from 'i18next';
 import { and, eq, gte, isNull } from 'drizzle-orm';
 import { coverages, items } from '@/db/schema';
 import type { Db } from '@/db/types';
-import { listRenewals } from '@/features/renewals/model';
+import { listRenewals, renewalVerb } from '@/features/renewals/model';
 import { remindsUser } from '@/features/family/model';
 import { type SourceTable, sourceKey } from './snoozes';
 
@@ -125,12 +125,7 @@ export function wantedReminders(db: Db, input: PlanInput): WantedReminder[] {
   for (const r of listRenewals(db, today)) {
     if (r.state === 'done' || r.itemInactive || !forMe(r)) continue;
     const offsets = r.reminder_offsets ?? settings.offsets[renewalGroup(r.kind)];
-    const verb =
-      r.kind === 'id_document'
-        ? 'expires'
-        : r.kind === 'servicing' || r.kind === 'other'
-          ? 'due'
-          : 'renews';
+    const verb = renewalVerb(r.kind);
     const detail = [
       r.itemName,
       r.provider,

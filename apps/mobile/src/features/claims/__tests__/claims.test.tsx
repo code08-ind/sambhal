@@ -101,8 +101,8 @@ describe('claim rules', () => {
       coveredUntil: null,
       fault: 'A leg broke',
     };
-    expect(claimMessage(facts, 'en')).toMatch(/^Hello, my Study table /);
-    expect(claimMessage(facts, 'hi')).toMatch(/^नमस्ते, /);
+    expect(claimMessage(facts, 'en')).toMatch(/^Hello, I need help with my Study table\. /);
+    expect(claimMessage(facts, 'hi')).toMatch(/^नमस्ते, .*Study table। /);
   });
 
   it('claims on the live warranty, or shows the expired one', () => {

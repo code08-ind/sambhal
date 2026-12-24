@@ -28,10 +28,15 @@ test('no workflow gets more than it needs from GitHub', () => {
 test('each kind of app build has its own settings, and stops without them', () => {
   const { build } = JSON.parse(read('apps/mobile/eas.json'));
   assert.deepEqual(
-    Object.entries(build).map(([profile, b]) => [profile, b.environment]),
+    Object.entries(build).map(([profile, b]) => [
+      profile,
+      (b.extends ? build[b.extends] : b).environment,
+    ]),
     [
       ['development', 'development'],
       ['preview', 'preview'],
+      // The store's app, as a file to put on a phone
+      ['live', 'production'],
       ['production', 'production'],
     ],
   );
