@@ -53,6 +53,16 @@ it('keeps the data when a login ends and the same person returns, clears it for 
   expect(useFeedback.getState().entries).toEqual([]);
 });
 
+it('the app lock is off for each account until it turns it on', async () => {
+  expect(usePrefs.getInitialState().appLock.enabled).toBe(false);
+  await claimPhone(db, 'A');
+  usePrefs.getState().setAppLock({ enabled: true, after: 1 });
+  await claimPhone(db, 'A'); // the login had expired: still theirs
+  expect(usePrefs.getState().appLock).toMatchObject({ enabled: true, after: 1 });
+  await claimPhone(db, 'B');
+  expect(usePrefs.getState().appLock).toMatchObject({ enabled: false, after: 5 });
+});
+
 it('stays signed out if the other account could not be cleared', async () => {
   useSession.setState({ session: null, ready: true });
   usePrefs.setState({ accountId: 'A' });
