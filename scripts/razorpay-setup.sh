@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Asks for Razorpay's keys (test ones, or live ones with --live), checks them with Razorpay, and saves them as secrets of the staging project
-# with a new webhook password, which is then on the clipboard to paste into Razorpay. Shows no secret.
+# (live ones: of the live project) with a new webhook password, which is then on the clipboard to paste into Razorpay. Shows no secret.
 # Run it in a Terminal window: bash scripts/razorpay-setup.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PROJECT=hgnvcimljbksephjuckr
 umask 077
-mode=test
-[[ ${1:-} == --live ]] && mode=live
+# Test keys never go to the live project, nor live ones to staging
+mode=test PROJECT=hgnvcimljbksephjuckr
+[[ ${1:-} == --live ]] && mode=live PROJECT=wbmyczhmsgwlpkqtbfsv
 
 read -rp "Key ID (starts with rzp_${mode}_): " id
 [[ $id =~ ^rzp_${mode}_[A-Za-z0-9]+$ ]] || { echo "That isn't a $mode Key ID. Nothing was saved."; exit 1; }
