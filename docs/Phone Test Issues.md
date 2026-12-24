@@ -46,12 +46,12 @@ Build: 3 (`99eab00e`, preview, 23 Dec 2026).
 | 29 | Items | Scrolling still jerks (build 14ebbd68). Android took each row off the screen and put it back while scrolling, every card had two gesture handlers, and touching a card redrew the whole screen: all three are gone | Fixed 24 Dec, confirmed by the user in build 5f4db2f4 |
 | 30 | A second phone | An existing account was set up again and its name replaced. Whether an account is set up is now asked of the server, not of the button that was pressed | Fixed 24 Dec, confirmed on the phone in build 5f4db2f4 |
 | 31 | Every screen | A change on one device must show on the others within seconds, also theme, mode, language and name, and on the website | Fixed 24 Dec, confirmed by the user in build 5f4db2f4 |
-| 32 | Create account | An email or number that has an account is refused, with Log in beside it, and **no code is sent** (`account_taken`). In build 5f4db2f4 a code still came | Fixed again 24 Dec, waiting for the staging update and a new Android build |
+| 32 | Create account | An email or number that has an account is refused, with Log in beside it, and **no code is sent** (`account_taken`). In build 5f4db2f4 a code still came | Fixed 24 Dec, confirmed by the user in build 07b95283 |
 | 33 | Sign-in, reviewed | The website had no "Send a new code"; an email or phone changed on one device showed the old one on another for up to an hour | Fixed 24 Dec, confirmed by the user in build 5f4db2f4 |
 | 34 | Settings | Delete account's words are centred, like Sign out | Fixed 24 Dec, confirmed on the phone in build 5f4db2f4 |
 | 35 | Family | Somebody who joined still didn't show on the inviter's open Family screen | Fixed 24 Dec, confirmed by the user in build 5f4db2f4 |
-| 36 | Website, Your plan | The renewal day was a day early: a paid period ends at midnight in India (18:30 UTC). `planDay` in the shared package, for the app too | Fixed 24 Dec, waiting for the website and the new Android build |
-| 37 | Website, buying a plan | A sign covers the page while the payment opens and is checked; then a banner says how it went, closes after 5 seconds or with its cross, and waits while it is pointed at. A failed one leads to the feedback form, filled in | Built 24 Dec, waiting for the website |
+| 36 | Website, Your plan | The renewal day was a day early: a paid period ends at midnight in India (18:30 UTC). `planDay` in the shared package, for the app too | Fixed 24 Dec, confirmed by the user in build 07b95283 |
+| 37 | Website, buying a plan | A sign covers the page while the payment opens and is checked; then a banner says how it went, closes after 5 seconds or with its cross, and waits while it is pointed at. A failed one leads to the feedback form, filled in | Built and published 24 Dec |
 
 The words of every design were compared with the app and the website again on 24 December: what differs is sample data, Apple sign-in and "Phone PIN only" (both dropped), and the store's payment buttons (waiting for the payment account).
 
