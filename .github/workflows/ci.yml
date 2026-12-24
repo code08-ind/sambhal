@@ -33,7 +33,7 @@ jobs:
       - name: Service numbers are well formed
         run: pnpm service-numbers --check && node --test scripts/service-numbers.test.mjs
       - name: Workflows and release settings are safe
-        run: node --test scripts/workflows.test.mjs
+        run: node --test scripts/workflows.test.mjs scripts/copy-files.test.mjs
       - name: Formatting
         run: pnpm format:check
       - name: Lint, type-check, unit tests

@@ -11,11 +11,21 @@ name: Nightly backup
 # pooler's address), R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (a token for the backup bucket only);
 # variables BACKUP_AGE_KEY (age1..., public) and BACKUP_BUCKET; and the repository variable
 # CLOUDFLARE_ACCOUNT_ID. The repository variable BACKUPS=on turns this on.
+#
+# The bill files aren't in that backup. The second job keeps a copy of each in a bucket of its own
+# (scripts/copy-files.mjs), which must have a lock of 5 days on files/ and no lifecycle rule. It is on
+# when the variables FILES_BUCKET and COPY_BUCKET exist. Secrets: FILES_KEY_ID and FILES_SECRET (a token
+# that can only read the first bucket), COPY_KEY_ID and COPY_SECRET (one for the copy bucket only).
 
 on:
   schedule:
     - cron: '30 20 * * *'
   workflow_dispatch:
+    inputs:
+      allow_many:
+        description: Many files are gone from the first bucket on purpose. Delete their copies too.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -74,3 +84,22 @@ jobs:
       - name: Leave nothing behind
         if: always()
         run: rm -f backup.dump backup.dump.age
+
+  files:
+    if: ${{ vars.BACKUPS == 'on' && vars.COPY_BUCKET != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Copy new bill files
+        env:
+          ENDPOINT: https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          FILES_BUCKET: ${{ vars.FILES_BUCKET }}
+          FILES_KEY_ID: ${{ secrets.FILES_KEY_ID }}
+          FILES_SECRET: ${{ secrets.FILES_SECRET }}
+          COPY_BUCKET: ${{ vars.COPY_BUCKET }}
+          COPY_KEY_ID: ${{ secrets.COPY_KEY_ID }}
+          COPY_SECRET: ${{ secrets.COPY_SECRET }}
+          ALLOW_MANY: ${{ inputs.allow_many }}
+        run: node scripts/copy-files.mjs

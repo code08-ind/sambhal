@@ -166,7 +166,7 @@ sambhal/
 | `email-worker-deploy.yml` | Tag | The email worker to Cloudflare, after approval |
 | `web-deploy.yml` | Merge to `main` (staging), tag (production) | Build, deploy to Cloudflare Workers with Wrangler |
 | `db-migrate.yml` | Tag | `supabase db push` and the functions to staging, then production after manual approval |
-| `backup.yml` | Nightly 02:00 IST | `pg_dump`, encrypt with `age`, upload to the backup bucket (kept 5 days); on Sundays also a trial restore |
+| `backup.yml` | Nightly 02:00 IST | `pg_dump`, encrypt with `age`, upload to the backup bucket (kept 5 days); on Sundays also a trial restore. A second job copies new bill files to a bucket of their own (`scripts/copy-files.mjs`) |
 | `health.yml` | Hourly | The website and backend answer, the purge ran, reminders went out, database size, the tests' phone numbers don't work; its summary counts new feedback and the waitlist |
 
 Hotfixes to JavaScript will ship through EAS Update, once the app has `expo-updates`; until then, and always for native changes, a fix needs a store release.
