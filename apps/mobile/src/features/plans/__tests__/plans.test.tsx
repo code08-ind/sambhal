@@ -30,7 +30,7 @@ const plus: PlanStatus = {
   plan: 'plus',
   from_family: false,
   period: 'year',
-  paid_until: '2027-12-23T10:00:00Z',
+  paid_until: '2027-12-23T18:30:00Z', // midnight in India
   renews: true,
   payment_failed: false,
 };
@@ -85,7 +85,7 @@ test('the free limit is neither shown nor told while a plan is on', async () => 
 test('Your plan: when it renews, ends, comes from the family, or could not be paid', async () => {
   usePlan.setState({ status: plus });
   const { rerender } = await render(<YourPlanScreen />);
-  expect(screen.getByText('Renews on 23 Dec 2027')).toBeTruthy();
+  expect(screen.getByText('Renews on 24 Dec 2027')).toBeTruthy();
   expect(screen.getByText('Unlimited items')).toBeTruthy();
   await act(async () =>
     usePlan.setState({ status: { ...plus, renews: false, payment_failed: true } }),

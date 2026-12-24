@@ -39,6 +39,7 @@ interface Paid {
 }
 interface Checkout {
   open(): void;
+  on(event: 'payment.failed', then: () => void): void;
 }
 declare global {
   interface Window {
@@ -63,10 +64,12 @@ function loadCheckout(): Promise<boolean> {
   return loading;
 }
 
+export type Bought = 'on' | 'waiting' | 'closed' | 'declined' | 'failed' | 'already';
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * Opens the payment window. 'closed': they changed their mind. 'waiting': paid, but the bank hasn't told
+ * Opens the payment window. 'closed': they changed their mind. 'declined': the bank refused it, and they gave up. 'waiting': paid, but the bank hasn't told
  * Razorpay yet, and the plan turns on by itself when it does.
  */
 export async function buy(
@@ -75,7 +78,9 @@ export async function buy(
   plan: PaidPlan,
   period: Period,
   words: { name: string; about: string },
-): Promise<{ how: 'on' | 'waiting' | 'closed' | 'failed' | 'already'; status?: PlanStatus }> {
+  /** What the page should show: 'paying' while Razorpay's own window is open */
+  onStep: (step: 'paying' | 'checking') => void,
+): Promise<{ how: Bought; status?: PlanStatus }> {
   const [made, ready] = await Promise.all([
     ask<{ outcome: 'ok' | 'already'; subscription_id: string; key_id: string }>(db, {
       action: 'start',
@@ -89,8 +94,10 @@ export async function buy(
   }
   if (!made || !ready || !window.Razorpay) return { how: 'failed' };
   const Razorpay = window.Razorpay;
+  onStep('paying');
+  let declined = false;
   const said = await new Promise<Paid | null>((done) => {
-    new Razorpay({
+    const checkout = new Razorpay({
       key: made.key_id,
       subscription_id: made.subscription_id,
       name: words.name,
@@ -101,9 +108,13 @@ export async function buy(
       },
       handler: (r: Paid) => done(r),
       modal: { ondismiss: () => done(null) },
-    }).open();
+    });
+    // Its window says why and offers another try, so this counts only when it is closed after all
+    checkout.on('payment.failed', () => (declined = true));
+    checkout.open();
   });
-  if (!said) return { how: 'closed' };
+  if (!said) return { how: declined ? 'declined' : 'closed' };
+  onStep('checking');
   let status: PlanStatus | null = await ask<Answer>(db, {
     action: 'confirm',
     subscription_id: made.subscription_id,

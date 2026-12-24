@@ -10,6 +10,15 @@ export const PLAN_PRICES = {
   family: { month: 24900, year: 199900 },
 } as const;
 
+/**
+ * The day to show for a plan, as YYYY-MM-DD in India. A paid period ends at midnight there (18:30 UTC): a plan
+ * that renews does so on the day that starts then; one that ends has the day before as its last.
+ */
+export function planDay(paidUntil: string, renews: boolean): string {
+  const india = Date.parse(paidUntil) + 330 * 60_000;
+  return new Date(renews ? india : india - 1).toISOString().slice(0, 10);
+}
+
 /** What a year costs less than twelve months, in whole percent */
 export const yearlySaving = (plan: keyof typeof PLAN_PRICES) =>
   Math.round((1 - PLAN_PRICES[plan].year / (PLAN_PRICES[plan].month * 12)) * 100);

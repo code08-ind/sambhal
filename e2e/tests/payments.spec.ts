@@ -1,7 +1,17 @@
 // Buying and cancelling a plan on the website. Razorpay's window and the server's answers are stand-ins
 // here; the server's own part is in supabase/functions/tests/payments_test.ts.
 import type { Page } from '@playwright/test';
-import { expect, expectHindiOnly, latestCode, makeAccount, SITE, test } from '../helpers';
+import {
+  expect,
+  expectHindiOnly,
+  expectSql,
+  latestCode,
+  lit,
+  makeAccount,
+  SITE,
+  sql,
+  test,
+} from '../helpers';
 
 async function logIn(page: Page, email: string, path: string) {
   const used = [await latestCode(email)];
@@ -42,13 +52,15 @@ async function pretend(page: Page) {
     if (body.action === 'start') {
       return say({ outcome: 'ok', subscription_id: 'sub_test1', key_id: 'rzp_test_1' });
     }
+    // Long enough to see that the page says it is checking
+    if (body.action === 'confirm') await new Promise((r) => setTimeout(r, 1500));
     now =
       body.action === 'confirm'
         ? {
             ...free,
             plan: 'family',
             period: 'month',
-            paid_until: '2027-01-23T10:00:00Z',
+            paid_until: '2027-01-23T18:30:00Z', // midnight in India
             renews: true,
           }
         : { ...now, renews: false };
@@ -59,8 +71,10 @@ async function pretend(page: Page) {
       contentType: 'text/javascript',
       body: `window.Razorpay = class {
         constructor(o) { this.o = o; window.opened = { ...o, handler: undefined, modal: undefined }; }
+        on(event, then) { this.failed = then; }
         open() {
-          if (window.closeIt) return this.o.modal.ondismiss();
+          if (window.refuse) this.failed();
+          if (window.closeIt || window.refuse) return this.o.modal.ondismiss();
           this.o.handler({ razorpay_payment_id: 'pay_1', razorpay_signature: 'abc' });
         }
       };`,
@@ -95,10 +109,23 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
     ),
   ).toBe(0);
 
-  await page.evaluate(() => Object.assign(window, { closeIt: false }));
+  // Refused by the bank: a banner that goes by itself, and the words stay on the card
+  await page.evaluate(() => Object.assign(window, { closeIt: false, refuse: true }));
   await card.getByRole('button', { name: 'Pay ₹249/month' }).click();
+  const refused = page.getByText('Payment didn’t go through');
+  await expect(refused).toBeVisible();
+  await expect(refused).toBeHidden({ timeout: 8000 });
+  await expect(card.getByText('Your plan hasn’t changed.', { exact: false })).toBeVisible();
+
+  await page.evaluate(() => Object.assign(window, { refuse: false }));
+  await card.getByRole('button', { name: 'Pay ₹249/month' }).click();
+  await expect(page.getByRole('dialog', { name: /Checking your payment/ })).toBeVisible();
+  await expect(page.getByText('You’re on Family')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByText('You’re on Family')).toHaveCount(0);
   await expect(card.getByText('Your plan is on', { exact: false })).toBeVisible();
-  await expect(card.getByText('Renews on 23 Jan 2027')).toBeVisible();
+  await expect(card.getByText('Renews on 24 Jan 2027')).toBeVisible();
   expect(asked.at(-1)).toEqual({
     action: 'confirm',
     subscription_id: 'sub_test1',
@@ -115,9 +142,38 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
   await card.getByRole('button', { name: 'Cancel plan' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Keep it' }).click();
   await card.getByRole('button', { name: 'Cancel plan' }).click();
+  await expect(page.getByRole('dialog')).toContainText('until 23 Jan 2027');
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel plan' }).click();
+  await expect(page.getByText('Plan cancelled')).toBeVisible();
   await expect(card.getByText('Ends on 23 Jan 2027')).toBeVisible();
   await expect(card.getByRole('button', { name: 'Cancel plan' })).toHaveCount(0);
+});
+
+test('a payment that fails leads to the feedback form, filled in', async ({ newApp, account }) => {
+  const email = account();
+  await makeAccount(email);
+  const page = await newApp({ viewport: { width: 360, height: 780 } });
+  await pretend(page);
+  await logIn(page, email, '/app');
+  await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.evaluate(() => Object.assign(window, { refuse: true }));
+  await page.getByRole('button', { name: 'Pay ₹999/year' }).click();
+  const banner = page.getByRole('alert').filter({ hasText: 'Payment didn’t go through' });
+  await banner.getByRole('link', { name: 'Tell us about it' }).hover();
+  await page.waitForTimeout(6000); // it waits while somebody is about to press it
+  await banner.getByRole('link', { name: 'Tell us about it' }).click();
+  await expect(page).toHaveURL(`${SITE}/feedback?about=payment`);
+  await expect(page.locator('#message')).toHaveValue(/^I had a problem paying/);
+  await expect(page.locator('#email')).toHaveValue(email);
+  const words = `I had a problem paying ${email}`;
+  await page.locator('#message').fill(words);
+  await page.getByRole('button', { name: 'Send feedback' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+  await expectSql(
+    `select kind || '/' || platform || '/' || reply_email from public.feedback where message = ${lit(words)}`,
+    `issue/web/${email}`,
+  );
+  sql(`delete from public.feedback where message = ${lit(words)}`);
 });
 
 test('the plan card in Hindi, and nothing for sale while payments are off', async ({

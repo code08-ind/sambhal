@@ -1,5 +1,5 @@
 // Your plan (Designs/Manage plan). It is bought, changed and stopped on the website (prices.ts).
-import { FREE_ITEM_LIMIT, formatDate } from '@sambhal/shared';
+import { FREE_ITEM_LIMIT, formatDate, planDay } from '@sambhal/shared';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -54,7 +54,9 @@ export function YourPlanScreen() {
   }, []);
   const count = liveItemCount(db);
   const used = Math.min(count, FREE_ITEM_LIMIT);
-  const until = status?.paid_until ? formatDate(status.paid_until.slice(0, 10), language) : null;
+  const until = status?.paid_until
+    ? formatDate(planDay(status.paid_until, status.renews), language)
+    : null;
   const when = !onPlan
     ? t('plans.freeForever')
     : status?.from_family

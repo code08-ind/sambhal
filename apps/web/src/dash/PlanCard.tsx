@@ -5,17 +5,29 @@ import {
   formatDate,
   formatMoney,
   PLAN_PRICES,
+  planDay,
   yearlySaving,
 } from '@sambhal/shared';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { primary, secondary } from '@/components/form';
 import { href } from '@/site';
 import { fill, text } from '@/text';
+import { CONCERN } from '@/components/Feedback';
 import { Confirm } from './Confirm';
+import { Notice } from './Notice';
 import type { Ui } from './parts';
-import { buy, type PaidPlan, type Period, type PlanStatus, planStatus, stopPlan } from './plan';
+import { Waiting } from './Waiting';
+import {
+  type Bought,
+  buy,
+  type PaidPlan,
+  type Period,
+  type PlanStatus,
+  planStatus,
+  stopPlan,
+} from './plan';
 
 const PLANS = ['plus', 'family'] as const;
 const PERIODS = ['year', 'month'] as const;
@@ -42,7 +54,11 @@ export function PlanCard({
   const [period, setPeriod] = useState<Period>('year');
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [said, setSaid] = useState<{ ok: boolean; words: string } | null>(null);
+  // 'opening' and 'checking' cover the page; not while Razorpay's own window is open
+  const [step, setStep] = useState<'opening' | 'paying' | 'checking' | null>(null);
+  const [said, setSaid] = useState<{ ok: boolean; title?: string; words: string } | null>(null);
+  const [notice, setNotice] = useState(false);
+  const closeNotice = useCallback(() => setNotice(false), []);
   useEffect(() => {
     void planStatus(db).then((s) => (s ? setNow(s) : setUnknown(true)));
   }, [db, user.id]);
@@ -58,7 +74,9 @@ export function PlanCard({
 
   const free = now.plan === 'free';
   const used = Math.min(backedUp, FREE_ITEM_LIMIT);
-  const until = now.paid_until ? formatDate(now.paid_until.slice(0, 10), lang) : null;
+  const until = now.paid_until ? formatDate(planDay(now.paid_until, now.renews), lang) : null;
+  // After cancelling
+  const lastDay = now.paid_until ? formatDate(planDay(now.paid_until, false), lang) : '';
   const price = (k: PaidPlan, per: Period) =>
     t(per === 'year' ? 'plans.perYear' : 'plans.perMonth', {
       price: formatMoney(PLAN_PRICES[k][per]),
@@ -67,13 +85,20 @@ export function PlanCard({
   async function pay() {
     setBusy(true);
     setSaid(null);
-    const { how, status } = await buy(db, user, plan, period, {
-      name: all.name,
-      about: `${t(`plans.${plan}`)}, ${price(plan, period)}`,
-    });
+    setNotice(false);
+    setStep('opening');
+    const about = `${t(`plans.${plan}`)}, ${price(plan, period)}`;
+    const { how, status } = await buy(db, user, plan, period, { name: all.name, about }, setStep)
+      // Whatever goes wrong, the page must not stay covered
+      .catch((): { how: Bought; status?: PlanStatus } => ({ how: 'failed' }));
+    setStep(null);
     setBusy(false);
     if (status) setNow(status);
-    if (how !== 'closed') setSaid({ ok: how === 'on' || how === 'waiting', words: w.said[how] });
+    if (how === 'closed') return;
+    const ok = how === 'on' || how === 'waiting';
+    const title = fill(w.titles[how], { plan: t(`plans.${plan}`) });
+    setSaid({ ok, title, words: w.said[how] });
+    setNotice(true);
   }
   async function stop() {
     setBusy(true);
@@ -83,9 +108,20 @@ export function PlanCard({
     if (!status) return setSaid({ ok: false, words: w.stopFailed });
     setNow(status);
     setAsking(false);
-    setSaid({ ok: true, words: w.stopped });
+    setSaid({ ok: true, title: w.stoppedTitle, words: w.stopped });
+    setNotice(true);
   }
 
+  // The feedback form, which reaches the team by email, filled in for this
+  const concern = (
+    <Link
+      href={`${href(lang, 'feedback')}?about=payment`}
+      onClick={() => sessionStorage.setItem(CONCERN, user.email ?? '')}
+      className="inline-block py-1 font-semibold underline underline-offset-4"
+    >
+      {w.concern}
+    </Link>
+  );
   const choice = (on: boolean) =>
     `flex min-h-12 cursor-pointer items-center gap-3 rounded-md border-2 px-4 py-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${on ? 'border-brand-600 bg-brand-50' : 'border-line'}`;
 
@@ -202,12 +238,22 @@ export function PlanCard({
           className={`text-label ${said.ok ? 'text-covered-600' : 'text-expired-700'}`}
         >
           {said.words}
+          {said.ok ? null : <> {concern}</>}
         </p>
+      ) : null}
+      {step === 'opening' || step === 'checking' ? (
+        <Waiting key={step} label={step === 'opening' ? w.opening : w.checking} />
+      ) : null}
+      {said?.title && notice ? (
+        <Notice ok={said.ok} title={said.title} close={all.dash.close} onClose={closeNotice}>
+          <p className="text-label font-normal text-ink-600">{said.words}</p>
+          {said.ok ? null : <p className="text-label">{concern}</p>}
+        </Notice>
       ) : null}
       {asking ? (
         <Confirm
           title={w.stopTitle}
-          body={fill(w.stopBody, { date: until ?? '' })}
+          body={fill(w.stopBody, { date: lastDay })}
           yes={w.stop}
           no={w.keep}
           danger

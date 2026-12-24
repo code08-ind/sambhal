@@ -13,6 +13,8 @@ import { panel } from './ui';
 
 type Words = (typeof resources)['en']['translation']['feedback'];
 const MAX = 4000;
+/** In sessionStorage: the email of somebody sent here by a payment that went wrong, never in the address */
+export const CONCERN = 'sambhal.concern';
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** "Chrome on Android": enough to look for a fault, nothing that says who */
@@ -51,6 +53,19 @@ export function Feedback({ lang, words: w }: { lang: Lang; words: Words }) {
   const [picture, setPicture] = useState<File | null>(null);
   const [pictureLost, setPictureLost] = useState(false);
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
+
+  // From the plan page: /feedback?about=payment
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('about') !== 'payment') return;
+    const email = document.getElementById('email');
+    if (email instanceof HTMLInputElement) email.value = sessionStorage.getItem(CONCERN) ?? '';
+    sessionStorage.removeItem(CONCERN);
+    queueMicrotask(() => {
+      setKind('issue');
+      setPlace('website');
+      setMessage((m) => m || t.payment);
+    });
+  }, [t]);
 
   async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

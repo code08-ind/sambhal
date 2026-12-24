@@ -389,7 +389,7 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 ### Phase 4: v1 launch
 
 **Build and develop**
-- [x] Paid plans through Razorpay on the website: buying, cancelling, `subscription` and `webhook-razorpay`, the plan in the app (FR-SET-5, built 23 Dec 2026; still to do: try it with test keys, then Razorpay's identity check and live keys). Launch offer: Plus free for 6 months for the first 1,000 users.
+- [x] Paid plans through Razorpay on the website: buying, cancelling, `subscription` and `webhook-razorpay`, the plan in the app (FR-SET-5, built 23 Dec 2026; tried with test keys 24 Dec 2026: bought, noticed, cancelled; still to do: live keys, after deploying `subscription` again). Launch offer: Plus free for 6 months for the first 1,000 users.
 - [x] Service history (FR-ITEM-6), 19 Dec 2026: on Item Detail, a list with the total spent; add, edit and delete a record (date, work, cost, technician, note, receipt, under warranty). On the web dashboard (view only) and in the CSV export.
 - [x] Default warranty suggestions (FR-ITEM-4), 19 Dec 2026: Add item, in the app and on the web, offers the usual period for the brand or category when none is set.
 - [ ] Brand periods for the suggestions (`warranty_defaults`): only the 1-year category values are filled in. Add brands once checked against real warranty cards.

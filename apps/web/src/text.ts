@@ -195,6 +195,7 @@ const en = {
     app: 'In the app',
     website: 'On the website',
     placeholder: 'What did you do, and what happened?',
+    payment: 'I had a problem paying for my plan: ',
     phone: 'Your phone (optional)',
     phoneHint: 'Example: Realme Neo',
     picture: 'Screenshot (optional)',
@@ -215,12 +216,22 @@ const en = {
       which: 'Plan',
       pay: 'Pay {price}',
       opening: 'Opening the payment…',
+      checking: 'Checking your payment. Keep this page open.',
+      titles: {
+        on: 'You’re on {plan}',
+        waiting: 'Payment received',
+        declined: 'Payment didn’t go through',
+        failed: 'Payment didn’t open',
+        already: 'Your plan hasn’t changed',
+      },
+      concern: 'Tell us about it',
       small:
         '{price}, taken automatically each time until you cancel. Pay by UPI or card, through Razorpay. The app turns the plan on when you log in there.',
       test: 'Test mode: use a test card. No real money is taken.',
       said: {
         on: 'Paid. Your plan is on, here and in the app.',
         waiting: 'Payment received. Your plan turns on by itself in a few minutes.',
+        declined: 'Your plan hasn’t changed. Try again, or pay another way.',
         failed: 'The payment couldn’t be opened. Check your internet and try again.',
         already: 'You already have a plan. Cancel it first; when it ends you can take another.',
       },
@@ -229,6 +240,7 @@ const en = {
       stopBody:
         'Nothing more is taken. Your plan stays on until {date}, then the Free plan starts. What you saved stays on your phone.',
       keep: 'Keep it',
+      stoppedTitle: 'Plan cancelled',
       stopped: 'Cancelled. Nothing more will be taken.',
       stopFailed: 'That didn’t work, so your plan isn’t cancelled. Try again.',
       failedBefore:
@@ -532,6 +544,7 @@ const hi: Text = {
     app: 'ऐप में',
     website: 'वेबसाइट पर',
     placeholder: 'आपने क्या किया, और क्या हुआ?',
+    payment: 'प्लान का भुगतान करने में दिक्कत आई: ',
     phone: 'आपका फ़ोन (वैकल्पिक)',
     phoneHint: 'जैसे: Realme Neo',
     picture: 'स्क्रीनशॉट (वैकल्पिक)',
@@ -552,12 +565,22 @@ const hi: Text = {
       which: 'प्लान',
       pay: '{price} चुकाएँ',
       opening: 'भुगतान खुल रहा है…',
+      checking: 'आपका भुगतान जाँच रहे हैं। यह पेज खुला रखें।',
+      titles: {
+        on: '{plan} चालू हो गया',
+        waiting: 'भुगतान मिल गया',
+        declined: 'भुगतान नहीं हो पाया',
+        failed: 'भुगतान नहीं खुला',
+        already: 'आपका प्लान नहीं बदला',
+      },
+      concern: 'हमें इसके बारे में बताएँ',
       small:
         '{price}, रद्द करने तक हर बार अपने आप कटेगा। भुगतान Razorpay से, UPI या कार्ड से। ऐप में लॉग इन करते ही प्लान चालू हो जाएगा।',
       test: 'टेस्ट मोड: टेस्ट कार्ड इस्तेमाल करें। असली पैसा नहीं कटेगा।',
       said: {
         on: 'भुगतान हो गया। आपका प्लान यहाँ और ऐप में चालू है।',
         waiting: 'भुगतान मिल गया। आपका प्लान कुछ मिनट में अपने आप चालू हो जाएगा।',
+        declined: 'आपका प्लान नहीं बदला है। फिर कोशिश करें, या दूसरे तरीके से चुकाएँ।',
         failed: 'भुगतान नहीं खुल पाया। इंटरनेट जाँचें और फिर कोशिश करें।',
         already: 'आपके पास पहले से एक प्लान है। पहले उसे रद्द करें; ख़त्म होने पर दूसरा ले सकते हैं।',
       },
@@ -566,6 +589,7 @@ const hi: Text = {
       stopBody:
         'आगे कोई पैसा नहीं कटेगा। प्लान {date} तक चालू रहेगा, फिर फ़्री प्लान शुरू होगा। आपका सहेजा हुआ सब कुछ फ़ोन पर रहेगा।',
       keep: 'रहने दें',
+      stoppedTitle: 'प्लान रद्द हो गया',
       stopped: 'रद्द हो गया। आगे कोई पैसा नहीं कटेगा।',
       stopFailed: 'यह नहीं हो पाया, इसलिए प्लान रद्द नहीं हुआ है। फिर कोशिश करें।',
       failedBefore:
