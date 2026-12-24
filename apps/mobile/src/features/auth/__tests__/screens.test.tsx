@@ -25,6 +25,7 @@ const mockVerifyOtp = jest.fn();
 const mockUpdateUser = jest.fn();
 const mockGetUser = jest.fn();
 const mockRpc = jest.fn();
+const mockTaken = jest.fn();
 /** What the server has for the account; null: it didn't answer */
 let mockProfile: { display_name: string; reminder_defaults: object } | null = null;
 const mockInsert = jest.fn(async (_row: unknown) => ({ error: null }));
@@ -41,17 +42,16 @@ jest.mock('@/lib/supabase', () => ({
       insert: mockInsert,
       select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: mockProfile }) }) }),
     }),
-    rpc: (name: string) => mockRpc(name),
+    rpc: (name: string, args?: unknown) =>
+      name === 'account_taken' ? mockTaken(args) : mockRpc(name),
   },
 }));
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockProfile = null;
-  // As the auth server: Log in is refused for an address without an account
-  mockSignInWithOtp.mockImplementation(async (a: { options: { shouldCreateUser: boolean } }) => ({
-    error: a.options.shouldCreateUser ? null : { code: 'otp_disabled', status: 422 },
-  }));
+  mockSignInWithOtp.mockResolvedValue({ error: null });
+  mockTaken.mockResolvedValue({ data: 'no', error: null });
   mockVerifyOtp.mockResolvedValue({ error: null });
   mockUpdateUser.mockResolvedValue({ error: null });
   mockGetUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
@@ -75,31 +75,40 @@ describe('Create account / Log in', () => {
     });
   });
 
-  it('refuses to make a second account for an email, and offers to log in with the code sent', async () => {
-    mockSignInWithOtp.mockResolvedValue({ error: null }); // known to the server
+  it('sends no code to an email that has an account, and offers to log in', async () => {
+    mockTaken.mockResolvedValue({ data: 'yes', error: null });
     await render(<EmailEntryScreen mode="signUp" />);
     await fireEvent.changeText(screen.getByLabelText('Email'), 'Taken@example.com');
     await fireEvent.press(screen.getByRole('button', { name: 'Send me a code' }));
-    expect(screen.getByRole('alert')).toHaveTextContent(/^This email already has an account/);
-    expect(mockSignInWithOtp).toHaveBeenCalledTimes(1);
-    expect(router.push).not.toHaveBeenCalled();
+    expect(mockTaken).toHaveBeenCalledWith({ address: 'taken@example.com' });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'This email already has an account. Log in instead.',
+    );
     await fireEvent.press(screen.getByRole('button', { name: 'Log in' }));
-    expect(router.replace).toHaveBeenCalledWith('/log-in');
-    expect(router.push).toHaveBeenCalledWith({
-      pathname: '/verify',
-      params: { email: 'Taken@example.com', mode: 'logIn' },
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/log-in',
+      params: { email: 'Taken@example.com' },
     });
-    expect(mockSignInWithOtp).toHaveBeenCalledTimes(1);
+    expect(mockSignInWithOtp).not.toHaveBeenCalled();
   });
 
-  it('asking for another code before the first is typed is still the same new account', async () => {
+  it.each([
+    [{ data: 'wait', error: null }, /^Too many tries/],
+    [{ data: null, error: { code: '', message: 'Failed to fetch' } }, /internet|connect/i],
+  ])('sends none either when the server can’t say (%#)', async (answer, words) => {
+    mockTaken.mockResolvedValue(answer);
     await render(<EmailEntryScreen mode="signUp" />);
-    await fireEvent.changeText(screen.getByLabelText('Email'), 'again@example.com');
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'amit.k@gmail.com');
     await fireEvent.press(screen.getByRole('button', { name: 'Send me a code' }));
-    mockSignInWithOtp.mockResolvedValue({ error: null }); // the account is there now
+    expect(screen.getByRole('alert')).toHaveTextContent(words);
+    expect(mockSignInWithOtp).not.toHaveBeenCalled();
+  });
+
+  it('Log in never asks: it sends the code', async () => {
+    await render(<EmailEntryScreen mode="logIn" initialEmail="amit.k@gmail.com" />);
     await fireEvent.press(screen.getByRole('button', { name: 'Send me a code' }));
-    expect(screen.queryByRole('alert')).toBeNull();
-    expect(router.push).toHaveBeenCalledTimes(2);
+    expect(mockTaken).not.toHaveBeenCalled();
+    expect(mockSignInWithOtp).toHaveBeenCalledTimes(1);
   });
 
   it('explains a bad email next to the field without calling the server', async () => {

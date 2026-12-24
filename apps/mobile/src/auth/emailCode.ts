@@ -56,7 +56,8 @@ export function authErrorKey(
 
 /**
  * Sends a 6-digit code. `createUser` is true on Create account and false on Log in,
- * so a typo on Log in doesn't silently make a new account.
+ * so a typo on Log in doesn't silently make a new account, and Create account sends nothing to an address
+ * that has one.
  */
 export async function requestCode(
   client: SupabaseClient,
@@ -64,6 +65,10 @@ export async function requestCode(
   options: { createUser: boolean; language: 'en' | 'hi' },
 ): Promise<AuthResult> {
   if (!isValidEmail(email)) return { ok: false, error: 'errorEmail' };
+  if (options.createUser) {
+    const may = await mayCreate(client, normaliseEmail(email));
+    if (!may.ok) return may;
+  }
   const { error } = await client.auth.signInWithOtp({
     email: normaliseEmail(email),
     options: { shouldCreateUser: options.createUser, data: { language: options.language } },
@@ -86,29 +91,15 @@ export async function verifyCode(
   return error ? { ok: false, error: authErrorKey(error) } : { ok: true };
 }
 
-// Accounts made here since the app was opened, by address: asking for another code before the first one is
-// typed ("Change", then the same address again) is still creating that account
-const begun = new Set<string>();
-
 /**
- * Create account. The server makes no difference between a new address and one that has an account: it
- * sends a code to both. So it is first asked as for Log in; only an address it doesn't know gets an
- * account. For one it knows the code is on its way too, so Log in can go straight to typing it.
+ * Whether an email or a number (+91...) may get a new account. The auth server would send a code either
+ * way, so our own function is asked first (supabase/migrations/20261224200000_account_taken.sql): one that
+ * has an account gets no code. Without an answer none is sent either.
  */
-export async function signUpWith(
-  address: string,
-  ask: (createUser: boolean) => Promise<AuthResult>,
-): Promise<AuthResult> {
-  if (!begun.has(address)) {
-    const known = await ask(false);
-    if (known.ok)
-      return {
-        ok: false,
-        error: address.includes('@') ? 'errorHasAccount' : 'errorHasAccountPhone',
-      };
-    if (known.error !== 'errorNoAccount' && known.error !== 'errorNoAccountPhone') return known;
-  }
-  const made = await ask(true);
-  if (made.ok) begun.add(address);
-  return made;
+export async function mayCreate(client: SupabaseClient, address: string): Promise<AuthResult> {
+  const { data, error } = await client.rpc('account_taken', { address });
+  if (error) return { ok: false, error: authErrorKey(error) };
+  if (data === 'no') return { ok: true };
+  if (data === 'wait') return { ok: false, error: 'errorTooMany' };
+  return { ok: false, error: address.includes('@') ? 'errorHasAccount' : 'errorHasAccountPhone' };
 }

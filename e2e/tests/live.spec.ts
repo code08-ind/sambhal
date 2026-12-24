@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import {
   addItemTo,
   button,
+  codesFor,
   createFamily,
   expect,
   field,
@@ -95,22 +96,26 @@ test('somebody who joins shows on the open Family screen, and the website keeps 
   await expect(web.getByText('Jivan Mixer').first()).toBeVisible(SOON);
 });
 
-test('Create account with an email that has one is refused, and Log in goes on from there', async ({
+test('Create account with an email that has one is refused without a code, and Log in takes it along', async ({
   newApp,
   account,
 }) => {
   const email = account();
   const a = await newApp();
   await newUser(a, email);
-  const first = await latestCode(email);
+  const sent = await codesFor(email);
   const b = await newApp();
   await b.goto('/sign-up');
   const box = b.getByRole('textbox').first();
   await box.fill(email, { timeout: 120_000 });
   await box.press('Enter');
   await expect(text(b, /^This email already has an account/)).toBeVisible();
+  await b.waitForTimeout(3000); // time for a mail that must not come
+  expect(await codesFor(email)).toEqual(sent);
   await button(b, 'Log in', true).click();
-  await b.getByRole('textbox', { name: /6-digit/ }).fill(await latestCode(email, [first]));
+  await expect(b).toHaveURL(/log-in/);
+  await button(b, 'Send me a code').click();
+  await b.getByRole('textbox', { name: /6-digit/ }).fill(await latestCode(email, sent));
   await expect(b).toHaveURL(/home/);
   await expect(text(b, /Asha/)).toBeVisible();
 });

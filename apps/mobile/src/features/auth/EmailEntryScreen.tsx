@@ -7,8 +7,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { type AuthErrorKey, normaliseEmail, requestCode, signUpWith } from '@/auth/emailCode';
-import { addSignIn, mobileDigits, requestPhoneCode, type SignInKind } from '@/auth/phoneCode';
+import { type AuthErrorKey, requestCode } from '@/auth/emailCode';
+import { addSignIn, requestPhoneCode, type SignInKind } from '@/auth/phoneCode';
 import { signInWithGoogle } from '@/auth/google';
 import { checkPhoneSignIn, useGoogleSignIn, usePhoneSignIn } from '@/auth/phoneSignIn';
 import { supabase } from '@/lib/supabase';
@@ -73,15 +73,11 @@ export function EmailEntryScreen({
     setSending(true);
     setError(null);
     const kind: SignInKind = usePhone ? 'phone' : 'email';
-    const ask = (createUser: boolean) =>
-      usePhone
-        ? requestPhoneCode(supabase, phone, { createUser, language })
-        : requestCode(supabase, email, { createUser, language });
     const result = adding
       ? await addSignIn(supabase, kind, value)
-      : signUp
-        ? await signUpWith(usePhone ? (mobileDigits(phone) ?? '') : normaliseEmail(email), ask)
-        : await ask(false);
+      : usePhone
+        ? await requestPhoneCode(supabase, phone, { createUser: signUp, language })
+        : await requestCode(supabase, email, { createUser: signUp, language });
     setSending(false);
     if (!result.ok) return setError(result.error);
     const target = kind === 'phone' ? { phone: phone.trim() } : { email: email.trim() };
@@ -226,18 +222,14 @@ export function EmailEntryScreen({
                 label={t('auth.logIn')}
                 variant="tonal"
                 block
-                // The code for it was sent already (signUpWith)
-                onPress={() => {
-                  setError(null);
-                  router.replace('/log-in');
-                  router.push({
-                    pathname: '/verify',
-                    params: {
-                      ...(usePhone ? { phone: phone.trim() } : { email: email.trim() }),
-                      mode: 'logIn',
-                    },
-                  });
-                }}
+                // Nothing was sent: the code comes when they ask for it there
+                onPress={() =>
+                  router.replace(
+                    usePhone
+                      ? { pathname: '/log-in', params: { method: 'phone', phone } }
+                      : { pathname: '/log-in', params: { email } },
+                  )
+                }
               />
             ) : null}
             {error === 'errorNoAccount' || error === 'errorNoAccountPhone' ? (
