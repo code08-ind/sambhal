@@ -83,7 +83,12 @@ export function claimMessage(f: KitFacts, language: Language, t: Translate): str
     : '';
   // "... is covered until 5 Jan 2027." has its full stop; without a warranty the sentence ends here
   const about = parts.join(' ') + (f.coveredUntil ? '' : language === 'hi' ? '।' : '.');
-  return [about, fault, t('claim.msgAsk')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  return [about, fault, t('claim.msgAsk')]
+    .filter(Boolean)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .replace(/ ,/g, ',')
+    .trim();
 }
 
 /** What the claim document says besides the message's facts. All of it may be missing. */

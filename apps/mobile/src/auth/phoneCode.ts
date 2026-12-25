@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   type AuthErrorKey,
   type AuthResult,
+  type CodeOptions,
   authErrorKey,
   isValidEmail,
   mayCreate,
@@ -36,7 +37,7 @@ export function formatPhone(phone: string): string {
 export async function requestPhoneCode(
   client: SupabaseClient,
   phone: string,
-  options: { createUser: boolean; language: 'en' | 'hi' },
+  options: CodeOptions,
 ): Promise<AuthResult> {
   const d = mobileDigits(phone);
   if (!d) return { ok: false, error: 'errorPhone' };
@@ -46,7 +47,11 @@ export async function requestPhoneCode(
   }
   const { error } = await client.auth.signInWithOtp({
     phone: e164(d),
-    options: { shouldCreateUser: options.createUser, data: { language: options.language } },
+    options: {
+      shouldCreateUser: options.createUser,
+      data: { language: options.language },
+      captchaToken: await options.captcha?.(),
+    },
   });
   if (!error) return { ok: true };
   const key = authErrorKey(error);

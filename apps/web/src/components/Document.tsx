@@ -15,6 +15,7 @@ export function Document({ lang, page }: { lang: Lang; page: LegalPage }) {
     ['privacy', t.footer.privacy],
     ['terms', t.footer.terms],
     ['refunds', t.footer.refunds],
+    ['fair-design', t.footer.fair],
     ['about', t.footer.aboutUs],
     ['contact', t.footer.contact],
     ['support', t.footer.support],

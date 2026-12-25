@@ -1,7 +1,7 @@
 // Send feedback (FR-SET-6; Settings - Feedback, Feedback sent — designs to come from Stitch):
 // what it's about, the message, an optional reply email, and what's sent with it.
 import { goBack } from '@/lib/nav';
-import { formatDate, localDay } from '@sambhal/shared';
+import { formatDate, localDay, ticketNumber } from '@sambhal/shared';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { ScrollView, TextInput, View } from 'react-native';
@@ -29,6 +29,7 @@ export function FeedbackScreen() {
   const [errors, setErrors] = useState<{ message?: string; email?: string }>({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<'sent' | 'queued' | null>(null);
+  const [id, setId] = useState('');
   const [showList, setShowList] = useState(false);
   const canSendPicture = useBackup((s) => s.status?.available === true);
   const [picture, setPicture] = useState<NewPhoto | null>(null);
@@ -54,8 +55,10 @@ export function FeedbackScreen() {
     setErrors(next);
     if (Object.keys(next).length) return;
     setBusy(true);
+    const made = newId();
+    setId(made);
     useFeedback.getState().add({
-      id: newId(),
+      id: made,
       kind,
       message: message.trim().slice(0, MAX),
       replyEmail: reply.trim() || null,
@@ -82,6 +85,9 @@ export function FeedbackScreen() {
           <Text variant="caption" tone="ink-600">
             {`${formatDate(localDay(e.createdAt), language)} · ${e.sent ? t('feedback.stateSent') : t('feedback.stateWaiting')}`}
           </Text>
+          <Text variant="caption" tone="ink-600" selectable>
+            {t('feedback.ticket', { number: ticketNumber(e.id) })}
+          </Text>
         </View>
       ))}
     </Card>
@@ -103,6 +109,9 @@ export function FeedbackScreen() {
             </Text>
             <Text variant="body" tone="ink-600" className="text-center">
               {sent === 'queued' ? t('feedback.queued') : t('feedback.sentBody')}
+            </Text>
+            <Text variant="bodyL" weight="600" selectable>
+              {t('feedback.ticket', { number: ticketNumber(id) })}
             </Text>
           </View>
           {entries.length ? list : null}

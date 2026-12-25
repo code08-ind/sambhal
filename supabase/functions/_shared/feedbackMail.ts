@@ -1,6 +1,7 @@
 // The email to the team about new feedback (cron-feedback). In English: only the team reads it.
 import { esc } from './digest.ts';
 import type { Email } from './email.ts';
+import { ticketNumber } from './feedbackCopy.ts';
 
 export interface Feedback {
   id: string;
@@ -27,6 +28,7 @@ const when = (at: string) =>
 
 function facts(f: Feedback): [string, string][] {
   return [
+    ['Ticket', ticketNumber(f.id)],
     ['Sent from', f.user_id ? 'the app' : 'the website’s feedback page'],
     ['About', f.platform === 'web' ? 'the website' : 'the app'],
     ['App version', f.app_version ?? ''],

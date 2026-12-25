@@ -20,3 +20,4 @@ export * from './receipt';
 export * from './csv';
 export * from './consents';
 export * from './googleTrip';
+export * from './ticket';

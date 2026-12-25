@@ -47,7 +47,7 @@ test('Hindi: the main screens have no raw keys and no English sentences', async 
   await check('Add sheet');
   await button(page, /^खुद लिखें/).click();
   await check('Item form');
-  await field(page, /यह क्या है/).fill('सैमसंग फ्रिज');
+  await field(page, /यह क्या है/).fill('सैमसंग फ़्रिज');
   await field(page, /^खरीद की तारीख/).fill(ymd(today()));
   await radio(page, '2 साल').click();
   await button(page, 'सेव करें', true).click();
@@ -80,7 +80,7 @@ test('Hindi: the main screens have no raw keys and no English sentences', async 
     ['गोपनीयता और सहमति', 'Privacy'],
     ['मेरा डेटा एक्सपोर्ट करें', 'Export'],
     ['इनसाइट्स', 'Insights'],
-    ['मदद और सहायता', 'Help and support'],
+    ['मदद और सपोर्ट', 'Help and support'],
     ['प्रतिक्रिया भेजें', 'Feedback'],
   ] as const) {
     await button(page, new RegExp(`^${row}`)).click();
@@ -102,7 +102,7 @@ test('Hindi: the main screens have no raw keys and no English sentences', async 
 
   // Claim, from the item
   await page.goto('/items');
-  await button(page, /^सैमसंग फ्रिज/).click();
+  await button(page, /^सैमसंग फ़्रिज/).click();
   await button(page, /^वारंटी क्लेम/).click();
   await check('Claim');
 

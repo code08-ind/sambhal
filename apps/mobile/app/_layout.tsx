@@ -1,4 +1,5 @@
 import '../global.css';
+import { CaptchaHost } from '@/auth/captcha';
 import '@/lib/i18n';
 
 import { AnekDevanagari_600SemiBold } from '@expo-google-fonts/anek-devanagari/600SemiBold';
@@ -113,6 +114,8 @@ export default function RootLayout() {
             <AppLockGate />
             {/* Logo and tagline on the way in, and at start before the lock asks */}
             <GreetingHost />
+            {/* "Are you a person?", over the log-in screens only when it has something to ask */}
+            <CaptchaHost />
           </DatabaseGate>
         </ThemeProvider>
       </SafeAreaProvider>

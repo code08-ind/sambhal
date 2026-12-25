@@ -18,6 +18,8 @@ export const site = {
   appStoreUrl: process.env.NEXT_PUBLIC_APP_STORE_URL || null,
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || null,
   supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_KEY || null,
+  /** Cloudflare Turnstile's site key, which is public. Until it is set nobody is asked (captcha.ts). */
+  turnstileKey: process.env.NEXT_PUBLIC_TURNSTILE_KEY || null,
   /** Where bill files are (R2_ENDPOINT). Until it is set the dashboard has no files. */
   filesUrl: process.env.NEXT_PUBLIC_FILES_URL || null,
 };
@@ -28,6 +30,7 @@ export const pages = [
   'privacy',
   'terms',
   'refunds',
+  'fair-design',
   'about',
   'contact',
   'support',

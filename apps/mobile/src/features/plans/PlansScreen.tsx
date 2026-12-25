@@ -7,7 +7,7 @@ import { goBack } from '@/lib/nav';
 import { track } from '@/lib/track';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card, GradientCard, SegmentedControl, Stagger, Text, useUi } from '@/ui';
-import { Check, Info, Star, X } from '@/ui/icons';
+import { Check, Info, X } from '@/ui/icons';
 import { usePlan } from './model';
 import { type Period, type Plan, plans, price as priceOf, saving } from './prices';
 
@@ -29,7 +29,6 @@ function PlanCard({
   onPress: () => void;
 }) {
   const { t, simple } = useUi();
-  const { palette } = useTheme();
   const paise = priceOf(plan, period);
   const price = paise
     ? t(period === 'yearly' ? 'plans.perYear' : 'plans.perMonth', { price: formatMoney(paise) })
@@ -47,14 +46,6 @@ function PlanCard({
       <View className={simple ? 'gap-1' : 'flex-row items-center justify-between gap-2'}>
         <View className="flex-row flex-wrap items-center gap-2">
           <Text variant="title">{t(`plans.${plan}`)}</Text>
-          {plan === 'plus' ? (
-            <View className="flex-row items-center gap-1 rounded-pill bg-expiring-50 px-2 py-0.5">
-              <Star size={12} color={palette.expiring700} fill={palette.expiring700} />
-              <Text variant="caption" weight="600" tone="expiring-700">
-                {t('plans.popular')}
-              </Text>
-            </View>
-          ) : null}
         </View>
         <Text variant="title" tabular>
           {price}

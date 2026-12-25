@@ -1,6 +1,7 @@
 'use client';
 // Feedback (FR-SET-6), the app's screen for anybody on the website: no account needed. It goes to the
 // team by email (cron-feedback) and to the admin panel.
+import { ticketNumber } from '@sambhal/shared';
 import type { resources } from '@sambhal/shared/i18n';
 import { CircleCheck, ImagePlus } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
@@ -9,6 +10,7 @@ import { supabase } from '@/supabase';
 import { fill, text } from '@/text';
 import { ACCEPT, pictureProblem, sendPicture } from './feedbackPicture';
 import { Field, input, primary, secondary } from './form';
+import { PrintButton } from './PrintButton';
 import { panel } from './ui';
 
 type Words = (typeof resources)['en']['translation']['feedback'];
@@ -52,6 +54,7 @@ export function Feedback({ lang, words: w }: { lang: Lang; words: Words }) {
   }>({});
   const [picture, setPicture] = useState<File | null>(null);
   const [pictureLost, setPictureLost] = useState(false);
+  const [ticket, setTicket] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
 
   // From the plan page: /feedback?about=payment
@@ -95,6 +98,7 @@ export function Feedback({ lang, words: w }: { lang: Lang; words: Words }) {
       // The message is in: a picture that fails is said, and never sends the message twice
       setPictureLost(!!picture && !(await sendPicture(db, String(res.data), picture)));
       setPicture(null);
+      setTicket(ticketNumber(String(res.data)));
       return setState('done');
     }
     setState('idle');
@@ -114,15 +118,21 @@ export function Feedback({ lang, words: w }: { lang: Lang; words: Words }) {
         <div role="status" className="flex flex-col gap-2">
           <h1 className="page-title font-semibold">{w.sentTitle}</h1>
           <p className="text-body-l font-normal text-ink-600">{w.sentBody}</p>
+          <p className="text-body-l font-semibold">{w.ticket.replace('{{number}}', ticket)}</p>
+          <div className="rounded-md bg-surface-2 p-4 text-left">
+            <p className="text-label text-ink-600">{t.wrote}</p>
+            <p className="whitespace-pre-wrap break-words text-body">{message}</p>
+          </div>
           {pictureLost ? <p className="text-body text-expiring-700">{t.pictureNotSent}</p> : null}
         </div>
+        <PrintButton label={t.saveCopy} />
         <button
           type="button"
           onClick={() => {
             setMessage('');
             setState('idle');
           }}
-          className={secondary}
+          className={`${secondary} print:hidden`}
         >
           {t.another}
         </button>

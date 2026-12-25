@@ -70,7 +70,7 @@ test('Hindi: family, invite, join, viewer, duplicate warning and forwarded-bills
   setPlan(amit, 'family');
   await tab(a, 'होम').click();
   await tab(a, 'परिवार').click();
-  await button(a, 'परिवार वॉल्ट बनाएँ').click();
+  await button(a, 'फ़ैमिली वॉल्ट बनाएँ').click();
   await check(a, 'Create vault sheet', [amit]);
   await field(a, 'वॉल्ट का नाम').fill(VAULT);
   await button(a, 'बनाएँ', true).click();

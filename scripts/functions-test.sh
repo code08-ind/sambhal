@@ -9,4 +9,4 @@ export SUPABASE_URL="$API_URL" SUPABASE_ANON_KEY="$ANON_KEY" SUPABASE_SERVICE_RO
 
 cd supabase/functions
 deno check */index.ts tests/*.ts
-deno test --allow-net --allow-env --allow-read=../../packages/shared/i18n,../../packages/shared/src/plans.ts tests/
+deno test --allow-net --allow-env --allow-read=../../packages/shared/i18n,../../packages/shared/src/plans.ts,../../packages/shared/src/ticket.ts tests/

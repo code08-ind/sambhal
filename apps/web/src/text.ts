@@ -25,6 +25,7 @@ const en = {
     privacy: 'Privacy policy',
     terms: 'Terms of use',
     refunds: 'Cancelling and refunds',
+    fair: 'Fair design check',
     support: 'Support',
     aboutUs: 'About us',
     contact: 'Contact us',
@@ -50,7 +51,7 @@ const en = {
   },
   stores: {
     play: 'Google Play',
-    apple: 'App Store',
+    apple: 'iPhone',
     get: 'Get it on',
     soon: 'Coming soon to',
   },
@@ -123,6 +124,7 @@ const en = {
       erased: 'This account is being erased. You can sign up again 30 days after you deleted it.',
       sms: 'Couldn’t send the code. Check that this number is on WhatsApp, or use your email.',
       code: 'That code isn’t right, or it’s too old.',
+      robot: 'We couldn’t check that you’re a person. Try again.',
       tooMany: 'Too many tries. Wait a few minutes.',
       failed: 'That didn’t work. Check your internet and try again.',
       google: 'Google sign-in didn’t work. Try again, or use your email.',
@@ -210,6 +212,8 @@ const en = {
     pictureNotSent: 'We got your message, but the screenshot didn’t go through.',
     noSecrets:
       'Please don’t write passwords, log-in codes or card numbers. On the website we also note your browser’s name.',
+    wrote: 'What you wrote',
+    saveCopy: 'Save a copy',
     another: 'Send another',
     failed: 'Your message wasn’t sent. Check your internet and try again.',
     tooMany: 'We’re getting a lot of messages right now. Please try again in an hour.',
@@ -400,7 +404,7 @@ const hi: Text = {
   name: 'संभाल',
   homeTitle: 'संभाल: बिल, वारंटी और रिन्यूअल, सब सुरक्षित',
   homeDescription:
-    'हर बिल और वारंटी एक जगह रखें, खत्म होने से पहले याद दिलाएँ और मिनटों में क्लेम करें। भारतीय परिवारों के लिए, हिंदी और अंग्रेज़ी में।',
+    'हर बिल और वारंटी एक जगह रखें, ख़त्म होने से पहले याद दिलाएँ और मिनटों में क्लेम करें। भारतीय परिवारों के लिए, हिंदी और अंग्रेज़ी में।',
   skip: 'सीधे मुख्य भाग पर जाएँ',
   nav: {
     label: 'मुख्य',
@@ -420,6 +424,7 @@ const hi: Text = {
     privacy: 'प्राइवेसी पॉलिसी',
     terms: 'उपयोग की शर्तें',
     refunds: 'रद्द करना और रिफ़ंड',
+    fair: 'फ़ेयर डिज़ाइन जाँच',
     support: 'सहायता',
     aboutUs: 'हमारे बारे में',
     contact: 'संपर्क करें',
@@ -433,7 +438,7 @@ const hi: Text = {
   hero: {
     title: 'हर बिल, वारंटी और रिन्यूअल।',
     accent: 'सब संभाल के रखें।',
-    body: 'बिल की फ़ोटो लें या फ़ॉरवर्ड करें। संभाल हर वारंटी याद रखता है, खत्म होने से पहले बताता है और क्लेम के लिए ज़रूरी सब कुछ तैयार करता है।',
+    body: 'बिल की फ़ोटो लें या फ़ॉरवर्ड करें। संभाल हर वारंटी याद रखता है, ख़त्म होने से पहले बताता है और क्लेम के लिए ज़रूरी सब कुछ तैयार करता है।',
   },
   waitlist: {
     email: 'आपका ईमेल',
@@ -443,7 +448,7 @@ const hi: Text = {
     badEmail: 'ईमेल पता जाँचें।',
     failed: 'यह नहीं हो पाया। थोड़ी देर बाद फिर कोशिश करें।',
   },
-  stores: { play: 'Google Play', apple: 'App Store', get: 'यहाँ से लें', soon: 'जल्द आ रहा है' },
+  stores: { play: 'Google Play', apple: 'iPhone', get: 'यहाँ से लें', soon: 'जल्द आ रहा है' },
   features: {
     title: 'यह क्या करता है',
     list: [
@@ -452,7 +457,7 @@ const hi: Text = {
         body: 'कागज़ के बिल की फ़ोटो लें, PDF जोड़ें या ऑर्डर फ़ॉरवर्ड करें। आपका फ़ोन दुकान, तारीख, कीमत, मॉडल और वारंटी भर देता है, आप बस जाँच लें।',
       },
       {
-        title: 'खत्म होने से पहले रिमाइंडर',
+        title: 'ख़त्म होने से पहले रिमाइंडर',
         body: 'रिटर्न विंडो, वारंटी, कार बीमा, PUC और सर्विस, आपके चुने हुए दिनों पर।',
       },
       {
@@ -513,6 +518,7 @@ const hi: Text = {
       erased: 'यह अकाउंट मिटाया जा रहा है। इसे हटाने के 30 दिन बाद आप फिर से अकाउंट बना सकते हैं।',
       sms: 'कोड नहीं भेज पाए। जाँचें कि यह नंबर WhatsApp पर है, या अपना ईमेल इस्तेमाल करें।',
       code: 'यह कोड सही नहीं है या पुराना हो गया है।',
+      robot: 'हम यह जाँच नहीं पाए कि आप इंसान हैं। फिर कोशिश करें।',
       tooMany: 'बहुत बार कोशिश हुई। कुछ मिनट रुकें।',
       failed: 'यह नहीं हो पाया। इंटरनेट जाँचें और फिर कोशिश करें।',
       google: 'Google से लॉग इन नहीं हो पाया। फिर कोशिश करें, या अपना ईमेल इस्तेमाल करें।',
@@ -597,6 +603,8 @@ const hi: Text = {
     pictureNotSent: 'आपका संदेश मिल गया, पर स्क्रीनशॉट नहीं पहुँचा।',
     noSecrets:
       'पासवर्ड, लॉग इन कोड या कार्ड नंबर न लिखें। वेबसाइट के लिए हम आपके ब्राउज़र का नाम भी लिख लेते हैं।',
+    wrote: 'आपने क्या लिखा',
+    saveCopy: 'कॉपी सहेजें',
     another: 'एक और भेजें',
     failed: 'आपका संदेश नहीं भेजा गया। इंटरनेट जाँचें और फिर कोशिश करें।',
     tooMany: 'अभी बहुत संदेश आ रहे हैं। एक घंटे बाद फिर कोशिश करें।',

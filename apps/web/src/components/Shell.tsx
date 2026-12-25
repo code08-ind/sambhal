@@ -92,6 +92,7 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
       [href(lang, 'privacy'), t.footer.privacy],
       [href(lang, 'terms'), t.footer.terms],
       [href(lang, 'refunds'), t.footer.refunds],
+      [href(lang, 'fair-design'), t.footer.fair],
     ],
   ] as [string, ...[string, string][]][];
   return (
@@ -99,10 +100,13 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
       <SkipLink lang={lang} />
       <header className="top-0 z-10 print:hidden border-b border-line bg-canvas/90 backdrop-blur-md min-[380px]:sticky">
         <div className="mx-auto flex max-w-[1080px] flex-wrap items-center justify-between gap-x-2 gap-y-2 px-5 py-2.5 sm:gap-x-6">
-          <Link href={href(lang, '')} className="flex min-h-12 items-center">
+          <Link href={href(lang, '')} className="not-from-app flex min-h-12 items-center">
             <Logo lang={lang} />
           </Link>
-          <nav aria-label={t.nav.label} className="hidden gap-2 md:flex">
+          <span className="only-from-app flex min-h-12 items-center">
+            <Logo lang={lang} />
+          </span>
+          <nav aria-label={t.nav.label} className="not-from-app hidden gap-2 md:flex">
             {(
               [
                 [`${href(lang, '')}#features`, t.nav.features],
@@ -122,10 +126,12 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
           <div className="flex items-center gap-1 sm:gap-3">
             <ThemeSwitch lang={lang} />
             <LanguageSwitch lang={lang} label={t.language} />
-            <Account lang={lang} />
+            <div className="not-from-app">
+              <Account lang={lang} />
+            </div>
             <Link
               href={`${href(lang, '')}#get-app`}
-              className="hidden min-h-11 items-center rounded-pill bg-primary px-5 text-label font-semibold text-on-primary sm:flex"
+              className="not-from-app hidden min-h-11 items-center rounded-pill bg-primary px-5 text-label font-semibold text-on-primary sm:flex"
             >
               {t.nav.getApp}
             </Link>
@@ -148,8 +154,8 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
               aria-label={t.footer.label}
               className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3"
             >
-              {columns.map(([title, ...links]) => (
-                <div key={title}>
+              {columns.map(([title, ...links], i) => (
+                <div key={title} className={i ? undefined : 'not-from-app'}>
                   <p className="pb-2 text-label font-semibold">{title}</p>
                   <ul>
                     {links.map(([to, label]) => (

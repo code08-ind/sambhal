@@ -10,7 +10,8 @@ export interface Doc {
   short?: string[];
   sections: { title: string; text?: string[]; list?: string[] }[];
 }
-export type LegalPage = 'privacy' | 'terms' | 'refunds' | 'about' | 'contact' | 'support';
+export type LegalPage =
+  'privacy' | 'terms' | 'refunds' | 'fair-design' | 'about' | 'contact' | 'support';
 
 const UPDATED = '2026-12-25';
 const { seller } = site;
@@ -63,7 +64,7 @@ const en: Record<LegalPage, Doc> = {
         text: [
           'You, and the people in your family vault for what is shared there. They also see your name and email. If you help a family member in Simple Mode and add your phone number, only that person sees it. Your own things stay private.',
           'Anyone you send a share link to, for that one thing, until the link ends or you stop it. The page never shows your name, address, phone number or bill.',
-          'Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email and this website), Meta, if you log in with a code on WhatsApp, forward bills or get reminders there, Resend, if you turn on the monthly email, Google, if you sign in with Google or turn on AI reading, Razorpay, if you buy a plan: it gets your email address or phone number, takes the payment, and keeps its own records as the law requires, and Sentry and PostHog (both in the European Union), if you turn on usage analytics. If a page on this website or one of our servers breaks, Sentry also gets a technical report of the error, without your name, email or things. Google reads the bill, or the papers and your question, once, and doesn’t keep them for us or train its AI on them. We don’t keep your questions or the answers either, only whether an answer helped, if you tell us. Reminders sent from our server go through Expo and then Google or Apple to your phone.',
+          `Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email${site.turnstileKey ? ', this website, and checking that a person and not a robot asks for a log-in code' : ' and this website'}), Meta, if you log in with a code on WhatsApp, forward bills or get reminders there, Resend, if you turn on the monthly email, Google, if you sign in with Google or turn on AI reading, Razorpay, if you buy a plan: it gets your email address or phone number, takes the payment, and keeps its own records as the law requires, and Sentry and PostHog (both in the European Union), if you turn on usage analytics. If a page on this website or one of our servers breaks, Sentry also gets a technical report of the error, without your name, email or things. Google reads the bill, or the papers and your question, once, and doesn’t keep them for us or train its AI on them. We don’t keep your questions or the answers either, only whether an answer helped, if you tell us. Reminders sent from our server go through Expo and then Google or Apple to your phone.`,
           'Authorities, when the law requires it.',
         ],
       },
@@ -221,6 +222,49 @@ const en: Record<LegalPage, Doc> = {
       },
     ],
   },
+  'fair-design': {
+    title: 'Fair design check',
+    description: 'Our yearly check that Sambhal doesn’t trick or push you.',
+    sections: [
+      {
+        title: 'What this is',
+        text: [
+          'India’s consumer rules name 13 “dark patterns”: tricks in an app or website that push people into something they didn’t choose. The seller of Sambhal checks the app and this website against them once a year, and after any change to how plans are sold.',
+          'Last checked: 25 December 2026. Next check: by December 2027. This is our own check, not a certificate from the government or an outside auditor.',
+        ],
+      },
+      {
+        title: 'What we found',
+        text: [
+          'We found one thing and removed it: a “Most popular” label on a plan in the app, which we had no numbers to support. It goes with the app’s next update. After that we know of no dark pattern in Sambhal.',
+        ],
+      },
+      {
+        title: 'What we checked',
+        list: [
+          'False urgency: no countdowns, “last chance” or made-up demand. Dates shown are your own warranties and renewals.',
+          'Basket sneaking: nothing is added to what you pay.',
+          'Confirm shaming: saying no is a plain button. No words to make you feel bad.',
+          'Forced action: a paid plan isn’t needed to keep using what you saved, and AI, the monthly email and usage analytics are never a condition.',
+          'Subscription trap: you cancel in Settings, under Your plan, without calling or explaining. There is no trial that turns into a paid plan.',
+          'Interface interference: Plus for a year is marked first in the list, and you can change it. Automatic renewal is never chosen for you.',
+          'Bait and switch: you get the plan and price you picked.',
+          'Drip pricing: the first price shown is the full price.',
+          'Disguised advertisement: there are no ads.',
+          'Nagging: we don’t send notifications to sell you a plan.',
+          'Trick question: consents say plainly what turns on, and start off.',
+          'Repeat billing: the amount and how often it is taken are shown before you pay, and on your plan afterwards.',
+          'Harmful software: none, and no false warnings about your phone.',
+        ],
+      },
+      {
+        title: 'Seen something unfair?',
+        text: [
+          'Tell us with Send feedback, or write to the grievance officer named below. You get a ticket number, and we settle it within one month.',
+        ],
+      },
+    ],
+  },
   about: {
     title: 'About us',
     description: 'What Sambhal is, and who makes it.',
@@ -257,6 +301,7 @@ const en: Record<LegalPage, Doc> = {
         title: 'Complaints',
         text: [
           'Write to our grievance officer, named below, with your account’s email address and what went wrong. We confirm that we have it within 48 hours and settle it within one month.',
+          'Or use Send feedback: you get a ticket number at once, and by email if you give your address. If you are logged in to the app and give your account’s own email, a copy of what you wrote comes with it.',
         ],
       },
     ],
@@ -298,6 +343,10 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'How do I get my data out?',
         text: ['Settings, Export my data. You get a PDF to read or a CSV for a spreadsheet.'],
+      },
+      {
+        title: 'Is there an iPhone app?',
+        text: ['Not yet. We’re coming to iPhone soon.'],
       },
       {
         title: 'Something else?',
@@ -349,7 +398,7 @@ const hi: Record<LegalPage, Doc> = {
           'आपकी जगह, सिर्फ़ तब जब आप सर्विस सेंटर ढूँढने के लिए “मेरी जगह इस्तेमाल करें” दबाते हैं। सही जगह आपके फ़ोन पर ही रहती है। खोज के लिए Google Maps को आपके नाम के बिना सिर्फ़ मोटी जगह (लगभग एक किलोमीटर तक) जाती है, और उसे रखा नहीं जाता।',
           'बोलकर जोड़ना: आपका फ़ोन आपकी बात को शब्दों में बदलता है। कुछ फ़ोन इसके लिए आवाज़ Google या Apple को भेजते हैं, उनकी अपनी प्राइवेसी पॉलिसी के अनुसार। आवाज़ या पूरा वाक्य हमें नहीं मिलता और हम उसे नहीं रखते: सिर्फ़ वही जानकारी जो आप सेव करते हैं।',
           'बिल फ़ॉरवर्डिंग: हम वे बिल लेते हैं जो आप ईमेल या WhatsApp से भेजते हैं। हम आपका इनबॉक्स या दूसरी चैट कभी नहीं देखते।',
-          'इस्तेमाल के आँकड़े: ऐप कैसे इस्तेमाल होता है, और उसमें कुछ खराब होने पर तकनीकी रिपोर्ट। आपका नाम या आपके बिलों की जानकारी कभी नहीं।',
+          'इस्तेमाल के आँकड़े: ऐप कैसे इस्तेमाल होता है, और उसमें कुछ ख़राब होने पर तकनीकी रिपोर्ट। आपका नाम या आपके बिलों की जानकारी कभी नहीं।',
         ],
       },
       {
@@ -357,7 +406,7 @@ const hi: Record<LegalPage, Doc> = {
         text: [
           'आप, और परिवार वॉल्ट में शेयर की गई चीज़ों के लिए उसके सदस्य। वे आपका नाम और ईमेल भी देखते हैं। अगर आप सिंपल मोड वाले किसी सदस्य की मदद करते हैं और अपना फ़ोन नंबर जोड़ते हैं, तो वह केवल उसी को दिखता है। आपकी अपनी चीज़ें प्राइवेट रहती हैं।',
           'जिसे आप किसी चीज़ का लिंक भेजते हैं, वह सिर्फ़ उसी चीज़ को देख सकता है, जब तक लिंक चले या आप उसे बंद न करें। उस पेज पर आपका नाम, पता, फ़ोन नंबर या बिल कभी नहीं दिखता।',
-          'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), Meta, अगर आप WhatsApp पर आए कोड से लॉग इन करते हैं, वहाँ बिल भेजते हैं या रिमाइंडर पाते हैं, Resend, अगर आप मासिक ईमेल चालू करते हैं, Google, अगर आप Google से साइन इन करते हैं या AI रीडिंग चालू करते हैं, Razorpay, अगर आप प्लान खरीदते हैं: उसे आपका ईमेल पता या फ़ोन नंबर मिलता है, वह भुगतान लेता है और कानून के अनुसार अपना रिकॉर्ड रखता है, और Sentry और PostHog (दोनों यूरोपीय संघ में), अगर आप इस्तेमाल के आँकड़े चालू करते हैं। अगर इस वेबसाइट का कोई पेज या हमारा कोई सर्वर रुक जाए, तो Sentry को गड़बड़ी की तकनीकी रिपोर्ट भी जाती है, आपके नाम, ईमेल या चीज़ों के बिना। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।',
+          `वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल${site.turnstileKey ? ', यह वेबसाइट, और यह जाँच कि लॉग इन कोड कोई इंसान माँग रहा है, रोबोट नहीं' : ' और यह वेबसाइट'}), Meta, अगर आप WhatsApp पर आए कोड से लॉग इन करते हैं, वहाँ बिल भेजते हैं या रिमाइंडर पाते हैं, Resend, अगर आप मासिक ईमेल चालू करते हैं, Google, अगर आप Google से साइन इन करते हैं या AI रीडिंग चालू करते हैं, Razorpay, अगर आप प्लान खरीदते हैं: उसे आपका ईमेल पता या फ़ोन नंबर मिलता है, वह भुगतान लेता है और कानून के अनुसार अपना रिकॉर्ड रखता है, और Sentry और PostHog (दोनों यूरोपीय संघ में), अगर आप इस्तेमाल के आँकड़े चालू करते हैं। अगर इस वेबसाइट का कोई पेज या हमारा कोई सर्वर रुक जाए, तो Sentry को गड़बड़ी की तकनीकी रिपोर्ट भी जाती है, आपके नाम, ईमेल या चीज़ों के बिना। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।`,
           'सरकारी अधिकारी, जब कानून के अनुसार ज़रूरी हो।',
         ],
       },
@@ -456,7 +505,7 @@ const hi: Record<LegalPage, Doc> = {
         ],
       },
       {
-        title: 'इसे खत्म करना',
+        title: 'इसे ख़त्म करना',
         text: [
           'आप कभी भी अपना अकाउंट हटा सकते हैं। जो अकाउंट इन शर्तों या कानून को तोड़े, उसे हम बंद कर सकते हैं, और जहाँ संभव हो पहले बताएँगे ताकि आप अपना डेटा ले सकें।',
         ],
@@ -513,6 +562,49 @@ const hi: Record<LegalPage, Doc> = {
       },
     ],
   },
+  'fair-design': {
+    title: 'फ़ेयर डिज़ाइन जाँच',
+    description: 'हर साल की हमारी जाँच कि संभाल आपको न फुसलाए, न मजबूर करे।',
+    sections: [
+      {
+        title: 'यह क्या है',
+        text: [
+          'भारत के उपभोक्ता नियम 13 “डार्क पैटर्न” बताते हैं: ऐप या वेबसाइट की ऐसी चालें जो लोगों से वह करवाती हैं जो उन्होंने चुना नहीं। संभाल का विक्रेता साल में एक बार, और प्लान बेचने के तरीके में हर बदलाव के बाद, ऐप और इस वेबसाइट को इनके हिसाब से जाँचता है।',
+          'पिछली जाँच: 25 दिसंबर 2026। अगली जाँच: दिसंबर 2027 तक। यह हमारी अपनी जाँच है, सरकार या किसी बाहरी ऑडिटर का सर्टिफ़िकेट नहीं।',
+        ],
+      },
+      {
+        title: 'हमें क्या मिला',
+        text: [
+          'एक चीज़ मिली और हमने उसे हटा दिया: ऐप में एक प्लान पर “सबसे लोकप्रिय” जैसा लेबल, जिसके लिए हमारे पास आँकड़े नहीं थे। यह ऐप के अगले अपडेट से हट जाएगा। उसके बाद संभाल में हमारी जानकारी में कोई डार्क पैटर्न नहीं है।',
+        ],
+      },
+      {
+        title: 'हमने क्या जाँचा',
+        list: [
+          'झूठी जल्दी: न उल्टी गिनती, न “आख़िरी मौका”, न बनावटी माँग। दिखने वाली तारीखें आपकी अपनी वारंटी और रिन्यूअल की हैं।',
+          'चुपके से जोड़ना: आपके भुगतान में कुछ और नहीं जोड़ा जाता।',
+          'शर्मिंदा करना: मना करने का बटन सीधा है। बुरा महसूस कराने वाले शब्द नहीं।',
+          'ज़बरदस्ती: सहेजी हुई चीज़ें इस्तेमाल करने के लिए पेड प्लान ज़रूरी नहीं, और AI, मासिक ईमेल या इस्तेमाल के आँकड़े कभी शर्त नहीं हैं।',
+          'सब्सक्रिप्शन का जाल: सेटिंग्स में, आपका प्लान के नीचे, बिना फ़ोन किए या वजह बताए रद्द करें। ऐसा कोई ट्रायल नहीं जो पेड प्लान बन जाए।',
+          'स्क्रीन से उलझाना: सूची में एक साल का Plus पहले से चुना दिखता है, और आप उसे बदल सकते हैं। अपने आप रिन्यू होना आपके लिए कभी पहले से नहीं चुना जाता।',
+          'दिखाना कुछ, देना कुछ: आपको वही प्लान और कीमत मिलती है जो आपने चुनी।',
+          'धीरे-धीरे बढ़ती कीमत: पहली दिखी कीमत ही पूरी कीमत है।',
+          'छिपा विज्ञापन: कोई विज्ञापन नहीं है।',
+          'बार-बार टोकना: हम प्लान बेचने के लिए नोटिफ़िकेशन नहीं भेजते।',
+          'घुमावदार सवाल: सहमति साफ़ बताती है कि क्या चालू होगा, और शुरू में बंद रहती है।',
+          'बार-बार कटौती: रकम और कितनी बार कटेगी, यह भुगतान से पहले और बाद में आपके प्लान पर दिखता है।',
+          'नुकसान करने वाला सॉफ़्टवेयर: नहीं है, और फ़ोन के बारे में झूठी चेतावनी भी नहीं।',
+        ],
+      },
+      {
+        title: 'कुछ गलत लगा?',
+        text: [
+          '“प्रतिक्रिया भेजें” से बताएँ, या नीचे दिए शिकायत अधिकारी को लिखें। आपको टिकट नंबर मिलता है, और हम एक महीने में हल करते हैं।',
+        ],
+      },
+    ],
+  },
   about: {
     title: 'हमारे बारे में',
     description: 'संभाल क्या है, और इसे कौन बनाता है।',
@@ -547,6 +639,7 @@ const hi: Record<LegalPage, Doc> = {
         title: 'शिकायत',
         text: [
           'नीचे दिए शिकायत अधिकारी को अपने अकाउंट के ईमेल पते के साथ लिखें कि क्या गड़बड़ हुई। मिलने की पुष्टि हम 48 घंटे में करते हैं और एक महीने में उसका हल करते हैं।',
+          'या “प्रतिक्रिया भेजें” से लिखें: टिकट नंबर तुरंत मिलता है, और पता देने पर ईमेल से भी। अगर आप ऐप में लॉग इन हैं और अपने अकाउंट का ही ईमेल देते हैं, तो आपके लिखे की कॉपी भी साथ आती है।',
         ],
       },
     ],
@@ -586,6 +679,10 @@ const hi: Record<LegalPage, Doc> = {
       {
         title: 'मैं अपना डेटा कैसे निकालूँ?',
         text: ['सेटिंग्स, मेरा डेटा एक्सपोर्ट करें। आपको पढ़ने के लिए PDF या स्प्रेडशीट के लिए CSV मिलती है।'],
+      },
+      {
+        title: 'क्या iPhone ऐप है?',
+        text: ['अभी नहीं। हम जल्द iPhone पर आ रहे हैं।'],
       },
       {
         title: 'कुछ और?',

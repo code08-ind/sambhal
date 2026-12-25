@@ -1,6 +1,7 @@
 // Settings > Privacy > Make a new recovery code, on a phone that has the key: first a code by email or
 // SMS, as the server takes a new recovery code only from somebody who has just signed in; then the same
 // two screens as the first time (CodeScreens). The key itself stays the same.
+import { captchaToken } from '@/auth/captcha';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -34,7 +35,7 @@ export function NewCodeScreen() {
     if (!target) return;
     setBusy(true);
     setError(null);
-    const options = { createUser: false, language };
+    const options = { createUser: false, language, captcha: captchaToken };
     const sent =
       target.kind === 'phone'
         ? await requestPhoneCode(supabase, target.value, options)

@@ -3,6 +3,7 @@
 // with a phone number may have no email). For accounts made in the app: it never creates one.
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { type FormEvent, useEffect, useState } from 'react';
+import { captchaToken } from '@/captcha';
 import { authProblem, type AuthProblem } from '@/auth';
 import { href, type Lang, site } from '@/site';
 import { fill, text } from '@/text';
@@ -74,7 +75,9 @@ export function CodeLogIn({
     if (byPhone && !phone) return 'phone';
     // The server would say "no account" for something that isn't an address
     if (!byPhone && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return 'email';
-    const options = { shouldCreateUser: false };
+    const token = await captchaToken(lang).catch(() => null);
+    if (token === null) return 'robot';
+    const options = { shouldCreateUser: false, captchaToken: token };
     const { error: e } = await client.auth.signInWithOtp(
       byPhone ? { phone: `+91${phone}`, options } : { email: address, options },
     );

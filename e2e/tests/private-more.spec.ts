@@ -163,6 +163,6 @@ test('the extra-private set-up screens read in Hindi', async ({ newApp, account 
   await expectHindiOnly(a, groups, 'extra private: the recovery code', ['PDF']);
   await a.getByRole('checkbox', { name: 'मैंने इसे लिख लिया है' }).click();
   await button(a, 'आगे बढ़ें', true).click();
-  await expect(heading(a, 'अपना कोड जांचें')).toBeVisible();
+  await expect(heading(a, 'अपना कोड जाँचें')).toBeVisible();
   await expectHindiOnly(a, [], 'extra private: checking the code');
 });

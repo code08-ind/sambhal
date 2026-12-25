@@ -2,6 +2,7 @@
 // mobile number (Stitch "Sign up - Phone"), then a 6-digit code. Also adding a second way to sign in
 // from Settings > Ways to sign in (mode 'add'), with the same field and button.
 // "Continue with Google" shows when the server has it on. No Apple sign-in (decided 23 Dec 2026).
+import { captchaToken } from '@/auth/captcha';
 import { goBack } from '@/lib/nav';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -76,8 +77,16 @@ export function EmailEntryScreen({
     const result = adding
       ? await addSignIn(supabase, kind, value)
       : usePhone
-        ? await requestPhoneCode(supabase, phone, { createUser: signUp, language })
-        : await requestCode(supabase, email, { createUser: signUp, language });
+        ? await requestPhoneCode(supabase, phone, {
+            createUser: signUp,
+            language,
+            captcha: captchaToken,
+          })
+        : await requestCode(supabase, email, {
+            createUser: signUp,
+            language,
+            captcha: captchaToken,
+          });
     setSending(false);
     if (!result.ok) return setError(result.error);
     const target = kind === 'phone' ? { phone: phone.trim() } : { email: email.trim() };

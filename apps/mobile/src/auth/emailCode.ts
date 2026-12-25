@@ -10,6 +10,7 @@ export type AuthErrorKey =
   | 'errorErased'
   | 'errorTooMany'
   | 'errorNetwork'
+  | 'errorRobot'
   // Phone sign-in and adding a way to sign in (phoneCode.ts)
   | 'errorPhone'
   | 'errorNoAccountPhone'
@@ -21,6 +22,13 @@ export type AuthErrorKey =
   // google.ts
   | 'errorGoogle'
   | 'errorGoogleTaken';
+
+export interface CodeOptions {
+  createUser: boolean;
+  language: 'en' | 'hi';
+  /** Shows the server that a person asks (captcha.tsx) */
+  captcha?: () => Promise<string | undefined>;
+}
 
 export type AuthResult = { ok: true } | { ok: false; error: AuthErrorKey };
 
@@ -41,6 +49,7 @@ export function authErrorKey(
   const code = error?.code ?? '';
   if (error?.name === 'AuthRetryableFetchError' || error?.status === 0) return 'errorNetwork';
   if (code === 'otp_disabled' || code === 'user_not_found') return 'errorNoAccount';
+  if (code === 'captcha_failed') return 'errorRobot';
   if (code === 'user_banned') return 'errorErased';
   if (code === 'otp_expired' || code === 'invalid_credentials') return 'errorCode';
   if (code.startsWith('over_') || error?.status === 429) return 'errorTooMany';
@@ -62,7 +71,7 @@ export function authErrorKey(
 export async function requestCode(
   client: SupabaseClient,
   email: string,
-  options: { createUser: boolean; language: 'en' | 'hi' },
+  options: CodeOptions,
 ): Promise<AuthResult> {
   if (!isValidEmail(email)) return { ok: false, error: 'errorEmail' };
   if (options.createUser) {
@@ -71,7 +80,11 @@ export async function requestCode(
   }
   const { error } = await client.auth.signInWithOtp({
     email: normaliseEmail(email),
-    options: { shouldCreateUser: options.createUser, data: { language: options.language } },
+    options: {
+      shouldCreateUser: options.createUser,
+      data: { language: options.language },
+      captchaToken: await options.captcha?.(),
+    },
   });
   return error ? { ok: false, error: authErrorKey(error) } : { ok: true };
 }
