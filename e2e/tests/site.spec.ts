@@ -153,9 +153,9 @@ test('light or dark: follows the computer until chosen, then stays', async ({ ne
   const look = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const [light, dark] = ['rgb(243, 243, 241)', 'rgb(15, 16, 17)'];
   await page.goto(`${SITE}/support`);
-  expect(await look()).toBe(dark);
+  await expect.poll(look).toBe(dark);
   await page.getByRole('button', { name: 'Light or dark' }).click();
-  expect(await look()).toBe(light);
+  await expect.poll(look).toBe(light);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -164,9 +164,9 @@ test('light or dark: follows the computer until chosen, then stays', async ({ ne
   // Another page, in Hindi, keeps it
   await page.goto(`${SITE}/hi/app`);
   await expect(page.locator('#email')).toBeVisible();
-  expect(await look()).toBe(light);
+  await expect.poll(look).toBe(light);
   await page.getByRole('button', { name: 'लाइट या डार्क' }).click();
-  expect(await look()).toBe(dark);
+  await expect.poll(look).toBe(dark);
 });
 
 test('the privacy policy prints without the menus', async ({ newApp }) => {
@@ -215,4 +215,36 @@ test('feedback gives a ticket number and shows what was written', async ({ newAp
     page.getByText(`Ticket number: SB-${id.replace(/-/g, '').slice(-8).toUpperCase()}`),
   ).toBeVisible();
   sql(`delete from public.feedback where message = 'The ticket test'`);
+});
+
+test('light and dark open in a circle on every page, and at once with less motion', async ({
+  newApp,
+}) => {
+  const page = await newApp();
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  const moving = () =>
+    page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(
+            (a) =>
+              (a.effect as KeyframeEffect).pseudoElement === '::view-transition-new(root)' &&
+              a.effect!.getTiming().duration === 600,
+          ).length,
+    );
+  const change = page.getByRole('button', { name: 'Light or dark' });
+  let dark = false;
+  for (const path of PAGES) {
+    await page.goto(`${SITE}/${path}`);
+    await change.click();
+    await expect.poll(moving, { intervals: [20] }).toBe(1);
+    dark = !dark;
+    await expect.poll(theme).toBe(dark ? 'dark' : 'light');
+    await expect.poll(moving).toBe(0);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await change.click();
+  expect(await theme()).toBe(dark ? 'light' : 'dark');
+  expect(await moving()).toBe(0);
 });

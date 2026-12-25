@@ -10,12 +10,33 @@ function change() {
     page.dataset.theme ??
     (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const next = now === 'dark' ? 'light' : 'dark';
-  page.dataset.theme = next;
+  const turn = () => {
+    page.dataset.theme = next;
+  };
+  // Older browsers, and people who asked their device for less motion: at once
+  if (
+    typeof document.startViewTransition !== 'function' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+    turn();
+  else
+    document.startViewTransition(turn).ready.then(open, () => {
+      // Pressed again before it was done, or the page is hidden: the theme has changed all the same
+    });
   try {
     localStorage.setItem('theme', next);
   } catch {
     // storage is blocked: it lasts until the page closes
   }
+}
+
+/** The new theme opens in a circle from the corner, over the old one (globals.css) */
+function open() {
+  const far = Math.hypot(window.innerWidth, window.innerHeight);
+  document.documentElement.animate(
+    { clipPath: ['circle(0px at 0px 0px)', `circle(${far}px at 0px 0px)`] },
+    { duration: 600, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
+  );
 }
 
 /** Light or dark. The picture is the one it changes to, picked by CSS: the built page can't know. */
