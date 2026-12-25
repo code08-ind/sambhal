@@ -5,6 +5,10 @@ const env = settings();
 const missing = [
   'NEXT_PUBLIC_SITE_URL',
   'NEXT_PUBLIC_CONTACT_EMAIL',
+  'NEXT_PUBLIC_SELLER_NAME',
+  'NEXT_PUBLIC_SELLER_ADDRESS',
+  'NEXT_PUBLIC_SELLER_PHONE',
+  'NEXT_PUBLIC_GRIEVANCE_OFFICER',
   'NEXT_PUBLIC_SUPABASE_URL',
   'NEXT_PUBLIC_SUPABASE_KEY',
 ].filter((k) => !env[k] || /127\.0\.0\.1|localhost|example\.com/.test(env[k]));

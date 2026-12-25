@@ -1,5 +1,6 @@
 // Buying and stopping a plan (03_API_DESIGN.md section 10.1). The server decides everything; Razorpay's own
 // window takes the payment, so card and UPI details never touch this page.
+import type { ReceiptFacts } from '@sambhal/shared';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 
 export type PaidPlan = 'plus' | 'family';
@@ -35,6 +36,8 @@ export interface PlanStatus {
     renews: boolean;
   } | null;
   offers: Offer[];
+  /** Missing from a server older than the receipts */
+  has_receipts?: boolean;
   /** Can this person buy a plan now? */
   available: boolean;
   /** With test keys: no real money */
@@ -52,6 +55,9 @@ async function ask<T>(db: SupabaseClient, body?: object): Promise<T | null> {
 }
 
 export const planStatus = (db: SupabaseClient) => ask<PlanStatus>(db);
+/** What they paid, newest first; null when it can't be fetched */
+export const paidBefore = async (db: SupabaseClient) =>
+  (await ask<{ receipts: ReceiptFacts[] }>(db, { action: 'receipts' }))?.receipts ?? null;
 export const stopPlan = (db: SupabaseClient) => ask<Answer>(db, { action: 'cancel' });
 
 interface Paid {

@@ -69,6 +69,23 @@ async function pretend(page: Page, start = {}, after = {}) {
     if (req.method() === 'GET') return say(now);
     const body = req.postDataJSON() as Record<string, unknown>;
     asked.push(body);
+    if (body.action === 'receipts') {
+      return say({
+        receipts: [
+          {
+            payment_id: 'pay_1',
+            paid_at: '2026-12-25T04:30:00Z',
+            plan: 'family',
+            period: 'month',
+            amount_paise: 12900,
+            credit_paise: 12000,
+            refunded_paise: 0,
+            from: '2026-12-25T04:30:00Z',
+            until: '2027-01-24T18:30:00Z',
+          },
+        ],
+      });
+    }
     if (body.action === 'start') {
       return say({
         outcome: 'ok',
@@ -123,6 +140,17 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
   await card.getByText('Family', { exact: true }).click();
   await expect(card.getByText('Save 33%')).toBeVisible();
   await card.getByText('Monthly').click();
+
+  // Nothing is chosen for them: a renewal is never agreed to by default
+  await expect(
+    card.getByRole('radio', { name: /Renew automatically|Pay once/, checked: true }),
+  ).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'Choose how to pay' })).toBeDisabled();
+  await expect(card.getByText('no GST is charged', { exact: false })).toBeVisible();
+  await card.getByText('Renew automatically').click();
+  await expect(
+    card.getByText('₹249 is taken today, then every month until you cancel.', { exact: false }),
+  ).toBeVisible();
 
   // Closing the window costs nothing and says nothing
   await page.evaluate(() => Object.assign(window, { closeIt: true }));
@@ -232,6 +260,7 @@ test('moving between plans', async ({ newApp, account }) => {
   });
   await card.getByRole('button', { name: 'Change or extend plan' }).click();
   await card.getByText('Monthly').click();
+  await card.getByText('Renew automatically').click();
   await card.getByRole('button', { name: 'Agree to ₹249/month' }).click();
   await expect(page.getByText('Family is set for 24 Jan 2027')).toBeVisible();
   await expect(card.getByText('Then Family from 24 Jan 2027, ₹249/month')).toBeVisible();
@@ -246,6 +275,7 @@ test('a payment that fails leads to the feedback form, filled in', async ({ newA
   await logIn(page, email, '/app');
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
   await page.evaluate(() => Object.assign(window, { refuse: true }));
+  await page.getByText('Renew automatically').click();
   await page.getByRole('button', { name: 'Pay ₹999/year' }).click();
   const banner = page.getByRole('alert').filter({ hasText: 'Payment didn’t go through' });
   await banner.getByRole('link', { name: 'Tell us about it' }).hover();
@@ -265,6 +295,30 @@ test('a payment that fails leads to the feedback form, filled in', async ({ newA
   sql(`delete from public.feedback where message = ${lit(words)}`);
 });
 
+test('a receipt, in the look of the claim kit', async ({ newApp, account }) => {
+  const email = account();
+  await makeAccount(email);
+  const page = await newApp({ viewport: { width: 360, height: 780 } });
+  await pretend(page, { has_receipts: true });
+  await logIn(page, email, '/app');
+  await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Payments and receipts' }).click();
+  await page.getByRole('button', { name: 'Receipt of 25 Dec 2026, ₹129' }).click();
+  const paper = page.getByRole('article');
+  await expect(paper.getByRole('heading', { name: 'Payment receipt' })).toBeVisible();
+  for (const words of ['24 Jan 2027', '₹249', '− ₹120', 'No GST is charged.', email]) {
+    await expect(paper.getByText(words, { exact: false }).first()).toBeVisible();
+  }
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeHidden();
+  if (process.env.RECEIPT_PDF) {
+    await page.pdf({ path: process.env.RECEIPT_PDF, format: 'A4', printBackground: true });
+  }
+  await page.emulateMedia({ media: 'screen' });
+  await page.getByRole('button', { name: 'Back to settings' }).click();
+  await expect(page.getByRole('region', { name: 'Your plan' })).toBeVisible();
+});
+
 test('the plan card in Hindi, and nothing for sale while payments are off', async ({
   newApp,
   account,
@@ -282,7 +336,10 @@ test('the plan card in Hindi, and nothing for sale while payments are off', asyn
   await page.goto(`${SITE}/hi/app`);
   await page.getByRole('navigation').getByRole('button', { name: 'सेटिंग्स', exact: true }).click();
   await expect(page.getByText('टेस्ट मोड', { exact: false })).toBeVisible();
-  await expectHindiOnly(page, [email, email.split('@')[0] ?? ''], 'plan', [
+  // The seller's name is written as it is in law
+  const sold = await page.getByText(/विक्रेता: /).innerText();
+  const seller = /विक्रेता: (.+?)।/.exec(sold)?.[1] ?? '';
+  await expectHindiOnly(page, [email, email.split('@')[0] ?? '', ...seller.split(' ')], 'plan', [
     'EN',
     'English', // the language switch
     'Razorpay',

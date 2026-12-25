@@ -1,6 +1,6 @@
 // GET and POST /subscription (03_API_DESIGN.md section 10.1). GET: the caller's plan, and whether plans can
 // be bought. POST: { action: 'start', plan, period, once } opens a checkout, { action: 'confirm', ... } is what the
-// checkout gives back, { action: 'cancel' } stops the renewals.
+// checkout gives back, { action: 'cancel' } stops the renewals, { action: 'receipts' } lists what was paid.
 import { logProblem, serve } from '../_shared/log.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -13,6 +13,7 @@ import {
   open,
   type RazorpayConfig,
   razorpayConfig,
+  receipts,
   refresh,
   running,
   signatureOk,
@@ -38,6 +39,7 @@ const body = z.discriminatedUnion('action', [
     signature: z.string().max(200),
   }),
   z.object({ action: z.literal('cancel') }),
+  z.object({ action: z.literal('receipts') }),
 ]);
 
 export async function handle(
@@ -61,12 +63,21 @@ export async function handle(
     const { data, error } = await db.rpc('plan_status', { uid: user.id });
     if (error) throw new Error(`plan_status: ${error.code}`);
     const list = sell ? await offers(config, db, user.id, data.plan) : [];
+    const paid = await db
+      .from('subscriptions')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('live', !!config?.live)
+      .gt('paid_count', 0)
+      .limit(1);
+    if (paid.error) throw new Error(`subscriptions: ${paid.error.code}`);
     return json(
       {
         ...(outcome ? { outcome } : {}),
         ...data,
         available: !!sell,
         test: !!sell && !config.live,
+        has_receipts: !!config && paid.data.length > 0,
         offers: list.map(({ replaces: _, ...o }) => o),
       },
       requestId,
@@ -111,8 +122,13 @@ export async function handle(
       return fail('invalid_request', requestId, fieldErrors(read.error));
     }
     const ask = read.data;
-    // Whoever has a plan can stop it, also when nothing is sold any more
-    if (!config || (!sell && ask.action !== 'cancel')) return fail('not_found', requestId);
+    // Whoever has a plan can stop it and see what they paid, also when nothing is sold any more
+    const always = ask.action === 'cancel' || ask.action === 'receipts';
+    if (!config || (!sell && !always)) return fail('not_found', requestId);
+
+    if (ask.action === 'receipts') {
+      return json({ receipts: await receipts(config, db, user.id, fetcher) }, requestId);
+    }
 
     if (ask.action === 'start') {
       // Paid in another tab a moment ago, or a checkout that was closed: never two at once

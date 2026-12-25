@@ -16,6 +16,8 @@ const PAGES = [
   'privacy',
   'terms',
   'refunds',
+  'about',
+  'contact',
   'support',
   'delete-account',
   'feedback',

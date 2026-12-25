@@ -1,15 +1,12 @@
 import type { Metadata } from 'next';
-import { legal } from './legal';
+import { legal, type LegalPage } from './legal';
 import { href, type Lang, type PageName, site } from './site';
 import { text } from './text';
 
 /** Title, description, and where the same page is in the other language */
 export function pageMeta(lang: Lang, page: PageName): Metadata {
   const t = text[lang];
-  const doc =
-    page === 'privacy' || page === 'terms' || page === 'refunds' || page === 'support'
-      ? legal[lang][page]
-      : null;
+  const doc = page in legal[lang] ? legal[lang][page as LegalPage] : null;
   const title =
     page === ''
       ? t.homeTitle

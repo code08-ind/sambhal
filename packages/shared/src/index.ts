@@ -16,6 +16,7 @@ export * from './spokenNumbers';
 export * from './spokenText';
 export * from './pdfPages';
 export * from './paper';
+export * from './receipt';
 export * from './csv';
 export * from './consents';
 export * from './googleTrip';

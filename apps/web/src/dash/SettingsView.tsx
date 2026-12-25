@@ -1,7 +1,12 @@
 'use client';
 // Settings (Designs/Settings), what makes sense away from the phone: the name, the plan, consents,
 // a copy of the data, help and deleting the account (FR-SET-1 to 6, FR-SHR-1).
-import { type ConsentPurpose, consentPurposes, NOTICE_VERSION } from '@sambhal/shared';
+import {
+  type ConsentPurpose,
+  consentPurposes,
+  NOTICE_VERSION,
+  type ReceiptFacts,
+} from '@sambhal/shared';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { ChevronRight, Download } from 'lucide-react';
 import Link from 'next/link';
@@ -13,6 +18,7 @@ import { type Data, type Item, push } from './data';
 import { exportCsv } from './exportCsv';
 import type { Ui } from './parts';
 import { PlanCard } from './PlanCard';
+import { ReceiptView } from './Receipts';
 import { Switch } from './Switch';
 
 const card =
@@ -40,6 +46,7 @@ export function SettingsView({
     null,
   );
   const [busy, setBusy] = useState(false);
+  const [receipt, setReceipt] = useState<ReceiptFacts | null>(null);
 
   async function saveName(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -113,6 +120,21 @@ export function SettingsView({
     ['terms', p.terms],
   ];
 
+  if (receipt) {
+    return (
+      <ReceiptView
+        receipt={receipt}
+        customer={{
+          // A profile nobody has named is called after the email address
+          name: data.name !== user.email?.split('@')[0] ? data.name : null,
+          email: user.email ?? null,
+          phone: user.phone ? `+${user.phone}` : null,
+        }}
+        onBack={() => setReceipt(null)}
+        ui={ui}
+      />
+    );
+  }
   return (
     <div className="grid items-start gap-5 p-5 xl:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-5">
@@ -144,7 +166,14 @@ export function SettingsView({
             {[user.email, user.phone ? `+${user.phone}` : null].filter(Boolean).join(' · ')}
           </p>
         </section>
-        <PlanCard db={db} user={user} backedUp={data.backedUp} className={card} ui={ui} />
+        <PlanCard
+          db={db}
+          user={user}
+          backedUp={data.backedUp}
+          className={card}
+          onReceipt={setReceipt}
+          ui={ui}
+        />
         <section className={card}>
           <h2 className="text-headline font-semibold">{t('exportData.title')}</h2>
           <p className="text-body text-ink-600">{p.exportHint}</p>

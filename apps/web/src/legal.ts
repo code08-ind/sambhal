@@ -1,6 +1,6 @@
 // Privacy policy, terms and support. DRAFT: needs a lawyer's review before the site is published
 // (docs/Progress.md, pending items). It describes what the app does today; change both together.
-import type { Lang } from './site';
+import { type Lang, site } from './site';
 
 export interface Doc {
   title: string;
@@ -10,15 +10,16 @@ export interface Doc {
   short?: string[];
   sections: { title: string; text?: string[]; list?: string[] }[];
 }
-type LegalPage = 'privacy' | 'terms' | 'refunds' | 'support';
+export type LegalPage = 'privacy' | 'terms' | 'refunds' | 'about' | 'contact' | 'support';
 
-const UPDATED = '2026-12-24';
+const UPDATED = '2026-12-25';
+const { seller } = site;
 
 const en: Record<LegalPage, Doc> = {
   privacy: {
     title: 'Privacy policy',
     description: 'What Sambhal keeps, why, for how long, and how to see, correct or erase it.',
-    version: '1.0',
+    version: '1.1',
     updated: UPDATED,
     short: [
       'No ads. We never sell your data.',
@@ -34,6 +35,7 @@ const en: Record<LegalPage, Doc> = {
           'Your family vault, if you join one: who is in it and what is shared there.',
           'Bills you forward by email or WhatsApp. For WhatsApp, also the number you link.',
           'Feedback you send from the app or this website, with your app version and phone model, or your browser’s name, and your email if you give it. A screenshot, if you add one. Feedback sent without an account is deleted after a year, with its screenshot.',
+          'If you buy a plan: the plan, the amount, the dates and the payment’s number. Never your card number or UPI PIN.',
           'On this website: your email, if you join the waitlist. If you log in here, your browser keeps the log-in until you close the tab.',
         ],
       },
@@ -61,7 +63,7 @@ const en: Record<LegalPage, Doc> = {
         text: [
           'You, and the people in your family vault for what is shared there. They also see your name and email. If you help a family member in Simple Mode and add your phone number, only that person sees it. Your own things stay private.',
           'Anyone you send a share link to, for that one thing, until the link ends or you stop it. The page never shows your name, address, phone number or bill.',
-          'Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email and this website), Meta, if you log in with a code on WhatsApp, forward bills or get reminders there, Resend, if you turn on the monthly email, Google, if you sign in with Google or turn on AI reading, and Sentry and PostHog (both in the European Union), if you turn on usage analytics. If a page on this website or one of our servers breaks, Sentry also gets a technical report of the error, without your name, email or things. Google reads the bill, or the papers and your question, once, and doesn’t keep them for us or train its AI on them. We don’t keep your questions or the answers either, only whether an answer helped, if you tell us. Reminders sent from our server go through Expo and then Google or Apple to your phone.',
+          'Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email and this website), Meta, if you log in with a code on WhatsApp, forward bills or get reminders there, Resend, if you turn on the monthly email, Google, if you sign in with Google or turn on AI reading, Razorpay, if you buy a plan: it gets your email address or phone number, takes the payment, and keeps its own records as the law requires, and Sentry and PostHog (both in the European Union), if you turn on usage analytics. If a page on this website or one of our servers breaks, Sentry also gets a technical report of the error, without your name, email or things. Google reads the bill, or the papers and your question, once, and doesn’t keep them for us or train its AI on them. We don’t keep your questions or the answers either, only whether an answer helped, if you tell us. Reminders sent from our server go through Expo and then Google or Apple to your phone.',
           'Authorities, when the law requires it.',
         ],
       },
@@ -78,6 +80,7 @@ const en: Record<LegalPage, Doc> = {
         list: [
           'Your account and things: until you delete them.',
           'After you delete your account: erased within 30 days, and from backups within 35 days.',
+          'If you bought a plan: after you delete your account we keep the record of the sale, without your name, email or phone number.',
           'Files you forward by email: up to 90 days.',
           'The waitlist: until we have written to you, or you ask us to remove you.',
         ],
@@ -106,7 +109,7 @@ const en: Record<LegalPage, Doc> = {
   terms: {
     title: 'Terms of use',
     description: 'The rules for using Sambhal, in plain words.',
-    version: '1.0',
+    version: '1.1',
     updated: UPDATED,
     short: [
       'Your bills stay yours.',
@@ -117,6 +120,7 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'What Sambhal is',
         text: [
+          `Sambhal is made and sold by ${seller.name}, an individual, at ${seller.address}. “We” in these terms means the seller.`,
           'An app to keep bills, warranties and renewals, and be reminded of them. We are not a shop, a brand, an insurer or a lawyer. We don’t decide claims, and the app’s messages are not legal advice.',
         ],
       },
@@ -148,6 +152,8 @@ const en: Record<LegalPage, Doc> = {
         title: 'Plans and price',
         text: [
           'The Free plan costs nothing. Whether to buy a paid plan is your choice; they are sold on this website, and the price, renewal and how to cancel are shown first.',
+          'Plus and Family have no limit on items or renewals. Bills can use 5 GB on Plus and 20 GB on Family, and AI reads up to 300 bills a month.',
+          'The price shown is the full price. The seller isn’t registered for GST, so no GST is charged. Your receipts are on this website, in Settings, under Your plan.',
           'You choose how to pay. A plan that renews automatically does so every month or every year, until you cancel it. A plan paid once runs for the month or year you paid for and is not charged again. Razorpay takes the payment; we never see your card number or UPI PIN. You can change plans: a bigger one starts at once, with the time left on your old plan taken off the price; any other change starts when the time you paid for ends. If a price changes, we tell you before it applies to you. Cancelling and refunds has its own page.',
         ],
       },
@@ -180,7 +186,7 @@ const en: Record<LegalPage, Doc> = {
   refunds: {
     title: 'Cancelling and refunds',
     description: 'How to cancel a paid Sambhal plan, and when you get your money back.',
-    version: '1',
+    version: '2',
     updated: UPDATED,
     sections: [
       {
@@ -192,22 +198,66 @@ const en: Record<LegalPage, Doc> = {
       },
       {
         title: 'Your money back',
-        text: [
-          'If you’re not happy with a new plan, write to us within 7 days of your first payment and we return all of it. The plan then ends.',
-          'We also return a payment that was taken twice, or taken after you cancelled, whenever you tell us.',
-          'If you move to a bigger plan, the time left on your old one is taken off its price. Otherwise, time you don’t use isn’t refunded.',
+        list: [
+          'Your first plan, monthly or yearly: write to us within 7 days of your first payment for a Sambhal plan and we return all of it, whether it renews or was paid once. This is once per person. The plan ends when we refund it.',
+          'Renewals: a monthly renewal isn’t refunded. If a yearly plan renews and you didn’t want it, write to us within 7 days of that payment and we return all of it. The plan then ends.',
+          'Moving to a bigger plan: write to us within 7 days of the move. We return what you paid for it and put your old plan back, for the time it had left.',
+          'A plan that starts later: you can cancel it for a full refund any time before it starts.',
+          'Always refunded: a payment taken twice, taken after you cancelled, or for a plan that didn’t work as described and that we couldn’t fix.',
+          'Otherwise, time you don’t use isn’t refunded. We charge nothing for cancelling. Nothing here limits your rights under consumer law.',
         ],
       },
       {
         title: 'How to ask',
         text: [
-          'Write to us from your account’s email address, with the date and amount of the payment. We answer within 7 days. Refunds go back the way you paid, usually within 5 to 7 working days after we approve them.',
+          'Write to us from your account’s email address, with the date and amount of the payment. We confirm that we have it within 48 hours. Refunds go back the way you paid, usually within 5 to 7 working days after we approve them.',
         ],
       },
       {
         title: 'What happens to your things',
         text: [
           'When a plan ends you are on the Free plan. Everything you saved stays on your phone, and what is already backed up stays backed up.',
+        ],
+      },
+    ],
+  },
+  about: {
+    title: 'About us',
+    description: 'What Sambhal is, and who makes and sells it.',
+    sections: [
+      {
+        title: 'What we do',
+        text: [
+          'Sambhal keeps a family’s bills, warranties and renewals in one safe place, reminds you before they end, and gets the papers ready when you need to claim. It’s an app for your phone, with this website for a bigger screen.',
+          'There are no ads, and we never sell your data. The Free plan costs nothing; the paid plans, Plus and Family, pay for the work.',
+        ],
+      },
+      {
+        title: 'Who we are',
+        text: [
+          `Sambhal is made in India, and sold by ${seller.name}, an individual, not a company.`,
+          `Address: ${seller.address}`,
+        ],
+      },
+    ],
+  },
+  contact: {
+    title: 'Contact us',
+    description: 'How to reach Sambhal, and what happens to a complaint.',
+    sections: [
+      {
+        title: 'Customer care',
+        text: ['For help, a refund or anything else, write or call.'],
+        list: [
+          `Email: ${site.contact}`,
+          `Phone: ${seller.phone}`,
+          `Address: ${seller.name}, ${seller.address}`,
+        ],
+      },
+      {
+        title: 'Complaints',
+        text: [
+          'Write to our grievance officer, named below, with your account’s email address and what went wrong. We confirm that we have it within 48 hours and settle it within one month.',
         ],
       },
     ],
@@ -264,7 +314,7 @@ const hi: Record<LegalPage, Doc> = {
   privacy: {
     title: 'प्राइवेसी पॉलिसी',
     description: 'संभाल क्या रखता है, क्यों, कितने समय तक, और इसे कैसे देखें, सुधारें या मिटाएँ।',
-    version: '1.0',
+    version: '1.1',
     updated: UPDATED,
     short: [
       'कोई विज्ञापन नहीं। हम आपका डेटा कभी नहीं बेचते।',
@@ -280,6 +330,7 @@ const hi: Record<LegalPage, Doc> = {
           'आपका परिवार वॉल्ट, अगर आप किसी में हैं: उसमें कौन है और क्या शेयर है।',
           'ईमेल या WhatsApp से फ़ॉरवर्ड किए गए बिल। WhatsApp के लिए, आपका जोड़ा हुआ नंबर भी।',
           'ऐप या इस वेबसाइट से आपकी भेजी हुई प्रतिक्रिया, ऐप के वर्ज़न और फ़ोन के मॉडल या ब्राउज़र के नाम के साथ, और आपका ईमेल और स्क्रीनशॉट अगर आप दें। बिना अकाउंट भेजी गई प्रतिक्रिया, स्क्रीनशॉट समेत, एक साल बाद मिटा दी जाती है।',
+          'अगर आप प्लान खरीदते हैं: प्लान, रकम, तारीखें और भुगतान का नंबर। आपका कार्ड नंबर या UPI पिन कभी नहीं।',
           'इस वेबसाइट पर: आपका ईमेल, अगर आप वेटलिस्ट में जुड़ते हैं। अगर आप यहाँ लॉग इन करते हैं, तो टैब बंद करने तक आपका ब्राउज़र लॉग इन याद रखता है।',
         ],
       },
@@ -307,7 +358,7 @@ const hi: Record<LegalPage, Doc> = {
         text: [
           'आप, और परिवार वॉल्ट में शेयर की गई चीज़ों के लिए उसके सदस्य। वे आपका नाम और ईमेल भी देखते हैं। अगर आप सिंपल मोड वाले किसी सदस्य की मदद करते हैं और अपना फ़ोन नंबर जोड़ते हैं, तो वह केवल उसी को दिखता है। आपकी अपनी चीज़ें प्राइवेट रहती हैं।',
           'जिसे आप किसी चीज़ का लिंक भेजते हैं, वह सिर्फ़ उसी चीज़ को देख सकता है, जब तक लिंक चले या आप उसे बंद न करें। उस पेज पर आपका नाम, पता, फ़ोन नंबर या बिल कभी नहीं दिखता।',
-          'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), Meta, अगर आप WhatsApp पर आए कोड से लॉग इन करते हैं, वहाँ बिल भेजते हैं या रिमाइंडर पाते हैं, Resend, अगर आप मासिक ईमेल चालू करते हैं, Google, अगर आप Google से साइन इन करते हैं या AI रीडिंग चालू करते हैं, और Sentry और PostHog (दोनों यूरोपीय संघ में), अगर आप इस्तेमाल के आँकड़े चालू करते हैं। अगर इस वेबसाइट का कोई पेज या हमारा कोई सर्वर रुक जाए, तो Sentry को गड़बड़ी की तकनीकी रिपोर्ट भी जाती है, आपके नाम, ईमेल या चीज़ों के बिना। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।',
+          'वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (अकाउंट और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल और यह वेबसाइट), Meta, अगर आप WhatsApp पर आए कोड से लॉग इन करते हैं, वहाँ बिल भेजते हैं या रिमाइंडर पाते हैं, Resend, अगर आप मासिक ईमेल चालू करते हैं, Google, अगर आप Google से साइन इन करते हैं या AI रीडिंग चालू करते हैं, Razorpay, अगर आप प्लान खरीदते हैं: उसे आपका ईमेल पता या फ़ोन नंबर मिलता है, वह भुगतान लेता है और कानून के अनुसार अपना रिकॉर्ड रखता है, और Sentry और PostHog (दोनों यूरोपीय संघ में), अगर आप इस्तेमाल के आँकड़े चालू करते हैं। अगर इस वेबसाइट का कोई पेज या हमारा कोई सर्वर रुक जाए, तो Sentry को गड़बड़ी की तकनीकी रिपोर्ट भी जाती है, आपके नाम, ईमेल या चीज़ों के बिना। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।',
           'सरकारी अधिकारी, जब कानून के अनुसार ज़रूरी हो।',
         ],
       },
@@ -324,6 +375,7 @@ const hi: Record<LegalPage, Doc> = {
         list: [
           'आपका अकाउंट और चीज़ें: जब तक आप उन्हें न हटाएँ।',
           'अकाउंट हटाने के बाद: 30 दिनों में मिटा दिया जाता है, और बैकअप से 35 दिनों में।',
+          'अगर आपने प्लान खरीदा है: अकाउंट हटाने के बाद हम बिक्री का रिकॉर्ड रखते हैं, आपके नाम, ईमेल और फ़ोन नंबर के बिना।',
           'ईमेल से भेजी गई फ़ाइलें: 90 दिनों तक।',
           'वेटलिस्ट: जब तक हम आपको लिख न दें, या आप हटाने को न कहें।',
         ],
@@ -350,7 +402,7 @@ const hi: Record<LegalPage, Doc> = {
   terms: {
     title: 'उपयोग की शर्तें',
     description: 'संभाल इस्तेमाल करने के नियम, आसान शब्दों में।',
-    version: '1.0',
+    version: '1.1',
     updated: UPDATED,
     short: [
       'आपके बिल आपके ही रहते हैं।',
@@ -361,6 +413,7 @@ const hi: Record<LegalPage, Doc> = {
       {
         title: 'संभाल क्या है',
         text: [
+          `संभाल को ${seller.name} बनाते और बेचते हैं, जो एक व्यक्ति हैं, कंपनी नहीं। पता: ${seller.address}। इन शर्तों में “हम” का मतलब विक्रेता है।`,
           'बिल, वारंटी और रिन्यूअल रखने और उन्हें याद दिलाने का ऐप। हम दुकान, ब्रांड, बीमा कंपनी या वकील नहीं हैं। क्लेम का फ़ैसला हम नहीं करते, और ऐप के संदेश कानूनी सलाह नहीं हैं।',
         ],
       },
@@ -392,6 +445,8 @@ const hi: Record<LegalPage, Doc> = {
         title: 'प्लान और कीमत',
         text: [
           'फ़्री प्लान का कोई पैसा नहीं लगता। पेड प्लान खरीदना या न खरीदना आपकी मर्ज़ी है; ये इस वेबसाइट पर मिलते हैं, और कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है।',
+          'Plus और फ़ैमिली में चीज़ों और रिन्यूअल की कोई सीमा नहीं है। बिलों के लिए Plus में 5 GB और फ़ैमिली में 20 GB जगह है, और AI महीने में 300 तक बिल पढ़ता है।',
+          'दिखाई गई कीमत ही पूरी कीमत है। विक्रेता GST में रजिस्टर्ड नहीं है, इसलिए कोई GST नहीं लिया जाता। आपकी रसीदें इस वेबसाइट पर, सेटिंग्स में आपका प्लान के नीचे मिलेंगी।',
           'भुगतान का तरीका आप चुनते हैं। अपने आप रिन्यू होने वाला प्लान हर महीने या हर साल रिन्यू होता है, जब तक आप रद्द न करें। एक बार के भुगतान वाला प्लान उतने ही महीने या साल चलता है और दोबारा पैसा नहीं कटता। भुगतान Razorpay लेता है; आपका कार्ड नंबर या UPI पिन हमें कभी नहीं दिखता। आप प्लान बदल सकते हैं: बड़ा प्लान तुरंत शुरू होता है और पुराने प्लान के बचे समय का पैसा उसकी कीमत से घट जाता है; बाकी बदलाव तब शुरू होते हैं जब भुगतान किया हुआ समय ख़त्म हो। कीमत बदलने पर आप पर लागू होने से पहले बताया जाएगा। रद्द करने और रिफ़ंड का अलग पेज है।',
         ],
       },
@@ -424,7 +479,7 @@ const hi: Record<LegalPage, Doc> = {
   refunds: {
     title: 'रद्द करना और रिफ़ंड',
     description: 'संभाल का पेड प्लान कैसे रद्द करें, और पैसा कब वापस मिलता है।',
-    version: '1',
+    version: '2',
     updated: UPDATED,
     sections: [
       {
@@ -436,22 +491,66 @@ const hi: Record<LegalPage, Doc> = {
       },
       {
         title: 'पैसा वापस',
-        text: [
-          'नया प्लान पसंद न आए तो पहले भुगतान के 7 दिन के अंदर हमें लिखें, हम पूरा पैसा लौटा देंगे। फिर प्लान ख़त्म हो जाता है।',
-          'दो बार कटा या रद्द करने के बाद कटा पैसा भी हम लौटाते हैं, जब भी आप बताएँ।',
-          'बड़ा प्लान लेने पर पुराने के बचे समय का पैसा उसकी कीमत से घट जाता है। इसके अलावा, बचे हुए समय का पैसा वापस नहीं होता।',
+        list: [
+          'आपका पहला प्लान, महीने का या साल का: संभाल के प्लान के पहले भुगतान के 7 दिन के अंदर हमें लिखें, हम पूरा पैसा लौटा देंगे, चाहे प्लान रिन्यू होने वाला हो या एक बार के भुगतान वाला। यह हर व्यक्ति को एक बार मिलता है। पैसा लौटाने पर प्लान ख़त्म हो जाता है।',
+          'रिन्यूअल: महीने के रिन्यूअल का पैसा वापस नहीं होता। साल का प्लान रिन्यू हो जाए और आप उसे नहीं चाहते थे, तो उस भुगतान के 7 दिन के अंदर हमें लिखें, हम पूरा पैसा लौटा देंगे। फिर प्लान ख़त्म हो जाता है।',
+          'बड़ा प्लान लेने पर: बदलने के 7 दिन के अंदर हमें लिखें। उसके लिए चुकाया पैसा हम लौटा देंगे और आपका पुराना प्लान, जितना समय बचा था उतने के लिए, फिर चालू कर देंगे।',
+          'बाद में शुरू होने वाला प्लान: शुरू होने से पहले कभी भी रद्द करके पूरा पैसा वापस ले सकते हैं।',
+          'हमेशा वापस: दो बार कटा पैसा, रद्द करने के बाद कटा पैसा, या ऐसे प्लान का पैसा जो बताए अनुसार नहीं चला और जिसे हम ठीक नहीं कर पाए।',
+          'इसके अलावा, बचे हुए समय का पैसा वापस नहीं होता। रद्द करने का कोई शुल्क नहीं है। उपभोक्ता कानून से मिले आपके अधिकार इससे कम नहीं होते।',
         ],
       },
       {
         title: 'कैसे माँगें',
         text: [
-          'अपने अकाउंट के ईमेल पते से हमें भुगतान की तारीख और रकम लिखें। हम 7 दिन के अंदर जवाब देते हैं। मंज़ूरी के बाद पैसा उसी तरीके से लौटता है जिससे आपने चुकाया था, आमतौर पर 5 से 7 कामकाजी दिनों में।',
+          'अपने अकाउंट के ईमेल पते से हमें भुगतान की तारीख और रकम लिखें। मिलने की पुष्टि हम 48 घंटे में करते हैं। मंज़ूरी के बाद पैसा उसी तरीके से लौटता है जिससे आपने चुकाया था, आमतौर पर 5 से 7 कामकाजी दिनों में।',
         ],
       },
       {
         title: 'आपकी चीज़ों का क्या होगा',
         text: [
           'प्लान ख़त्म होने पर आप फ़्री प्लान पर आ जाते हैं। आपका सहेजा हुआ सब कुछ फ़ोन पर रहता है, और जिसका बैकअप हो चुका है वह बना रहता है।',
+        ],
+      },
+    ],
+  },
+  about: {
+    title: 'हमारे बारे में',
+    description: 'संभाल क्या है, और इसे कौन बनाता और बेचता है।',
+    sections: [
+      {
+        title: 'हम क्या करते हैं',
+        text: [
+          'संभाल पूरे परिवार के बिल, वारंटी और रिन्यूअल एक सुरक्षित जगह रखता है, ख़त्म होने से पहले याद दिलाता है, और क्लेम के समय कागज़ तैयार करता है। यह आपके फ़ोन का ऐप है, और बड़ी स्क्रीन के लिए यह वेबसाइट है।',
+          'यहाँ कोई विज्ञापन नहीं है, और हम आपका डेटा कभी नहीं बेचते। फ़्री प्लान का कोई पैसा नहीं लगता; काम का खर्च पेड प्लान, Plus और फ़ैमिली, से चलता है।',
+        ],
+      },
+      {
+        title: 'हम कौन हैं',
+        text: [
+          `संभाल भारत में बना है। इसके विक्रेता ${seller.name} हैं, जो एक व्यक्ति हैं, कंपनी नहीं।`,
+          `पता: ${seller.address}`,
+        ],
+      },
+    ],
+  },
+  contact: {
+    title: 'संपर्क करें',
+    description: 'संभाल से कैसे संपर्क करें, और शिकायत का क्या होता है।',
+    sections: [
+      {
+        title: 'ग्राहक सेवा',
+        text: ['मदद, रिफ़ंड या किसी और बात के लिए लिखें या फ़ोन करें।'],
+        list: [
+          `ईमेल: ${site.contact}`,
+          `फ़ोन: ${seller.phone}`,
+          `पता: ${seller.name}, ${seller.address}`,
+        ],
+      },
+      {
+        title: 'शिकायत',
+        text: [
+          'नीचे दिए शिकायत अधिकारी को अपने अकाउंट के ईमेल पते के साथ लिखें कि क्या गड़बड़ हुई। मिलने की पुष्टि हम 48 घंटे में करते हैं और एक महीने में उसका हल करते हैं।',
         ],
       },
     ],

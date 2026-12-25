@@ -89,7 +89,7 @@ Design rule: if Sunita can add a bill and find it again without help, the app is
 - Plans are bought and cancelled on the website, through Razorpay (UPI, cards); the app turns the plan on after log-in (decided 23 December 2026; it was RevenueCat with the app stores). The app sells nothing and doesn't point to the website, because Google Play wants its own payment for digital plans sold inside an app.
 - No launch offer (decided 24 December 2026; it was Plus free for 6 months for the first 1,000 users).
 - From the day plans are sold, making a family vault needs the Family plan, and the summary email and WhatsApp reminders need Plus or Family. Families made before stay (`20261224220000_paid_rules.sql`).
-- Store commission and GST reduce net revenue; confirm net figures before launch.
+- Razorpay's fee, and the GST on that fee, reduce net revenue. The seller isn't registered for GST, so none is charged (December 2026).
 
 ### Entitlements
 

@@ -126,7 +126,7 @@ const en = {
     list: [
       {
         q: 'What does it cost?',
-        a: 'Nothing to start: the Free plan backs up 10 items and is free for as long as you like. Plus and Family have no limit, and add AI, a monthly summary email and more.',
+        a: 'Nothing to start: the Free plan backs up 10 items and is free for as long as you like. Plus and Family have no limit on items or renewals, with 5 GB for bills on Plus and 20 GB on Family. They add a monthly summary email, and AI that reads up to 300 bills a month.',
       },
       {
         q: 'Does it work without internet?',
@@ -299,7 +299,7 @@ const hi: typeof en = {
     list: [
       {
         q: 'इसकी कीमत क्या है?',
-        a: 'शुरू करने के लिए कुछ नहीं: फ़्री प्लान में 10 चीज़ों का बैकअप है, और यह हमेशा मुफ़्त है। Plus और फ़ैमिली में कोई सीमा नहीं, साथ में AI, हर महीने का सारांश ईमेल और बहुत कुछ।',
+        a: 'शुरू करने के लिए कुछ नहीं: फ़्री प्लान में 10 चीज़ों का बैकअप है, और यह हमेशा मुफ़्त है। Plus और फ़ैमिली में चीज़ों और रिन्यूअल की कोई सीमा नहीं; बिलों के लिए Plus में 5 GB और फ़ैमिली में 20 GB जगह है। साथ में हर महीने का सारांश ईमेल, और AI जो महीने में 300 तक बिल पढ़ता है।',
       },
       {
         q: 'क्या यह बिना इंटरनेट चलता है?',
