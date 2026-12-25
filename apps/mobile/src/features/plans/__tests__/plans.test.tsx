@@ -148,8 +148,8 @@ test('the plans show the new prices, and nothing to buy here', async () => {
   expect(screen.getByText('₹1,199/year')).toBeTruthy();
   expect(screen.getByText('₹2,499/year')).toBeTruthy();
   await fireEvent.press(screen.getByText('Monthly'));
-  expect(screen.getByText('₹129/month')).toBeTruthy();
-  expect(screen.getByText('₹249/month')).toBeTruthy();
+  expect(screen.getByText('₹149/month')).toBeTruthy();
+  expect(screen.getByText('₹299/month')).toBeTruthy();
   expect(screen.getByText('Plans can’t be bought in the app')).toBeTruthy();
   expect(screen.queryByText('Continue')).toBeNull();
 });

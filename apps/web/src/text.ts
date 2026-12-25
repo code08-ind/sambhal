@@ -84,12 +84,12 @@ const en = {
       {
         name: 'Plus',
         price: '₹1,199 a year',
-        about: 'or ₹129 a month · unlimited items and renewals',
+        about: 'or ₹149 a month · unlimited items and renewals',
       },
       {
         name: 'Family',
         price: '₹2,499 a year',
-        about: 'or ₹249 a month · Plus for up to 6 people',
+        about: 'or ₹299 a month · Plus for up to 6 people',
       },
     ],
   },
@@ -480,12 +480,12 @@ const hi: Text = {
       {
         name: 'Plus',
         price: '₹1,199 प्रति साल',
-        about: 'या ₹129 प्रति महीना · जितनी चाहें उतनी चीज़ें और रिन्यूअल',
+        about: 'या ₹149 प्रति महीना · जितनी चाहें उतनी चीज़ें और रिन्यूअल',
       },
       {
         name: 'फ़ैमिली',
         price: '₹2,499 प्रति साल',
-        about: 'या ₹249 प्रति महीना · 6 लोगों तक के लिए Plus',
+        about: 'या ₹299 प्रति महीना · 6 लोगों तक के लिए Plus',
       },
     ],
   },

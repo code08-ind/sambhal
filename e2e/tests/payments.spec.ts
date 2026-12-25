@@ -34,7 +34,7 @@ const offer = (plan: 'plus' | 'family', period: 'month' | 'year', more = {}) => 
   starts: null,
   auto: true,
   credit_paise: 0,
-  pay_paise: { plus: { month: 12900, year: 119900 }, family: { month: 24900, year: 249900 } }[plan][
+  pay_paise: { plus: { month: 14900, year: 119900 }, family: { month: 29900, year: 249900 } }[plan][
     period
   ],
   ...more,
@@ -77,7 +77,7 @@ async function pretend(page: Page, start = {}, after = {}) {
             paid_at: '2026-12-25T04:30:00Z',
             plan: 'family',
             period: 'month',
-            amount_paise: 12900,
+            amount_paise: 17900,
             credit_paise: 12000,
             refunded_paise: 0,
             from: '2026-12-25T04:30:00Z',
@@ -136,9 +136,9 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
   const card = page.getByRole('region', { name: 'Your plan' });
   await expect(card.getByText('Test mode', { exact: false })).toBeVisible();
   await expect(card.getByText('₹1,199/year', { exact: true })).toBeVisible();
-  await expect(card.getByText('Save 23%')).toBeVisible();
+  await expect(card.getByText('Save 33%')).toBeVisible();
   await card.getByText('Family', { exact: true }).click();
-  await expect(card.getByText('Save 16%')).toBeVisible();
+  await expect(card.getByText('Save 30%')).toBeVisible();
   await card.getByText('Monthly').click();
 
   // Nothing is chosen for them: a renewal is never agreed to by default
@@ -153,13 +153,13 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
   );
   await card.getByText('Renew automatically').click();
   await expect(
-    card.getByText('₹249 is taken today, then every month until you cancel.', { exact: false }),
+    card.getByText('₹299 is taken today, then every month until you cancel.', { exact: false }),
   ).toBeVisible();
 
   // Closing the window costs nothing and says nothing
   await page.evaluate(() => Object.assign(window, { closeIt: true }));
-  await card.getByRole('button', { name: 'Pay ₹249/month' }).click();
-  await expect(card.getByRole('button', { name: 'Pay ₹249/month' })).toBeEnabled();
+  await card.getByRole('button', { name: 'Pay ₹299/month' }).click();
+  await expect(card.getByRole('button', { name: 'Pay ₹299/month' })).toBeEnabled();
   expect(asked.map((a) => a.action)).toEqual(['start']);
   expect(
     await page.evaluate(
@@ -169,14 +169,14 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
 
   // Refused by the bank: a banner that goes by itself, and the words stay on the card
   await page.evaluate(() => Object.assign(window, { closeIt: false, refuse: true }));
-  await card.getByRole('button', { name: 'Pay ₹249/month' }).click();
+  await card.getByRole('button', { name: 'Pay ₹299/month' }).click();
   const refused = page.getByText('Payment didn’t go through');
   await expect(refused).toBeVisible();
   await expect(refused).toBeHidden({ timeout: 8000 });
   await expect(card.getByText('Your plan hasn’t changed.', { exact: false })).toBeVisible();
 
   await page.evaluate(() => Object.assign(window, { refuse: false }));
-  await card.getByRole('button', { name: 'Pay ₹249/month' }).click();
+  await card.getByRole('button', { name: 'Pay ₹299/month' }).click();
   await expect(page.getByRole('dialog', { name: /Checking your payment/ })).toBeVisible();
   await expect(page.getByText('You’re on Family')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -224,8 +224,8 @@ test('moving between plans', async ({ newApp, account }) => {
       offers: [
         offer('plus', 'year', later),
         offer('plus', 'month', later),
-        offer('family', 'year', { auto: false, credit_paise: 12000, pay_paise: 187900 }),
-        offer('family', 'month', { auto: false, credit_paise: 12000, pay_paise: 12900 }),
+        offer('family', 'year', { auto: false, credit_paise: 12000, pay_paise: 237900 }),
+        offer('family', 'month', { auto: false, credit_paise: 12000, pay_paise: 17900 }),
       ],
     },
     moved,
@@ -242,7 +242,7 @@ test('moving between plans', async ({ newApp, account }) => {
   // Family starts at once, with the rest of Plus taken off, and is paid once
   await card.getByText('Family', { exact: true }).click();
   await expect(
-    card.getByText('₹249/month, less ₹120 for the time left on your plan'),
+    card.getByText('₹299/month, less ₹120 for the time left on your plan'),
   ).toBeVisible();
   await expect(card.getByText('Renew automatically')).toHaveCount(0);
   expect(
@@ -250,12 +250,12 @@ test('moving between plans', async ({ newApp, account }) => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     ),
   ).toBe(0);
-  await card.getByRole('button', { name: 'Pay ₹129' }).click();
+  await card.getByRole('button', { name: 'Pay ₹179' }).click();
   await expect(page.getByText('You’re on Family')).toBeVisible();
   expect(asked[0]).toEqual({ action: 'start', plan: 'family', period: 'month', once: true });
   expect(asked.at(-1)).toMatchObject({ action: 'confirm', id: 'order_test1' });
   const opened = await page.evaluate(() => (window as never as { opened: object }).opened);
-  expect(opened).toMatchObject({ order_id: 'order_test1', amount: 12900, currency: 'INR' });
+  expect(opened).toMatchObject({ order_id: 'order_test1', amount: 17900, currency: 'INR' });
   expect(opened).not.toHaveProperty('subscription_id');
 
   // Then renewing by itself, from the day it ends
@@ -265,9 +265,9 @@ test('moving between plans', async ({ newApp, account }) => {
   await card.getByRole('button', { name: 'Change or extend plan' }).click();
   await card.getByText('Monthly').click();
   await card.getByText('Renew automatically').click();
-  await card.getByRole('button', { name: 'Agree to ₹249/month' }).click();
+  await card.getByRole('button', { name: 'Agree to ₹299/month' }).click();
   await expect(page.getByText('Family is set for 24 Jan 2027')).toBeVisible();
-  await expect(card.getByText('Then Family from 24 Jan 2027, ₹249/month')).toBeVisible();
+  await expect(card.getByText('Then Family from 24 Jan 2027, ₹299/month')).toBeVisible();
   await expect(card.getByRole('button', { name: 'Cancel plan' })).toBeVisible();
 });
 
@@ -307,10 +307,10 @@ test('a receipt, in the look of the claim kit', async ({ newApp, account }) => {
   await logIn(page, email, '/app');
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Payments and receipts' }).click();
-  await page.getByRole('button', { name: 'Receipt of 25 Dec 2026, ₹129' }).click();
+  await page.getByRole('button', { name: 'Receipt of 25 Dec 2026, ₹179' }).click();
   const paper = page.getByRole('article');
   await expect(paper.getByRole('heading', { name: 'Payment receipt' })).toBeVisible();
-  for (const words of ['24 Jan 2027', '₹249', '− ₹120', 'No GST is charged.', email]) {
+  for (const words of ['24 Jan 2027', '₹299', '− ₹120', 'No GST is charged.', email]) {
     await expect(paper.getByText(words, { exact: false }).first()).toBeVisible();
   }
   await page.emulateMedia({ media: 'print' });

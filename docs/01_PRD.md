@@ -82,8 +82,8 @@ Design rule: if Sunita can add a bill and find it again without help, the app is
 | Plan | Monthly | Yearly |
 | --- | --- | --- |
 | Free | ₹0 | ₹0 |
-| Plus | ₹129 | ₹1,199 |
-| Family (up to 6 people) | ₹249 | ₹2,499 |
+| Plus | ₹149 | ₹1,199 |
+| Family (up to 6 people) | ₹299 | ₹2,499 |
 
 - No lifetime plan.
 - Plans are bought and cancelled on the website, through Razorpay (UPI, cards); the app turns the plan on after log-in (decided 23 December 2026; it was RevenueCat with the app stores). The app sells nothing and doesn't point to the website, because Google Play wants its own payment for digital plans sold inside an app.

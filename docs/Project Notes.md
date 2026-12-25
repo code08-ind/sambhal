@@ -46,7 +46,7 @@ Today is **5 Dec 2026**.
 | Manual entry example | Havells Room Heater, Croma, 4 Dec 2026, ₹3,499, 2-year warranty, Bedroom (a new item, not in the 38) |
 | Claim | Kit sent 1 Dec 2026 on WhatsApp, technician visited 4 Dec, complaint LG-SR-88231 |
 | Totals | 38 things, ₹4,82,300; 29 covered, 3 expiring, 6 expired |
-| Plans | Free ₹0 (5 items, with free tries), Plus ₹129/month or ₹1,199/year, Family ₹249/month or ₹2,499/year (up to 6 people); yearly prices raised 25 December 2026 |
+| Plans | Free ₹0 (5 items, with free tries), Plus ₹149/month or ₹1,199/year, Family ₹299/month or ₹2,499/year (up to 6 people); raised again 25 December 2026 |
 | Quiet hours | 9 pm – 8 am |
 
 ## Issues found and fixed during design review
