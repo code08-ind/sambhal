@@ -152,6 +152,7 @@ Deno.test('ai-ask', async (t) => {
         available: true,
         used: 0,
         limit: 0,
+        once: true,
       });
       // AI is only on paid plans
       await admin.from('entitlements').update({ plan: 'plus' }).eq('user_id', me.id);

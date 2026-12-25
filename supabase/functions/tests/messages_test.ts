@@ -161,7 +161,7 @@ Deno.test('choices, a sample, and stopping', async (t) => {
         [body.email, body.whatsapp, body.digest_on],
         [
           { available: true, paid_only: false, address },
-          { available: false, paid_only: false },
+          { available: false, paid_only: false, left: null },
           false,
         ],
       );

@@ -27,8 +27,10 @@ export interface BillReading {
 export interface AiStatus {
   available: boolean;
   used?: number;
-  /** Readings a month */
+  /** Readings a month, or tries */
   limit?: number;
+  /** Tries, on the free plan: they don't come back next month */
+  once?: boolean;
 }
 export type AiOutcome =
   { outcome: 'ok'; fields: BillReading } | { outcome: 'quota' | 'consent_off' | 'failed' };
@@ -36,9 +38,13 @@ export type AiOutcome =
 /** Surer than this, a value gets the sparkle; below it, "Please check" */
 export const SURE = 0.8;
 
-/** AI is only on paid plans: the server's limit is 0 without one */
+/** The server gives this plan none at all */
 export const notOnPlan = (s: { available: boolean; limit?: number } | null) =>
   s?.available === true && s.limit === 0;
+
+/** The free plan's tries are used up */
+export const triesOver = (s: AiStatus | null) =>
+  s?.once === true && (s.used ?? 0) >= (s.limit ?? 0);
 
 export const useAi = create<{ status: AiStatus | null }>(() => ({ status: null }));
 
@@ -55,7 +61,7 @@ export async function readWithAi(file: { uri: string; mime: BillMime }): Promise
     const answer = body as {
       outcome?: string;
       fields?: BillReading;
-      usage?: { used: number; limit: number };
+      usage?: { used: number; limit: number; once?: boolean };
     } | null;
     if (status !== 200 || !answer) return { outcome: 'failed' };
     if (answer.usage) useAi.setState({ status: { available: true, ...answer.usage } });

@@ -30,9 +30,14 @@ export function WhatsAppRemindersScreen() {
     <MessagePage title={t('messages.waTitle')}>
       {(s, save) =>
         s.whatsapp.paid_only ? (
-          <PaidOnly title={t('messages.paid')} body={t('messages.paidWa')} />
+          <PaidOnly title={t('tries.whatsappOver')} body={t('messages.paidWa')} />
         ) : (
           <>
+            {s.whatsapp.left != null ? (
+              <Text variant="body" weight="600">
+                {t('tries.whatsappLeft', { count: s.whatsapp.left })}
+              </Text>
+            ) : null}
             {s.linked ? (
               <Card className="flex-row items-center gap-4">
                 <View className="h-11 w-11 items-center justify-center rounded-pill bg-surface-2">

@@ -1,5 +1,5 @@
 begin;
-select plan(23);
+select plan(30);
 insert into auth.users (id, email) values ('a1000000-0000-4000-8000-000000000001', 'ai@example.com');
 create function pg_temp.start() returns jsonb language sql as $$ select public.ai_start('a1000000-0000-4000-8000-000000000001', 'test') $$;
 create function pg_temp.used() returns int language sql as $$
@@ -7,7 +7,23 @@ create function pg_temp.used() returns int language sql as $$
 
 select is(pg_temp.start()->>'outcome', 'consent_off', 'nothing without the consent');
 insert into public.consents (user_id, purpose, granted, notice_version) values ('a1000000-0000-4000-8000-000000000001', 'ai_processing', true, 'v1');
-select is(pg_temp.start()->>'outcome', 'quota', 'nothing on the free plan');
+-- The free plan: five tries, once (20261226100000_free_plan_tries.sql)
+create temp table f as select pg_temp.start() r;
+select is((select r->>'outcome' from f), 'ok', 'a try on the free plan');
+select public.ai_finish((select (r->>'job')::uuid from f), 'timeout', null, null);
+select is(pg_temp.used(), 0, 'one that failed is given back');
+select is((select count(*)::int from generate_series(1, 7) n where pg_temp.start()->>'outcome' = 'ok'), 5, 'five in all');
+select is((select month from public.usage_counters where metric = 'ai_extract'), date '2000-01-01', 'not by month, so they never come back');
+select is(public.ai_start('a1000000-0000-4000-8000-000000000001', 'test', 'complaint_draft')->>'outcome', 'ok', 'letters have tries of their own');
+select is(public.ai_start('a1000000-0000-4000-8000-000000000001', 'test', 'qa')->>'outcome', 'quota', 'questions have none');
+set local request.jwt.claims = '{"sub":"a1000000-0000-4000-8000-000000000001","role":"authenticated"}';
+set local role authenticated;
+select is(public.ai_usage(), '{"used": 5, "limit": 5, "once": true}'::jsonb, 'the app sees that they are used up');
+select is(public.ai_usage('complaint_draft'), '{"used": 1, "limit": 5, "once": true}'::jsonb, 'and the letters left');
+reset role;
+set local request.jwt.claims = '';
+delete from public.ai_jobs;
+delete from public.usage_counters;
 update public.entitlements set plan = 'plus' where user_id = 'a1000000-0000-4000-8000-000000000001';
 create temp table j as select pg_temp.start() r;
 select is((select r->>'outcome' from j), 'ok', 'with it, a reading starts');
@@ -20,7 +36,7 @@ select is((select count(*)::int from generate_series(1, 12) n where pg_temp.star
 select is(pg_temp.start()->>'outcome', 'too_fast', 'and says so');
 set local request.jwt.claims = '{"sub":"a1000000-0000-4000-8000-000000000001","role":"authenticated"}';
 set local role authenticated;
-select is(public.ai_usage(), '{"used": 9, "limit": 300}'::jsonb, 'the app sees what is left');
+select is(public.ai_usage(), '{"used": 9, "limit": 300, "once": false}'::jsonb, 'the app sees what is left');
 select throws_ok($$select public.ai_start(auth.uid(), 'x')$$, '42501', null, 'but cannot start one itself');
 select throws_ok($$select * from public.ai_jobs$$, '42501', null, 'or read the log');
 
@@ -45,7 +61,7 @@ select is((select value::int from public.usage_counters where metric = 'ai_qa'),
 select is(pg_temp.used(), 9, 'bill readings are untouched');
 set local request.jwt.claims = '{"sub":"a1000000-0000-4000-8000-000000000001","role":"authenticated"}';
 set local role authenticated;
-select is(public.ai_usage('qa'), '{"used": 1, "limit": 100}'::jsonb, 'the app sees its own number');
+select is(public.ai_usage('qa'), '{"used": 1, "limit": 100, "once": false}'::jsonb, 'the app sees its own number');
 select public.ai_rate((select (r->>'job')::uuid from q), true);
 reset role;
 select is((select helpful from public.ai_jobs where id = (select (r->>'job')::uuid from q)), true, 'a thumbs up is kept');

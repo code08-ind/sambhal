@@ -1,5 +1,7 @@
 // Add by voice (Designs/Voice add; FR-CAP-8): say it, see what was understood, then check it in the
 // same form as a scanned bill. Nothing is saved from here.
+import { PaidOnly } from '@/features/plans/PaidOnly';
+import { useLeft } from '@/features/plans/tries';
 import { type BillFields, formatDate, formatMoney, readSpoken } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import { router } from 'expo-router';
@@ -64,6 +66,8 @@ export function VoiceScreen() {
   // What the form has no place for isn't lost: the words are kept as the thing's note, unless unticked
   const [note, setNote] = useState(true);
   const listening = phase === 'listening';
+  const left = useLeft('voice');
+  const over = left === 0;
 
   const lengthOf = (months: number) =>
     months % 12
@@ -190,7 +194,8 @@ export function VoiceScreen() {
       </View>
 
       <ScrollView contentContainerClassName="grow gap-4 px-4 pb-6">
-        <View className="h-64 items-center justify-center">
+        {over ? <PaidOnly title={t('tries.voiceOver')} body={t('tries.voiceBody')} /> : null}
+        <View className={over ? 'hidden' : 'h-64 items-center justify-center'}>
           {listening ? (
             <>
               {ring(176, 0.16, 0.35)}
@@ -249,13 +254,18 @@ export function VoiceScreen() {
               </Text>
             ) : null}
           </Card>
-        ) : (
+        ) : over ? null : (
           <Card className="gap-3">
             <Text variant="title">{t('voice.tapToSpeak')}</Text>
             <Text variant="body">{t('voice.example')}</Text>
             <Text variant="caption" tone="ink-600">
               {t('voice.privacy')}
             </Text>
+            {left !== null ? (
+              <Text variant="caption" weight="600">
+                {t('tries.left', { count: left })}
+              </Text>
+            ) : null}
           </Card>
         )}
 
@@ -276,7 +286,7 @@ export function VoiceScreen() {
         ) : null}
       </ScrollView>
 
-      <View className="flex-row gap-3 px-4 pb-2 pt-3">
+      <View className={over ? 'hidden' : 'flex-row gap-3 px-4 pb-2 pt-3'}>
         {phase === 'done' ? (
           <>
             <View className="flex-1">

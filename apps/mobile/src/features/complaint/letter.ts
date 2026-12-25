@@ -7,7 +7,7 @@ import type { Language } from '@sambhal/shared/i18n';
 import { and, eq, isNull } from 'drizzle-orm';
 import { coverages, items } from '@/db/schema';
 import type { Db } from '@/db/types';
-import { useAsk } from '@/features/ask/store';
+import { type AskStatus, useLetters } from '@/features/ask/store';
 import { getClaim, timeline } from '@/features/claims/model';
 import { callFunction } from '@/lib/functions';
 import i18n from '@/lib/i18n';
@@ -179,6 +179,12 @@ export function letterHtml(
   );
 }
 
+/** Whether the AI can write letters, and how many are left on this plan */
+export async function loadLetterStatus(): Promise<void> {
+  const res = await callFunction('ai-complaint-draft');
+  if (res?.ok) useLetters.setState({ status: (await res.json()) as AskStatus });
+}
+
 /** The AI's middle, or why there is none (the plain letter is used then) */
 export async function askForMiddle(
   db: Db,
@@ -191,9 +197,9 @@ export async function askForMiddle(
   const said = (await res.json()) as {
     outcome: string;
     letter?: Middle;
-    usage?: { used: number; limit: number };
+    usage?: { used: number; limit: number; once?: boolean };
   };
-  if (said.usage) useAsk.setState({ status: { available: true, ...said.usage } });
+  if (said.usage) useLetters.setState({ status: { available: true, ...said.usage } });
   if (said.outcome === 'ok' && said.letter) return said.letter;
   return said.outcome === 'quota' ? 'quota' : 'failed';
 }

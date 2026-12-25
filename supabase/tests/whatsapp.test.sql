@@ -57,16 +57,16 @@ select is(pg_temp.receive('m8', 'bill', '{"title":"invoice.pdf","file_name":"inv
   'saved', 'a bill is kept for review');
 select is(pg_temp.receive('m8', 'bill', '{"body":"x"}'), 'repeat', 'the same message again is ignored');
 select is(pg_temp.receive('m9', 'chat'), 'chat', 'chat does not use up the quota');
-select is((select array_agg(distinct pg_temp.receive('q' || i, 'bill', '{"body":"x"}')) from generate_series(2, 10) i),
-  array['saved'], 'ten bills a month on the free plan');
+select is((select array_agg(distinct pg_temp.receive('q' || i, 'bill', '{"body":"x"}')) from generate_series(2, 3) i),
+  array['saved'], 'three bills a month on the free plan');
 select is(pg_temp.receive('m10', 'bill', '{"body":"x"}'), 'quota', 'then the limit');
 update public.entitlements set plan = 'plus' where user_id = 'a0000000-0000-4000-8000-000000000001';
 select is(pg_temp.receive('m11', 'bill', '{"body":"x"}'), 'saved', 'paid plans have no limit');
 
 -- Reading and reviewing
 select pg_temp.as_user(1);
-select is((select count(*)::int from public.forwarded_bills), 11, 'the user reads their own bills');
-select is(public.forwarding_status()->>'used', '11', 'and sees how many are used');
+select is((select count(*)::int from public.forwarded_bills), 4, 'the user reads their own bills');
+select is(public.forwarding_status()->>'used', '4', 'and sees how many are used');
 select lives_ok($$update public.forwarded_bills set state = 'saved', item_id = gen_random_uuid() where media_id = '77'$$,
   'and marks one saved');
 select throws_ok($$update public.forwarded_bills set body = 'changed'$$, '42501', null, 'but cannot rewrite it');

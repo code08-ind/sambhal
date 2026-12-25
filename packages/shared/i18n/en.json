@@ -464,7 +464,7 @@
   "auth": {
     "ended": "You’ve been signed out on this phone.",
     "signUpTitle": "Create your account",
-    "signUpBody": "Free for up to 10 items. No password needed.",
+    "signUpBody": "Free for up to 5 items. No password needed.",
     "logInTitle": "Welcome back",
     "logInBody": "Log in to see your bills and reminders.",
     "email": "Email",
@@ -2147,14 +2147,18 @@
     "has": {
       "backup10": "{{count}} items backed up",
       "reminders": "Reminders before anything ends",
-      "claims": "Claim kits in one tap",
       "unlimited": "Unlimited items and renewals",
-      "ai": "AI reads your bills for you",
+      "ai": "AI reads your bills, up to 300 a month",
       "voice": "Voice add in Hindi and English",
       "letters": "“Is this covered?” and complaint letters",
       "allPlus": "Everything in Plus, for each person",
       "six": "One family vault for 6 people",
-      "storage20": "20 GB to share"
+      "storage20": "20 GB to share",
+      "renewals5": "{{count}} renewals",
+      "tries": "5 free tries each: AI bill reading, AI letters, voice",
+      "kits": "2 claim kits",
+      "unlimitedKits": "A claim kit for every claim",
+      "private": "Any number of extra-private things"
     },
     "onFree": "You're on this plan",
     "yours": "Your plan",
@@ -2177,5 +2181,31 @@
     "fromFamily": "From your family’s plan",
     "payFailed": "The last payment didn’t go through. It will be tried again.",
     "unlimitedItems": "Unlimited items"
+  },
+  "tries": {
+    "left_one": "{{count}} free try left",
+    "left_other": "{{count}} free tries left",
+    "voiceOver": "You've used your free voice tries",
+    "voiceBody": "On Plus and Family, add as many things by voice as you like. On Free, scan the bill or type it in.",
+    "kitsOver": "You've used your free claim kits",
+    "kitsBody": "Plus and Family make a kit for every claim. On Free, you can still call the brand, and your bill is in the thing's documents.",
+    "kitsLeft_one": "This is your last free claim kit",
+    "kitsLeft_other": "{{count}} free claim kits left, with this one",
+    "claimSaved": "Your claim is saved",
+    "claimSavedBody": "Call the brand to go on, and keep track of the claim here.",
+    "privateOver": "The Free plan has 1 extra-private thing",
+    "privateBody": "On Plus and Family, make as many things extra private as you like. What is private now stays private.",
+    "renewalsOver": "The Free plan has {{count}} renewals",
+    "renewalsBody": "You are using all of them. Plus and Family have no limit. On Free, you can delete one to make room.",
+    "aiOver": "You've used your free AI readings",
+    "aiLeft_one": "{{count}} free AI reading left",
+    "aiLeft_other": "{{count}} free AI readings left",
+    "lettersOver": "You've used your free AI letters",
+    "lettersBody": "On Plus and Family, AI goes on writing them for you. On Free, you get a simple letter.",
+    "lettersLeft_one": "{{count}} free AI letter left",
+    "lettersLeft_other": "{{count}} free AI letters left",
+    "whatsappOver": "You've used your free WhatsApp reminders",
+    "whatsappLeft_one": "{{count}} free WhatsApp reminder left",
+    "whatsappLeft_other": "{{count}} free WhatsApp reminders left"
   }
 }

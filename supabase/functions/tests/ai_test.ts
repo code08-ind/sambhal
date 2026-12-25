@@ -131,15 +131,22 @@ Deno.test('ai-extract', async (t) => {
       await client
         .from('consents')
         .insert({ user_id: userId, purpose: 'ai_processing', granted: true, notice_version: 'v1' });
-      // AI is only on paid plans
+      // The free plan: five tries, once
+      const first = await call('POST');
+      assertEquals(
+        [first.body.outcome, first.body.usage],
+        ['ok', { used: 1, limit: 5, once: true }],
+      );
+      await admin.from('usage_counters').update({ value: 5 }).eq('user_id', userId);
+      asked = 0;
       assertEquals((await call('POST')).body, {
         outcome: 'quota',
-        usage: { used: 0, limit: 0 },
+        usage: { used: 5, limit: 5, once: true },
       });
       assertEquals(asked, 0);
       await admin.from('entitlements').update({ plan: 'plus' }).eq('user_id', userId);
       const ok = await call('POST');
-      assertEquals([ok.body.outcome, ok.body.usage], ['ok', { used: 1, limit: 300 }]);
+      assertEquals([ok.body.outcome, ok.body.usage], ['ok', { used: 1, limit: 300, once: false }]);
       assertEquals(ok.body.fields.store_name.value, 'Croma');
       works = false;
       const bad = await call('POST');
@@ -149,7 +156,7 @@ Deno.test('ai-extract', async (t) => {
         jobs.data?.slice(-2).map((j) => j.error),
         [null, 'http_500'],
       );
-      assertEquals((await call('GET')).body, { available: true, used: 1, limit: 300 });
+      assertEquals((await call('GET')).body, { available: true, used: 1, limit: 300, once: false });
     });
   } finally {
     await admin.from('entitlements').delete().eq('user_id', userId);

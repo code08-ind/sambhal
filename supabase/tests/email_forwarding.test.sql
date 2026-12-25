@@ -1,6 +1,10 @@
 -- Email forwarding (FR-CAP-6): the address, who may send, consent, quota, repeats.
 begin;
-select plan(24);
+select plan(25);
+select is(public.inbound_monthly_limit('free'), 3, 'three a month on the free plan');
+-- Ten here, so that emails with many files can be tried
+create or replace function public.inbound_monthly_limit(p public.plan_code) returns int
+language sql immutable set search_path = '' as $$ select case p when 'free' then 10 else null end $$;
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000001', 'Amit.K@example.com'),

@@ -1,6 +1,9 @@
 // Add renewal / Edit renewal (Designs/Add renewal; FR-REN-1, 2, 4; FR-REM-2): what it is, name,
 // the item it's for, provider, policy or reference number, amount, next due date, how it repeats,
 // and its reminders. Documents are attached on the renewal once it's saved.
+import { FREE } from '@sambhal/shared';
+import { PaidOnly } from '@/features/plans/PaidOnly';
+import { useLeft } from '@/features/plans/tries';
 import { doneTap } from '@/lib/haptics';
 import { bringHere } from '@/features/backup/engine';
 import { ConfirmDialog } from '@/features/family/ConfirmDialog';
@@ -58,6 +61,28 @@ const asKind = (k?: string): RenewalKind | null =>
   k && (renewalKinds as readonly string[]).includes(k) ? (k as RenewalKind) : null;
 const isInsurance = (k: RenewalKind) => k === 'vehicle_insurance' || k === 'health_insurance';
 
+/** The free plan's renewals are all in use: said before anything is typed */
+function RenewalsFull() {
+  const { t } = useUi();
+  return (
+    <SafeAreaView className="flex-1">
+      <ScrollView contentContainerClassName="gap-4 px-4 pb-6">
+        <View className="flex-row items-center gap-4 pt-4">
+          <IconButton icon={ArrowLeft} label={t('common.back')} onPress={() => goBack()} />
+          <Text accessibilityRole="header" variant="headline" className="flex-1 text-center">
+            {t('renewalForm.titleNew')}
+          </Text>
+          <View className="w-12" />
+        </View>
+        <PaidOnly
+          title={t('tries.renewalsOver', { count: FREE.renewals })}
+          body={t('tries.renewalsBody')}
+        />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
 export function RenewalFormScreen({
   id,
   kind: startKind,
@@ -83,6 +108,7 @@ export function RenewalFormScreen({
   const settings = useReminderSettings();
   const [existing] = useState(() => (id ? getRenewal(db, id, today) : null));
   const { writable, canEdit } = useFamily();
+  const full = useLeft('renewals') === 0;
   const [toFamily, setToFamily] = useState(false);
   // A renewal is in the same vault as its item: one that is saved can only be linked within its vault
   const items = useMemo(
@@ -211,6 +237,8 @@ export function RenewalFormScreen({
     year: t('repeat.year'),
   };
 
+  // A family's renewals are on its owner's plan
+  if (!existing && full && !writable) return <RenewalsFull />;
   return (
     <SafeAreaView className="flex-1">
       <KeyboardAvoidingView

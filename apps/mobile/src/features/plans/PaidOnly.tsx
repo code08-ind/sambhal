@@ -6,7 +6,16 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, Text, useUi } from '@/ui';
 import { Sparkles } from '@/ui/icons';
 
-export function PaidOnly({ title, body }: { title: string; body: string }) {
+export function PaidOnly({
+  title,
+  body,
+  onLeave,
+}: {
+  title: string;
+  body: string;
+  /** In a sheet, which must close before the plans open */
+  onLeave?: () => void;
+}) {
   const { t } = useUi();
   const { palette } = useTheme();
   return (
@@ -24,7 +33,10 @@ export function PaidOnly({ title, body }: { title: string; body: string }) {
         label={t('plans.see')}
         variant="tonal"
         size="M"
-        onPress={() => router.push('/plans')}
+        onPress={() => {
+          onLeave?.();
+          router.push('/plans');
+        }}
       />
     </Card>
   );

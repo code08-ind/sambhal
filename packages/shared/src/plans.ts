@@ -1,5 +1,18 @@
 /** Items the free plan backs up (01_PRD.md items.cloud_limit; item_cloud_limit() on the server) */
-export const FREE_ITEM_LIMIT = 10;
+export const FREE_ITEM_LIMIT = 5;
+
+/**
+ * What else the free plan has (the owner's decisions of 25 December 2026). `voice` and `kits` are tries: once,
+ * not every month. The tries of AI and WhatsApp are counted by the server (20261226100000_free_plan_tries.sql).
+ */
+export const FREE = {
+  renewals: 5,
+  voice: 5,
+  kits: 2,
+  privateItems: 1,
+  aiTries: 5,
+  forwarded: 3,
+} as const;
 
 /**
  * What the paid plans cost, in paise (01_PRD.md section 6). The server charges by its own copy, in

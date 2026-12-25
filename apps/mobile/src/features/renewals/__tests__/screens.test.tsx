@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { usePlan } from '@/features/plans/model';
 import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { profiles, vaults } from '@/db/schema';
@@ -117,8 +118,22 @@ describe('Renewals list', () => {
 });
 
 describe('Add renewal', () => {
+  afterEach(() => usePlan.setState({ status: null }));
+  const onPlan = (plan: 'free' | 'plus') =>
+    usePlan.setState({
+      status: { plan } as NonNullable<ReturnType<typeof usePlan.getState>['status']>,
+    });
+
+  it('says so when the free plan has no room, before anything is typed', async () => {
+    seedRenewals(mockDb, makeId);
+    await render(<RenewalFormScreen />);
+    expect(screen.getByText('The Free plan has 5 renewals')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Name')).toBeNull();
+  });
+
   it('saves car insurance linked to the car, yearly, with default reminders', async () => {
     const ids = seedRenewals(mockDb, makeId);
+    onPlan('plus'); // the seed has more than the free plan does
     await render(<RenewalFormScreen itemId={ids.car} />);
     expect(screen.getByRole('radio', { name: 'Vehicle insurance' })).toBeChecked();
     expect(

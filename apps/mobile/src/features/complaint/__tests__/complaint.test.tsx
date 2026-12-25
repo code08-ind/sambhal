@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { profiles, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
-import { useAsk } from '@/features/ask/store';
+import { useLetters } from '@/features/ask/store';
 import { addClaimUpdate, getClaim, openClaim, timeline } from '@/features/claims/model';
 import * as native from '@/features/claims/native';
 import { ClaimStatusScreen } from '@/features/claims/ClaimStatusScreen';
@@ -81,7 +81,7 @@ beforeEach(() => {
     '2026-12-03',
     makeId,
   );
-  useAsk.setState({ status: { available: false } });
+  useLetters.setState({ status: { available: false } });
   usePrefs.setState({ consents: {} });
 });
 
@@ -163,7 +163,7 @@ it('writes, lets them change it, sends by email, and notes it on the claim', asy
   await fireEvent.changeText(screen.getByLabelText('Phone number (optional)'), '98200 00000');
   await press('radio', 'Refund');
   await press('button', 'Write the letter');
-  expect(call).not.toHaveBeenCalled();
+  expect(call).not.toHaveBeenCalledWith('ai-complaint-draft', 'POST', expect.anything());
 
   expect(screen.getByText('To: Customer Care, Samsung')).toBeOnTheScreen();
   expect(value('Subject')).toContain('(SR-4471023)');
@@ -201,17 +201,21 @@ it('puts the papers and the timeline in the PDF', async () => {
 
 describe('with AI', () => {
   beforeEach(() => {
-    useAsk.setState({ status: { available: true, used: 1, limit: 20 } });
+    useLetters.setState({ status: { available: true, used: 1, limit: 20 } });
     usePrefs.setState({ consents: { ai_processing: true } });
   });
 
   it('uses its words, and never sends the name or number', async () => {
-    call.mockImplementation(async () =>
-      Response.json({
-        outcome: 'ok',
-        letter: { subject: 'Refused claim', paragraphs: ['Written by AI.'] },
-        usage: { used: 2, limit: 20 },
-      }),
+    call.mockImplementation(async (_name: string, method?: string) =>
+      Response.json(
+        method === 'POST'
+          ? {
+              outcome: 'ok',
+              letter: { subject: 'Refused claim', paragraphs: ['Written by AI.'] },
+              usage: { used: 2, limit: 20 },
+            }
+          : { available: true, used: 1, limit: 20 },
+      ),
     );
     await render(<ComplaintScreen claimId={claim} />);
     await fireEvent.changeText(screen.getByLabelText('Phone number (optional)'), '98200 00000');

@@ -1,5 +1,7 @@
 // Extra private - What it means (Stitch Batch 8): what it gives and takes, then Set up. Once the account
 // has its key on this phone, the same screen makes the thing private straight away.
+import { PaidOnly } from '@/features/plans/PaidOnly';
+import { useLeft } from '@/features/plans/tries';
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -26,6 +28,7 @@ export function IntroScreen({ itemId }: { itemId: string }) {
   );
   const hasKey = usePrivateKey((s) => s.key !== null);
   const [busy, setBusy] = useState(false);
+  const over = useLeft('privateItems') === 0;
   const [problem, setProblem] = useState<string | null>(null);
 
   async function go() {
@@ -112,12 +115,16 @@ export function IntroScreen({ itemId }: { itemId: string }) {
             {problem}
           </Text>
         ) : null}
-        <Button
-          label={hasKey ? t('private.makeIt') : t('private.setUp')}
-          block
-          loading={busy}
-          onPress={() => void go()}
-        />
+        {over ? (
+          <PaidOnly title={t('tries.privateOver')} body={t('tries.privateBody')} />
+        ) : (
+          <Button
+            label={hasKey ? t('private.makeIt') : t('private.setUp')}
+            block
+            loading={busy}
+            onPress={() => void go()}
+          />
+        )}
         <Button label={t('private.notNow')} variant="ghost" block onPress={() => goBack()} />
       </ScrollView>
     </SafeAreaView>
