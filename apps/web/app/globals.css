@@ -130,9 +130,9 @@ select:not([multiple]) {
   }
 }
 
-/* The menu glides to the home page's sections */
+/* The menus glide to the sections of the home page and the docs */
 @media (prefers-reduced-motion: no-preference) {
-  html:has([data-wide]) {
+  html:has([data-wide], [data-glide]) {
     scroll-behavior: smooth;
   }
 }

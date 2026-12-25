@@ -291,3 +291,72 @@ test('the search box answers without leaving the page, by mouse and by keyboard'
   await expect(hindi.locator('[data-result]').first()).toContainText('बीमा, PUC');
   expect(await hindi.evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
 });
+
+test('the docs menu glides to a part and follows the reading, beside the text and on a phone', async ({
+  newApp,
+}) => {
+  const page = await newApp({ viewport: { width: 1280, height: 800 } });
+  await page.goto(`${SITE}/docs`);
+  const menu = page.getByRole('navigation', { name: 'Parts of this page' });
+  const marked = menu.locator('a[aria-current]');
+  await expect(marked).toHaveText('Add your bills');
+
+  // A click glides there: on the way it is somewhere in between
+  const stops = await page.evaluate(async () => {
+    const seen = new Set<number>();
+    document.querySelector<HTMLElement>('nav a[href="#claims"]')!.click();
+    for (let i = 0; i < 90; i++) {
+      await new Promise(requestAnimationFrame);
+      seen.add(Math.round(window.scrollY));
+    }
+    return seen.size;
+  });
+  expect(stops).toBeGreaterThan(5);
+  await expect(page.locator('#claims')).toBeInViewport();
+  await expect(marked).toHaveAttribute('href', '#claims');
+
+  // Each part is marked when the reading reaches it, up and down, and the last at the end
+  const parts = await menu.locator('a').evaluateAll((a) => a.map((x) => x.getAttribute('href')!));
+  const reach = (id: string) =>
+    page.evaluate(
+      (at) =>
+        window.scrollTo({
+          top: document.querySelector(at)!.getBoundingClientRect().top + window.scrollY - 150,
+          behavior: 'instant',
+        }),
+      id,
+    );
+  for (const id of [...parts, ...parts.slice(0, 2)]) {
+    await reach(id);
+    await expect(marked).toHaveAttribute('href', id);
+  }
+  await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }));
+  await expect(marked).toHaveAttribute('href', parts.at(-1)!);
+
+  // With less motion, at once
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe(
+    'auto',
+  );
+
+  // On a phone: one row that names the part, stays in sight, opens, and closes after a choice
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${SITE}/hi/docs`);
+  const small = page.getByRole('navigation', { name: 'इस पेज के हिस्से' });
+  const row = small.locator('summary');
+  await reach('#family');
+  await expect(row).toBeInViewport();
+  await expect(row).toContainText((await page.locator('#family-title').textContent())!);
+  await row.click();
+  await small.locator('a[href="#safety"]').click();
+  await expect(small.locator('a[href="#safety"]')).toBeHidden();
+  await expect(page.locator('#safety-title')).toBeInViewport();
+  await expect(row).toContainText((await page.locator('#safety-title').textContent())!);
+  // and the row doesn't cover the title
+  await expect
+    .poll(async () => {
+      const [r, h] = [await row.boundingBox(), await page.locator('#safety-title').boundingBox()];
+      return h!.y - (r!.y + r!.height);
+    })
+    .toBeGreaterThan(0);
+});
