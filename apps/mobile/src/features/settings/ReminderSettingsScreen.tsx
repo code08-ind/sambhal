@@ -15,6 +15,7 @@ import { rescheduleReminders } from '@/reminders/ReminderHost';
 import { ReminderTimingSheet } from '@/reminders/ReminderTimingSheet';
 import { loadMessages, useMessages } from '@/features/messages/model';
 import { saveReminderSettings, useReminderSettings } from '@/reminders/settings';
+import { ReminderCheck } from './ReminderCheck';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, IconButton, Text, TimeField, toast, useUi } from '@/ui';
 import { ArrowLeft, ChevronRight } from '@/ui/icons';
@@ -94,6 +95,8 @@ export function ReminderSettingsScreen() {
               }}
             />
           </Card>
+        ) : notificationsSupported ? (
+          <ReminderCheck />
         ) : null}
 
         <Text variant="headline" accessibilityRole="header" className="mt-2">

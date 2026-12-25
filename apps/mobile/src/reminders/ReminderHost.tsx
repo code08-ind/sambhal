@@ -85,6 +85,12 @@ export async function rescheduleReminders(): Promise<void> {
   return running;
 }
 
+/** All of them again, once Android lets them come on time: those set before stay as they were */
+export function rearmReminders(): Promise<void> {
+  rearmed = false;
+  return rescheduleReminders();
+}
+
 /** What a tap on a reminder (or one of its buttons) does */
 export function handleReminderResponse(
   actionId: string,

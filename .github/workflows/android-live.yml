@@ -1,0 +1,66 @@
+name: Android live build
+
+# The app on the real backend, as an APK to install from a link. Built on GitHub's own machine with
+# `eas build --local`, so it uses none of Expo's monthly builds. The settings and the signing key come
+# from Expo (environment "production"), and the version code counts up there.
+# Needs the secret EXPO_TOKEN. By hand from the Actions tab once it is on main, or by pushing a branch
+# called android-build/<anything>.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['android-build/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-live
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # The project's id is not a secret: it is in the app
+      EAS_PROJECT_ID: a63f392c-4ee2-42ae-8fb0-4a9f3e8439c4
+      LIVE_PROJECT: wbmyczhmsgwlpkqtbfsv
+      STAGING_PROJECT: hgnvcimljbksephjuckr
+      APK: ${{ github.workspace }}/sambhal-live.apk
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Java 17
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+      - name: Room for the build
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL && df -h /
+      - run: pnpm install --frozen-lockfile
+      - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9
+        with:
+          eas-version: 28.5.0
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build
+        run: eas build --local --profile live --platform android --non-interactive --output "$APK"
+      - name: It talks to the live backend only, and is signed
+        run: |
+          mkdir "$RUNNER_TEMP/apk" && unzip -q "$APK" -d "$RUNNER_TEMP/apk"
+          bundle="$RUNNER_TEMP/apk/assets/index.android.bundle"
+          grep -aq "$LIVE_PROJECT" "$bundle" || { echo 'The live address is missing'; exit 1; }
+          if grep -aq "$STAGING_PROJECT" "$bundle"; then echo 'The staging address is in it'; exit 1; fi
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$APK" | grep 'SHA-256'
+          "$tools/aapt2" dump badging "$APK" | grep -E '^package|SCHEDULE_EXACT_ALARM'
+      - name: Install link
+        run: |
+          eas upload --platform android --build-path "$APK" --non-interactive | tee "$RUNNER_TEMP/link.txt"
+          { echo '## Install on the phone'; grep -oE 'https://expo.dev/[^ ]+' "$RUNNER_TEMP/link.txt" | tail -1; } >> "$GITHUB_STEP_SUMMARY"
