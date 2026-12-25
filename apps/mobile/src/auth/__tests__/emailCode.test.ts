@@ -54,12 +54,16 @@ it('says when the account is being erased, not that the internet is off', () => 
 
 describe('Google Play’s reviewers', () => {
   const email = ' Play-Review@roznio.com ';
-  const real = global.fetch;
-  afterEach(() => void (global.fetch = real));
-  const server = (status: number, body: unknown = {}) => {
-    const f = jest.fn(async () => ({ ok: status === 200, status, json: async () => body }));
-    global.fetch = f as never;
-    return f;
+  /** The client, with the function's answer */
+  const server = (status: number) => {
+    const { client, calls } = fakeClient();
+    const invoke = jest.fn(async () =>
+      status === 200
+        ? { data: { token_hash: 'once' }, error: null }
+        : { data: null, error: { context: { status } } },
+    );
+    Object.assign(client, { functions: { invoke } });
+    return { client, calls, invoke };
   };
 
   it('are sent no code, and shown no robot check', async () => {
@@ -74,13 +78,9 @@ describe('Google Play’s reviewers', () => {
   });
 
   it('get in with the token our server gives for their code', async () => {
-    const { client, calls } = fakeClient();
-    const f = server(200, { token_hash: 'once' });
+    const { client, calls, invoke } = server(200);
     expect(await verifyCode(client, email, '123456')).toEqual({ ok: true });
-    expect(f).toHaveBeenCalledWith(
-      expect.stringMatching(/\/review-sign-in$/),
-      expect.objectContaining({ body: '{"code":"123456"}' }),
-    );
+    expect(invoke).toHaveBeenCalledWith('review-sign-in', { body: { code: '123456' } });
     expect(calls).toEqual([['verify', { token_hash: 'once', type: 'email' }]]);
   });
 
@@ -89,17 +89,16 @@ describe('Google Play’s reviewers', () => {
     [404, 'errorCode'],
     [429, 'errorTooMany'],
     [500, 'errorNetwork'],
+    [0, 'errorNetwork'],
   ])('a %s from it says %s', async (status, error) => {
-    const { client, calls } = fakeClient();
-    server(status);
+    const { client, calls } = server(status);
     expect(await verifyCode(client, email, '123456')).toEqual({ ok: false, error });
     expect(calls).toHaveLength(0);
   });
 
   it('nobody else goes that way', async () => {
-    const { client } = fakeClient();
-    const f = server(200, { token_hash: 'once' });
+    const { client, invoke } = server(200);
     await verifyCode(client, 'play-review@roznio.com.example.com', '123456');
-    expect(f).not.toHaveBeenCalled();
+    expect(invoke).not.toHaveBeenCalled();
   });
 });

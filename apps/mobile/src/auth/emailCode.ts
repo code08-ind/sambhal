@@ -2,8 +2,6 @@
 // so the same code runs in the app and in tests against the local stack.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { REVIEW_EMAIL } from '@sambhal/shared';
-import { config, functionsUrl } from '@/lib/config';
-import { fetchWithin, SYNC_MS } from '@/lib/limits';
 
 export type AuthErrorKey =
   | 'errorEmail'
@@ -97,15 +95,14 @@ const isReviewer = (email: string) => normaliseEmail(email) === REVIEW_EMAIL;
 
 /** Google Play's reviewers (functions/review-sign-in): our server checks their code and gives a token for it */
 async function verifyReviewer(client: SupabaseClient, code: string): Promise<AuthResult> {
-  const res = await fetchWithin(SYNC_MS)(`${functionsUrl()}/review-sign-in`, {
-    method: 'POST',
-    headers: { apikey: config.supabaseKey, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code }),
-  }).catch(() => null);
-  if (res?.status === 429) return { ok: false, error: 'errorTooMany' };
-  if (res?.status === 403 || res?.status === 404) return { ok: false, error: 'errorCode' };
-  if (!res?.ok) return { ok: false, error: 'errorNetwork' };
-  const { token_hash } = (await res.json()) as { token_hash: string };
+  const answer = await client.functions.invoke<{ token_hash: string }>('review-sign-in', {
+    body: { code },
+  });
+  const status = (answer.error as { context?: { status?: number } } | null)?.context?.status;
+  if (status === 429) return { ok: false, error: 'errorTooMany' };
+  if (status === 403 || status === 404) return { ok: false, error: 'errorCode' };
+  if (!answer.data) return { ok: false, error: 'errorNetwork' };
+  const { token_hash } = answer.data;
   // 'email' fits an account made just now as well as one that was there
   const { error } = await client.auth.verifyOtp({ token_hash, type: 'email' });
   return error ? { ok: false, error: authErrorKey(error) } : { ok: true };
