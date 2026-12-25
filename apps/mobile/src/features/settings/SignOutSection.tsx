@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { signOut } from '@/auth/signOut';
 import { useToWelcome } from '@/auth/toWelcome';
+import { report } from '@/lib/monitoring';
 import { runBackup } from '@/features/backup/engine';
 import { db } from '@/db/client';
 import { listFiles } from '@/features/backup/model';
@@ -16,7 +17,8 @@ import { BottomSheet, Button, Text, useUi } from '@/ui';
 const countOnlyHere = () =>
   listFiles(db).filter((f) => f.localUri && f.doc.upload_state !== 'uploaded').length;
 
-export function SignOutSection() {
+/** `onLeaving`: the login is about to end, and this must stay on the screen until Welcome */
+export function SignOutSection({ onLeaving }: { onLeaving?: () => void }) {
   const { t } = useUi();
   const toWelcome = useToWelcome();
   const [confirming, setConfirming] = useState(false);
@@ -41,11 +43,14 @@ export function SignOutSection() {
         return; // show the warning; the next tap signs out anyway
       }
     }
-    await signOut(db);
+    onLeaving?.();
+    // The login is over even if clearing the phone failed: claimPhone clears it for the next person
+    await signOut(db).catch((e: unknown) => report(e, 'signing out'));
     toWelcome();
   }
 
   const close = () => {
+    if (busy) return; // it is happening
     setConfirming(false);
     setPending(0);
   };

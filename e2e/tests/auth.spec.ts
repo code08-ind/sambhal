@@ -34,7 +34,11 @@ test('sign out, log in again, and the data comes back from the server', async ({
       const tabs = [...document.querySelectorAll('[role=tablist]')].some(
         (e) => !e.closest('[inert]') && e.getClientRects().length > 0,
       );
-      const now = location.pathname + (tabs ? ' with tabs' : '');
+      // Settings has a form for nobody signed in: language, mode and theme, and no Sign out
+      const words = document.body.innerText;
+      const bare =
+        location.pathname === '/settings' && words.includes('Theme') && !words.includes('Sign out');
+      const now = location.pathname + (tabs ? ' with tabs' : '') + (bare ? ' signed out' : '');
       if (seen.at(-1) !== now) seen.push(now);
       requestAnimationFrame(look);
     };

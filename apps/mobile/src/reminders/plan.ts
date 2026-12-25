@@ -51,6 +51,8 @@ export interface PlanInput {
   snoozes?: Record<string, string>;
   /** At most this many; Notifications looks back at all of them */
   max?: number;
+  /** Only those due by then: Notifications looks back */
+  until?: string;
 }
 
 function when(t: TFunction, days: number, kind: string) {
@@ -60,17 +62,16 @@ function when(t: TFunction, days: number, kind: string) {
 }
 
 export function wantedReminders(db: Db, input: PlanInput): WantedReminder[] {
-  const { settings, now, t, language, snoozes = {} } = input;
+  const { settings, now, t, language, snoozes = {}, until } = input;
   const forMe = remindsUser(db, input.userId ?? null);
   const today = now.slice(0, 10);
-  const out: WantedReminder[] = [];
-  const texts = new Map<
-    string,
-    Omit<WantedReminder, 'id' | 'offset' | 'at' | 'title'> & {
-      title: (days: number) => string;
-      deadline: string;
-    }
-  >();
+  type Words = Omit<WantedReminder, 'id' | 'offset' | 'at' | 'title'> & {
+    title: (days: number) => string;
+  };
+  // Dates and amounts are slow to write out, and with 500 things there are thousands of reminders: the
+  // words are made at the end, only for the ones that are returned
+  const out: { id: string; offset: number; at: string; days: number; words: () => Words }[] = [];
+  const sources = new Map<string, { words: () => Words; deadline: string }>();
 
   // Coverages of items still in use (not sold, given away, disposed or archived)
   const covs = db
@@ -91,32 +92,33 @@ export function wantedReminders(db: Db, input: PlanInput): WantedReminder[] {
     if (!forMe(c)) continue;
     const group = coverageGroup(c.kind);
     const offsets = c.reminder_offsets ?? settings.offsets[group];
-    const date = formatDate(c.ends_on, language);
-    const isReturn = c.kind === 'return_window';
-    const what =
-      c.kind === 'part_warranty' && c.part_name
-        ? t('remind.partWarranty', { name, part: c.part_name })
-        : t(`remind.coverage.${c.kind}`, { name });
-    const base = {
-      source_table: 'coverages' as const,
-      source_id: c.id,
-      url: `/items/${c.item_id}`,
-      category: 'coverage' as const,
-      body: isReturn ? t('remind.returnBody', { date }) : t('remind.coverageBody', { date }),
-      deadline: c.ends_on,
-      title: (days: number) =>
-        isReturn
-          ? `${when(t, days, 'returnCloses')} · ${name}`
-          : `${what} ${when(t, days, 'ends')}`,
+    const words = (): Words => {
+      const date = formatDate(c.ends_on, language);
+      const isReturn = c.kind === 'return_window';
+      const what =
+        c.kind === 'part_warranty' && c.part_name
+          ? t('remind.partWarranty', { name, part: c.part_name })
+          : t(`remind.coverage.${c.kind}`, { name });
+      return {
+        source_table: 'coverages',
+        source_id: c.id,
+        url: `/items/${c.item_id}`,
+        category: 'coverage',
+        body: isReturn ? t('remind.returnBody', { date }) : t('remind.coverageBody', { date }),
+        title: (days) =>
+          isReturn
+            ? `${when(t, days, 'returnCloses')} · ${name}`
+            : `${what} ${when(t, days, 'ends')}`,
+      };
     };
-    texts.set(sourceKey('coverages', c.id), base);
+    sources.set(sourceKey('coverages', c.id), { words, deadline: c.ends_on });
     for (const p of planReminders(c.ends_on, offsets, settings, now)) {
       out.push({
-        ...base,
         id: `coverages:${c.id}:${p.offset}`,
         offset: p.offset,
         at: p.at,
-        title: base.title(p.offset),
+        days: p.offset,
+        words,
       });
     }
   }
@@ -125,53 +127,55 @@ export function wantedReminders(db: Db, input: PlanInput): WantedReminder[] {
   for (const r of listRenewals(db, today)) {
     if (r.state === 'done' || r.itemInactive || !forMe(r)) continue;
     const offsets = r.reminder_offsets ?? settings.offsets[renewalGroup(r.kind)];
-    const verb = renewalVerb(r.kind);
-    const detail = [
-      r.itemName,
-      r.provider,
-      r.amount_paise !== null ? formatMoney(r.amount_paise) : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    const base = {
-      source_table: 'renewals' as const,
-      source_id: r.id,
-      url: `/renewals/${r.id}`,
-      category: 'renewal' as const,
-      body: detail ? `${detail}. ${t('remind.renewalTap')}` : t('remind.renewalTap'),
-      deadline: r.due_on,
-      title: (days: number) => `${r.title} ${when(t, days, verb)}`,
+    const words = (): Words => {
+      const verb = renewalVerb(r.kind);
+      const detail = [
+        r.itemName,
+        r.provider,
+        r.amount_paise !== null ? formatMoney(r.amount_paise) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return {
+        source_table: 'renewals',
+        source_id: r.id,
+        url: `/renewals/${r.id}`,
+        category: 'renewal',
+        body: detail ? `${detail}. ${t('remind.renewalTap')}` : t('remind.renewalTap'),
+        title: (days) => `${r.title} ${when(t, days, verb)}`,
+      };
     };
-    texts.set(sourceKey('renewals', r.id), base);
+    sources.set(sourceKey('renewals', r.id), { words, deadline: r.due_on });
     for (const p of planReminders(r.due_on, offsets, settings, now)) {
       out.push({
-        ...base,
         id: `renewals:${r.id}:${p.offset}`,
         offset: p.offset,
         at: p.at,
-        title: base.title(p.offset),
+        days: p.offset,
+        words,
       });
     }
   }
 
   // Snoozes ("Remind tomorrow"), for things that still have reminders
   for (const [key, at] of Object.entries(snoozes)) {
-    const base = texts.get(key);
-    if (!base || at <= now) continue;
+    const source = sources.get(key);
+    if (!source || at <= now) continue;
     out.push({
-      ...base,
       id: `${key}:-1`,
       offset: -1,
       at,
-      title: base.title(daysBetween(at.slice(0, 10), base.deadline)),
+      days: daysBetween(at.slice(0, 10), source.deadline),
+      words: source.words,
     });
   }
 
   return out
-    .map((w) => {
-      const { deadline: _deadline, ...rest } = w as WantedReminder & { deadline?: string };
-      return rest;
-    })
-    .sort((a, b) => a.at.localeCompare(b.at))
-    .slice(0, input.max ?? MAX_SCHEDULED);
+    .filter((r) => !until || r.at <= until)
+    .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+    .slice(0, input.max ?? MAX_SCHEDULED)
+    .map(({ days, words, ...r }) => {
+      const w = words();
+      return { ...w, ...r, title: w.title(days) };
+    });
 }

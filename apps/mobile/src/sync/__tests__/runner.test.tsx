@@ -1,6 +1,7 @@
 // When sync runs: after every change here, on a message from the server, and by the timer
 import { act, renderHook } from '@testing-library/react-native';
 import { useSession } from '@/auth/session';
+import { useDataVersion } from '@/data/changes';
 import { outbox } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { memoryDb } from '@/test/memoryDb';
@@ -13,7 +14,7 @@ jest.mock('@/db/client', () => ({
     return mockDb;
   },
 }));
-const mockSync = jest.fn(async () => ({ conflictsLost: 0 }));
+const mockSync = jest.fn(async () => ({ conflictsLost: 0, pulled: 0 }));
 jest.mock('../engine', () => ({
   ...jest.requireActual('../engine'),
   // As the real one: calls made while one is running wait for it
@@ -106,7 +107,9 @@ it('syncs when the server says something changed on another device', async () =>
 
 it('a change during a sync gets a sync of its own after it', async () => {
   let done: () => void = () => undefined;
-  mockSync.mockImplementationOnce(() => new Promise((r) => (done = () => r({ conflictsLost: 0 }))));
+  mockSync.mockImplementationOnce(
+    () => new Promise((r) => (done = () => r({ conflictsLost: 0, pulled: 0 }))),
+  );
   save('a');
   await pass(SOON_MS + 10);
   expect(mockSync).toHaveBeenCalledTimes(1);
@@ -116,6 +119,15 @@ it('a change during a sync gets a sync of its own after it', async () => {
   await act(async () => done());
   await pass(10);
   expect(mockSync).toHaveBeenCalledTimes(2);
+});
+
+it('has the screens read again only when a sync brought something', async () => {
+  const before = useDataVersion.getState().version;
+  await act(async () => syncNow());
+  expect(useDataVersion.getState().version).toBe(before);
+  mockSync.mockResolvedValueOnce({ conflictsLost: 0, pulled: 2 });
+  await act(async () => syncNow());
+  expect(useDataVersion.getState().version).toBe(before + 1);
 });
 
 it('asks every 15 seconds while no messages come, and once a minute when they do', async () => {
@@ -149,7 +161,9 @@ it('keeps listening when one of the screens that use it closes', async () => {
 /** A sync that ends when told to */
 const slowSync = () => {
   let done: () => void = () => undefined;
-  mockSync.mockImplementationOnce(() => new Promise((r) => (done = () => r({ conflictsLost: 0 }))));
+  mockSync.mockImplementationOnce(
+    () => new Promise((r) => (done = () => r({ conflictsLost: 0, pulled: 0 }))),
+  );
   return () => act(async () => done());
 };
 

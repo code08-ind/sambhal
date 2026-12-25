@@ -107,7 +107,10 @@ function Choice<T extends string>({
 export function SettingsScreen() {
   const { t, language } = useUi();
   const { palette } = useTheme();
-  const session = useSession((s) => s.session);
+  const live = useSession((s) => s.session);
+  // Signing out ends the login first and clears the phone after: until Welcome, this stays as it was
+  const [leaving, setLeaving] = useState<typeof live>(null);
+  const session = live ?? leaving;
   const signedIn = session !== null;
   const userId = session?.user.id ?? null;
   const version = useDataVersion((s) => s.version);
@@ -310,7 +313,7 @@ export function SettingsScreen() {
                 last
               />
             </RowGroup>
-            <SignOutSection />
+            <SignOutSection onLeaving={() => setLeaving(live)} />
             <Button
               label={t('settings.deleteAccount')}
               variant="destructive"
@@ -390,7 +393,12 @@ export function SettingsScreen() {
       {naming && userId && name ? (
         <YourNameSheet userId={userId} start={name} onClose={() => setNaming(false)} />
       ) : null}
-      {deleting ? <DeleteAccountDialog onClose={() => setDeleting(false)} /> : null}
+      {deleting ? (
+        <DeleteAccountDialog
+          onLeaving={() => setLeaving(live)}
+          onClose={() => setDeleting(false)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

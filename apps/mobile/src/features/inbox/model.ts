@@ -9,7 +9,7 @@ import type { Db } from '@/db/types';
 import type { Family } from '@/features/family/model';
 import { firstName } from '@/features/family/model';
 import type { ForwardedBill } from '@/features/forwarding/model';
-import { type Category, listItems } from '@/features/items/model';
+import { type Category, type ItemSummary, listItems } from '@/features/items/model';
 import { wantedReminders } from '@/reminders/plan';
 
 export const KEPT_DAYS = 30;
@@ -37,12 +37,14 @@ export function notices(
     language: Language;
     bills: readonly ForwardedBill[];
     family: Family | null;
+    /** All things, when already read */
+    things?: readonly ItemSummary[];
   },
 ): Notice[] {
   const { userId, now, t, bills, family } = input;
   const today = now.slice(0, 10);
   const from = `${addDays(today, -KEPT_DAYS)}T00:00`;
-  const things = new Map(listItems(db, today).map((i) => [i.id, i]));
+  const things = new Map((input.things ?? listItems(db, today)).map((i) => [i.id, i]));
   const out: Notice[] = [];
 
   const covers = new Map(
@@ -59,8 +61,7 @@ export function notices(
       .all()
       .map((r) => [r.id, r]),
   );
-  for (const r of wantedReminders(db, { ...input, now: from, max: Infinity })) {
-    if (r.at > now) continue;
+  for (const r of wantedReminders(db, { ...input, now: from, until: now, max: Infinity })) {
     const cover = r.source_table === 'coverages' ? covers.get(r.source_id) : undefined;
     const due = r.source_table === 'renewals' ? dues.get(r.source_id) : undefined;
     // Saved after that reminder's time: the phone never showed it

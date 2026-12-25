@@ -10,6 +10,10 @@ import type { WantedReminder } from '@/reminders/plan';
 export interface NotificationApi {
   schedule(r: WantedReminder, at: Date): Promise<void>;
   cancel(id: string): Promise<void>;
+  /** Shows it now */
+  show(r: WantedReminder): Promise<void>;
+  /** The ids the phone still holds: one that has been shown is no longer among them */
+  pending(): Promise<Set<string>>;
 }
 
 const signature = (r: WantedReminder) => `${r.title}\n${r.body}\n${r.url}\n${r.category}`;
@@ -18,12 +22,25 @@ export interface ReconcileResult {
   scheduled: number;
   cancelled: number;
   kept: number;
+  /** Late ones, shown now */
+  late: number;
+}
+
+export interface ReconcileOptions {
+  /** Today's reminders whose time has passed, if they still apply */
+  past?: () => readonly WantedReminder[];
+  /**
+   * Set the unchanged ones again too. Android drops an app's alarms when it is force-stopped, which some
+   * phones' battery savers do, and says nothing: once each time the app starts.
+   */
+  rearm?: boolean;
 }
 
 export async function reconcile(
   db: Db,
   wanted: readonly WantedReminder[],
   api: NotificationApi,
+  { past, rearm = false }: ReconcileOptions = {},
 ): Promise<ReconcileResult> {
   const have = new Map(
     db
@@ -33,7 +50,23 @@ export async function reconcile(
       .map((r) => [r.notification_id, r]),
   );
   const want = new Map(wanted.map((w) => [w.id, w]));
-  const result: ReconcileResult = { scheduled: 0, cancelled: 0, kept: 0 };
+  const result: ReconcileResult = { scheduled: 0, cancelled: 0, kept: 0, late: 0 };
+
+  // Android may hold an alarm back to save battery, or lose it. Cancelling it because its time has passed
+  // would mean it is never shown: show it now instead.
+  const gone = [...have.keys()].some((id) => !want.has(id));
+  const late = gone && past ? past().filter((p) => have.has(p.id) && !want.has(p.id)) : [];
+  const pending = late.length ? await api.pending().catch(() => new Set<string>()) : null;
+  for (const p of late) {
+    if (!pending?.has(p.id)) continue; // shown on time
+    await api.cancel(p.id);
+    await api.show(p);
+    db.delete(scheduled_notifications)
+      .where(eq(scheduled_notifications.notification_id, p.id))
+      .run();
+    have.delete(p.id);
+    result.late++;
+  }
 
   for (const [id] of have) {
     if (want.has(id)) continue;
@@ -46,6 +79,7 @@ export async function reconcile(
     const old = have.get(w.id);
     const sig = signature(w);
     if (old && old.fire_at === w.at && old.signature === sig) {
+      if (rearm) await api.schedule(w, fromStamp(w.at));
       result.kept++;
       continue;
     }

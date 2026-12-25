@@ -22,8 +22,9 @@ export async function leaveIfEnded(): Promise<void> {
     const { error } = await supabase.auth.getUser();
     if (!error || !(error.name === 'AuthSessionMissingError' || ENDED.has(error.code ?? '')))
       return;
-    await supabase.auth.signOut({ scope: 'local' });
+    // First: Settings without a login is another screen, seen for as long as signing out takes
     resetTo('/welcome');
+    await supabase.auth.signOut({ scope: 'local' });
     toast({ message: i18n.t('auth.ended') });
   } finally {
     asking = false;

@@ -1,6 +1,7 @@
 // expo-notifications behind the NotificationApi, and the reminder buttons (Designs/Push notification).
 import {
   cancelScheduledNotificationAsync,
+  getAllScheduledNotificationsAsync,
   getPermissionsAsync,
   IosAuthorizationStatus,
   SchedulableTriggerInputTypes,
@@ -10,27 +11,38 @@ import {
 } from 'expo-notifications';
 import type { TFunction } from 'i18next';
 import { Platform } from 'react-native';
+import type { WantedReminder } from '@/reminders/plan';
 import type { NotificationApi } from './scheduler';
 import { createReminderChannel, REMINDER_CHANNEL } from './permission';
 
 /** Local notifications exist only on phones (the web preview has none) */
 export const notificationsSupported = Platform.OS !== 'web';
 
+const request = (r: WantedReminder) => ({
+  identifier: r.id,
+  content: {
+    title: r.title,
+    body: r.body,
+    data: { url: r.url, table: r.source_table, id: r.source_id, offset: r.offset },
+    categoryIdentifier: r.category,
+  },
+});
+
 export const nativeNotifications: NotificationApi = {
   async schedule(r, at) {
     await scheduleNotificationAsync({
-      identifier: r.id,
-      content: {
-        title: r.title,
-        body: r.body,
-        data: { url: r.url, table: r.source_table, id: r.source_id, offset: r.offset },
-        categoryIdentifier: r.category,
-      },
+      ...request(r),
       trigger: { type: SchedulableTriggerInputTypes.DATE, date: at, channelId: REMINDER_CHANNEL },
     });
   },
   async cancel(id) {
     await cancelScheduledNotificationAsync(id);
+  },
+  async show(r) {
+    await scheduleNotificationAsync({ ...request(r), trigger: { channelId: REMINDER_CHANNEL } });
+  },
+  async pending() {
+    return new Set((await getAllScheduledNotificationsAsync()).map((n) => n.identifier));
   },
 };
 

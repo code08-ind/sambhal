@@ -22,7 +22,7 @@ import { applyProfileSync } from '@/prefs/profile';
 import { createHttpSyncApi, SyncHttpError } from './api';
 import { prepareBills, sealLateRows, syncCodec } from '@/features/private/model';
 import { itemLimit, loadPlan } from '@/features/plans/model';
-import { AccountChangedError, createSyncEngine, type SyncEngine } from './engine';
+import { AccountChangedError, changedAnything, createSyncEngine, type SyncEngine } from './engine';
 import { deviceId } from './device';
 import { isLive, listen } from './live';
 import { onLocalChange, pendingCount } from './local';
@@ -117,6 +117,8 @@ let goingOut = false;
 /** The sync that is running, for everybody who asks meanwhile, and whose it is */
 let current: Promise<void> | null = null;
 let currentUser: string | null = null;
+/** Whose screens have been drawn after a sync, since the app started */
+let shownFor: string | null = null;
 
 /**
  * Runs one sync now (also used after a local change, to back it up quickly). While one is running it waits
@@ -149,14 +151,22 @@ async function runSync(): Promise<void> {
   useSyncStatus.setState({ running: true });
   try {
     // Extra-private bills added here: their encrypted files first, or they wait (features/private)
-    await prepareBills(db).catch(() => 0);
-    const { conflictsLost } = await getEngine().sync();
+    let changed = (await prepareBills(db).catch(() => 0)) > 0;
+    const result = await getEngine().sync();
+    const { conflictsLost } = result;
+    changed ||= changedAnything(result);
     if (conflictsLost) toast({ message: i18n.t('offline.otherKept', { count: conflictsLost }) });
     // Rows of extra-private things that arrived readable (added on a phone that hadn't heard): sealed now
-    await prepareBills(db).catch(() => 0);
-    if (sealLateRows(db)) await getEngine().sync();
+    if (await prepareBills(db).catch(() => 0)) changed = true;
+    if (sealLateRows(db)) {
+      changed = true;
+      await getEngine().sync();
+    }
     // The profile may have just arrived: save or adopt display choices, and back them up at once
-    if (applyProfileSync(db, session.user.id) === 'pushed') await getEngine().sync();
+    if (applyProfileSync(db, session.user.id) === 'pushed') {
+      changed = true;
+      await getEngine().sync();
+    }
     // Tells the server how far this phone is, so it only pushes reminders the phone can't know (FR-REM-4)
     void registerPhone(db).catch((e) => report(e, 'register phone'));
     // Feedback written offline goes out with the next successful sync (FR-SET-6)
@@ -172,7 +182,10 @@ async function runSync(): Promise<void> {
     void runBackup().catch((e) => report(e, 'file backup'));
     failures = 0;
     nextTry = 0;
-    dataChanged(); // pulled rows may have changed what screens show
+    // Every open screen reads again, which with many things can be felt: not for a sync that brought nothing,
+    // as most do. The first one always, for whatever was left by the time before.
+    if (changed || shownFor !== session.user.id) dataChanged();
+    shownFor = session.user.id;
     useSyncStatus.setState({
       running: false,
       lastSyncedAt: new Date().toISOString(),

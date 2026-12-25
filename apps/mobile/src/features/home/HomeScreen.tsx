@@ -12,8 +12,7 @@ import { useDataVersion, useToday } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
 import { ToReviewCard } from '@/features/forwarding/ForwardCard';
-import { useItemFilters } from '@/features/items/useItems';
-import { listItems } from '@/features/items/model';
+import { readItems, useItemFilters } from '@/features/items/useItems';
 import { dueThisMonth, listRenewals } from '@/features/renewals/model';
 import { useTheme } from '@/theme/ThemeProvider';
 import {
@@ -132,16 +131,15 @@ export function HomeScreen() {
   const email = useSession((s) => s.session?.user.email ?? null);
   const givenName = usePrefs((s) => s.givenName);
   const data = useMemo(() => {
-    const items = listItems(db, today);
+    const items = readItems(version, today);
     const renewals = listRenewals(db, today);
-    const entries = agenda(db, today);
+    const entries = agenda(db, today, items, renewals);
     const name = userId
       ? db.select({ n: profiles.display_name }).from(profiles).where(eq(profiles.id, userId)).get()
           ?.n
       : null;
     const typed = !!givenName || (!!email && !!name && name !== email.split('@')[0]);
     return { items, renewals, entries, name: greetName(givenName ?? name, typed) };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
   }, [today, version, userId, email, givenName]);
 
   const summary = homeSummary(data.items);

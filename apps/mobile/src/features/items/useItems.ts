@@ -6,14 +6,26 @@ import { type ItemFilters, type ItemSummary, listItems, noFilters } from './mode
 
 // What was read last, by whichever screen
 let last: ItemSummary[] = [];
-const readItems = (today: string) => (last = keepSame(last, listItems(db, today)));
+let lastFor = '';
+/**
+ * One read for all the screens that draw together after a change. Not kept longer: a screen opened later
+ * reads for itself.
+ */
+export function readItems(version: number, today: string): ItemSummary[] {
+  const key = `${version} ${today}`;
+  if (key !== lastFor) {
+    last = keepSame(last, listItems(db, today));
+    lastFor = key;
+    setTimeout(() => (lastFor = ''), 0);
+  }
+  return last;
+}
 
 /** All items with today's status; re-read after any change on the phone or a sync */
 export function useItems(): { items: ItemSummary[]; today: string } {
   const version = useDataVersion((s) => s.version);
   const today = useToday();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
-  const items = useMemo(() => readItems(today), [version, today]);
+  const items = useMemo(() => readItems(version, today), [version, today]);
   return { items, today };
 }
 

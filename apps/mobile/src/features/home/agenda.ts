@@ -23,8 +23,14 @@ export interface AgendaEntry {
   url: string;
 }
 
-export function agenda(db: Db, today: string): AgendaEntry[] {
-  const active = listItems(db, today).filter((i) => !i.inactive);
+/** `items` and `renewals`: when they have been read already */
+export function agenda(
+  db: Db,
+  today: string,
+  items: readonly ItemSummary[] = listItems(db, today),
+  renewals: readonly RenewalNow[] = listRenewals(db, today),
+): AgendaEntry[] {
+  const active = items.filter((i) => !i.inactive);
   const byId = new Map(active.map((i) => [i.id, i]));
   const out: AgendaEntry[] = [];
   const covs = db.select().from(coverages).where(isNull(coverages.deleted_at)).all();
@@ -45,7 +51,7 @@ export function agenda(db: Db, today: string): AgendaEntry[] {
       url: `/items/${item.id}`,
     });
   }
-  for (const r of listRenewals(db, today)) {
+  for (const r of renewals) {
     if (r.state === 'done' || r.itemInactive) continue;
     out.push({
       key: `r:${r.id}`,
