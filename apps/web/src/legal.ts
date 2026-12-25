@@ -20,11 +20,11 @@ const en: Record<LegalPage, Doc> = {
   privacy: {
     title: 'Privacy policy',
     description: 'What Sambhal keeps, why, for how long, and how to see, correct or erase it.',
-    version: '1.1',
+    version: '1.2',
     updated: UPDATED,
     short: [
       'No ads. We never sell your data.',
-      'AI reads your bills only on a paid plan, and only if you turn it on.',
+      'AI reads your bills only if you turn it on.',
       'Delete your account any time. It’s erased within 30 days.',
     ],
     sections: [
@@ -52,7 +52,7 @@ const en: Record<LegalPage, Doc> = {
           'These are off until you turn them on in the app, and you can turn them off again: Settings, Privacy and consents.',
         ],
         list: [
-          'AI reading, on paid plans: an AI service reads a bill to find the shop, date and warranty, or a thing’s papers to answer your question about its warranty. It can also draft a complaint letter from your claim, without your name or phone number.',
+          'AI reading, if you turn it on: an AI service reads a bill to find the shop, date and warranty, or a thing’s papers to answer your question about its warranty. It can also draft a complaint letter from your claim, without your name or phone number.',
           'Your location, only when you tap “Use my location” to find service centres. The exact place stays on your phone. A rough one, to about a kilometre, goes to Google Maps for the search, without your name, and isn’t kept.',
           'Adding by voice: your phone turns what you say into text. Some phones send the sound to Google or Apple for that, under their own privacy policies. We never get or keep the sound, or the sentence: only the details you save.',
           'Bill forwarding: we take in bills you forward by email or WhatsApp. We never see your inbox or your other chats.',
@@ -110,7 +110,7 @@ const en: Record<LegalPage, Doc> = {
   terms: {
     title: 'Terms of use',
     description: 'The rules for using Sambhal, in plain words.',
-    version: '1.1',
+    version: '1.2',
     updated: UPDATED,
     short: [
       'Your bills stay yours.',
@@ -153,6 +153,7 @@ const en: Record<LegalPage, Doc> = {
         title: 'Plans and price',
         text: [
           'The Free plan costs nothing. Whether to buy a paid plan is your choice; they are sold on this website, and the price, renewal and how to cancel are shown first.',
+          'The Free plan has 5 items backed up, 5 renewals, 3 forwarded bills a month, 2 claim kits and 1 extra-private thing. It also has 5 tries each of AI bill reading, AI complaint letters, adding by voice and WhatsApp reminders. Claim kits and tries are given once, not every month. What you saved before a limit changed stays.',
           'Plus and Family have no limit on items or renewals. Bills can use 5 GB on Plus and 20 GB on Family, and AI reads up to 300 bills a month.',
           'The price shown is the full price. The seller isn’t registered for GST, so no GST is charged. Your receipts are on this website, in Settings, under Your plan.',
           'You choose how to pay. A plan that renews automatically does so every month or every year, until you cancel it. A plan paid once runs for the month or year you paid for and is not charged again. Razorpay takes the payment; we never see your card number or UPI PIN. You can change plans: a bigger one starts at once, with the time left on your old plan taken off the price; any other change starts when the time you paid for ends. If a price changes, we tell you before it applies to you. Cancelling and refunds has its own page.',
@@ -246,7 +247,7 @@ const en: Record<LegalPage, Doc> = {
           'Basket sneaking: nothing is added to what you pay.',
           'Confirm shaming: saying no is a plain button. No words to make you feel bad.',
           'Forced action: a paid plan isn’t needed to keep using what you saved, and AI, the monthly email and usage analytics are never a condition.',
-          'Subscription trap: you cancel in Settings, under Your plan, without calling or explaining. There is no trial that turns into a paid plan.',
+          'Subscription trap: you cancel in Settings, under Your plan, without calling or explaining. There is no trial that turns into a paid plan: free tries end by themselves, and need no card.',
           'Interface interference: Plus for a year is marked first in the list, and you can change it. Automatic renewal is never chosen for you.',
           'Bait and switch: you get the plan and price you picked.',
           'Drip pricing: the first price shown is the full price.',
@@ -362,11 +363,11 @@ const hi: Record<LegalPage, Doc> = {
   privacy: {
     title: 'प्राइवेसी पॉलिसी',
     description: 'संभाल क्या रखता है, क्यों, कितने समय तक, और इसे कैसे देखें, सुधारें या मिटाएँ।',
-    version: '1.1',
+    version: '1.2',
     updated: UPDATED,
     short: [
       'कोई विज्ञापन नहीं। हम आपका डेटा कभी नहीं बेचते।',
-      'AI आपके बिल सिर्फ़ पेड प्लान में पढ़ता है, और तभी जब आप इसे चालू करते हैं।',
+      'AI आपके बिल तभी पढ़ता है जब आप इसे चालू करते हैं।',
       'कभी भी अपना खाता हटाएँ। यह 30 दिनों में मिटा दिया जाता है।',
     ],
     sections: [
@@ -394,7 +395,7 @@ const hi: Record<LegalPage, Doc> = {
           'ये तब तक बंद रहते हैं जब तक आप इन्हें ऐप में चालू न करें, और आप इन्हें फिर बंद कर सकते हैं: सेटिंग्स, गोपनीयता और सहमति।',
         ],
         list: [
-          'AI रीडिंग, पेड प्लान में: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है, या किसी चीज़ के कागज़ पढ़कर उसकी वारंटी के बारे में आपके सवाल का जवाब देती है। यह आपके क्लेम से शिकायत की चिट्ठी भी लिख सकती है, आपके नाम और फ़ोन नंबर के बिना।',
+          'AI रीडिंग, अगर आप इसे चालू करें: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है, या किसी चीज़ के कागज़ पढ़कर उसकी वारंटी के बारे में आपके सवाल का जवाब देती है। यह आपके क्लेम से शिकायत की चिट्ठी भी लिख सकती है, आपके नाम और फ़ोन नंबर के बिना।',
           'आपकी जगह, सिर्फ़ तब जब आप सर्विस सेंटर ढूँढने के लिए “मेरी जगह इस्तेमाल करें” दबाते हैं। सही जगह आपके फ़ोन पर ही रहती है। खोज के लिए Google Maps को आपके नाम के बिना सिर्फ़ मोटी जगह (लगभग एक किलोमीटर तक) जाती है, और उसे रखा नहीं जाता।',
           'बोलकर जोड़ना: आपका फ़ोन आपकी बात को शब्दों में बदलता है। कुछ फ़ोन इसके लिए आवाज़ Google या Apple को भेजते हैं, उनकी अपनी प्राइवेसी पॉलिसी के अनुसार। आवाज़ या पूरा वाक्य हमें नहीं मिलता और हम उसे नहीं रखते: सिर्फ़ वही जानकारी जो आप सेव करते हैं।',
           'बिल फ़ॉरवर्डिंग: हम वे बिल लेते हैं जो आप ईमेल या WhatsApp से भेजते हैं। हम आपका इनबॉक्स या दूसरी चैट कभी नहीं देखते।',
@@ -450,7 +451,7 @@ const hi: Record<LegalPage, Doc> = {
   terms: {
     title: 'उपयोग की शर्तें',
     description: 'संभाल इस्तेमाल करने के नियम, आसान शब्दों में।',
-    version: '1.1',
+    version: '1.2',
     updated: UPDATED,
     short: [
       'आपके बिल आपके ही रहते हैं।',
@@ -493,6 +494,7 @@ const hi: Record<LegalPage, Doc> = {
         title: 'प्लान और कीमत',
         text: [
           'फ़्री प्लान का कोई पैसा नहीं लगता। पेड प्लान खरीदना या न खरीदना आपकी मर्ज़ी है; ये इस वेबसाइट पर मिलते हैं, और कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है।',
+          'फ़्री प्लान में 5 चीज़ों का बैकअप, 5 रिन्यूअल, महीने में 3 फ़ॉरवर्ड किए बिल, 2 क्लेम किट और 1 अतिरिक्त निजी चीज़ मिलती है। साथ में AI बिल रीडिंग, AI शिकायत पत्र, बोलकर जोड़ना और WhatsApp रिमाइंडर 5-5 बार आज़मा सकते हैं। क्लेम किट और ये मुफ़्त बार एक ही बार मिलते हैं, हर महीने नहीं। सीमा बदलने से पहले सहेजी हुई चीज़ें बनी रहती हैं।',
           'Plus और फ़ैमिली में चीज़ों और रिन्यूअल की कोई सीमा नहीं है। बिलों के लिए Plus में 5 GB और फ़ैमिली में 20 GB जगह है, और AI महीने में 300 तक बिल पढ़ता है।',
           'दिखाई गई कीमत ही पूरी कीमत है। विक्रेता GST में रजिस्टर्ड नहीं है, इसलिए कोई GST नहीं लिया जाता। आपकी रसीदें इस वेबसाइट पर, सेटिंग्स में आपका प्लान के नीचे मिलेंगी।',
           'भुगतान का तरीका आप चुनते हैं। अपने आप रिन्यू होने वाला प्लान हर महीने या हर साल रिन्यू होता है, जब तक आप रद्द न करें। एक बार के भुगतान वाला प्लान उतने ही महीने या साल चलता है और दोबारा पैसा नहीं कटता। भुगतान Razorpay लेता है; आपका कार्ड नंबर या UPI पिन हमें कभी नहीं दिखता। आप प्लान बदल सकते हैं: बड़ा प्लान तुरंत शुरू होता है और पुराने प्लान के बचे समय का पैसा उसकी कीमत से घट जाता है; बाकी बदलाव तब शुरू होते हैं जब भुगतान किया हुआ समय ख़त्म हो। कीमत बदलने पर आप पर लागू होने से पहले बताया जाएगा। रद्द करने और रिफ़ंड का अलग पेज है।',
@@ -586,7 +588,7 @@ const hi: Record<LegalPage, Doc> = {
           'चुपके से जोड़ना: आपके भुगतान में कुछ और नहीं जोड़ा जाता।',
           'शर्मिंदा करना: मना करने का बटन सीधा है। बुरा महसूस कराने वाले शब्द नहीं।',
           'ज़बरदस्ती: सहेजी हुई चीज़ें इस्तेमाल करने के लिए पेड प्लान ज़रूरी नहीं, और AI, मासिक ईमेल या इस्तेमाल के आँकड़े कभी शर्त नहीं हैं।',
-          'सब्सक्रिप्शन का जाल: सेटिंग्स में, आपका प्लान के नीचे, बिना फ़ोन किए या वजह बताए रद्द करें। ऐसा कोई ट्रायल नहीं जो पेड प्लान बन जाए।',
+          'सब्सक्रिप्शन का जाल: सेटिंग्स में, आपका प्लान के नीचे, बिना फ़ोन किए या वजह बताए रद्द करें। ऐसा कोई ट्रायल नहीं जो पेड प्लान बन जाए: मुफ़्त बार अपने आप ख़त्म होते हैं, और कार्ड नहीं माँगते।',
           'स्क्रीन से उलझाना: सूची में एक साल का Plus पहले से चुना दिखता है, और आप उसे बदल सकते हैं। अपने आप रिन्यू होना आपके लिए कभी पहले से नहीं चुना जाता।',
           'दिखाना कुछ, देना कुछ: आपको वही प्लान और कीमत मिलती है जो आपने चुनी।',
           'धीरे-धीरे बढ़ती कीमत: पहली दिखी कीमत ही पूरी कीमत है।',

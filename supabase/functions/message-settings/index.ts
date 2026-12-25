@@ -27,7 +27,7 @@ export async function handle(
     const { data, error } = await supabase.rpc('message_prefs_get');
     if (error || !data)
       return fail(!error || error.code === 'PGRST301' ? 'unauthenticated' : 'internal', requestId);
-    const { allowed, email: address, ...choices } = data;
+    const { allowed, wa_allowed, wa_left, email: address, ...choices } = data;
     return json(
       {
         // `paid_only`: it is on, but not on this person's plan
@@ -36,7 +36,12 @@ export async function handle(
           paid_only: email !== null && !allowed,
           address,
         },
-        whatsapp: { available: whatsapp && allowed, paid_only: whatsapp && !allowed },
+        // `left`: tries, on the free plan. Null: as many as there are.
+        whatsapp: {
+          available: whatsapp && wa_allowed,
+          paid_only: whatsapp && !wa_allowed,
+          left: wa_left,
+        },
         ...choices,
       },
       requestId,

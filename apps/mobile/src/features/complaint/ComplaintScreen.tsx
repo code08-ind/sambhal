@@ -1,5 +1,6 @@
 // The complaint letter in two steps (Designs/Complaint - Details, Complaint - Letter; FR-CLM-7): what
 // went wrong and what is wanted, then a letter to read, change and send. Sambhal never sends it.
+import { PaidOnly } from '@/features/plans/PaidOnly';
 import { brandContext, formatDate, isJunk, isRealName, localToday } from '@sambhal/shared';
 import type { Language } from '@sambhal/shared/i18n';
 import { eq } from 'drizzle-orm';
@@ -10,7 +11,8 @@ import { useSession } from '@/auth/session';
 import { useDataVersion } from '@/data/changes';
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
-import { loadAskStatus, useAsk } from '@/features/ask/model';
+import { useLetters } from '@/features/ask/store';
+import { loadLetterStatus } from './letter';
 import { useBringHere } from '@/features/backup/useBringHere';
 import { documentLabel } from '@/features/capture/documentText';
 import { documentsFor } from '@/features/capture/documents';
@@ -101,7 +103,7 @@ function Complaint({ c }: { c: Case }) {
     return me?.n && me.n !== me.email?.split('@')[0] ? me.n : '';
   });
   const [phone, setPhone] = useState('');
-  const ai = useAsk((s) => s.status);
+  const ai = useLetters((s) => s.status);
   const consent = usePrefs((s) => s.consents.ai_processing === true);
   const left = Math.max(0, (ai?.limit ?? 0) - (ai?.used ?? 0));
   const withAi = ai?.available === true && consent && left > 0;
@@ -117,7 +119,7 @@ function Complaint({ c }: { c: Case }) {
 
   useEffect(() => {
     gone.current = false;
-    void loadAskStatus().catch(() => undefined);
+    void loadLetterStatus().catch(() => undefined);
     void loadConsents().catch(() => undefined);
     return () => {
       gone.current = true;
@@ -337,7 +339,14 @@ function Complaint({ c }: { c: Case }) {
                       )
                     }
                   />
+                  {ai.once ? (
+                    <Text variant="caption" weight="600">
+                      {t('tries.lettersLeft', { count: left })}
+                    </Text>
+                  ) : null}
                 </Card>
+              ) : ai?.available && ai.once ? (
+                <PaidOnly title={t('tries.lettersOver')} body={t('tries.lettersBody')} />
               ) : null}
             </>
           ) : (

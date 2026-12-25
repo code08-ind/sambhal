@@ -71,13 +71,17 @@ test('summary email and WhatsApp reminders: a free account sees what a plan give
     phone: null,
   });
   await newUser(page, email);
-  for (const [row, words] of [
-    ['Monthly summary, Plus', /an email each month sums up/],
-    ['WhatsApp reminders, Plus', /reminders come on WhatsApp too/],
+  for (const [row, title, words] of [
+    ['Monthly summary, Plus', 'This comes with a paid plan', /an email each month sums up/],
+    [
+      'WhatsApp reminders, Plus',
+      "You've used your free WhatsApp reminders",
+      /reminders come on WhatsApp too/,
+    ],
   ] as const) {
     await page.goto('/settings/reminders');
     await button(page, row).click();
-    await expect(text(page, 'This comes with a paid plan')).toBeVisible();
+    await expect(text(page, title)).toBeVisible();
     await expect(text(page, words)).toBeVisible();
     await expect(page.getByRole('switch')).toHaveCount(0);
     await button(page, 'See plans').click();

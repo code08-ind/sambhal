@@ -1,7 +1,7 @@
 -- The monthly summary and WhatsApp reminders (20261220200000_messages.sql)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(46);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'amit@example.com',  '{"name":"Amit"}', 'authenticated', 'authenticated'),
@@ -118,5 +118,20 @@ do $$ begin for i in 1..4 loop
 end loop; end $$;
 select is((select array_agg(c order by n) from (select n, count(*)::int c from parts group by n) x), array[50, 30], 'a part at a time, until none is left');
 select is((select array_agg(distinct c) from (select count(*)::int c from parts group by person) x), array[10], 'ten for each person');
+
+-- The free plan: five, once (20261226100000_free_plan_tries.sql)
+reset role;
+insert into auth.users (id, email, aud, role) values ('00000000-0000-0000-0002-000000000001', 'free-wa@example.com', 'authenticated', 'authenticated');
+insert into public.whatsapp_links (user_id, wa_user_id) values ('00000000-0000-0000-0002-000000000001', 'WA-FREE');
+insert into public.message_prefs (user_id, wa_on) values ('00000000-0000-0000-0002-000000000001', true)
+  on conflict (user_id) do update set wa_on = true;
+insert into public.renewals (vault_id, kind, title, due_on, reminder_offsets)
+  select w.id, 'puc', 'Try', d::date, array[0] from public.vaults w, generate_series(1, 4), unnest(array['2027-06-10', '2027-06-20']) d
+  where w.owner_id = '00000000-0000-0000-0002-000000000001';
+select pg_temp.as_server();
+select is((select count(*)::int from public.claim_due_whatsapp('2027-06-10 09:05+05:30')), 4, 'four due: four of the five tries');
+select is(public.whatsapp_tries_left('00000000-0000-0000-0002-000000000001'), 1, 'one left');
+select is((select count(*)::int from public.claim_due_whatsapp('2027-06-20 09:05+05:30')), 1, 'then only that one');
+select is(public.whatsapp_allowed('00000000-0000-0000-0002-000000000001'), false, 'and no more');
 select * from finish();
 rollback;

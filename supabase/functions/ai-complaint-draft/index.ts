@@ -33,9 +33,14 @@ export async function handle(
   fetcher: typeof fetch = fetch,
 ): Promise<Response> {
   const requestId = newRequestId();
-  if (req.method !== 'POST') return fail('method_not_allowed', requestId);
+  if (req.method !== 'GET' && req.method !== 'POST') return fail('method_not_allowed', requestId);
   const supabase = userClient(req);
   if (!supabase) return fail('unauthenticated', requestId);
+  const usage = async () => (await supabase.rpc('ai_usage', { what: 'complaint_draft' })).data;
+  // What is left: letters have tries of their own on the free plan
+  if (req.method === 'GET') {
+    return json({ available: config !== null, ...(config ? await usage() : {}) }, requestId);
+  }
   if (!config) return fail('not_found', requestId);
   const over = await tooMany(supabase, 'ai-complaint-draft', requestId);
   if (over) return over;
@@ -80,7 +85,6 @@ export async function handle(
     return fail('invalid_request', requestId, { fields: { claim_id: 'Not a refused claim' } });
   }
 
-  const usage = async () => (await supabase.rpc('ai_usage', { what: 'qa' })).data;
   const db = admin();
   const { data: start, error } = await db.rpc('ai_start', {
     uid: me.user.id,

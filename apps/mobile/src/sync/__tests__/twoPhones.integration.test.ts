@@ -185,12 +185,12 @@ describe('two phones, one user', () => {
     });
   });
 
-  it('item 11 waits on the phone, and backs up with its warranty once an older item goes', async () => {
-    const ids = Array.from({ length: 11 }, () => randomUUID());
+  it('item 6 waits on the phone, and backs up with its warranty once an older item goes', async () => {
+    const ids = Array.from({ length: 6 }, () => randomUUID());
     ids.forEach((itemId, n) =>
       saveRow(a.db, 'items', { id: itemId, vault_id: vaultId, name: `Thing ${n + 1}` }),
     );
-    const last = ids[10]!;
+    const last = ids[5]!;
     const cover = randomUUID();
     saveRow(a.db, 'coverages', {
       id: cover,
@@ -209,7 +209,7 @@ describe('two phones, one user', () => {
     await a.engine.sync();
     expect(unbackedItems(a.db).size).toBe(0);
     await b.engine.sync();
-    expect(itemOn(b, last)?.name).toBe('Thing 11');
+    expect(itemOn(b, last)?.name).toBe('Thing 6');
     expect(b.db.select().from(coverages).where(eq(coverages.id, cover)).get()?.item_id).toBe(last);
   });
 });

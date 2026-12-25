@@ -1,4 +1,4 @@
-import { recordSignUpNotice } from '@/features/settings/account';
+import { loadConsents, recordSignUpNotice } from '@/features/settings/account';
 import { showGreeting } from '@/features/welcome/Greeting';
 import { resetTo } from '@/lib/nav';
 import { supabase } from '@/lib/supabase';
@@ -45,6 +45,8 @@ async function wasSetUp(): Promise<boolean | null> {
 export async function enter(made: boolean): Promise<void> {
   // Proof of the notice they agreed to; never in the way of getting in
   if (made) void recordSignUpNotice();
+  // Signing out forgot what they had agreed to: without this it is all off until Privacy is opened
+  else void loadConsents().catch(() => undefined);
   const setUp = (await wasSetUp()) ?? !made;
   const prefs = usePrefs.getState();
   if (!setUp) {

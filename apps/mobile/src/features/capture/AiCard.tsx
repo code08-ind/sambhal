@@ -8,7 +8,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, Text, useUi } from '@/ui';
 import { Sparkles } from '@/ui/icons';
 import { PaidOnly } from '@/features/plans/PaidOnly';
-import { type BillReading, loadAiStatus, notOnPlan, readWithAi, useAi } from './ai';
+import { type BillReading, loadAiStatus, notOnPlan, readWithAi, triesOver, useAi } from './ai';
 import type { BillMime } from './native';
 
 type Step = 'starting' | 'offer' | 'reading' | 'done' | 'nothing' | 'failed' | 'quota';
@@ -55,7 +55,7 @@ export function AiCard({
     void (async () => {
       await loadAiStatus().catch(() => undefined);
       if (gone.current || !useAi.getState().status?.available) return;
-      if (notOnPlan(useAi.getState().status)) return;
+      if (notOnPlan(useAi.getState().status) || triesOver(useAi.getState().status)) return;
       const consents = await loadConsents();
       if (gone.current) return;
       setAllowed(!!consents.ai_processing);
@@ -71,6 +71,9 @@ export function AiCard({
   // Said once, when a bill comes in; not again on every edit
   if (notOnPlan(status))
     return saved ? null : <PaidOnly title={t('review.aiPaid')} body={t('review.aiPaidBody')} />;
+  // Not while the last one is being read, or over what it found
+  if (status?.available && triesOver(status) && (step === 'starting' || step === 'quota'))
+    return saved ? null : <PaidOnly title={t('tries.aiOver')} body={t('review.aiPaidBody')} />;
   if (!status?.available || step === 'starting') return null;
   const left = Math.max(0, (status.limit ?? 0) - (status.used ?? 0));
   const lines: Record<Exclude<Step, 'starting'>, string> = {
@@ -118,7 +121,7 @@ export function AiCard({
       ) : null}
       {step === 'offer' || step === 'done' ? (
         <Text variant="caption" tone="ink-600">
-          {t('review.aiLeft', { count: left })}
+          {t(status.once ? 'tries.aiLeft' : 'review.aiLeft', { count: left })}
         </Text>
       ) : null}
     </Card>

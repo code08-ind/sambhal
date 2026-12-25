@@ -130,9 +130,12 @@ it('without a paid plan both say so, and lead to the plans', async () => {
   expect(router.push).toHaveBeenLastCalledWith('/settings/whatsapp-reminders');
   await act(async () => screen.unmount());
 
-  for (const page of [<DigestScreen key="d" />, <WhatsAppRemindersScreen key="w" />]) {
+  for (const [page, says] of [
+    [<DigestScreen key="d" />, 'This comes with a paid plan'],
+    [<WhatsAppRemindersScreen key="w" />, "You've used your free WhatsApp reminders"],
+  ] as const) {
     await show(page);
-    expect(screen.getByText('This comes with a paid plan')).toBeOnTheScreen();
+    expect(screen.getByText(says)).toBeOnTheScreen();
     expect(screen.queryByRole('switch')).toBeNull();
     await press('button', 'See plans');
     expect(router.push).toHaveBeenLastCalledWith('/plans');

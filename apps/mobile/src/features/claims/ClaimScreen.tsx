@@ -1,6 +1,8 @@
 // Claim warranty (Designs/Claim Step 1, Claim Step 2, Claim Success, Claim - Warranty expired;
 // FR-CLM-1 to 4): what's wrong (with an optional photo), the kit to review (details, documents,
 // message in English or Hindi), then send it by WhatsApp, email, a call or a shared PDF.
+import { PaidOnly } from '@/features/plans/PaidOnly';
+import { useLeft } from '@/features/plans/tries';
 import { doneTap } from '@/lib/haptics';
 import { goBack } from '@/lib/nav';
 import { addDays, coverageTitle, formatDate, warrantyLeft } from '@sambhal/shared';
@@ -281,6 +283,8 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
   const [msgLang, setMsgLang] = useState<Language>(language);
   const [edited, setEdited] = useState<string | null>(null);
   const [claimId, setClaimId] = useState<string | null>(null);
+  const kits = useLeft('kits');
+  const [sentOne, setSentOne] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -337,8 +341,12 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
     doneTap();
     return id;
   };
-  const sent = (channel: ClaimChannel) =>
+  const sent = (channel: ClaimChannel) => {
     recordSent(db, { id: ensureClaim(), vault_id: item.vault_id }, channel);
+    if (channel !== 'call') setSentOne(true);
+  };
+  // This claim's kit stays usable once it went out: sending it another way isn't another kit
+  const noKit = kits === 0 && !sentOne;
   const open = async (url: string, fallback: string | null, channel: ClaimChannel) => {
     const ok = (await openUrl(url)) || (fallback ? await openUrl(fallback) : false);
     if (ok) sent(channel);
@@ -641,10 +649,10 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
             <Check size={32} color="#FFFFFF" strokeWidth={2.5} />
           </View>
           <Text variant="title" accessibilityRole="header" className="text-center">
-            {t('claim.kitReady')}
+            {t(noKit ? 'tries.claimSaved' : 'claim.kitReady')}
           </Text>
           <Text variant="body" tone="ink-600" className="text-center">
-            {t('claim.kitReadyBody', brandContext(brand))}
+            {noKit ? t('tries.claimSavedBody') : t('claim.kitReadyBody', brandContext(brand))}
           </Text>
         </View>
         <Pressable
@@ -660,28 +668,32 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
           <ChevronRight size={20} color={palette.brand700} />
         </Pressable>
         <View className="flex-row flex-wrap gap-3">
-          <SendTile
-            icon={MessageCircle}
-            label={t('claim.whatsapp')}
-            onPress={() =>
-              void open(
-                `whatsapp://send?text=${enc(message)}`,
-                `https://wa.me/?text=${enc(message)}`,
-                'whatsapp',
-              )
-            }
-          />
-          <SendTile
-            icon={Mail}
-            label={t('claim.email')}
-            onPress={() =>
-              void open(
-                `mailto:?subject=${enc(t('claim.emailSubject', { name: item.name, lng: msgLang }))}&body=${enc(message)}`,
-                null,
-                'email',
-              )
-            }
-          />
+          {noKit ? null : (
+            <>
+              <SendTile
+                icon={MessageCircle}
+                label={t('claim.whatsapp')}
+                onPress={() =>
+                  void open(
+                    `whatsapp://send?text=${enc(message)}`,
+                    `https://wa.me/?text=${enc(message)}`,
+                    'whatsapp',
+                  )
+                }
+              />
+              <SendTile
+                icon={Mail}
+                label={t('claim.email')}
+                onPress={() =>
+                  void open(
+                    `mailto:?subject=${enc(t('claim.emailSubject', { name: item.name, lng: msgLang }))}&body=${enc(message)}`,
+                    null,
+                    'email',
+                  )
+                }
+              />
+            </>
+          )}
           <SendTile
             icon={Phone}
             label={t('claim.call', brandContext(brand))}
@@ -700,8 +712,19 @@ export function ClaimScreen({ itemId }: { itemId: string }) {
               )
             }
           />
-          <SendTile icon={Share2} label={t('claim.sharePdf')} onPress={() => void share()} />
+          {noKit ? null : (
+            <SendTile icon={Share2} label={t('claim.sharePdf')} onPress={() => void share()} />
+          )}
         </View>
+        {noKit ? (
+          <View className="mt-3">
+            <PaidOnly title={t('tries.kitsOver')} body={t('tries.kitsBody')} onLeave={done} />
+          </View>
+        ) : kits !== null && !sentOne ? (
+          <Text variant="caption" tone="ink-600" className="mt-3 text-center">
+            {t('tries.kitsLeft', { count: kits })}
+          </Text>
+        ) : null}
         {busy ? (
           <View
             className="mt-3 flex-row items-center justify-center gap-2"

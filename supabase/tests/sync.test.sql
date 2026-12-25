@@ -154,7 +154,7 @@ select tests.as_user('00000000-0000-0000-0000-00000000000c');
 select is((public.sync_pull((select (res->>'next_since')::bigint from out where label = 'removed'), 500))->'joined_vaults'->>0,
           '10000000-0000-0000-0000-000000000001', 'a member who joins is told to fetch the whole vault');
 
--- Free plan: 10 items backed up
+-- Free plan: 5 items backed up
 select tests.as_postgres();
 insert into public.items (vault_id, name)
   select v.id, 'Item ' || g from public.vaults v, generate_series(1, 10) g
@@ -163,8 +163,8 @@ select tests.as_user('00000000-0000-0000-0000-00000000000b');
 insert into out values ('limit', public.sync_push(tests.change('items', 'upsert', 0, jsonb_build_object(
   'id', '20000000-0000-0000-0000-000000000101',
   'vault_id', (select id from public.vaults where kind = 'personal' and owner_id = auth.uid()), 'name', 'Item 11'))));
-select is((select res->'rejected'->0->>'code' from out where label = 'limit'), 'plan_required', 'the 11th item on the free plan is not backed up');
-select is((select res->'rejected'->0->'details'->>'limit' from out where label = 'limit'), '10', 'the rejection says the limit');
+select is((select res->'rejected'->0->>'code' from out where label = 'limit'), 'plan_required', 'the 6th item on the free plan is not backed up');
+select is((select res->'rejected'->0->'details'->>'limit' from out where label = 'limit'), '5', 'the rejection says the limit');
 
 -- Push: a change without a time (the web dashboard) happens now, so an older offline edit can't replace it
 select tests.as_user('00000000-0000-0000-0000-00000000000a');

@@ -3,7 +3,7 @@
 // on sign-out or when someone else signs in.
 import { clearLocalData } from '@/db/reset';
 import type { Db } from '@/db/types';
-import { useAsk } from '@/features/ask/store';
+import { useAsk, useLetters } from '@/features/ask/store';
 import { keptName, listFiles } from '@/features/backup/model';
 import { useBackup } from '@/features/backup/store';
 import { useAi } from '@/features/capture/ai';
@@ -37,6 +37,7 @@ export async function wipePhone(db: Db): Promise<void> {
   useFeedback.getState().clear();
   useAi.setState({ status: null });
   useAsk.setState({ status: null });
+  useLetters.setState({ status: null });
   useMessages.setState({ status: null });
   useBackup.getState().clear();
   clearUnshared();

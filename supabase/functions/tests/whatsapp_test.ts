@@ -198,7 +198,7 @@ Deno.test('forwarding a bill', async (t) => {
       const status = await (await link('GET')).json();
       assertEquals(
         [status.available, status.linked, status.phone, status.used, status.limit],
-        [true, true, '919876543210', 0, 10],
+        [true, true, '919876543210', 0, 3],
       );
     });
 

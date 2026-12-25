@@ -19,6 +19,7 @@ import {
   longDate,
   makeAccount,
   newUser,
+  setPlan,
   signUp,
   SITE,
   skipOnboarding,
@@ -103,7 +104,7 @@ const THINGS = [
   'Kent Purifier',
 ];
 
-test('eleven items: the meter fills at 10, the 11th is kept and marked not backed up', async ({
+test('six items: the meter fills at 5, the 6th is kept and marked not backed up', async ({
   newApp,
   account,
 }) => {
@@ -111,27 +112,27 @@ test('eleven items: the meter fills at 10, the 11th is kept and marked not backe
   const email = account();
   const page = await newApp();
   await newUser(page, email);
-  for (const name of THINGS.slice(0, 10)) {
+  for (const name of THINGS.slice(0, 5)) {
     await addItem(page, { name });
     await button(page, 'Back', true).click();
   }
   await tab(page, 'Items').click();
-  await expect(text(page, '10 of 10 items')).toBeVisible();
+  await expect(text(page, '5 of 5 items')).toBeVisible();
   await expect(text(page, 'Backup is full. New items stay on this phone only.')).toBeVisible();
 
-  await addItem(page, { name: THINGS[10]! });
+  await addItem(page, { name: THINGS[5]! });
   await expect(text(page, 'Saved on this phone only')).toBeVisible();
   await button(page, 'Not now').click();
   await button(page, 'Back', true).click();
   await tab(page, 'Items').click();
-  await expect(text(page, '10 of 10 items')).toBeVisible();
+  await expect(text(page, '5 of 5 items')).toBeVisible();
   await expect(text(page, '1 item is on this phone only.')).toBeVisible();
   await forceSync(page);
-  await expect(button(page, /^Kent Purifier.*Not backed up/)).toBeVisible({ timeout: 40_000 });
+  await expect(button(page, /^Godrej Almirah.*Not backed up/)).toBeVisible({ timeout: 40_000 });
   await expect
     .poll(() => vaultRows(email, 'items', 'name').split(',').length, { timeout: 40_000 })
-    .toBe(10);
-  expect(vaultRows(email, 'items', 'name')).not.toContain('Kent Purifier');
+    .toBe(5);
+  expect(vaultRows(email, 'items', 'name')).not.toContain('Godrej Almirah');
 });
 
 test('search shows a start picture and title before anything is typed', async ({
@@ -262,6 +263,7 @@ test('on a 360x740 phone nothing overflows or hides behind the tab bar', async (
   const email = account();
   const page = await newApp({ viewport: { width: 360, height: 740 } });
   await newUser(page, email);
+  setPlan(email, 'plus'); // more things than the free plan has
   // Enough things that every list scrolls, put on the server and synced down
   const vault = vaultId(email);
   for (const [i, name] of THINGS.slice(0, 8).entries())

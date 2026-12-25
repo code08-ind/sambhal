@@ -12,8 +12,8 @@ import { usePlan } from './model';
 import { type Period, type Plan, plans, price as priceOf, saving } from './prices';
 
 const has: Record<Plan, string[]> = {
-  free: ['backup10', 'reminders', 'claims'],
-  plus: ['unlimited', 'ai', 'voice', 'letters', 'claims'],
+  free: ['backup10', 'renewals5', 'reminders', 'kits', 'tries'],
+  plus: ['unlimited', 'ai', 'voice', 'letters', 'unlimitedKits', 'private'],
   family: ['allPlus', 'six', 'storage20'],
 };
 

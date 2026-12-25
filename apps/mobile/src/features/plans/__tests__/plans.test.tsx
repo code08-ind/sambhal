@@ -97,7 +97,7 @@ test('a login the server ended leaves the app at once; one it only could not che
 });
 
 test('a new plan is noticed once, and lifts the limit; no answer changes nothing', async () => {
-  expect(itemLimit()).toBe(10);
+  expect(itemLimit()).toBe(5);
   mockAnswer = { ...plus, available: true };
   expect(await loadPlan()).toBe(true);
   expect(await loadPlan()).toBe(false);
@@ -107,7 +107,7 @@ test('a new plan is noticed once, and lifts the limit; no answer changes nothing
   expect(usePlan.getState().status?.plan).toBe('plus');
   mockAnswer = { ...plus, plan: 'free' };
   await loadPlan();
-  expect(itemLimit()).toBe(10);
+  expect(itemLimit()).toBe(5);
 });
 
 test('the free limit is neither shown nor told while a plan is on', async () => {
