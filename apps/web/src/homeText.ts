@@ -46,7 +46,7 @@ const en = {
     play: 'Play the demo',
     pause: 'Pause the demo',
     steps: [
-      { title: 'Snap the bill', body: 'Paper, PDF or a forwarded order. Your phone reads it.' },
+      { title: 'Snap the bill', body: 'Paper, PDF or a shared order. Your phone reads it.' },
       { title: 'It’s filled in', body: 'Shop, date, price and warranty. You just check them.' },
       { title: 'Hear in time', body: 'A reminder comes before anything runs out.' },
       { title: 'Claim with proof', body: 'Bill, serial number and dates, in one PDF.' },
@@ -223,7 +223,7 @@ const hi: typeof en = {
     play: 'डेमो चलाएँ',
     pause: 'डेमो रोकें',
     steps: [
-      { title: 'बिल की फ़ोटो लें', body: 'कागज़, PDF या फ़ॉरवर्ड किया ऑर्डर। फ़ोन खुद पढ़ लेता है।' },
+      { title: 'बिल की फ़ोटो लें', body: 'कागज़, PDF या शेयर किया ऑर्डर। फ़ोन खुद पढ़ लेता है।' },
       { title: 'सब भरा हुआ मिलेगा', body: 'दुकान, तारीख, कीमत और वारंटी। आप बस जाँच लें।' },
       { title: 'समय पर याद दिलाए', body: 'कुछ भी ख़त्म होने से पहले रिमाइंडर आता है।' },
       { title: 'सबूत के साथ क्लेम', body: 'बिल, सीरियल नंबर और तारीखें, एक ही PDF में।' },

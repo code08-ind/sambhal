@@ -129,13 +129,13 @@ export function Gate({
         <p className="text-body text-ink-600">{step.is === 'code' ? g.body : g.setUpBody}</p>
         {step.is === 'set-up' ? (
           <>
-            {/* White behind it in the dark theme too, or cameras can't read it */}
+            {/* Big, and white behind it in the dark theme too, or phone cameras can't read it */}
             <img
               src={step.qr}
               alt={g.qr}
-              width={200}
-              height={200}
-              className="rounded-sm bg-white p-3"
+              width={320}
+              height={320}
+              className="h-auto w-full max-w-[20rem] rounded-sm bg-white p-2"
             />
             <p className="text-label text-ink-600">
               {g.byHand}{' '}

@@ -39,7 +39,7 @@ const en = {
   hero: {
     title: 'Every bill, warranty and renewal.',
     accent: 'Safely kept.',
-    body: 'Snap a photo of a bill or forward it. Sambhal tracks every warranty, reminds you before it ends, and packs what you need to claim.',
+    body: 'Snap a photo of a bill or share it from your phone. Sambhal tracks every warranty, reminds you before it ends, and packs what you need to claim.',
   },
   waitlist: {
     email: 'Your email',
@@ -59,8 +59,8 @@ const en = {
     title: 'What it does',
     list: [
       {
-        title: 'Scan or forward bills',
-        body: 'Take a photo of a paper bill, add a PDF, or forward an order. Your phone fills in the shop, date, price, model and warranty for you to check.',
+        title: 'Scan or share bills',
+        body: 'Take a photo of a paper bill, add a PDF, or share an order from another app. Your phone fills in the shop, date, price, model and warranty for you to check.',
       },
       {
         title: 'Reminders before expiry',
@@ -462,7 +462,7 @@ const hi: Text = {
   hero: {
     title: 'हर बिल, वारंटी और रिन्यूअल।',
     accent: 'सब संभाल के रखें।',
-    body: 'बिल की फ़ोटो लें या फ़ॉरवर्ड करें। संभाल हर वारंटी याद रखता है, ख़त्म होने से पहले बताता है और क्लेम के लिए ज़रूरी सब कुछ तैयार करता है।',
+    body: 'बिल की फ़ोटो लें या फ़ोन से शेयर करें। संभाल हर वारंटी याद रखता है, ख़त्म होने से पहले बताता है और क्लेम के लिए ज़रूरी सब कुछ तैयार करता है।',
   },
   waitlist: {
     email: 'आपका ईमेल',
@@ -477,8 +477,8 @@ const hi: Text = {
     title: 'यह क्या करता है',
     list: [
       {
-        title: 'बिल स्कैन या फ़ॉरवर्ड करें',
-        body: 'कागज़ के बिल की फ़ोटो लें, PDF जोड़ें या ऑर्डर फ़ॉरवर्ड करें। आपका फ़ोन दुकान, तारीख, कीमत, मॉडल और वारंटी भर देता है, आप बस जाँच लें।',
+        title: 'बिल स्कैन या शेयर करें',
+        body: 'कागज़ के बिल की फ़ोटो लें, PDF जोड़ें या दूसरे ऐप से ऑर्डर शेयर करें। आपका फ़ोन दुकान, तारीख, कीमत, मॉडल और वारंटी भर देता है, आप बस जाँच लें।',
       },
       {
         title: 'ख़त्म होने से पहले रिमाइंडर',
