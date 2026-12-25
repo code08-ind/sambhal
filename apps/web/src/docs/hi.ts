@@ -142,7 +142,7 @@ export const groups: readonly Group[] = [
     ],
   },
   {
-    id: 'reminders',
+    id: 'on-time',
     title: 'रिमाइंडर और रिन्यूअल',
     topics: [
       {

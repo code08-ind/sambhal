@@ -10,6 +10,9 @@ test('both languages have every topic once, in the same order', () => {
   expect([...ids(en)].sort()).toEqual([...TOPICS].sort());
   expect(ids(hi)).toEqual(ids(en));
   expect(hi.map((g) => g.id)).toEqual(en.map((g) => g.id));
+  // Every one is an address on the page (/docs#backup)
+  const all = [...ids(en), ...en.map((g) => g.id)];
+  expect(new Set(all).size).toBe(all.length);
   const steps = (g: typeof en) =>
     g.flatMap((x) => x.topics.map((t) => [t.id, t.steps?.length ?? 0, t.notes?.length ?? 0]));
   expect(steps(hi)).toEqual(steps(en));
