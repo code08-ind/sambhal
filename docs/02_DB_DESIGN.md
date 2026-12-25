@@ -852,3 +852,7 @@ On the phone, migration `0008_private_marks.sql`: `seal_n` (the newest count see
 ### Paid plans (23 December 2026, `20261223200000_payments.sql`)
 
 `subscriptions` (one row for each checkout opened; kept without the person after an account is erased) and `payment_plans` (Razorpay's id for each price). Both are for the server only. `subscription_apply` notes what Razorpay says, `plan_refresh` works out `entitlements` from it, and `plan_status` is what the screens show. A plan given by hand in `entitlements` (any `source` but `razorpay`) is left alone until its owner buys one.
+
+### Free plan tries (25 December 2026, `20261226100000_free_plan_tries.sql`)
+
+Tries are counted in `usage_counters` under the month `2000-01-01` (`once()`), so they never start again. `ai_limit(what, plan)` gives the limits, `ai_jobs.free_try` marks a job that used one (given back if it fails), and `whatsapp_tries_left(uid)` is null when there is no limit.

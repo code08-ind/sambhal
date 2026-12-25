@@ -2,6 +2,7 @@
 // go through sync_push, the function the phones use, so roles, the free plan's limit and edits made
 // on two devices work the same way (03_API_DESIGN.md section 12).
 import {
+  FREE,
   asCategory,
   coverageNow,
   type ItemCategory,
@@ -216,6 +217,25 @@ export async function load(db: SupabaseClient, userId: string): Promise<Data> {
     services,
     defaults: (defaults.data ?? []) as WarrantyDefault[], // only a suggestion: fine without
   };
+}
+
+/**
+ * Has somebody on the free plan used up their claim kits? Counted like the app does (features/plans/tries.ts):
+ * claims in their own vaults with a kit sent. One made here isn't recorded, so it doesn't count.
+ */
+export async function kitsUsedUp(db: SupabaseClient, userId: string): Promise<boolean> {
+  const own = await db.from('vaults').select('id').eq('owner_id', userId);
+  if (own.error) return false;
+  const { data, error } = await db
+    .from('claim_events')
+    .select('claim_id')
+    .in('channel', ['pdf', 'whatsapp', 'email'])
+    .neq('status', 'rejected')
+    .in(
+      'vault_id',
+      own.data.map((v) => v.id as string),
+    );
+  return !error && new Set(data.map((e) => e.claim_id as string)).size >= FREE.kits;
 }
 
 // For the screens ---------------------------------------------------------------------------------

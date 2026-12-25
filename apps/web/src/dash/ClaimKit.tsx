@@ -12,12 +12,13 @@ import {
   warrantyLeft,
 } from '@sambhal/shared';
 import { Check, Copy, Printer } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Field, input, secondary } from '@/components/form';
 import type { Lang } from '@/site';
 import { text } from '@/text';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Item } from './data';
+import { type Item, kitsUsedUp } from './data';
+import { planStatus } from './plan';
 import { Documents } from './Documents';
 import { useFileUrls } from './files';
 import type { Ui } from './parts';
@@ -28,6 +29,8 @@ export function ClaimKit({
   customer,
   words,
   db,
+  account,
+  onPlans,
   ui,
 }: {
   item: Item;
@@ -36,10 +39,24 @@ export function ClaimKit({
   words: PageWords['claim'];
   /** Null until there is file storage */
   db: SupabaseClient | null;
+  /** Whose plan decides whether there are kits left */
+  account: { db: SupabaseClient; userId: string };
+  onPlans: () => void;
   ui: Ui;
 }) {
   const { t, lang } = ui;
   const d = text[lang].dash;
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    let here = true;
+    // Not known, for example offline: the kit stays open
+    void Promise.all([planStatus(account.db), kitsUsedUp(account.db, account.userId)]).then(
+      ([now, used]) => here && setOver(now?.plan === 'free' && used),
+    );
+    return () => {
+      here = false;
+    };
+  }, [account.db, account.userId]);
   const [fault, setFault] = useState('');
   const [language, setLanguage] = useState<Lang>(lang); // what the brand reads
   const [copied, setCopied] = useState(false);
@@ -100,6 +117,15 @@ export function ClaimKit({
     window.print();
   }
 
+  if (over)
+    return (
+      <div className="flex max-w-xl flex-col items-start gap-4 rounded-lg border border-line bg-surface p-6">
+        <p className="text-body">{d.kitsOver}</p>
+        <button type="button" onClick={onPlans} className={secondary}>
+          {d.seePlans}
+        </button>
+      </div>
+    );
   return (
     <div className="grid items-start gap-6 xl:grid-cols-2 print:block">
       <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 print:hidden">

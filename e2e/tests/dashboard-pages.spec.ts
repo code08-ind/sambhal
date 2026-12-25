@@ -298,7 +298,7 @@ test('settings: the name, a consent and the spreadsheet', async ({ newApp, accou
   seed(vaultId(email), 'Samsung Fridge', '2030-05-01');
   const page = await newApp({ viewport: desktop });
   await logIn(page, email, '/app?view=settings');
-  await expect(page.getByText('1 of 10')).toBeVisible();
+  await expect(page.getByText('1 of 5')).toBeVisible();
 
   await page.getByLabel('Your name').fill('  ');
   await page.getByRole('button', { name: 'Save', exact: true }).click();

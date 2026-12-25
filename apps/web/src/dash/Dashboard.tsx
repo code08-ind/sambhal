@@ -441,6 +441,8 @@ function SignedIn({
                 }}
                 words={words.claim}
                 db={withFiles ? db : null}
+                account={{ db, userId: user.id }}
+                onPlans={() => go('settings')}
                 ui={ui}
               />
             </div>

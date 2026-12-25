@@ -151,8 +151,8 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | Telling people in the app (Breach plan, privacy policy) | Done; new | `migrations/20261222200000_notices.sql`, `features/notices` | |
 | Extra-private things | Done | `features/private` | Reviewed separately, with a new recovery code. The list of private things: `private/ListScreen.tsx` (23 Dec) |
 | File backup | Waits (account) | `features/backup`, `functions/files-*` | R2 |
-| Free limit of 10 things | Done | `migrations/20261223140000_free_ten_items.sql`, `features/limits` | |
-| Free limit of 10 renewals (`renewals.limit`) | Missing | Not enforced | See "Needs the owner" |
+| Free limit of 5 things | Done | `migrations/20261226100000_free_plan_tries.sql`, `features/limits` | |
+| Free limit of 5 renewals, and free tries | Done | `features/plans/tries.ts` | Kept by the app, not by the server |
 | Proof of consent kept (Database section 9) | Partial | It is erased with the account | See "Needs the owner" |
 | `ai_jobs` deleted after 12 months (Database section 9) | Done | `purge()` in `20261222121000_erasure.sql` | |
 | `/me`, `/account-export`, usage reset job | Changed | Read from the tables, made on the phone, and counted by month | |
@@ -181,7 +181,7 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 
 Decided on 23 December 2026:
 
-1. **10 renewals on the free plan.** The limit starts on the day paid plans go on sale, not before.
+1. **Renewals on the free plan.** 5 since 25 December 2026 (it was 10, and not kept).
 2. **"Call Amit" in Simple Mode Help.** Yes: the app asks the helper for a number. It is optional, only the person they help sees it, and the helper can remove it. Built on 23 December.
 3. **Proof of consent.** It is still erased with the account. Ask the lawyer before launch.
 4. **A list of all private things in Settings.** Wanted, designed by the owner (Batch 9) and built on 23 December.

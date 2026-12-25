@@ -203,7 +203,7 @@ Returns rows in all the caller's vaults with `server_seq > since`, ordered by `s
 `supabase/functions/sync-push` and `sync-pull` check the token, the request and the schema version, then call the database functions `sync_push` and `sync_pull` (`supabase/migrations/20261213100200_sync.sql`) once per request. All merging happens there, under row-level security. Differences from 4.1 and 4.2:
 
 - **Joining a vault.** Pull returns `joined_vaults`: vaults the caller joined (or rejoined) after `since`. For each, the device calls `GET /sync-pull?since=0&vault_id=<id>` until `has_more` is false, then carries on with its normal cursor. (Treating `since` as 0 inside one cursor can't be paged correctly.) The vault pull includes its members' profiles.
-- **Rejection codes** in `rejected`: `invalid_request` (with `details.sqlstate`), `forbidden` (viewer, or not a member), `not_found` (deleting a row the server never had), `plan_required` (the free plan's 10 backed-up items, `details.limit`), `duplicate` (same file already in the vault, `details.document_id`), `conflict` (the row kept changing; try again).
+- **Rejection codes** in `rejected`: `invalid_request` (with `details.sqlstate`), `forbidden` (viewer, or not a member), `not_found` (deleting a row the server never had), `plan_required` (the free plan's 5 backed-up items, `details.limit`), `duplicate` (same file already in the vault, `details.document_id`), `conflict` (the row kept changing; try again).
 - **Commit order.** `touch_row` takes a transaction lock before giving out `server_seq`, so sequence numbers follow commit order and a pulling device can't skip a row that commits late. It serialises synced writes; revisit if write volume grows.
 - **Not yet:** `Idempotency-Key` (a repeated push is safe anyway: it re-applies or reports a conflict), `X-App-Version` checks (only `schema_version` is checked), and updating `devices.last_pull_seq`.
 
@@ -311,6 +311,8 @@ Reads up to 5 of the item's backed-up documents (12 MB together; the likeliest t
 `verdict` is `covered`, `not_covered`, `unclear` or `info` (a question that isn't about cover). An answer without a quote becomes `unclear` with `text: null`; a quote from typed terms (`document_id: null`) must be in them word for word. Other outcomes: `no_papers` (costs nothing), `consent_off`, `too_fast`, `quota`, `failed` (not counted). Neither question nor answer is stored. `rpc('ai_rate', { job, good })` keeps the thumbs.
 
 ### 6.3 `POST /ai-complaint-draft` (built 20 December 2026)
+
+`GET` answers `{ available, used, limit, once }`. `once: true` means tries of the free plan, which don't come back next month; `GET /ai-extract` says the same.
 
 ```json
 { "claim_id": "...", "problem": "It stopped cooling on 28 Nov.", "wants": "repair", "tone": "firm", "language": "hi" }
@@ -482,7 +484,7 @@ Streams the file of one of the caller's forwarded bills (RLS decides). Once the 
 
 ### 10.6 Messages outside the app (built 20 December 2026)
 
-- `GET /message-settings`: `{ "email": { "available", "address" }, "whatsapp": { "available" }, "digest_on", "digest_language", "wa_on", "wa_kinds", "linked", "phone" }`. `available` is false until the server can send.
+- `GET /message-settings`: `{ "email": { "available", "address" }, "whatsapp": { "available", "paid_only", "left" }, "digest_on", "digest_language", "wa_on", "wa_kinds", "linked", "phone" }`. `available` is false until the server can send.
 - `rpc('message_prefs_set', { change })`: any of `digest_on`, `digest_language` (`en`, `hi`), `wa_on` (needs a linked number), `wa_kinds` (`warranty`, `return_window`, `renewal`; at least one).
 - `POST /message-settings` `{ "sample": true }`: the caller's own summary, now, to their own address. Once in 10 minutes (`outcome`: `sent`, `wait`, `failed`).
 - `POST /email-stop?t=TOKEN`: the Unsubscribe button of mail apps, no log-in. The link in the email goes to the website's `/stop-emails#TOKEN`, which asks first and calls `rpc('digest_stop')`.

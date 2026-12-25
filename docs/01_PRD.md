@@ -88,26 +88,29 @@ Design rule: if Sunita can add a bill and find it again without help, the app is
 - No lifetime plan.
 - Plans are bought and cancelled on the website, through Razorpay (UPI, cards); the app turns the plan on after log-in (decided 23 December 2026; it was RevenueCat with the app stores). The app sells nothing and doesn't point to the website, because Google Play wants its own payment for digital plans sold inside an app.
 - No launch offer (decided 24 December 2026; it was Plus free for 6 months for the first 1,000 users).
-- From the day plans are sold, making a family vault needs the Family plan, and the summary email and WhatsApp reminders need Plus or Family. Families made before stay (`20261224220000_paid_rules.sql`).
+- From the day plans are sold, making a family vault needs the Family plan, and the summary email needs Plus or Family; so do WhatsApp reminders after the 5 free ones. Families made before stay (`20261224220000_paid_rules.sql`).
 - Razorpay's fee, and the GST on that fee, reduce net revenue. The seller isn't registered for GST, so none is charged (December 2026).
 
 ### Entitlements
 
 | Entitlement key | Free | Plus | Family |
 | --- | --- | --- | --- |
-| `items.cloud_limit` | 10 items | Unlimited | Unlimited |
-| `storage.bytes` | Within 10 items | 5 GB | 20 GB shared |
-| `renewals.limit` | 10 | Unlimited | Unlimited |
-| `inbound.monthly` (forwarded bills, email and WhatsApp together) | 10 | Unlimited | Unlimited |
-| `ai.extract.monthly` | No | Unlimited, fair use (300) | Unlimited, fair use (300 per member) |
+| `items.cloud_limit` | 5 items | Unlimited | Unlimited |
+| `storage.bytes` | Within 5 items | 5 GB | 20 GB shared |
+| `renewals.limit` | 5 | Unlimited | Unlimited |
+| `inbound.monthly` (forwarded bills, email and WhatsApp together) | 3 | Unlimited | Unlimited |
+| `ai.extract.monthly` | 5 tries | Unlimited, fair use (300) | Unlimited, fair use (300 per member) |
 | `ai.qa` ("Is this covered?") | No | Yes | Yes |
-| `ai.complaint_draft` | No | Yes | Yes |
-| `voice.add` | No | Yes | Yes |
+| `ai.complaint_draft` | 5 tries | Yes | Yes |
+| `voice.add` | 5 tries | Yes | Yes |
+| `whatsapp.reminders` | 5 tries | Yes | Yes |
+| `claim.kits` | 2, once | Unlimited | Unlimited |
+| `private.items` | 1 | Unlimited | Unlimited |
 | `insights.full` | Basic | Full | Full |
 | `email.digest` | No | Yes | Yes |
 | `family.owner` | Join 1 vault | Join 1 vault | Own 1 vault, up to 6 members |
 
-AI is only on paid plans, everywhere it is used (decided 23 December 2026): reading bills, "Is this covered?" and the AI's complaint letter. The Free plan keeps what the phone reads by itself, and a simple letter. Until payment opens nobody has a paid plan, so AI is off for everyone.
+The Free plan was made smaller on 25 December 2026, with tries of what is paid for. A try is given once, not every month. "Is this covered?" stays with the paid plans. When the tries are used up, the Free plan keeps what the phone reads by itself, and a simple letter. Things already over a limit stay. The server counts AI and WhatsApp (`20261226100000_free_plan_tries.sql`); the app counts voice, claim kits, renewals and extra-private things from the person's own synced data (`features/plans/tries.ts`). Until payment opens nobody has a paid plan, so AI is off for everyone.
 
 Fair-use numbers are starting values, set in server configuration so they can change without an app release.
 

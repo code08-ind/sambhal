@@ -80,7 +80,7 @@ const en = {
     title: 'Simple pricing',
     intro: 'Start free, for as long as you like. Reminders on your phone are on every plan.',
     plans: [
-      { name: 'Free', price: '₹0', about: '10 items backed up' },
+      { name: 'Free', price: '₹0', about: '5 items backed up' },
       {
         name: 'Plus',
         price: '₹999 a year',
@@ -367,12 +367,14 @@ const en = {
     openSaved: 'Open the saved one',
     saveAnyway: 'Save anyway',
     saveErrors: {
-      limit: 'The Free plan backs up 10 items, and this vault has reached that.',
+      limit: 'The Free plan backs up 5 items, and this vault has reached that.',
       forbidden: 'You can’t change things in this vault any more.',
       deleted: 'This item was deleted on another device.',
       failed: 'Not saved. Check your internet and try again.',
     },
     claimKit: 'Make a claim kit',
+    kitsOver: 'You’ve used your 2 free claim kits. Plus and Family make a kit for every claim.',
+    seePlans: 'See plans',
     claimTitle: 'Claim kit',
     copyMessage: 'Copy message',
     print: 'Save as PDF or print',
@@ -474,7 +476,7 @@ const hi: Text = {
     title: 'आसान प्लान',
     intro: 'मुफ़्त शुरू करें, जब तक चाहें। फ़ोन पर रिमाइंडर हर प्लान में हैं।',
     plans: [
-      { name: 'फ़्री', price: '₹0', about: '10 चीज़ों का बैकअप' },
+      { name: 'फ़्री', price: '₹0', about: '5 चीज़ों का बैकअप' },
       {
         name: 'Plus',
         price: '₹999 प्रति साल',
@@ -754,12 +756,14 @@ const hi: Text = {
     openSaved: 'सेव की हुई चीज़ खोलें',
     saveAnyway: 'फिर भी सेव करें',
     saveErrors: {
-      limit: 'फ़्री प्लान में 10 चीज़ों का बैकअप मिलता है, और इस वॉल्ट में उतनी हो चुकी हैं।',
+      limit: 'फ़्री प्लान में 5 चीज़ों का बैकअप मिलता है, और इस वॉल्ट में उतनी हो चुकी हैं।',
       forbidden: 'अब आप इस वॉल्ट में बदलाव नहीं कर सकते।',
       deleted: 'यह चीज़ किसी दूसरे डिवाइस पर हटा दी गई है।',
       failed: 'सेव नहीं हुआ। इंटरनेट जाँचें और फिर कोशिश करें।',
     },
     claimKit: 'क्लेम किट बनाएँ',
+    kitsOver: 'आपकी 2 मुफ़्त क्लेम किट पूरी हो गईं। Plus और फ़ैमिली हर क्लेम की किट बनाते हैं।',
+    seePlans: 'प्लान देखें',
     claimTitle: 'क्लेम किट',
     copyMessage: 'संदेश कॉपी करें',
     print: 'PDF सेव करें या प्रिंट करें',
