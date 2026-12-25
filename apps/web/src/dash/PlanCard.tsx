@@ -13,7 +13,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { primary, secondary } from '@/components/form';
-import { href, site } from '@/site';
+import { href } from '@/site';
 import { fill, text } from '@/text';
 import { CONCERN } from '@/components/Feedback';
 import { Confirm } from './Confirm';
@@ -314,9 +314,13 @@ export function PlanCard({
           </button>
           <p className="text-label font-normal text-ink-600">
             {payOnce === null ? null : `${small(offer)} `}
-            {fill(w.soldBy, { seller: site.seller.name })}{' '}
+            {w.noGst}{' '}
             <Link href={href(lang, 'refunds')} className="underline underline-offset-4">
               {all.footer.refunds}
+            </Link>
+            {' · '}
+            <Link href={href(lang, 'contact')} className="underline underline-offset-4">
+              {w.seller}
             </Link>
           </p>
           {free ? null : (

@@ -147,6 +147,10 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
   ).toHaveCount(0);
   await expect(card.getByRole('button', { name: 'Choose how to pay' })).toBeDisabled();
   await expect(card.getByText('no GST is charged', { exact: false })).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Seller details' })).toHaveAttribute(
+    'href',
+    '/contact',
+  );
   await card.getByText('Renew automatically').click();
   await expect(
     card.getByText('₹249 is taken today, then every month until you cancel.', { exact: false }),
@@ -336,10 +340,7 @@ test('the plan card in Hindi, and nothing for sale while payments are off', asyn
   await page.goto(`${SITE}/hi/app`);
   await page.getByRole('navigation').getByRole('button', { name: 'सेटिंग्स', exact: true }).click();
   await expect(page.getByText('टेस्ट मोड', { exact: false })).toBeVisible();
-  // The seller's name is written as it is in law
-  const sold = await page.getByText(/विक्रेता: /).innerText();
-  const seller = /विक्रेता: (.+?)।/.exec(sold)?.[1] ?? '';
-  await expectHindiOnly(page, [email, email.split('@')[0] ?? '', ...seller.split(' ')], 'plan', [
+  await expectHindiOnly(page, [email, email.split('@')[0] ?? ''], 'plan', [
     'EN',
     'English', // the language switch
     'Razorpay',

@@ -223,7 +223,7 @@ const en: Record<LegalPage, Doc> = {
   },
   about: {
     title: 'About us',
-    description: 'What Sambhal is, and who makes and sells it.',
+    description: 'What Sambhal is, and who makes it.',
     sections: [
       {
         title: 'What we do',
@@ -235,8 +235,7 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'Who we are',
         text: [
-          `Sambhal is made in India, and sold by ${seller.name}, an individual, not a company.`,
-          `Address: ${seller.address}`,
+          'Sambhal is made in India by a small independent team. Seller details are on the Contact us page.',
         ],
       },
     ],
@@ -516,7 +515,7 @@ const hi: Record<LegalPage, Doc> = {
   },
   about: {
     title: 'हमारे बारे में',
-    description: 'संभाल क्या है, और इसे कौन बनाता और बेचता है।',
+    description: 'संभाल क्या है, और इसे कौन बनाता है।',
     sections: [
       {
         title: 'हम क्या करते हैं',
@@ -527,10 +526,7 @@ const hi: Record<LegalPage, Doc> = {
       },
       {
         title: 'हम कौन हैं',
-        text: [
-          `संभाल भारत में बना है। इसके विक्रेता ${seller.name} हैं, जो एक व्यक्ति हैं, कंपनी नहीं।`,
-          `पता: ${seller.address}`,
-        ],
+        text: ['संभाल को भारत में एक छोटी स्वतंत्र टीम बनाती है। विक्रेता की जानकारी “संपर्क करें” पेज पर है।'],
       },
     ],
   },
