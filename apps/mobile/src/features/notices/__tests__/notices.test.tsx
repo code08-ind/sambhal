@@ -10,7 +10,11 @@ jest.mock('@/lib/supabase', () => ({
     from: () => ({ select: () => ({ order: () => ({ limit: () => mockLimit() }) }) }),
   },
 }));
-jest.mock('@/lib/config', () => ({ config: { siteUrl: 'https://sambhal.example' } }));
+jest.mock('@/lib/config', () => {
+  const real = jest.requireActual('@/lib/config');
+  real.config.siteUrl = 'https://sambhal.example';
+  return real;
+});
 
 const LATER = '2099-01-01T00:00:00Z';
 const notice = (over: Partial<Notice> = {}): Notice => ({
@@ -52,7 +56,7 @@ it('is in the person’s language, with the page that says more', async () => {
   await render(<NoticeCard />);
   expect(screen.getByText('क्या नया है')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'और पढ़ें' }));
-  expect(openURL).toHaveBeenCalledWith('https://sambhal.example/hi/privacy');
+  expect(openURL).toHaveBeenCalledWith('https://sambhal.example/hi/privacy?from=app');
 });
 
 it('puts a problem first and drops what is over', () => {

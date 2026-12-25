@@ -140,7 +140,7 @@ describe('Allow notifications', () => {
   it('is in Hindi', async () => {
     await inLanguage('hi');
     await render(<AllowNotificationsScreen />);
-    expect(screen.getByRole('button', { name: 'नोटिफिकेशन चालू करें' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'नोटिफ़िकेशन चालू करें' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'अभी नहीं' })).toBeOnTheScreen();
   });
 });

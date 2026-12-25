@@ -184,7 +184,7 @@ it('says when the warranty has ended, in Hindi too', async () => {
     await i18n.changeLanguage('hi');
   });
   await render(<HandoverScreen itemId={ids.ac} />);
-  expect(screen.getByText('खत्म')).toBeOnTheScreen();
+  expect(screen.getByText('ख़त्म')).toBeOnTheScreen();
   await press('button', 'PDF शेयर करें');
-  expect(build.mock.calls[0]![0]).toContain('(खत्म)');
+  expect(build.mock.calls[0]![0]).toContain('(ख़त्म)');
 });

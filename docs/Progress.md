@@ -458,6 +458,11 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 
 - **Monitoring:** Sentry (crashes, errors), PostHog (opt-in product analytics, events in 01_PRD.md section 10), Supabase logs, `daily_metrics`, `health.yml`. All built 22 Dec 2026 (04_SYSTEM_DESIGN.md section 7).
 - [ ] Monitoring, once the accounts exist: Sentry projects (EU region) for the app, website and functions, and a PostHog project (EU); set `EXPO_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_DSN`, `EXPO_PUBLIC_POSTHOG_KEY`, and `SENTRY_ORG`, `SENTRY_PROJECT` and the secret `SENTRY_AUTH_TOKEN` in EAS for readable crash reports; turn off IP storage; alerts for new issues and crash-free sessions under 99.5%. Then break something on purpose in each and see it arrive.
+- [x] Bot check before a log-in code, 25 Dec 2026: Cloudflare Turnstile on the website and, through the website's `/captcha` page, in the app. Off until its keys exist. Tried locally against the real auth server with Cloudflare's test keys (website log-in; the app's page on its own, not yet inside the app on a phone).
+- [ ] Turn the bot check on, **in this order**: (1) make a Turnstile widget for sambhal.roznio.com, (2) publish the website with `NEXT_PUBLIC_TURNSTILE_KEY`, (3) build the app with `EXPO_PUBLIC_CAPTCHA=1` and try it on a phone, (4) when everybody has that version, turn on Captcha protection in Supabase with the secret key. Doing 4 early stops everybody on an older app from logging in.
+- [x] Play listing, 25 Dec 2026: icon, pictures, texts in English and Hindi, answers for the forms (in the owner's Downloads folder). Pages the app opens on the website hide plans and log-in (`?from=app`).
+- [ ] Play review: Google's reviewers need a way to log in without reading an emailed code.
+- [ ] Fair design check (`/fair-design`): repeat by December 2027 and after any change to how plans are sold; change the date in `apps/web/src/legal.ts`.
 - [ ] When file backup is turned on: change the help text on the website that says bill files stay on the phone (`apps/web/src/legal.ts`, "I have a new phone").
 - **Targets:** crash-free sessions 99.5% (NFR-4); sync within 60 seconds (NFR-3).
 - **Incidents:** roll back JavaScript with EAS Update; pause a staged rollout in Play Console; follow the breach plan in 04_SYSTEM_DESIGN.md section 9 for any data incident.

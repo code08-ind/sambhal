@@ -18,7 +18,7 @@ describe('offline search (FTS5)', () => {
   saveRow(db, 'items', {
     id: 'b',
     vault_id: vault,
-    name: 'सैमसंग फ्रिज',
+    name: 'सैमसंग फ़्रिज',
     brand: 'Samsung',
     serial_no: 'RT28C3',
   });

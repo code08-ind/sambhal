@@ -1,5 +1,6 @@
 'use client';
 import { ArrowLeft, Copy, ImageIcon, Mail } from 'lucide-react';
+import { ticketNumber } from '@sambhal/shared';
 import { useState } from 'react';
 import { fill } from '@/text';
 import { dayOf, timeOf } from './numbers';
@@ -169,6 +170,7 @@ function Detail({
     setBusy(false);
   };
   const facts = [
+    ticketNumber(m.id),
     m.app_version ? fill(f.app, { version: m.app_version }) : null,
     [m.platform === 'ios' ? 'iOS' : m.platform === 'android' ? 'Android' : m.platform, m.os_version]
       .filter(Boolean)
@@ -263,7 +265,7 @@ function Detail({
         ) : null}
         {m.reply_email ? (
           <a
-            href={`mailto:${encodeURIComponent(m.reply_email)}?subject=${encodeURIComponent(f.subject)}`}
+            href={`mailto:${encodeURIComponent(m.reply_email)}?subject=${encodeURIComponent(`${f.subject} (${ticketNumber(m.id)})`)}`}
             className={light}
           >
             <Mail size={16} aria-hidden />

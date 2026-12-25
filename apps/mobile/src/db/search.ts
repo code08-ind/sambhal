@@ -3,7 +3,7 @@ import type { Db } from './types';
 
 /**
  * Turns what the user typed into an FTS5 prefix query: every word must match the start of a word
- * ("lg wash" finds "LG washing machine"; "फ्रि" finds "फ्रिज").
+ * ("lg wash" finds "LG washing machine"; "फ्रि" finds "फ़्रिज").
  */
 export function toFtsQuery(input: string): string | null {
   const words = input

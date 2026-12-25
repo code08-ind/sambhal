@@ -15,6 +15,12 @@
   color-scheme: dark;
 }
 
+/* Opened from the app (src/components/themeStart.ts): nothing that leads to the prices or the log-in */
+:root:not([data-from='app']) .only-from-app,
+:root[data-from='app'] .not-from-app {
+  display: none !important;
+}
+
 /* One green on the website: links and marks match the logo (the app's tokens lean towards teal) */
 :root:root:root {
   --color-brand-50: 227 245 232;

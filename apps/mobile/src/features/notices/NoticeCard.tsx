@@ -2,7 +2,7 @@
 // the designs. One at a time.
 import { useEffect } from 'react';
 import { AppState, Linking, View } from 'react-native';
-import { config } from '@/lib/config';
+import { config, sitePage } from '@/lib/config';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Text, toast, useUi } from '@/ui';
 import { Info, TriangleAlert } from '@/ui/icons';
@@ -27,7 +27,7 @@ export function NoticeCard() {
   const problem = n.kind === 'problem';
   const Icon = problem ? TriangleAlert : Info;
   const open = () =>
-    void Linking.openURL(`${config.siteUrl}${hi ? '/hi' : ''}/${n.page}`).catch(() =>
+    void Linking.openURL(sitePage(language, n.page ?? '')).catch(() =>
       toast({ message: t('notice.cantOpen'), problem: true }),
     );
   return (

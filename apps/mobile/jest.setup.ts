@@ -126,3 +126,8 @@ jest.mock('expo-location', () => ({
     throw new Error('unknown');
   }),
 }));
+
+// Native code: "Are you a person?" (src/auth/captcha.tsx)
+jest.mock('react-native-webview', () => ({
+  WebView: jest.requireActual<{ View: unknown }>('react-native').View,
+}));

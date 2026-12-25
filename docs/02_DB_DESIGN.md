@@ -726,6 +726,7 @@ Seed: `warranty_defaults` starts with a 12-month default for appliances, electro
 - Built 14 Dec 2026: `20261214120000_settings.sql` adds `feedback`, `app_releases` and the `consents` insert policy as planned above (pgTAP: `supabase/tests/settings.test.sql`).
 
 - Feedback from the website and by email (23 Dec 2026, `20261223160000_feedback_mail.sql`; pgTAP: `feedback_mail.test.sql`): `user_id` may be empty. `send_feedback` takes a message from anybody, at most 60 an hour in all; `platform` is 'web' when it is about the website and empty when it is about the app. `feedback_mail` (server only) says which messages the team has been emailed; `feedback_to_mail` gives the rest, at most 20 emails a day, so a flood can't use up the emails that log-in codes need. Messages without an account are deleted after a year. `send_feedback` returns the message's id, and `feedback_web_picture` (server only) says whether a picture may go with it (`20261223180000_feedback_web_picture.sql`).
+- Copy to the writer (25 Dec 2026, `20261225180000_feedback_copy.sql`; pgTAP: `feedback_copy.test.sql`): `feedback_copy` (server only) says which messages their writer has been emailed about. `feedback_to_copy` gives the rest, at most 2 a day per address and 30 a day in all; messages from before the migration are left out. The ticket number is not stored: it is `SB-` and the last 8 characters of the message's id (`packages/shared/src/ticket.ts`).
 
 ### 12.3a Direct table access (15 December 2026)
 

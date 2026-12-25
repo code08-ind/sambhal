@@ -203,7 +203,7 @@ describe('Items list', () => {
     seed();
     await inLanguage('hi');
     await render(<ItemsScreen />);
-    expect(screen.getByRole('radio', { name: 'जल्द खत्म' })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'जल्द ख़त्म' })).toBeOnTheScreen();
     expect(
       screen.getByRole('button', { name: /Samsung 253L Fridge, Croma · 26 दिसं 2024, 20 दिन बाकी/ }),
     ).toBeOnTheScreen();

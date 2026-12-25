@@ -16,6 +16,7 @@ const PAGES = [
   'privacy',
   'terms',
   'refunds',
+  'fair-design',
   'about',
   'contact',
   'support',
@@ -176,4 +177,42 @@ test('the privacy policy prints without the menus', async ({ newApp }) => {
   await expect(page.getByRole('button', { name: 'Download as PDF' })).toBeHidden();
   await expect(page.getByRole('banner')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Privacy policy' })).toBeVisible();
+});
+
+test('opened from the app, no page leads to the prices or the log-in', async ({ newApp }) => {
+  for (const width of [360, 1280]) {
+    const page = await newApp({ viewport: { width, height: 800 } });
+    const ways = page.locator(
+      'a[href$="/app"], a[href*="#pricing"], a[href*="#get-app"], a[href="/"], a[href="/hi"]',
+    );
+    await page.goto(`${SITE}/terms`);
+    await expect(ways.filter({ visible: true })).not.toHaveCount(0);
+    for (const path of ['/terms?from=app', '/hi/privacy?from=app']) {
+      await page.goto(SITE + path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(ways.filter({ visible: true })).toHaveCount(0);
+    }
+    // And the pages after it
+    await page.getByRole('contentinfo').locator('a[href="/hi/refunds"]').click();
+    await expect(page).toHaveURL(/\/hi\/refunds$/);
+    await expect(ways.filter({ visible: true })).toHaveCount(0);
+    await page.goto(`${SITE}/delete-account`);
+    await expect(ways.filter({ visible: true })).toHaveCount(0);
+  }
+});
+
+test('feedback gives a ticket number and shows what was written', async ({ newApp }) => {
+  const page = await newApp();
+  await page.goto(`${SITE}/feedback`);
+  await page.locator('#message').fill('The ticket test');
+  await page.getByRole('button', { name: 'Send feedback' }).click();
+  await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+  await expect(page.getByText('The ticket test')).toBeVisible();
+  const id = sql(
+    `select id from public.feedback where message = 'The ticket test' order by created_at desc limit 1`,
+  );
+  await expect(
+    page.getByText(`Ticket number: SB-${id.replace(/-/g, '').slice(-8).toUpperCase()}`),
+  ).toBeVisible();
+  sql(`delete from public.feedback where message = 'The ticket test'`);
 });

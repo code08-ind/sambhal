@@ -31,7 +31,7 @@ export const kindIcon: Record<RenewalKind, LucideIcon> = {
 
 // A few names say more than the kind (the designs: RO purifier service, Netflix, Passport)
 const byTitle: readonly [RegExp, LucideIcon][] = [
-  [/purifier|\bro\b|प्यूरीफायर/i, Droplets],
+  [/purifier|\bro\b|प्यूरीफ\u093c?ायर/i, Droplets],
   [/netflix|prime|hotstar|jiocinema|youtube|\btv\b|dth|tata play|टीवी/i, Tv],
   [/passport|पासपोर्ट/i, BookUser],
 ];

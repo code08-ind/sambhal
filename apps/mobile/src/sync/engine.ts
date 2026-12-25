@@ -329,6 +329,7 @@ export function createSyncEngine(options: {
         if (!e) return;
         const local = localRow(tx, table, id);
         if (serverRow && local) {
+          report.pulled++; // stored below, and the pull skips it: the screens must still hear of it
           const { row: theirs, kept } = take(table, serverRow, local);
           if (theirs.off_seq != null) {
             // "Not private any more", says the server: the change waits for the person's answer

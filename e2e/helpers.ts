@@ -446,6 +446,7 @@ const LATIN_OK = new Set(
     'macintosh',
     'android',
     'ios',
+    'iphone',
     'chrome',
   ].map((w) => w.toLowerCase()),
 );

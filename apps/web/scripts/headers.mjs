@@ -8,6 +8,7 @@ const {
   NEXT_PUBLIC_SUPABASE_URL: api,
   NEXT_PUBLIC_FILES_URL: files,
   NEXT_PUBLIC_SENTRY_DSN: sentry,
+  NEXT_PUBLIC_TURNSTILE_KEY: turnstile,
 } = settings();
 const origins = (...urls) => urls.map((u) => (u ? ` ${new URL(u).origin}` : '')).join('');
 // The same project's "something changed" messages (src/dash/live.ts)
@@ -15,14 +16,16 @@ const live = api ? ` ${new URL(api).origin.replace(/^http/, 'ws')}` : '';
 // Razorpay's payment window, on the dashboard only (src/dash/plan.ts)
 const PAY = ' https://checkout.razorpay.com';
 const PAY_ALL = ' https://*.razorpay.com';
-const policy = (scripts, pay = false) => [
+// "Are you a person?", on the pages that send log-in codes (src/captcha.ts)
+const ASK = ' https://challenges.cloudflare.com';
+const policy = (scripts, pay = false, ask = false) => [
   "default-src 'self'",
   // Next puts its start-up data in inline scripts: only the ones this page was built with may run
-  `script-src 'self' ${scripts.join(' ')}${pay ? PAY : ''}`,
+  `script-src 'self' ${scripts.join(' ')}${pay ? PAY : ''}${ask ? ASK : ''}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data:${origins(files)}`,
   `connect-src 'self'${origins(api, files, sentry)}${live}${pay ? PAY_ALL : ''}`,
-  ...(pay ? [`frame-src${PAY_ALL}`] : []),
+  ...(pay || ask ? [`frame-src${pay ? PAY_ALL : ''}${ask ? ASK : ''}`] : []),
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -48,7 +51,8 @@ const hashes = (files) => [
     ),
   ),
 ];
-const csp = (files, pay) => `  Content-Security-Policy: ${policy(hashes(files), pay).join('; ')}`;
+const csp = (files, pay, ask) =>
+  `  Content-Security-Policy: ${policy(hashes(files), pay, ask).join('; ')}`;
 const rule = (path, lines) => [path, ...lines].join('\n');
 
 const pages = readdirSync('out', { recursive: true })
@@ -72,9 +76,10 @@ const rules = [
     // "!" takes away the one from /*, or a browser would want both
     return [path, ...also].map((p) => {
       const pay = /^(\/hi)?\/app$/.test(path);
+      const ask = !!turnstile && /^(\/hi)?\/(app|admin|delete-account|captcha)$/.test(path);
       return rule(p, [
         '  ! Content-Security-Policy',
-        csp([file], pay),
+        csp([file], pay, ask),
         // Razorpay checks which website opened it: the site's name, never the page
         ...(pay ? ['  ! Referrer-Policy', '  Referrer-Policy: strict-origin'] : []),
       ]);

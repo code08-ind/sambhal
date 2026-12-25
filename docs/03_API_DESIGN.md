@@ -500,6 +500,7 @@ Streams the file of one of the caller's forwarded bills (RLS decides). Once the 
 | `cron-purge` | Daily 03:30 | Built 18 Dec 2026 as the database function `purge()`, run by `pg_cron` (02_DB_DESIGN.md 12.8): erases deleted accounts, blanks rows deleted over 30 days ago, deletes old reminders, forwarded bills and messages |
 | `cron-usage-reset` | 1st of month 00:05 | Start new monthly usage counters |
 | `cron-feedback` | Every 5 minutes | Built 23 Dec 2026: emails the team new feedback from the app and the website, all that waits in one email. Off (404) until `FEEDBACK_EMAIL`, `EMAIL_API_KEY`, `EMAIL_FROM` and `SITE_URL` are set; messages wait until then. The team's address is only in that setting and must never be shown to users: no Reply-To is set, and the email says not to answer from that mailbox |
+| `cron-feedback`, copies | The same run | Built 25 Dec 2026: emails the writer their ticket number. Their own words go only to a signed-in writer's confirmed address; any other address gets the number alone, so nobody can use the form to send text to strangers |
 | `cron-health` | Hourly | Check database size, MAU and egress against upgrade triggers; alert by email |
 
 ## 12. Web dashboard routes (Next.js)

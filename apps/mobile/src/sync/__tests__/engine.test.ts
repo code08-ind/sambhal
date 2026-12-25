@@ -9,7 +9,7 @@ import {
   vaults,
 } from '@/db/schema';
 import type { PullResult, PushResult, SyncApi } from '@/sync/api';
-import { AccountChangedError, createSyncEngine } from '@/sync/engine';
+import { AccountChangedError, changedAnything, createSyncEngine } from '@/sync/engine';
 import { deleteRow, saveRow } from '@/sync/local';
 import { rejectedRows, retryRejected } from '@/sync/rejected';
 import { memoryDb } from '@/test/memoryDb';
@@ -104,6 +104,33 @@ describe('sync engine', () => {
         .map((c) => c.id),
     ).toEqual(['c2']);
     expect(db.select().from(outbox).all()).toHaveLength(0);
+  });
+
+  it('says that something changed when an edit is held back for a thing now private', async () => {
+    const db = memoryDb();
+    const now = serverItem('a', 2, { name: 'Extra private', sealed: 'v1.x' });
+    const { api } = fakeApi({
+      pull: [
+        { ...emptyPull(), rows: { items: [serverItem('a', 1)] }, next_since: 1 },
+        // Left out: the edit is still waiting
+        { ...emptyPull(2), rows: { items: [now] } },
+      ],
+      push: [
+        {
+          ...noPush,
+          rejected: [
+            { table: 'items', id: 'a', code: 'must_be_sealed', message: '', server_row: now },
+          ],
+        },
+      ],
+    });
+    const engine = createSyncEngine({ db, api, deviceId: 'dev' });
+    await engine.sync();
+    saveRow(db, 'items', { id: 'a', room: 'Kitchen' });
+    // Or the open screen goes on showing it readable (runner.ts)
+    expect(changedAnything(await engine.sync())).toBe(true);
+    expect(db.select().from(items).get()?.sealed).toBe('v1.x');
+    expect(changedAnything(await engine.sync())).toBe(false);
   });
 
   it('takes the vault the server has for a row it just pushed', async () => {

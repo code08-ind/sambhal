@@ -1,6 +1,7 @@
 // Enter the code (Designs/verify_email, Stitch "Verify phone"). Six boxes drawn over one hidden number
 // field, so the phone's own keyboard, iOS and Android code autofill and screen readers all work.
 // Also the code for a way to sign in added in Settings (mode 'add').
+import { captchaToken } from '@/auth/captcha';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -120,7 +121,7 @@ export function VerifyScreen({
   async function resend() {
     setNotice(null);
     setError(null);
-    const options = { createUser: mode === 'signUp', language };
+    const options = { createUser: mode === 'signUp', language, captcha: captchaToken };
     const result =
       mode === 'add'
         ? // Asking again for the new address sends both codes again

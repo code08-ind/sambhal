@@ -135,7 +135,7 @@ test('news from the team: a problem first, OK is remembered, Hindi, and nothing 
   const popup = page.waitForEvent('popup');
   await button(page, 'और पढ़ें', true).click();
   const site = await popup;
-  await expect(site).toHaveURL(`${SITE}/hi/privacy`);
+  await expect(site).toHaveURL(`${SITE}/hi/privacy?from=app`);
   await site.close();
   await button(page, 'ठीक है', true).click();
 
