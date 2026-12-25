@@ -238,8 +238,8 @@ const en = {
       lengths: { month: '1 month', year: '1 year' },
       every: { month: 'month', year: 'year' },
       choose: 'Choose how to pay',
-      soldBy:
-        'Sold by {seller}. This is the full price: the seller isn’t registered for GST, so no GST is charged.',
+      noGst: 'This is the full price: the seller isn’t registered for GST, so no GST is charged.',
+      seller: 'Seller details',
       receipts: 'Payments and receipts',
       receiptsLoading: 'Getting your payments…',
       receiptsFailed: 'Your payments couldn’t be fetched. Check your internet and try again.',
@@ -625,8 +625,8 @@ const hi: Text = {
       lengths: { month: '1 महीना', year: '1 साल' },
       every: { month: 'हर महीने', year: 'हर साल' },
       choose: 'भुगतान का तरीका चुनें',
-      soldBy:
-        'विक्रेता: {seller}। यही पूरी कीमत है: विक्रेता GST में रजिस्टर्ड नहीं है, इसलिए कोई GST नहीं लिया जाता।',
+      noGst: 'यही पूरी कीमत है: विक्रेता GST में रजिस्टर्ड नहीं है, इसलिए कोई GST नहीं लिया जाता।',
+      seller: 'विक्रेता की जानकारी',
       receipts: 'भुगतान और रसीदें',
       receiptsLoading: 'आपके भुगतान ला रहे हैं…',
       receiptsFailed: 'आपके भुगतान नहीं मिल पाए। इंटरनेट जाँचें और फिर कोशिश करें।',
