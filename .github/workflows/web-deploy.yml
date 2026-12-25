@@ -1,9 +1,9 @@
 name: Website deploy
 
 # Merge to main: the staging site. A tag: the real one, after approval (the "production" environment).
-# Off until the Cloudflare account exists. In each environment (staging, production) set the variables
-# SITE_URL, CONTACT_EMAIL, SUPABASE_URL and SUPABASE_KEY, and the secret CLOUDFLARE_API_TOKEN; set the
-# repository variable CLOUDFLARE_ACCOUNT_ID last, which turns this on.
+# Off for now: the website is published by hand (wrangler deploy). To turn it on: in each environment (staging, production) set the variables
+# SITE_URL, CONTACT_EMAIL, SUPABASE_URL and SUPABASE_KEY, and the secret CLOUDFLARE_API_TOKEN; then the
+# repository variable WEB_DEPLOY=on. (CLOUDFLARE_ACCOUNT_ID is also used by the backups.)
 
 on:
   push:
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' }}
+    if: ${{ vars.WEB_DEPLOY == 'on' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
