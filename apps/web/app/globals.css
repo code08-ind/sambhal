@@ -117,6 +117,19 @@ select:not([multiple]) {
   pointer-events: none;
 }
 
+/* The search box comes down a little as it opens (DocsSearch) */
+@media (prefers-reduced-motion: no-preference) {
+  .search-box[open] {
+    animation: search-box 0.18s ease-out;
+  }
+  @keyframes search-box {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+}
+
 /* The menu glides to the home page's sections */
 @media (prefers-reduced-motion: no-preference) {
   html:has([data-wide]) {

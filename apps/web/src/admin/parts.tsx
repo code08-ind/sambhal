@@ -14,6 +14,7 @@ import {
 } from 'react';
 import type { Lang } from '@/site';
 import { fill } from '@/text';
+import { type Period, PERIODS } from './numbers';
 import type { AdminText } from './text';
 
 /** Why the database said no: its error code, and the word it was raised with */
@@ -337,5 +338,28 @@ export function Ask({
         </div>
       </div>
     </dialog>
+  );
+}
+
+export function PeriodPills({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
+  const { t } = usePanel();
+  return (
+    <Pills
+      label={t.period.label}
+      value={value}
+      options={PERIODS.map((p) => [p, t.period[p]] as const)}
+      onChange={onChange}
+    />
+  );
+}
+
+/** One number, and what it means */
+export function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className={`${card} flex min-w-0 flex-col gap-2`}>
+      <h2 className="text-label font-medium text-ink-600">{label}</h2>
+      <p className="break-words text-display font-semibold tabular-nums">{value}</p>
+      {note ? <p className="text-caption text-ink-600">{note}</p> : null}
+    </div>
   );
 }

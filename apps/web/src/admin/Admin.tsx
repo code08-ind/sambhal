@@ -3,7 +3,9 @@
 // what is open. Nothing is kept in the browser after the tab closes.
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import {
+  ChartColumn,
   Clock,
+  IndianRupee,
   LayoutGrid,
   LogOut,
   type LucideIcon,
@@ -22,10 +24,12 @@ import { text } from '@/text';
 import { Activity } from './Activity';
 import { Feedback } from './Feedback';
 import { Brand, Gate } from './Gate';
+import { Growth } from './Growth';
 import { News } from './News';
 import { Overview } from './Overview';
 import { type Panel, PanelProvider, Refused } from './parts';
 import { Releases } from './Releases';
+import { Sales } from './Sales';
 import { ServiceNumbers } from './ServiceNumbers';
 import { adminText } from './text';
 import { Waitlist } from './Waitlist';
@@ -34,6 +38,8 @@ import { Warranties } from './Warranties';
 type View = keyof (typeof adminText)['en']['views'];
 const views: readonly (readonly [View, LucideIcon, ComponentType])[] = [
   ['overview', LayoutGrid, Overview],
+  ['users', ChartColumn, Growth],
+  ['sales', IndianRupee, Sales],
   ['feedback', MessageSquare, Feedback],
   ['waitlist', Users, Waitlist],
   ['releases', Smartphone, Releases],

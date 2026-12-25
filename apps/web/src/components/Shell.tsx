@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { href, type Lang } from '@/site';
 import { text } from '@/text';
 import { Account, AccountLink } from './Account';
+import { DocsSearch } from './DocsSearch';
 import { BillMark } from './home/art';
 import { LanguageSwitch } from './LanguageSwitch';
 import { Monitoring } from './Monitoring';
@@ -82,6 +83,7 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
     ],
     [
       t.footer.help,
+      [href(lang, 'docs'), t.docs.title],
       [href(lang, 'support'), t.footer.support],
       [href(lang, 'contact'), t.footer.contact],
       [href(lang, 'feedback'), t.footer.feedback],
@@ -111,6 +113,7 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
               [
                 [`${href(lang, '')}#features`, t.nav.features],
                 [`${href(lang, '')}#pricing`, t.nav.pricing],
+                [href(lang, 'docs'), t.docs.title],
                 [href(lang, 'support'), t.nav.help],
               ] as const
             ).map(([to, label]) => (
@@ -123,7 +126,8 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-1 sm:gap-3">
+          <div className="ml-auto flex items-center gap-1 sm:gap-3">
+            <DocsSearch lang={lang} keys />
             <ThemeSwitch lang={lang} />
             <LanguageSwitch lang={lang} label={t.language} />
             <div className="not-from-app">

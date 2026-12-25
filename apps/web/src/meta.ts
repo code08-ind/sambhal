@@ -10,22 +10,24 @@ export function pageMeta(lang: Lang, page: PageName): Metadata {
   const title =
     page === ''
       ? t.homeTitle
-      : `${doc?.title ?? (page === 'join' ? t.join.title : page === 's' ? t.shared.title : page === 'stop-emails' ? t.stopEmails.title : page === 'app' ? t.dash.title : page === 'feedback' ? t.feedback.title : t.remove.title)} · ${t.name}`;
+      : `${doc?.title ?? (page === 'docs' ? t.docs.title : page === 'join' ? t.join.title : page === 's' ? t.shared.title : page === 'stop-emails' ? t.stopEmails.title : page === 'app' ? t.dash.title : page === 'feedback' ? t.feedback.title : t.remove.title)} · ${t.name}`;
   const description =
     doc?.description ??
-    (page === 'join'
-      ? t.join.body
-      : page === 's'
-        ? t.shared.about
-        : page === 'stop-emails'
-          ? t.stopEmails.body
-          : page === 'app'
-            ? t.dash.welcomeBody
-            : page === 'delete-account'
-              ? t.remove.intro
-              : page === 'feedback'
-                ? t.feedback.intro
-                : t.homeDescription);
+    (page === 'docs'
+      ? t.docs.intro
+      : page === 'join'
+        ? t.join.body
+        : page === 's'
+          ? t.shared.about
+          : page === 'stop-emails'
+            ? t.stopEmails.body
+            : page === 'app'
+              ? t.dash.welcomeBody
+              : page === 'delete-account'
+                ? t.remove.intro
+                : page === 'feedback'
+                  ? t.feedback.intro
+                  : t.homeDescription);
   return {
     metadataBase: new URL(site.url),
     title,

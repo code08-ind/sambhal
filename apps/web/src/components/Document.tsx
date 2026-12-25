@@ -18,6 +18,7 @@ export function Document({ lang, page }: { lang: Lang; page: LegalPage }) {
     ['fair-design', t.footer.fair],
     ['about', t.footer.aboutUs],
     ['contact', t.footer.contact],
+    ['docs', t.docs.title],
     ['support', t.footer.support],
     ['feedback', t.footer.feedback],
     ['delete-account', t.footer.delete],

@@ -72,6 +72,17 @@ test('the calendar shows what ends and what is due, and opens the thing', async 
   await page.getByRole('button', { name: 'This month' }).click();
   await expect(page.getByText('2 items')).toBeVisible();
 
+  // For Google Calendar and others: what is ahead, without what was sold
+  const saving = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save as a calendar file' }).click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toBe('sambhal.ics');
+  const ics = readFileSync(await file.path(), 'utf8');
+  expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(3);
+  expect(ics).toContain('SUMMARY:LG Television warranty ends');
+  expect(ics).toContain(`DTSTART;VALUE=DATE:${ymd(addDays(today(), 45)).replaceAll('-', '')}`);
+  expect(ics).not.toContain('Sofa');
+
   await page.getByRole('button', { name: 'List', exact: true }).click();
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(2);
   await page.getByRole('button', { name: /LG Television warranty ends/ }).click();

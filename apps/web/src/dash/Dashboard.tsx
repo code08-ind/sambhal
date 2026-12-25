@@ -22,6 +22,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CodeLogIn } from '@/components/CodeLogIn';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Logo, SkipLink } from '@/components/Shell';
+import { DocsSearch } from '@/components/DocsSearch';
 import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { Dashboard as Window } from '@/components/home/Dashboard';
 import { Stores } from '@/components/Stores';
@@ -105,11 +106,12 @@ export function Dashboard({ lang, words }: { lang: Lang; words: PageWords }) {
           </div>
         </div>
         <main id="main" className="glow flex flex-col gap-8 p-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Link href={href(lang, '')} className="lg:invisible">
               <Logo lang={lang} />
             </Link>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 min-[360px]:gap-2">
+              <DocsSearch lang={lang} keys />
               <ThemeSwitch lang={lang} />
               <LanguageSwitch lang={lang} label={t.language} />
             </div>
@@ -277,6 +279,7 @@ function SignedIn({
           </nav>
           <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-3">
             <div className="flex items-center gap-2 lg:self-start">
+              <DocsSearch lang={lang} keys />
               <ThemeSwitch lang={lang} />
               <LanguageSwitch lang={lang} label={text[lang].language} />
             </div>

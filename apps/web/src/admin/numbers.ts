@@ -82,3 +82,84 @@ export function centreState(c: Pick<Centre, 'verified_at'>, today: string) {
   const days = (Date.parse(today) - Date.parse(c.verified_at)) / 86_400_000;
   return days > 180 ? 'old' : 'fresh';
 }
+
+export const PERIODS = ['today', '7d', '30d', '90d', 'all'] as const;
+export type Period = (typeof PERIODS)[number];
+
+/** The answer of admin_users: totals, never a row for a person */
+export interface Growth {
+  people: number;
+  joined: number;
+  joined_before: number | null;
+  active: number;
+  paying: number;
+  things: number;
+  things_before: number | null;
+  came: number;
+  stayed: number;
+  days: { day: string; joined: number }[];
+  did: Record<'all' | 'thing' | 'bill' | 'renewal' | 'claim' | 'family' | 'ai', number>;
+  plans: Record<string, number>;
+  versions: Record<string, number>;
+  platforms: Record<string, number>;
+  languages: Record<string, number>;
+  modes: Record<string, number>;
+}
+
+export const percent = (part: number, whole: number) =>
+  whole ? Math.round((part / whole) * 100) : 0;
+
+/** The same in words: a few of very many are not none */
+export const percentText = (part: number, whole: number) =>
+  part > 0 && percent(part, whole) === 0 ? '<1%' : `${percent(part, whole)}%`;
+
+/** Bars that can be told apart: a day each up to 45 days, then weeks, the last one ending today */
+export function joinedBars(days: Growth['days']): {
+  weeks: boolean;
+  bars: { day: string; joined: number }[];
+} {
+  if (days.length <= 45) return { weeks: false, bars: days };
+  const bars: { day: string; joined: number }[] = [];
+  for (let end = days.length; end > 0; end -= 7) {
+    const week = days.slice(Math.max(0, end - 7), end);
+    bars.unshift({ day: week[0]!.day, joined: week.reduce((n, d) => n + d.joined, 0) });
+  }
+  return { weeks: true, bars };
+}
+
+export type Insight =
+  | { say: 'none' }
+  | { say: 'grew' | 'fell' | 'same'; count: number; by: number }
+  | { say: 'best'; day: string; count: number }
+  | { say: 'noThing'; count: number }
+  | { say: 'old'; percent: number; version: string };
+
+/** What stands out, most important first. A share of a handful of people says nothing, so it is left out. */
+export function insights(g: Growth): Insight[] {
+  const out: Insight[] = [];
+  if (!g.joined) out.push({ say: 'none' });
+  else if (g.joined_before !== null) {
+    const by = g.joined - g.joined_before;
+    out.push({
+      say: by > 0 ? 'grew' : by < 0 ? 'fell' : 'same',
+      count: g.joined,
+      by: Math.abs(by),
+    });
+  }
+  const best = g.days.reduce((a, b) => (b.joined > a.joined ? b : a), { day: '', joined: 0 });
+  if (g.days.filter((d) => d.joined).length > 1)
+    out.push({ say: 'best', day: best.day, count: best.joined });
+  if (g.did.all > g.did.thing) out.push({ say: 'noThing', count: g.did.all - g.did.thing });
+  const [version, on] = Object.entries(g.versions)
+    .filter(([v]) => v !== '?')
+    .sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+  if (version && g.active >= 10) out.push({ say: 'old', percent: percent(on, g.active), version });
+  return out;
+}
+
+/**
+ * What the AI cost, in dollars, at Gemini 3.5 Flash-Lite's price for a million tokens (December 2026). Change
+ * it with the model in supabase/functions/_shared/ai.ts. Google's own bill is the exact one.
+ */
+export const aiDollars = (a: { tokens_in: number; tokens_out: number }) =>
+  (a.tokens_in * 0.3 + a.tokens_out * 2.5) / 1_000_000;

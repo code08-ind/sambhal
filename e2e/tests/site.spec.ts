@@ -19,6 +19,7 @@ const PAGES = [
   'fair-design',
   'about',
   'contact',
+  'docs',
   'support',
   'delete-account',
   'feedback',
@@ -247,4 +248,46 @@ test('light and dark open in a circle on every page, and at once with less motio
   await change.click();
   expect(await theme()).toBe(dark ? 'light' : 'dark');
   expect(await moving()).toBe(0);
+});
+
+test('the search box answers without leaving the page, by mouse and by keyboard', async ({
+  newApp,
+}) => {
+  const page = await newApp({ viewport: { width: 1280, height: 800 } });
+  await page.goto(`${SITE}/terms`);
+  const box = page.getByRole('dialog', { name: 'Search the docs' });
+  await page.getByRole('button', { name: 'Search the docs' }).click();
+  const input = box.getByRole('searchbox');
+  await expect(input).toBeFocused();
+  await expect(box.getByText('Often looked for')).toBeVisible();
+  await input.fill('new phone');
+  await box.getByRole('button', { name: /Backup, and moving to a new phone/ }).click();
+  await expect(box.getByRole('heading', { name: /Backup, and moving/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/terms$/);
+  await box.getByRole('button', { name: 'All results' }).click();
+  await expect(input).toHaveValue('new phone'); // and what was typed is still there
+  await input.fill('zebra');
+  await expect(box.getByRole('status')).toContainText('Nothing found for “zebra”');
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveCount(0);
+
+  // Ctrl K, arrows, Enter; then to the same topic in the docs
+  await page.keyboard.press('Control+k');
+  await input.fill('puc');
+  await expect(box.locator('[data-result]')).not.toHaveCount(0);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await box.getByRole('link', { name: 'Open in Docs' }).click();
+  await expect(page).toHaveURL(/\/docs#[a-z-]+$/);
+  await expect(box).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /Insurance, PUC/ })).toBeInViewport();
+
+  // Hindi, on a small phone, and in the dashboard's log-in page
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${SITE}/hi/app`);
+  await page.getByRole('button', { name: 'गाइड में खोजें' }).click();
+  const hindi = page.getByRole('dialog', { name: 'गाइड में खोजें' });
+  await hindi.getByRole('searchbox').fill('बीमा');
+  await expect(hindi.locator('[data-result]').first()).toContainText('बीमा, PUC');
+  expect(await hindi.evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
 });

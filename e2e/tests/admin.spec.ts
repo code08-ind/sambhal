@@ -54,6 +54,17 @@ test('the team: codes, then each screen', async ({ newApp, account, allowError }
     await expect(page.getByRole('heading', { name: 'Things kept' })).toBeVisible();
     await expect(page.getByText(/of 500 MB/)).toBeVisible();
 
+    // Users and sales: totals for a period
+    await go(page, 'Users');
+    await expect(page.getByRole('heading', { name: 'What new people did' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'People who joined, each day' })).toBeVisible();
+    await page.getByRole('button', { name: 'Today' }).click();
+    await expect(page.getByRole('heading', { name: /each day/ })).toHaveCount(0);
+    await expect(page.getByText(email)).toHaveCount(1); // only who is logged in, in the menu
+    await go(page, 'Sales');
+    await expect(page.getByRole('heading', { name: 'Paying customers' })).toBeVisible();
+    await expect(page.getByText(/^About \$\d+\.\d\d to Google/)).toBeVisible();
+
     // Feedback: read, see the picture, write a note, finish it
     await go(page, 'Feedback');
     await page.getByRole('button', { name: message }).click();
