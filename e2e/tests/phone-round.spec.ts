@@ -19,6 +19,7 @@ import {
   longDate,
   makeAccount,
   newUser,
+  setPlan,
   signUp,
   SITE,
   skipOnboarding,
@@ -262,6 +263,7 @@ test('on a 360x740 phone nothing overflows or hides behind the tab bar', async (
   const email = account();
   const page = await newApp({ viewport: { width: 360, height: 740 } });
   await newUser(page, email);
+  setPlan(email, 'plus'); // more things than the free plan has
   // Enough things that every list scrolls, put on the server and synced down
   const vault = vaultId(email);
   for (const [i, name] of THINGS.slice(0, 8).entries())

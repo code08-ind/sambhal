@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { usePlan } from '@/features/plans/model';
 import { router } from 'expo-router';
 import { useSession } from '@/auth/session';
-import { profiles, vaults } from '@/db/schema';
+import { profiles, vault_members, vaults } from '@/db/schema';
 import type { Db } from '@/db/types';
 import { ReminderSettingsScreen } from '@/features/settings/ReminderSettingsScreen';
 import i18n from '@/lib/i18n';
@@ -129,6 +129,35 @@ describe('Add renewal', () => {
     await render(<RenewalFormScreen />);
     expect(screen.getByText('The Free plan has 5 renewals')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Name')).toBeNull();
+  });
+
+  it("a full free plan can still add to somebody else's family, not to its own things", async () => {
+    seedRenewals(mockDb, makeId);
+    const stamp = { created_at: 'x', updated_at: 'x', server_seq: 1 };
+    const [FAM, PAPA] = [makeId(), makeId()];
+    mockDb
+      .insert(vaults)
+      .values({ id: FAM, kind: 'family', name: 'Garg', owner_id: PAPA, ...stamp })
+      .run();
+    mockDb
+      .insert(vault_members)
+      .values([
+        { vault_id: FAM, user_id: PAPA, role: 'owner', joined_at: 'x', updated_at: 'x' },
+        { vault_id: FAM, user_id: USER, role: 'member', joined_at: 'x', updated_at: 'x' },
+      ])
+      .run();
+    await render(<RenewalFormScreen />);
+    const before = listRenewals(mockDb, TODAY).length;
+    await fireEvent.changeText(screen.getByLabelText('Name'), 'Gym');
+    await fireEvent.press(screen.getByRole('button', { name: /^Next due date, / }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save renewal' }));
+    expect(useToast.getState().toast?.message).toBe('The Free plan has 5 renewals');
+    expect(listRenewals(mockDb, TODAY)).toHaveLength(before);
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Garg' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save renewal' }));
+    expect(listRenewals(mockDb, TODAY)).toHaveLength(before + 1);
   });
 
   it('saves car insurance linked to the car, yearly, with default reminders', async () => {

@@ -109,6 +109,8 @@ export function RenewalFormScreen({
   const [existing] = useState(() => (id ? getRenewal(db, id, today) : null));
   const { writable, canEdit } = useFamily();
   const full = useLeft('renewals') === 0;
+  // Somebody else's family vault: what is added there is on its owner's plan
+  const theirs = writable && writable.me.role !== 'owner' ? writable.id : null;
   const [toFamily, setToFamily] = useState(false);
   // A renewal is in the same vault as its item: one that is saved can only be linked within its vault
   const items = useMemo(
@@ -223,6 +225,10 @@ export function RenewalFormScreen({
       toast({ message: t('capture.notReady'), problem: true });
       return;
     }
+    if (full && vault !== theirs) {
+      toast({ message: t('tries.renewalsOver', { count: FREE.renewals }), problem: true });
+      return;
+    }
     const newId = createRenewal(db, vault, fields);
     const kept = paper && !!findDocumentBySha(db, vault, paper.sha);
     if (paper && !kept) attachToRenewal(db, paper, vault, newId);
@@ -237,8 +243,7 @@ export function RenewalFormScreen({
     year: t('repeat.year'),
   };
 
-  // A family's renewals are on its owner's plan
-  if (!existing && full && !writable) return <RenewalsFull />;
+  if (!existing && full && !theirs) return <RenewalsFull />;
   return (
     <SafeAreaView className="flex-1">
       <KeyboardAvoidingView

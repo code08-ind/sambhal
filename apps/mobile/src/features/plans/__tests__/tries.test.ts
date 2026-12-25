@@ -1,5 +1,4 @@
-import { profiles, vaults } from '@/db/schema';
-import { claim_events } from '@/db/schema';
+import { claim_events, profiles, vaults } from '@/db/schema';
 import { usePlan } from '@/features/plans/model';
 import { leftOf, usedOf } from '@/features/plans/tries';
 import { deleteRow, saveRow } from '@/sync/local';
