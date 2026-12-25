@@ -51,3 +51,55 @@ describe('email code sign-in', () => {
 it('says when the account is being erased, not that the internet is off', () => {
   expect(authErrorKey({ code: 'user_banned', status: 403 })).toBe('errorErased');
 });
+
+describe('Google Play’s reviewers', () => {
+  const email = ' Play-Review@roznio.com ';
+  const real = global.fetch;
+  afterEach(() => void (global.fetch = real));
+  const server = (status: number, body: unknown = {}) => {
+    const f = jest.fn(async () => ({ ok: status === 200, status, json: async () => body }));
+    global.fetch = f as never;
+    return f;
+  };
+
+  it('are sent no code, and shown no robot check', async () => {
+    const { client, calls } = fakeClient();
+    const captcha = jest.fn();
+    for (const createUser of [true, false])
+      expect(await requestCode(client, email, { createUser, language: 'en', captcha })).toEqual({
+        ok: true,
+      });
+    expect(calls).toHaveLength(0);
+    expect(captcha).not.toHaveBeenCalled();
+  });
+
+  it('get in with the token our server gives for their code', async () => {
+    const { client, calls } = fakeClient();
+    const f = server(200, { token_hash: 'once' });
+    expect(await verifyCode(client, email, '123456')).toEqual({ ok: true });
+    expect(f).toHaveBeenCalledWith(
+      expect.stringMatching(/\/review-sign-in$/),
+      expect.objectContaining({ body: '{"code":"123456"}' }),
+    );
+    expect(calls).toEqual([['verify', { token_hash: 'once', type: 'email' }]]);
+  });
+
+  it.each([
+    [403, 'errorCode'],
+    [404, 'errorCode'],
+    [429, 'errorTooMany'],
+    [500, 'errorNetwork'],
+  ])('a %s from it says %s', async (status, error) => {
+    const { client, calls } = fakeClient();
+    server(status);
+    expect(await verifyCode(client, email, '123456')).toEqual({ ok: false, error });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('nobody else goes that way', async () => {
+    const { client } = fakeClient();
+    const f = server(200, { token_hash: 'once' });
+    await verifyCode(client, 'play-review@roznio.com.example.com', '123456');
+    expect(f).not.toHaveBeenCalled();
+  });
+});

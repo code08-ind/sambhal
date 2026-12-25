@@ -21,3 +21,4 @@ export * from './csv';
 export * from './consents';
 export * from './googleTrip';
 export * from './ticket';
+export * from './review';

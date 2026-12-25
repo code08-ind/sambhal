@@ -858,3 +858,7 @@ On the phone, migration `0008_private_marks.sql`: `seal_n` (the newest count see
 Tries are counted in `usage_counters` under the month `2000-01-01` (`once()`), so they never start again. `ai_limit(what, plan)` gives the limits, `ai_jobs.free_try` marks a job that used one (given back if it fails), and `whatsapp_tries_left(uid)` is null when there is no limit.
 
 `20261226110000_family_shared_ai.sql`: everybody on a Family plan shares one count of AI, kept under the one who pays (`ai_payer(uid)`). `ai_jobs.counted_for` says which count a job was in, so a failed one is given back there. Somebody with a paid plan of their own keeps their own count.
+
+### Google Play's reviewers (26 December 2026, `20261226200000_review_account.sql`)
+
+`review_tries` counts tries at the reviewers' fixed code (`review_take()`: 20 an hour, older rows go). `review_deleted(address)` finds the account when a reviewer deleted it, and `review_plan(uid)` gives it the Family plan. All for the server only; pgTAP: `supabase/tests/review_account.test.sql`.

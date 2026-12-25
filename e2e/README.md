@@ -24,6 +24,7 @@ script is called `e2e`, not `test`: it never runs in the unit-test CI.
   `R2_BUCKET=sambhal-docs`, `R2_ACCESS_KEY_ID=made-up-r2-key` and
   `R2_SECRET_ACCESS_KEY=made-up-r2-secret`. The test run starts its own stand-in for the storage
   (`storage.ts`) on port 8791
+- In the same file, for `review-login.spec.ts`: `REVIEW_CODE=246810`
 - Mailpit at <http://127.0.0.1:56324> for the sign-in codes (`E2E_MAILPIT` to change)
 - Google Chrome installed (Playwright uses it, no browser download)
 
