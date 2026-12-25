@@ -1,6 +1,7 @@
 // Email one-time code sign-in (FR-AUTH-1, 03_API_DESIGN.md section 3). Takes the client as an argument,
 // so the same code runs in the app and in tests against the local stack.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { REVIEW_EMAIL } from '@sambhal/shared';
 
 export type AuthErrorKey =
   | 'errorEmail'
@@ -74,6 +75,7 @@ export async function requestCode(
   options: CodeOptions,
 ): Promise<AuthResult> {
   if (!isValidEmail(email)) return { ok: false, error: 'errorEmail' };
+  if (isReviewer(email)) return { ok: true }; // they have their code, and nobody reads that mailbox
   if (options.createUser) {
     const may = await mayCreate(client, normaliseEmail(email));
     if (!may.ok) return may;
@@ -89,6 +91,23 @@ export async function requestCode(
   return error ? { ok: false, error: authErrorKey(error) } : { ok: true };
 }
 
+const isReviewer = (email: string) => normaliseEmail(email) === REVIEW_EMAIL;
+
+/** Google Play's reviewers (functions/review-sign-in): our server checks their code and gives a token for it */
+async function verifyReviewer(client: SupabaseClient, code: string): Promise<AuthResult> {
+  const answer = await client.functions.invoke<{ token_hash: string }>('review-sign-in', {
+    body: { code },
+  });
+  const status = (answer.error as { context?: { status?: number } } | null)?.context?.status;
+  if (status === 429) return { ok: false, error: 'errorTooMany' };
+  if (status === 403 || status === 404) return { ok: false, error: 'errorCode' };
+  if (!answer.data) return { ok: false, error: 'errorNetwork' };
+  const { token_hash } = answer.data;
+  // 'email' fits an account made just now as well as one that was there
+  const { error } = await client.auth.verifyOtp({ token_hash, type: 'email' });
+  return error ? { ok: false, error: authErrorKey(error) } : { ok: true };
+}
+
 /** Checks the code; on success the client holds the new session */
 export async function verifyCode(
   client: SupabaseClient,
@@ -96,6 +115,7 @@ export async function verifyCode(
   code: string,
 ): Promise<AuthResult> {
   if (!/^\d{6}$/.test(code)) return { ok: false, error: 'errorCode' };
+  if (isReviewer(email)) return verifyReviewer(client, code);
   const { error } = await client.auth.verifyOtp({
     email: normaliseEmail(email),
     token: code,

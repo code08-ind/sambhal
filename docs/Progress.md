@@ -461,7 +461,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Bot check before a log-in code, 25 Dec 2026: Cloudflare Turnstile on the website and, through the website's `/captcha` page, in the app. Off until its keys exist. Tried locally against the real auth server with Cloudflare's test keys (website log-in; the app's page on its own, not yet inside the app on a phone).
 - [ ] Turn the bot check on, **in this order**: (1) make a Turnstile widget for sambhal.roznio.com, (2) publish the website with `NEXT_PUBLIC_TURNSTILE_KEY`, (3) build the app with `EXPO_PUBLIC_CAPTCHA=1` and try it on a phone, (4) when everybody has that version, turn on Captcha protection in Supabase with the secret key. Doing 4 early stops everybody on an older app from logging in.
 - [x] Play listing, 25 Dec 2026: icon, pictures, texts in English and Hindi, answers for the forms (in the owner's Downloads folder). Pages the app opens on the website hide plans and log-in (`?from=app`).
-- [ ] Play review: Google's reviewers need a way to log in without reading an emailed code.
+- [x] Play review: Google's reviewers log in without reading an emailed code (`review-sign-in`, 26 Dec 2026).
+- [ ] Turn it on: the migration and function on the live server, the secret `REVIEW_CODE`, a new app build, and the address and code in the Play Console (App access).
 - [ ] Fair design check (`/fair-design`): repeat by December 2027 and after any change to how plans are sold; change the date in `apps/web/src/legal.ts`.
 - [ ] When file backup is turned on: change the help text on the website that says bill files stay on the phone (`apps/web/src/legal.ts`, "I have a new phone").
 - **Targets:** crash-free sessions 99.5% (NFR-4); sync within 60 seconds (NFR-3).

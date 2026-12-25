@@ -100,6 +100,9 @@ alter table was add column earlier bigint;
 update was set earlier = (select count(*) from public.profiles p, (values (now() at time zone 'Asia/Kolkata')) t (n)
   where p.deleted_at is null and not exists (select 1 from public.admins a where a.user_id = p.id)
     and (p.created_at at time zone 'Asia/Kolkata')::date between t.n::date - 29 and t.n::date - 7);
+-- Google Play's reviewers, with a plan nobody paid for
+insert into auth.users (id, email) values ('ad000000-0000-4000-8000-000000000009', 'reviewer@example.com');
+select public.review_plan('ad000000-0000-4000-8000-000000000009');
 insert into public.devices (user_id, platform, app_version, last_seen_at) values
   ('ad000000-0000-4000-8000-000000000002', 'android', '9.9.9', now() - interval '3 days'),
   ('ad000000-0000-4000-8000-000000000002', 'android', '9.9.8', now() - interval '5 days'),
@@ -114,7 +117,7 @@ select pg_temp.be(1, 'aal2');
 set local role authenticated;
 create function pg_temp.u(p text) returns jsonb language sql as $$ select public.admin_users(p) $$;
 create function pg_temp.s(p text) returns jsonb language sql as $$ select public.admin_sales(p) $$;
-select is((pg_temp.u('all')->>'people')::bigint, (select people from was), 'everybody but the team is counted');
+select is((pg_temp.u('all')->>'people')::bigint, (select people from was), 'everybody but the team and Google''s reviewers is counted');
 select is((pg_temp.u('7d')->'versions'->>'9.9.9')::int, 1, 'a person counts once, with their newest phone');
 select ok(not (pg_temp.u('7d')->'versions' ?| array['9.9.8', '9.9.7']), 'not the older one, nor the team''s');
 select is(pg_temp.u('today')->'versions'->>'9.9.9', null, 'nor somebody not seen in the period');
