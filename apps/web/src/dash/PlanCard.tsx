@@ -6,17 +6,19 @@ import {
   formatMoney,
   PLAN_PRICES,
   planDay,
+  type ReceiptFacts,
   yearlySaving,
 } from '@sambhal/shared';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { primary, secondary } from '@/components/form';
-import { href } from '@/site';
+import { href, site } from '@/site';
 import { fill, text } from '@/text';
 import { CONCERN } from '@/components/Feedback';
 import { Confirm } from './Confirm';
 import { Notice } from './Notice';
+import { Receipts } from './Receipts';
 import type { Ui } from './parts';
 import { Waiting } from './Waiting';
 import {
@@ -37,12 +39,14 @@ export function PlanCard({
   user,
   backedUp,
   className,
+  onReceipt,
   ui: { t, lang },
 }: {
   db: SupabaseClient;
   user: User;
   backedUp: number;
   className: string;
+  onReceipt: (r: ReceiptFacts) => void;
   ui: Ui;
 }) {
   const all = text[lang];
@@ -52,7 +56,8 @@ export function PlanCard({
   const [unknown, setUnknown] = useState(false);
   const [plan, setPlan] = useState<PaidPlan>('plus');
   const [period, setPeriod] = useState<Period>('year');
-  const [once, setOnce] = useState(false);
+  // Null until they choose: a renewal must never be agreed to by leaving a box as it was
+  const [once, setOnce] = useState<boolean | null>(null);
   // Somebody with a plan opens the choices first
   const [moving, setMoving] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -89,7 +94,7 @@ export function PlanCard({
   const per = periods.includes(period) ? period : (periods[0] ?? 'year');
   const inPeriod = offers.filter((o) => o.period === per);
   const offer = inPeriod.find((o) => o.plan === plan) ?? inPeriod[0];
-  const payOnce = once || !offer?.auto;
+  const payOnce = offer && !offer.auto ? true : once;
   const price = (k: PaidPlan, per: Period) =>
     t(per === 'year' ? 'plans.perYear' : 'plans.perMonth', {
       price: formatMoney(PLAN_PRICES[k][per]),
@@ -102,15 +107,17 @@ export function PlanCard({
       : fill(o.starts ? w.agree : w.pay, { price: price(o.plan, o.period) });
   const small = (o: Offer) => {
     const values = {
-      price: price(o.plan, o.period),
+      amount: formatMoney(o.pay_paise),
       date: o.starts ? from(o.starts) : '',
       length: w.lengths[o.period],
+      every: w.every[o.period],
     };
     if (payOnce) return fill(o.starts ? w.smallOnceLater : w.smallOnce, values);
     return fill(o.starts ? w.smallLater : w.small, values);
   };
 
   async function pay(chosen: Offer) {
+    if (payOnce === null) return;
     setBusy(true);
     setSaid(null);
     setNotice(false);
@@ -297,11 +304,17 @@ export function PlanCard({
               ))}
             </fieldset>
           ) : null}
-          <button type="button" disabled={busy} onClick={() => void pay(offer)} className={primary}>
-            {busy ? w.opening : act(offer)}
+          <button
+            type="button"
+            disabled={busy || payOnce === null}
+            onClick={() => void pay(offer)}
+            className={primary}
+          >
+            {busy ? w.opening : payOnce === null ? w.choose : act(offer)}
           </button>
           <p className="text-label font-normal text-ink-600">
-            {small(offer)}{' '}
+            {payOnce === null ? null : `${small(offer)} `}
+            {fill(w.soldBy, { seller: site.seller.name })}{' '}
             <Link href={href(lang, 'refunds')} className="underline underline-offset-4">
               {all.footer.refunds}
             </Link>
@@ -330,6 +343,7 @@ export function PlanCard({
           {w.stop}
         </button>
       ) : null}
+      {now.has_receipts ? <Receipts db={db} onReceipt={onReceipt} ui={{ t, lang }} /> : null}
       {said && !asking ? (
         <p
           role={said.ok ? 'status' : 'alert'}

@@ -23,6 +23,9 @@ const sections = [
   'privacy',
   'exportData',
   'plans',
+  'app',
+  'paper',
+  'receipt',
 ] as const;
 /** What the claim document says, in the brand's language */
 const claimSections = [

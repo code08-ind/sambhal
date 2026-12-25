@@ -77,11 +77,13 @@ export function SiteFrame({ lang, children }: { lang: Lang; children: ReactNode 
       t.footer.product,
       [`${home}#features`, t.nav.features],
       [`${home}#pricing`, t.nav.pricing],
+      [href(lang, 'about'), t.footer.aboutUs],
       [href(lang, 'app'), t.nav.logIn],
     ],
     [
       t.footer.help,
       [href(lang, 'support'), t.footer.support],
+      [href(lang, 'contact'), t.footer.contact],
       [href(lang, 'feedback'), t.footer.feedback],
       [href(lang, 'delete-account'), t.footer.delete],
     ],

@@ -1,7 +1,15 @@
 // Buying, renewing and stopping a plan, against a pretend Razorpay with the answers of its documentation
 import { assert, assertEquals } from '@std/assert';
 import { createClient } from '@supabase/supabase-js';
-import { mayBuy, PRICES, type RazorpayConfig, signed, stop, worth } from '../_shared/razorpay.ts';
+import {
+  mayBuy,
+  periodEnd,
+  PRICES,
+  type RazorpayConfig,
+  signed,
+  stop,
+  worth,
+} from '../_shared/razorpay.ts';
 import { handle as subscription } from '../subscription/index.ts';
 import { handle as webhook } from '../webhook-razorpay/index.ts';
 import { signIn } from './signIn.ts';
@@ -43,6 +51,13 @@ Deno.test('what is left of a plan', () => {
   assertEquals(left(99900, 'year', 500), 99900); // bought ahead, not begun
 });
 
+Deno.test('the end of a period, in India', () => {
+  // 31 January 2027, 10:00 in India, then midnight there
+  assertEquals(periodEnd('2027-01-31T04:30:00Z', 'month'), '2027-02-27T18:30:00.000Z');
+  assertEquals(periodEnd('2026-12-24T18:30:00Z', 'month'), '2027-01-24T18:30:00.000Z');
+  assertEquals(periodEnd('2028-02-29T04:30:00Z', 'year'), '2029-02-27T18:30:00.000Z');
+});
+
 Deno.test('payments', async (t) => {
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
   const run = crypto.randomUUID().replaceAll('-', '').slice(0, 10);
@@ -70,7 +85,16 @@ Deno.test('payments', async (t) => {
   type Sub = Record<string, unknown> & { id: string; status: string };
   const subs = new Map<string, Sub>();
   const calls: { path: string; body: Record<string, unknown> | null }[] = [];
-  type Pay = { id: string; status: string; amount: number; currency: string };
+  type Pay = {
+    id: string;
+    status: string;
+    amount: number;
+    currency: string;
+    created_at: number;
+    amount_refunded?: number;
+  };
+  const invoices = new Map<string, Record<string, unknown>[]>();
+  const renewals = new Map<string, Pay>();
   const orders = new Map<string, { amount: number; payments: Pay[] }>();
   let down = false;
   const razorpay = ((input: string, init?: RequestInit) => {
@@ -104,6 +128,10 @@ Deno.test('payments', async (t) => {
     }
     const [, kind, id, action] = path.split('/');
     if (kind === 'orders') return say({ items: orders.get(id!)!.payments });
+    if (path.startsWith('/invoices?')) {
+      return say({ items: invoices.get(path.split('=')[1]!) ?? [] });
+    }
+    if (kind === 'payments' && !action) return say(renewals.get(id!));
     if (kind === 'payments') {
       const p = [...orders.values()].flatMap((o) => o.payments).find((x) => x.id === id)!;
       assertEquals([action, body.amount], ['capture', p.amount]);
@@ -233,6 +261,42 @@ Deno.test('payments', async (t) => {
       assertEquals((await call(buyer)).body.plan, 'plus');
     });
 
+    await t.step('a receipt for each renewal, for the person who paid only', async () => {
+      const pay = (n: string, refunded: number) => {
+        const p = {
+          id: n,
+          status: 'captured',
+          amount: 99900,
+          currency: 'INR',
+          created_at: days(0),
+        };
+        renewals.set(n, { ...p, amount_refunded: refunded });
+      };
+      pay('pay_a', 99900);
+      pay('pay_b', 0);
+      const bill = { status: 'paid', billing_start: days(0), billing_end: days(365) };
+      invoices.set(id, [
+        { ...bill, payment_id: 'pay_a', paid_at: days(-365) },
+        { ...bill, payment_id: 'pay_b', paid_at: days(0) },
+        { status: 'issued', payment_id: null, paid_at: null },
+      ]);
+      const mine = (await call(buyer, { action: 'receipts' })).body.receipts;
+      assertEquals(
+        mine.map((r: Record<string, unknown>) => [r.payment_id, r.amount_paise, r.refunded_paise]),
+        [
+          ['pay_b', 99900, 0],
+          ['pay_a', 99900, 99900],
+        ],
+      );
+      assertEquals(Date.parse(mine[0].until) / 1000, days(365));
+      // Nothing is for sale to this one, and nothing is shown
+      assertEquals((await call(other, { action: 'receipts' })).body.receipts, []);
+      assertEquals((await call(other)).body.has_receipts, false);
+      const n = await admin.from('rate_counts').delete().eq('user_id', buyer.id);
+      if (n.error) throw n.error;
+      assertEquals((await call(buyer)).body.has_receipts, true);
+    });
+
     await t.step('cancelling keeps what is paid for', async () => {
       const said = (await call(buyer, { action: 'cancel' })).body;
       assertEquals([said.plan, said.renews], ['plus', false]);
@@ -297,7 +361,9 @@ Deno.test('payments', async (t) => {
     const payOrder = async (id: string, how = 'captured') => {
       const o = orders.get(id)!;
       const payment_id = `pay_${id.slice(6)}`;
-      o.payments = [{ id: payment_id, status: how, amount: o.amount, currency: 'INR' }];
+      o.payments = [
+        { id: payment_id, status: how, amount: o.amount, currency: 'INR', created_at: days(0) },
+      ];
       const signature = await signed(`${id}|${payment_id}`, 'key-secret');
       return await ask({ action: 'confirm', id, payment_id, signature });
     };
@@ -342,6 +408,11 @@ Deno.test('payments', async (t) => {
       await payOrder(id);
       const now = (await ask()).body;
       assertEquals([now.plan, now.renews, now.amount_paise], ['family', false, 24900]);
+      const [newest] = (await ask({ action: 'receipts' })).body.receipts;
+      assertEquals(
+        [newest.plan, newest.amount_paise + newest.credit_paise, newest.until],
+        ['family', 24900, new Date(now.paid_until).toISOString()],
+      );
       near(now.paid_until, 30);
     });
 

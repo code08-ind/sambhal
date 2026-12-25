@@ -1,4 +1,4 @@
-import { kitPaper, paperInside, warrantyLeft } from '@sambhal/shared';
+import { kitPaper, paperInside, receiptPaper, warrantyLeft } from '@sambhal/shared';
 import { expect, it } from 'vitest';
 import { pickWords, translator } from './words';
 
@@ -43,4 +43,29 @@ it.each(['en', 'hi'] as const)('has every word of the claim document in %s', (la
         .match(/\b[a-z]+[A-Za-z]*\.[a-z][A-Za-z_]+\b/g) ?? [],
     ).toEqual([]);
   }
+});
+
+it.each(['en', 'hi'] as const)('has every word of the receipt in %s', (lang) => {
+  const say = translator(pickWords(lang).page, lang);
+  const receipt = {
+    payment_id: 'pay_1',
+    paid_at: '2026-12-25T04:30:00Z',
+    plan: 'family',
+    period: 'month',
+    amount_paise: 12900,
+    credit_paise: 12000,
+    refunded_paise: 100,
+    from: '2026-12-25T04:30:00Z',
+    until: '2027-01-24T18:30:00Z',
+  } as const;
+  const seller = { name: '<b>A</b>', address: 'Road 1', phone: '1', email: 'a@b' };
+  const html = paperInside(receiptPaper(receipt, seller, { email: 'c@d' }, lang, say), say).replace(
+    /<style>[^]*?<\/style>|sambhal\.roznio\.com/g,
+    '',
+  );
+  expect(html.match(/\b[a-z]+[A-Za-z]*\.[a-z][A-Za-z_]+\b/g) ?? []).toEqual([]);
+  expect(html).not.toContain('<b>A</b>');
+  for (const x of ['₹129', '₹249', '₹120', 'pay_1', 'GST']) expect(html).toContain(x);
+  // To the last day, not the day after it
+  expect(html).toContain(lang === 'en' ? '24 Jan 2027' : '24');
 });

@@ -151,6 +151,9 @@ interface Payment {
   status: string;
   amount: number;
   currency: string;
+  amount_refunded?: number | null;
+  /** In seconds */
+  created_at: number;
 }
 
 async function refreshOrder(
@@ -420,4 +423,106 @@ export async function offers(
     }
   }
   return list;
+}
+
+/** One payment that went through, for its receipt. Razorpay keeps them; nothing is stored here. */
+export interface Receipt {
+  payment_id: string;
+  paid_at: string;
+  plan: PaidPlan;
+  period: Period;
+  amount_paise: number;
+  /** Taken off the price for the time left on another plan */
+  credit_paise: number;
+  refunded_paise: number;
+  /** The time it pays for, to midnight in India; null when it isn't known */
+  from: string | null;
+  until: string | null;
+}
+
+const INDIA_MS = 330 * 60_000;
+/** A month or a year from that day in India, as order_apply counts it: 31 January + 1 month is 28 February */
+export function periodEnd(from: string, period: Period): string {
+  const d = new Date(Date.parse(from) + INDIA_MS);
+  const [y, m] = [d.getUTCFullYear(), d.getUTCMonth() + (period === 'year' ? 12 : 1)];
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last)) - INDIA_MS).toISOString();
+}
+
+const MOST_PURCHASES = 10;
+const MOST_RENEWALS = 24;
+
+/** What a person has paid, the newest first */
+export async function receipts(
+  config: RazorpayConfig,
+  admin: SupabaseClient,
+  userId: string,
+  fetcher: typeof fetch = fetch,
+): Promise<Receipt[]> {
+  const { data, error } = await admin
+    .from('subscriptions')
+    .select('id, plan, period, credit_paise, starts_at, bought_at, created_at')
+    .eq('user_id', userId)
+    .eq('live', config.live)
+    .gt('paid_count', 0)
+    .order('created_at', { ascending: false })
+    .limit(MOST_PURCHASES);
+  if (error) throw new Error(`subscriptions: ${error.code}`);
+  const list: Receipt[] = [];
+  for (const s of data) {
+    const add = (p: Payment, paid: number, from: string | null, until: string | null) =>
+      list.push({
+        payment_id: p.id,
+        paid_at: day(paid)!,
+        plan: s.plan,
+        period: s.period,
+        amount_paise: p.amount,
+        credit_paise: s.credit_paise,
+        refunded_paise: p.amount_refunded ?? 0,
+        from,
+        until,
+      });
+    if (s.id.startsWith('order_')) {
+      const { items } = await call<{ items: Payment[] }>(
+        config,
+        fetcher,
+        `/orders/${s.id}/payments`,
+      );
+      const from = s.starts_at ?? s.bought_at;
+      // Paid so late that the time was worked out anew (order_apply)
+      const late =
+        s.credit_paise > 0 &&
+        !!s.bought_at &&
+        Date.parse(s.bought_at) - Date.parse(s.created_at) > 4 * DAY_S * 1000;
+      for (const p of items.filter((x) => ['captured', 'refunded'].includes(x.status))) {
+        add(p, p.created_at, from, from && !late ? periodEnd(from, s.period) : null);
+      }
+      continue;
+    }
+    const { items } = await call<{
+      items: {
+        status: string;
+        payment_id: string | null;
+        paid_at: number | null;
+        billing_start?: number | null;
+        billing_end?: number | null;
+      }[];
+    }>(config, fetcher, `/invoices?subscription_id=${s.id}`);
+    const paid = items
+      .filter((i) => i.status === 'paid' && i.payment_id)
+      .sort((a, b) => (b.paid_at ?? 0) - (a.paid_at ?? 0))
+      .slice(0, MOST_RENEWALS);
+    // Only the payment itself says whether it was given back. A few at a time.
+    for (let n = 0; n < paid.length; n += 6) {
+      const some = paid.slice(n, n + 6);
+      const found = await Promise.all(
+        some.map((i) => call<Payment>(config, fetcher, `/payments/${i.payment_id}`)),
+      );
+      found.forEach((p, k) => {
+        const i = some[k]!;
+        add(p, i.paid_at ?? p.created_at, day(i.billing_start ?? null), day(i.billing_end ?? null));
+      });
+    }
+  }
+  return list.sort((a, b) => Date.parse(b.paid_at) - Date.parse(a.paid_at));
 }

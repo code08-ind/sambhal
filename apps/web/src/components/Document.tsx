@@ -2,25 +2,21 @@
 // and who to write to
 import { ChevronDown, CircleCheck, Mail } from 'lucide-react';
 import Link from 'next/link';
-import { type Doc, legal } from '@/legal';
+import { type Doc, legal, type LegalPage } from '@/legal';
 import { href, type Lang, site } from '@/site';
 import { fill, text } from '@/text';
 import { PrintButton } from './PrintButton';
 import { IconTile, panel } from './ui';
 
-export function Document({
-  lang,
-  page,
-}: {
-  lang: Lang;
-  page: 'privacy' | 'terms' | 'refunds' | 'support';
-}) {
+export function Document({ lang, page }: { lang: Lang; page: LegalPage }) {
   const t = text[lang];
   const doc: Doc = legal[lang][page];
   const menu = [
     ['privacy', t.footer.privacy],
     ['terms', t.footer.terms],
     ['refunds', t.footer.refunds],
+    ['about', t.footer.aboutUs],
+    ['contact', t.footer.contact],
     ['support', t.footer.support],
     ['feedback', t.footer.feedback],
     ['delete-account', t.footer.delete],
@@ -113,7 +109,18 @@ export function Document({
               <Mail size={22} aria-hidden />
             </IconTile>
             <p className="min-w-0 flex-1 basis-60">
-              {page === 'support' ? null : <span className="block font-semibold">{t.contact}</span>}
+              {page === 'support' ? null : (
+                <>
+                  <span className="block font-semibold">{t.contact}</span>
+                  <span className="block">{site.seller.officer}</span>
+                  <a
+                    href={`tel:${site.seller.phone.replace(/[^+\d]/g, '')}`}
+                    className="block text-brand-700 underline underline-offset-4"
+                  >
+                    {site.seller.phone}
+                  </a>
+                </>
+              )}
               <a
                 href={`mailto:${site.contact}`}
                 className="font-semibold text-brand-700 underline underline-offset-4"
@@ -122,7 +129,9 @@ export function Document({
               </a>
               <span className="block text-ink-600">{t.reply}</span>
             </p>
-            {page === 'support' ? null : <PrintButton label={t.savePdf} />}
+            {['support', 'about', 'contact'].includes(page) ? null : (
+              <PrintButton label={t.savePdf} />
+            )}
           </section>
         </article>
       </div>

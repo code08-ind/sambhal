@@ -2,7 +2,7 @@ name: Website deploy
 
 # Merge to main: the staging site. A tag: the real one, after approval (the "production" environment).
 # Off for now: the website is published by hand (wrangler deploy). To turn it on: in each environment (staging, production) set the variables
-# SITE_URL, CONTACT_EMAIL, SUPABASE_URL and SUPABASE_KEY, and the secret CLOUDFLARE_API_TOKEN; then the
+# SITE_URL, CONTACT_EMAIL, SELLER_NAME, SELLER_ADDRESS, SELLER_PHONE, GRIEVANCE_OFFICER, SUPABASE_URL and SUPABASE_KEY, and the secret CLOUDFLARE_API_TOKEN; then the
 # repository variable WEB_DEPLOY=on. (CLOUDFLARE_ACCOUNT_ID is also used by the backups.)
 
 on:
@@ -32,6 +32,10 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
       NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+      NEXT_PUBLIC_SELLER_NAME: ${{ vars.SELLER_NAME }}
+      NEXT_PUBLIC_SELLER_ADDRESS: ${{ vars.SELLER_ADDRESS }}
+      NEXT_PUBLIC_SELLER_PHONE: ${{ vars.SELLER_PHONE }}
+      NEXT_PUBLIC_GRIEVANCE_OFFICER: ${{ vars.GRIEVANCE_OFFICER }}
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
       # Optional: error reports
