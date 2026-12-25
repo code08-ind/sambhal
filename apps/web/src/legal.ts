@@ -154,7 +154,7 @@ const en: Record<LegalPage, Doc> = {
         text: [
           'The Free plan costs nothing. Whether to buy a paid plan is your choice; they are sold on this website, and the price, renewal and how to cancel are shown first.',
           'The Free plan has 5 items backed up, 5 renewals, 3 forwarded bills a month, 2 claim kits and 1 extra-private thing. It also has 5 tries each of AI bill reading, AI complaint letters, adding by voice and WhatsApp reminders. Claim kits and tries are given once, not every month. What you saved before a limit changed stays.',
-          'Plus and Family have no limit on items or renewals. Bills can use 5 GB on Plus and 20 GB on Family, and AI reads up to 300 bills a month.',
+          'Plus and Family have no limit on items or renewals. Bills can use 5 GB on Plus and 20 GB on Family, and AI reads up to 300 bills a month and answers or writes up to 100 questions and letters. On Family, everybody shares these limits.',
           'The price shown is the full price. The seller isn’t registered for GST, so no GST is charged. Your receipts are on this website, in Settings, under Your plan.',
           'You choose how to pay. A plan that renews automatically does so every month or every year, until you cancel it. A plan paid once runs for the month or year you paid for and is not charged again. Razorpay takes the payment; we never see your card number or UPI PIN. You can change plans: a bigger one starts at once, with the time left on your old plan taken off the price; any other change starts when the time you paid for ends. If a price changes, we tell you before it applies to you. Cancelling and refunds has its own page.',
         ],
@@ -495,7 +495,7 @@ const hi: Record<LegalPage, Doc> = {
         text: [
           'फ़्री प्लान का कोई पैसा नहीं लगता। पेड प्लान खरीदना या न खरीदना आपकी मर्ज़ी है; ये इस वेबसाइट पर मिलते हैं, और कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है।',
           'फ़्री प्लान में 5 चीज़ों का बैकअप, 5 रिन्यूअल, महीने में 3 फ़ॉरवर्ड किए बिल, 2 क्लेम किट और 1 अतिरिक्त निजी चीज़ मिलती है। साथ में AI बिल रीडिंग, AI शिकायत पत्र, बोलकर जोड़ना और WhatsApp रिमाइंडर 5-5 बार आज़मा सकते हैं। क्लेम किट और ये मुफ़्त बार एक ही बार मिलते हैं, हर महीने नहीं। सीमा बदलने से पहले सहेजी हुई चीज़ें बनी रहती हैं।',
-          'Plus और फ़ैमिली में चीज़ों और रिन्यूअल की कोई सीमा नहीं है। बिलों के लिए Plus में 5 GB और फ़ैमिली में 20 GB जगह है, और AI महीने में 300 तक बिल पढ़ता है।',
+          'Plus और फ़ैमिली में चीज़ों और रिन्यूअल की कोई सीमा नहीं है। बिलों के लिए Plus में 5 GB और फ़ैमिली में 20 GB जगह है, और AI महीने में 300 तक बिल पढ़ता है और 100 तक सवालों के जवाब या पत्र लिखता है। फ़ैमिली में ये सीमाएँ सबकी मिलाकर हैं।',
           'दिखाई गई कीमत ही पूरी कीमत है। विक्रेता GST में रजिस्टर्ड नहीं है, इसलिए कोई GST नहीं लिया जाता। आपकी रसीदें इस वेबसाइट पर, सेटिंग्स में आपका प्लान के नीचे मिलेंगी।',
           'भुगतान का तरीका आप चुनते हैं। अपने आप रिन्यू होने वाला प्लान हर महीने या हर साल रिन्यू होता है, जब तक आप रद्द न करें। एक बार के भुगतान वाला प्लान उतने ही महीने या साल चलता है और दोबारा पैसा नहीं कटता। भुगतान Razorpay लेता है; आपका कार्ड नंबर या UPI पिन हमें कभी नहीं दिखता। आप प्लान बदल सकते हैं: बड़ा प्लान तुरंत शुरू होता है और पुराने प्लान के बचे समय का पैसा उसकी कीमत से घट जाता है; बाकी बदलाव तब शुरू होते हैं जब भुगतान किया हुआ समय ख़त्म हो। कीमत बदलने पर आप पर लागू होने से पहले बताया जाएगा। रद्द करने और रिफ़ंड का अलग पेज है।',
         ],

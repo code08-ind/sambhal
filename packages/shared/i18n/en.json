@@ -2151,14 +2151,15 @@
       "ai": "AI reads your bills, up to 300 a month",
       "voice": "Voice add in Hindi and English",
       "letters": "“Is this covered?” and complaint letters",
-      "allPlus": "Everything in Plus, for each person",
+      "allPlus": "Everything in Plus, for the whole family",
       "six": "One family vault for 6 people",
       "storage20": "20 GB to share",
       "renewals5": "{{count}} renewals",
       "tries": "5 free tries each: AI bill reading, AI letters, voice",
       "kits": "2 claim kits",
       "unlimitedKits": "A claim kit for every claim",
-      "private": "Any number of extra-private things"
+      "private": "Any number of extra-private things",
+      "aiShared": "AI reads 300 bills a month, shared"
     },
     "onFree": "You're on this plan",
     "yours": "Your plan",
