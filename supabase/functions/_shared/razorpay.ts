@@ -8,8 +8,8 @@ export type Period = 'month' | 'year';
 
 /** In paise. The same as packages/shared/src/plans.ts (tests/payments_test.ts checks). */
 export const PRICES: Record<PaidPlan, Record<Period, number>> = {
-  plus: { month: 12900, year: 99900 },
-  family: { month: 24900, year: 199900 },
+  plus: { month: 14900, year: 119900 },
+  family: { month: 29900, year: 249900 },
 };
 
 export interface RazorpayConfig {

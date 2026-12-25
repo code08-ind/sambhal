@@ -82,8 +82,8 @@ Design rule: if Sunita can add a bill and find it again without help, the app is
 | Plan | Monthly | Yearly |
 | --- | --- | --- |
 | Free | ₹0 | ₹0 |
-| Plus | ₹129 | ₹999 |
-| Family (up to 6 people) | ₹249 | ₹1,999 |
+| Plus | ₹149 | ₹1,199 |
+| Family (up to 6 people) | ₹299 | ₹2,499 |
 
 - No lifetime plan.
 - Plans are bought and cancelled on the website, through Razorpay (UPI, cards); the app turns the plan on after log-in (decided 23 December 2026; it was RevenueCat with the app stores). The app sells nothing and doesn't point to the website, because Google Play wants its own payment for digital plans sold inside an app.
@@ -99,7 +99,7 @@ Design rule: if Sunita can add a bill and find it again without help, the app is
 | `storage.bytes` | Within 5 items | 5 GB | 20 GB shared |
 | `renewals.limit` | 5 | Unlimited | Unlimited |
 | `inbound.monthly` (forwarded bills, email and WhatsApp together) | 3 | Unlimited | Unlimited |
-| `ai.extract.monthly` | 5 tries | Unlimited, fair use (300) | Unlimited, fair use (300 per member) |
+| `ai.extract.monthly` | 5 tries | Unlimited, fair use (300) | Unlimited, fair use (300, shared by the family) |
 | `ai.qa` ("Is this covered?") | No | Yes | Yes |
 | `ai.complaint_draft` | 5 tries | Yes | Yes |
 | `voice.add` | 5 tries | Yes | Yes |

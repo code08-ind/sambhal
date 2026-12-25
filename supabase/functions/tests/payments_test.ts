@@ -209,7 +209,7 @@ Deno.test('payments', async (t) => {
         period: string;
         item: { amount: number; currency: string };
       };
-      assertEquals([plan.period, plan.item.amount, plan.item.currency], ['yearly', 99900, 'INR']);
+      assertEquals([plan.period, plan.item.amount, plan.item.currency], ['yearly', 119900, 'INR']);
       assertEquals((await call(buyer, start)).body.subscription_id, id);
       assertEquals(subs.size, 1);
       assertEquals((await call(buyer)).body.plan, 'free');
@@ -232,7 +232,7 @@ Deno.test('payments', async (t) => {
       const paid = await call(buyer, said);
       assertEquals(
         [paid.body.plan, paid.body.period, paid.body.renews, paid.body.amount_paise],
-        ['plus', 'year', true, 99900],
+        ['plus', 'year', true, 119900],
       );
       assertEquals(Date.parse(paid.body.paid_until) / 1000, days(365));
       const c2 = { ...config, testers: [buyer.email, other.email] };
@@ -266,13 +266,13 @@ Deno.test('payments', async (t) => {
         const p = {
           id: n,
           status: 'captured',
-          amount: 99900,
+          amount: 119900,
           currency: 'INR',
           created_at: days(0),
         };
         renewals.set(n, { ...p, amount_refunded: refunded });
       };
-      pay('pay_a', 99900);
+      pay('pay_a', 119900);
       pay('pay_b', 0);
       const bill = { status: 'paid', billing_start: days(0), billing_end: days(365) };
       invoices.set(id, [
@@ -284,8 +284,8 @@ Deno.test('payments', async (t) => {
       assertEquals(
         mine.map((r: Record<string, unknown>) => [r.payment_id, r.amount_paise, r.refunded_paise]),
         [
-          ['pay_b', 99900, 0],
-          ['pay_a', 99900, 99900],
+          ['pay_b', 119900, 0],
+          ['pay_a', 119900, 119900],
         ],
       );
       assertEquals(Date.parse(mine[0].until) / 1000, days(365));
@@ -378,7 +378,7 @@ Deno.test('payments', async (t) => {
       const { id, key_id } = (await ask(buy)).body;
       assertEquals(
         [id.slice(0, 6), key_id, orders.get(id)!.amount],
-        ['order_', config.keyId, 12900],
+        ['order_', config.keyId, 14900],
       );
       assertEquals((await ask(buy)).body.id, id); // closed and opened again
       const wrong = { action: 'confirm', id, payment_id: 'pay_1', signature: 'a'.repeat(64) };
@@ -404,14 +404,14 @@ Deno.test('payments', async (t) => {
       assert((family.credit_paise as number) >= 12400, `${family.credit_paise}`);
       const { id } = (await ask({ action: 'start', plan: 'family', period: 'month', once: true }))
         .body;
-      assertEquals(orders.get(id)!.amount, 24900 - (family.credit_paise as number));
+      assertEquals(orders.get(id)!.amount, 29900 - (family.credit_paise as number));
       await payOrder(id);
       const now = (await ask()).body;
-      assertEquals([now.plan, now.renews, now.amount_paise], ['family', false, 24900]);
+      assertEquals([now.plan, now.renews, now.amount_paise], ['family', false, 29900]);
       const [newest] = (await ask({ action: 'receipts' })).body.receipts;
       assertEquals(
         [newest.plan, newest.amount_paise + newest.credit_paise, newest.until],
-        ['family', 24900, new Date(now.paid_until).toISOString()],
+        ['family', 29900, new Date(now.paid_until).toISOString()],
       );
       near(now.paid_until, 30);
     });
@@ -466,7 +466,7 @@ Deno.test('payments', async (t) => {
       // More of the same, bought ahead
       const more = (await ask({ action: 'start', plan: 'family', period: 'month', once: true }))
         .body;
-      assertEquals(orders.get(more.id)!.amount, 24900);
+      assertEquals(orders.get(more.id)!.amount, 29900);
       const both = (await payOrder(more.id)).body;
       assertEquals([both.next.starts, both.next.renews], [now.paid_until, false]);
       near(both.next.until, 395);

@@ -14,7 +14,7 @@ import { type Period, type Plan, plans, price as priceOf, saving } from './price
 const has: Record<Plan, string[]> = {
   free: ['backup10', 'renewals5', 'reminders', 'kits', 'tries'],
   plus: ['unlimited', 'ai', 'voice', 'letters', 'unlimitedKits', 'private'],
-  family: ['allPlus', 'six', 'storage20'],
+  family: ['allPlus', 'six', 'storage20', 'aiShared'],
 };
 
 function PlanCard({
