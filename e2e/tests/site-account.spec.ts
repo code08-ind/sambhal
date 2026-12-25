@@ -67,7 +67,7 @@ test('the top bar shows who is logged in, and logs out', async ({ newApp, accoun
   // On a small phone, in Hindi: nothing runs off the page
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto(`${SITE}/hi`);
-  await top.getByRole('button', { name: 'आपका अकाउंट: Amit Garg' }).click();
+  await top.getByRole('button', { name: 'आपका खाता: Amit Garg' }).click();
   await expect(top.getByRole('link', { name: 'मेरा डैशबोर्ड' })).toBeInViewport({ ratio: 1 });
   const wide = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
