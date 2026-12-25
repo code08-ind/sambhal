@@ -19,6 +19,7 @@ const PAGES = [
   'fair-design',
   'about',
   'contact',
+  'docs',
   'support',
   'delete-account',
   'feedback',
@@ -153,9 +154,9 @@ test('light or dark: follows the computer until chosen, then stays', async ({ ne
   const look = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const [light, dark] = ['rgb(243, 243, 241)', 'rgb(15, 16, 17)'];
   await page.goto(`${SITE}/support`);
-  expect(await look()).toBe(dark);
+  await expect.poll(look).toBe(dark);
   await page.getByRole('button', { name: 'Light or dark' }).click();
-  expect(await look()).toBe(light);
+  await expect.poll(look).toBe(light);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -164,9 +165,9 @@ test('light or dark: follows the computer until chosen, then stays', async ({ ne
   // Another page, in Hindi, keeps it
   await page.goto(`${SITE}/hi/app`);
   await expect(page.locator('#email')).toBeVisible();
-  expect(await look()).toBe(light);
+  await expect.poll(look).toBe(light);
   await page.getByRole('button', { name: 'लाइट या डार्क' }).click();
-  expect(await look()).toBe(dark);
+  await expect.poll(look).toBe(dark);
 });
 
 test('the privacy policy prints without the menus', async ({ newApp }) => {
@@ -215,4 +216,78 @@ test('feedback gives a ticket number and shows what was written', async ({ newAp
     page.getByText(`Ticket number: SB-${id.replace(/-/g, '').slice(-8).toUpperCase()}`),
   ).toBeVisible();
   sql(`delete from public.feedback where message = 'The ticket test'`);
+});
+
+test('light and dark open in a circle on every page, and at once with less motion', async ({
+  newApp,
+}) => {
+  const page = await newApp();
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  const moving = () =>
+    page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(
+            (a) =>
+              (a.effect as KeyframeEffect).pseudoElement === '::view-transition-new(root)' &&
+              a.effect!.getTiming().duration === 600,
+          ).length,
+    );
+  const change = page.getByRole('button', { name: 'Light or dark' });
+  let dark = false;
+  for (const path of PAGES) {
+    await page.goto(`${SITE}/${path}`);
+    await change.click();
+    await expect.poll(moving, { intervals: [20] }).toBe(1);
+    dark = !dark;
+    await expect.poll(theme).toBe(dark ? 'dark' : 'light');
+    await expect.poll(moving).toBe(0);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await change.click();
+  expect(await theme()).toBe(dark ? 'light' : 'dark');
+  expect(await moving()).toBe(0);
+});
+
+test('the search box answers without leaving the page, by mouse and by keyboard', async ({
+  newApp,
+}) => {
+  const page = await newApp({ viewport: { width: 1280, height: 800 } });
+  await page.goto(`${SITE}/terms`);
+  const box = page.getByRole('dialog', { name: 'Search the docs' });
+  await page.getByRole('button', { name: 'Search the docs' }).click();
+  const input = box.getByRole('searchbox');
+  await expect(input).toBeFocused();
+  await expect(box.getByText('Often looked for')).toBeVisible();
+  await input.fill('new phone');
+  await box.getByRole('button', { name: /Backup, and moving to a new phone/ }).click();
+  await expect(box.getByRole('heading', { name: /Backup, and moving/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/terms$/);
+  await box.getByRole('button', { name: 'All results' }).click();
+  await expect(input).toHaveValue('new phone'); // and what was typed is still there
+  await input.fill('zebra');
+  await expect(box.getByRole('status')).toContainText('Nothing found for “zebra”');
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveCount(0);
+
+  // Ctrl K, arrows, Enter; then to the same topic in the docs
+  await page.keyboard.press('Control+k');
+  await input.fill('puc');
+  await expect(box.locator('[data-result]')).not.toHaveCount(0);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await box.getByRole('link', { name: 'Open in Docs' }).click();
+  await expect(page).toHaveURL(/\/docs#[a-z-]+$/);
+  await expect(box).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /Insurance, PUC/ })).toBeInViewport();
+
+  // Hindi, on a small phone, and in the dashboard's log-in page
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${SITE}/hi/app`);
+  await page.getByRole('button', { name: 'गाइड में खोजें' }).click();
+  const hindi = page.getByRole('dialog', { name: 'गाइड में खोजें' });
+  await hindi.getByRole('searchbox').fill('बीमा');
+  await expect(hindi.locator('[data-result]').first()).toContainText('बीमा, PUC');
+  expect(await hindi.evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
 });

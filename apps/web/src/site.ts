@@ -33,6 +33,7 @@ export const pages = [
   'fair-design',
   'about',
   'contact',
+  'docs',
   'support',
   'delete-account',
   'feedback',

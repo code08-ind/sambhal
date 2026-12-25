@@ -131,6 +131,8 @@ Checked on 22 December 2026 by reading the code, not the ticked boxes, against e
 | FR-WEB-4 Claim kits | Done, extended (new) | `dash/ClaimKit.tsx`; photos of papers print with it once there is R2 | Bills that are PDFs are opened and sent separately: a browser can't put them in the printed page |
 | FR-WEB-5 Nothing else on the web | Done | "Get the app" | |
 | FR-WEB-6 Calendar, Family, Settings | Done, new (23 Dec) | `dash/CalendarView.tsx`, `FamilyView.tsx`, `SettingsView.tsx` | Joining with an invite is in the app |
+| FR-WEB-7 Docs and search | Done, new (25 Dec) | `apps/web/src/docs`, `components/DocsPage.tsx`, `DocsSearch.tsx` | Sending bills by WhatsApp or email, and WhatsApp reminders, are left out until they are switched on: add them then |
+| FR-WEB-8 Calendar file | Done, new (25 Dec) | `dash/exportIcs.ts` | A copy of the dates as they are: it doesn't follow later changes |
 | Calendar, Family and Settings on the web (Design 6.11) | Done | `apps/web/src/dash/{CalendarView,FamilyView,SettingsView}.tsx`; joining a family by invite stays in the app | |
 
 ## Settings, privacy, money

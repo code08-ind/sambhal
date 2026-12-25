@@ -248,6 +248,8 @@ Acceptance: every reminder opens the exact item or renewal it refers to.
 | FR-WEB-4 | Download bills and claim kits | P1 |
 | FR-WEB-5 | No purchases, scanning, reminders or Simple Mode on the web; link to the app instead | P1 |
 | FR-WEB-6 | Calendar (month and list), Family (members, who gets reminders, invites) and Settings (name, plan, consents, spreadsheet, delete account) on the web dashboard (added 23 December 2026) | P1 |
+| FR-WEB-7 | Docs page (`/docs`) that says what each feature does and how, and a search box for it on every page and in the dashboard, in English and Hindi (added 25 December 2026) | P1 |
+| FR-WEB-8 | Save the dashboard's calendar as a file for Google Calendar, Outlook or Apple Calendar (added 25 December 2026) | P2 |
 
 ### 8.11 Settings, privacy and account
 

@@ -10,10 +10,18 @@ import {
   type Urgency,
   urgencyOf,
 } from '@sambhal/shared';
-import { CalendarClock, ChevronLeft, ChevronRight, RefreshCw, ShieldCheck } from 'lucide-react';
+import {
+  CalendarClock,
+  CalendarPlus,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { text } from '@/text';
 import type { Item, RenewalRow } from './data';
+import { calendarFile } from './exportIcs';
 import type { Ui } from './parts';
 
 interface Entry {
@@ -177,24 +185,51 @@ export function CalendarView({
   const ofDay = days.get(day) ?? [];
   const ahead = [...byDate(entries.filter((e) => e.date >= today))];
 
+  const words = text[lang].dash.pages;
+  const save = () => {
+    const file = calendarFile(
+      ahead.flatMap(([, list]) => list),
+      new Date(),
+    );
+    const url = URL.createObjectURL(new Blob([file], { type: 'text/calendar' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sambhal.ics';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+
   return (
     <div className="flex flex-col gap-5 p-5">
-      <div
-        role="group"
-        aria-label={t('calendar.view')}
-        className="flex self-start rounded-pill border border-line bg-surface p-1"
-      >
-        {(['month', 'list'] as const).map((v) => (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="group"
+          aria-label={t('calendar.view')}
+          className="flex self-start rounded-pill border border-line bg-surface p-1"
+        >
+          {(['month', 'list'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              className={`min-h-11 min-w-28 rounded-pill px-5 text-label font-semibold ${view === v ? 'bg-primary text-on-primary' : 'text-ink-600'}`}
+            >
+              {t(`calendar.${v}`)}
+            </button>
+          ))}
+        </div>
+        {ahead.length ? (
           <button
-            key={v}
             type="button"
-            aria-pressed={view === v}
-            onClick={() => setView(v)}
-            className={`min-h-11 min-w-28 rounded-pill px-5 text-label font-semibold ${view === v ? 'bg-primary text-on-primary' : 'text-ink-600'}`}
+            onClick={save}
+            title={words.saveCalendarHint}
+            className="flex min-h-11 items-center gap-2 rounded-pill border border-line bg-surface px-5 text-label font-semibold"
           >
-            {t(`calendar.${v}`)}
+            <CalendarPlus size={18} aria-hidden />
+            {words.saveCalendar}
           </button>
-        ))}
+        ) : null}
       </div>
       {view === 'month' ? (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">

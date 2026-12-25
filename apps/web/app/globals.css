@@ -100,6 +100,36 @@ select:not([multiple]) {
   background-repeat: no-repeat;
 }
 
+/* Light to dark and back (ThemeSwitch): the new page is uncovered over the old one, neither fades */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 0;
+}
+::view-transition-new(root) {
+  z-index: 1;
+}
+/* What is pressed while it opens still works */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The search box comes down a little as it opens (DocsSearch) */
+@media (prefers-reduced-motion: no-preference) {
+  .search-box[open] {
+    animation: search-box 0.18s ease-out;
+  }
+  @keyframes search-box {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+}
+
 /* The menu glides to the home page's sections */
 @media (prefers-reduced-motion: no-preference) {
   html:has([data-wide]) {

@@ -274,11 +274,12 @@ in the SQL editor show the same at any time.
 
 ## 7a. Admin panel
 
-For the team only: health and daily numbers, feedback, the waitlist, app releases, news on Home, service numbers, usual warranties, and a log of what was done. The website's `/admin` page (`apps/web/src/admin`), in English and Hindi, light and dark; not in the sitemap or any menu. Designs: `Designs/Admin - ...` (their prompts: `Designs/Admin panel prompts.md`).
+For the team only: health and daily numbers, users and sales, feedback, the waitlist, app releases, news on Home, service numbers, usual warranties, and a log of what was done. The website's `/admin` page (`apps/web/src/admin`), in English and Hindi, light and dark; not in the sitemap or any menu. Designs: `Designs/Admin - ...` (their prompts: `Designs/Admin panel prompts.md`).
 
 - **The database is the gate** (`20261223100000_admin.sql`), not the page: every `admin_*` function checks that the caller has a row in `admins` and typed a code from their authenticator app in the last 12 hours. A taken-over email address is not enough, and removing the row shuts a person out at once.
 - `admins` is written only in Supabase (SQL editor). The new admin adds the authenticator app straight after: until then, whoever holds the email address could add theirs.
 - No function returns anybody's things, bills, family or list of accounts. Feedback is what people chose to send.
+- Users and Sales (`20261226120000_admin_growth.sql`; `admin_users`, `admin_sales`) give totals for today, 7, 30 or 90 days, or all: who joined, used the app, came back and pays, shares of plans, versions and languages, purchases, and what the AI cost. Never a row for a person: the privacy policy promises that nobody is profiled. The team's own accounts are left out. Installs and ratings are in Play Console, buyers' names in Razorpay.
 - Log-in: the account's own code by email, then the six digits. The first time, the page shows the QR code to set the authenticator app up. Nothing is kept in the browser: a reload asks again.
 - A feedback picture is opened through `GET /feedback-screenshot` (03_API_DESIGN.md section 5.5), only when somebody presses the button.
 - Changes go to `admin_activity`, which has no way to change or delete a row. It holds no words of a message and no address taken off the waitlist.

@@ -1,6 +1,6 @@
 -- The admin panel's functions: only for the team, only with a fresh code, and all of it written down.
 begin;
-select plan(35);
+select plan(52);
 
 insert into auth.users (id, email) values
   ('ad000000-0000-4000-8000-000000000001', 'boss@example.com'), ('ad000000-0000-4000-8000-000000000002', 'person@example.com');
@@ -89,6 +89,48 @@ select is(pg_temp.zz(), null, 'it can be deleted');
 
 select public.admin_warranty_save(null, 'zzkind', '', 'Motor', 120, 'zz.com');
 select is((select months::int from public.warranty_defaults where category = 'zzkind' and brand is null), 120, 'a usual warranty is saved');
+
+-- Users and Sales: totals, without the team's own accounts
+reset role;
+create temp table was as select (select count(*) from public.profiles p where p.deleted_at is null
+  and not exists (select 1 from public.admins a where a.user_id = p.id)) as people;
+grant select on was to authenticated;
+update public.profiles set created_at = now() - interval '10 days' where id = 'ad000000-0000-4000-8000-000000000002';
+alter table was add column earlier bigint;
+update was set earlier = (select count(*) from public.profiles p, (values (now() at time zone 'Asia/Kolkata')) t (n)
+  where p.deleted_at is null and not exists (select 1 from public.admins a where a.user_id = p.id)
+    and (p.created_at at time zone 'Asia/Kolkata')::date between t.n::date - 29 and t.n::date - 7);
+insert into public.devices (user_id, platform, app_version, last_seen_at) values
+  ('ad000000-0000-4000-8000-000000000002', 'android', '9.9.9', now() - interval '3 days'),
+  ('ad000000-0000-4000-8000-000000000002', 'android', '9.9.8', now() - interval '5 days'),
+  ('ad000000-0000-4000-8000-000000000001', 'android', '9.9.7', now());
+insert into public.subscriptions (id, user_id, plan, period, amount_paise, live, status, paid_count, paid_until, bought_at, cancel_at_end) values
+  ('sub_adminYear', 'ad000000-0000-4000-8000-000000000002', 'plus', 'year', 119900, true, 'active', 1, now() + interval '300 days', now() - interval '20 days', false),
+  ('order_adminOnce', null, 'family', 'month', 29900, true, 'paid', 1, now() + interval '5 days', now() - interval '2 days', false),
+  ('sub_adminTest', null, 'plus', 'month', 14900, false, 'active', 1, now() + interval '5 days', now(), false),
+  ('sub_adminNever', null, 'plus', 'month', 14900, true, 'created', 0, null, null, false),
+  ('order_adminBack', null, 'plus', 'year', 119900, true, 'refunded', 1, now(), now() - interval '1 day', false);
+select pg_temp.be(1, 'aal2');
+set local role authenticated;
+create function pg_temp.u(p text) returns jsonb language sql as $$ select public.admin_users(p) $$;
+create function pg_temp.s(p text) returns jsonb language sql as $$ select public.admin_sales(p) $$;
+select is((pg_temp.u('all')->>'people')::bigint, (select people from was), 'everybody but the team is counted');
+select is((pg_temp.u('7d')->'versions'->>'9.9.9')::int, 1, 'a person counts once, with their newest phone');
+select ok(not (pg_temp.u('7d')->'versions' ?| array['9.9.8', '9.9.7']), 'not the older one, nor the team''s');
+select is(pg_temp.u('today')->'versions'->>'9.9.9', null, 'nor somebody not seen in the period');
+select is((pg_temp.u('30d')->>'joined')::int - (pg_temp.u('7d')->>'joined')::int, (select earlier::int from was), 'who joined 10 days ago is in 30 days, not in 7');
+select ok((pg_temp.u('7d')->>'joined_before')::int >= 1, 'but in the 7 before');
+select is(pg_temp.u('all')->>'joined_before', null, 'nothing comes before all');
+select is(jsonb_array_length(pg_temp.u('7d')->'days'), 7, 'a day each, today with it');
+select is((select sum((d->>'joined')::int) from jsonb_array_elements(pg_temp.u('30d')->'days') d), (pg_temp.u('30d')->>'joined')::bigint, 'the days add up to those who joined');
+select ok(pg_temp.u('30d')::text not like '%person@%' and pg_temp.u('all')::text not like '%ad000000%', 'nobody''s address or id');
+select is((pg_temp.s('all')->>'customers')::int, 2, 'who has paid, for real, and not had it back');
+select is((pg_temp.s('all')->>'monthly_paise')::int, 119900 / 12, 'a year counts as a twelfth; paid once does not come again');
+select is((pg_temp.s('7d')->>'bought')::int, 2, 'bought in the period');
+select is((pg_temp.s('7d')->>'bought_paise')::int, 29900, 'without what was given back');
+select is((pg_temp.s('7d')->>'refunded')::int, 1, 'which is counted apart');
+select is(jsonb_array_length(pg_temp.s('today')->'latest'), 3, 'the latest, whatever the period, without tests and tries');
+select ok(pg_temp.s('all')::text !~ '(sub|order)_admin|ad000000|@', 'and nobody''s number');
 
 select results_eq('select action from public.admin_activity_list() where email = ''boss@example.com'' order by id limit 5',
   array['log_in', 'feedback_done', 'waitlist_download', 'waitlist_remove', 'release'], 'all of it is written down');
