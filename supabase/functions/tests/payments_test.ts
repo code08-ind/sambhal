@@ -209,7 +209,7 @@ Deno.test('payments', async (t) => {
         period: string;
         item: { amount: number; currency: string };
       };
-      assertEquals([plan.period, plan.item.amount, plan.item.currency], ['yearly', 99900, 'INR']);
+      assertEquals([plan.period, plan.item.amount, plan.item.currency], ['yearly', 119900, 'INR']);
       assertEquals((await call(buyer, start)).body.subscription_id, id);
       assertEquals(subs.size, 1);
       assertEquals((await call(buyer)).body.plan, 'free');
@@ -232,7 +232,7 @@ Deno.test('payments', async (t) => {
       const paid = await call(buyer, said);
       assertEquals(
         [paid.body.plan, paid.body.period, paid.body.renews, paid.body.amount_paise],
-        ['plus', 'year', true, 99900],
+        ['plus', 'year', true, 119900],
       );
       assertEquals(Date.parse(paid.body.paid_until) / 1000, days(365));
       const c2 = { ...config, testers: [buyer.email, other.email] };
@@ -266,13 +266,13 @@ Deno.test('payments', async (t) => {
         const p = {
           id: n,
           status: 'captured',
-          amount: 99900,
+          amount: 119900,
           currency: 'INR',
           created_at: days(0),
         };
         renewals.set(n, { ...p, amount_refunded: refunded });
       };
-      pay('pay_a', 99900);
+      pay('pay_a', 119900);
       pay('pay_b', 0);
       const bill = { status: 'paid', billing_start: days(0), billing_end: days(365) };
       invoices.set(id, [
@@ -284,8 +284,8 @@ Deno.test('payments', async (t) => {
       assertEquals(
         mine.map((r: Record<string, unknown>) => [r.payment_id, r.amount_paise, r.refunded_paise]),
         [
-          ['pay_b', 99900, 0],
-          ['pay_a', 99900, 99900],
+          ['pay_b', 119900, 0],
+          ['pay_a', 119900, 119900],
         ],
       );
       assertEquals(Date.parse(mine[0].until) / 1000, days(365));

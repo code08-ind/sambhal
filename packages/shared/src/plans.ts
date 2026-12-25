@@ -19,8 +19,8 @@ export const FREE = {
  * supabase/functions/_shared/razorpay.ts; a test there checks that they are the same.
  */
 export const PLAN_PRICES = {
-  plus: { month: 12900, year: 99900 },
-  family: { month: 24900, year: 199900 },
+  plus: { month: 12900, year: 119900 },
+  family: { month: 24900, year: 249900 },
 } as const;
 
 /**

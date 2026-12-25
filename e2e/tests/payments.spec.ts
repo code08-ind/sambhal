@@ -34,7 +34,7 @@ const offer = (plan: 'plus' | 'family', period: 'month' | 'year', more = {}) => 
   starts: null,
   auto: true,
   credit_paise: 0,
-  pay_paise: { plus: { month: 12900, year: 99900 }, family: { month: 24900, year: 199900 } }[plan][
+  pay_paise: { plus: { month: 12900, year: 119900 }, family: { month: 24900, year: 249900 } }[plan][
     period
   ],
   ...more,
@@ -135,10 +135,10 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
   const card = page.getByRole('region', { name: 'Your plan' });
   await expect(card.getByText('Test mode', { exact: false })).toBeVisible();
-  await expect(card.getByText('₹999/year', { exact: true })).toBeVisible();
-  await expect(card.getByText('Save 35%')).toBeVisible();
+  await expect(card.getByText('₹1,199/year', { exact: true })).toBeVisible();
+  await expect(card.getByText('Save 23%')).toBeVisible();
   await card.getByText('Family', { exact: true }).click();
-  await expect(card.getByText('Save 33%')).toBeVisible();
+  await expect(card.getByText('Save 16%')).toBeVisible();
   await card.getByText('Monthly').click();
 
   // Nothing is chosen for them: a renewal is never agreed to by default
@@ -280,7 +280,7 @@ test('a payment that fails leads to the feedback form, filled in', async ({ newA
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
   await page.evaluate(() => Object.assign(window, { refuse: true }));
   await page.getByText('Renew automatically').click();
-  await page.getByRole('button', { name: 'Pay ₹999/year' }).click();
+  await page.getByRole('button', { name: 'Pay ₹1,199/year' }).click();
   const banner = page.getByRole('alert').filter({ hasText: 'Payment didn’t go through' });
   await banner.getByRole('link', { name: 'Tell us about it' }).hover();
   await page.waitForTimeout(6000); // it waits while somebody is about to press it
