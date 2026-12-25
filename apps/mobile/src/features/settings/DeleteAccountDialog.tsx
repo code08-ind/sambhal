@@ -14,7 +14,14 @@ import { textStyle } from '@/ui/typography';
 import { TriangleAlert } from '@/ui/icons';
 import { requestAccountDeletion } from './account';
 
-export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
+/** `onLeaving`: the login is about to end, and this must stay on the screen until Welcome */
+export function DeleteAccountDialog({
+  onClose,
+  onLeaving,
+}: {
+  onClose: () => void;
+  onLeaving?: () => void;
+}) {
   const { t, language, mode } = useUi();
   const { palette, vars } = useTheme();
   const [ok, setOk] = useState(false);
@@ -36,6 +43,9 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
   const ready = ok && typed.trim() === 'DELETE' && !busy;
 
   const toWelcome = useToWelcome();
+  const close = () => {
+    if (!busy) onClose();
+  };
   const confirm = async () => {
     setBusy(true);
     setError(null);
@@ -44,6 +54,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
       setError(t('deleteAccount.failed'));
       return;
     }
+    onLeaving?.();
     await signOut(db).catch(() => undefined);
     deleteKeptFiles();
     toast({ message: t('deleteAccount.done') });
@@ -51,12 +62,12 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
       <View style={vars} className="flex-1 items-center justify-center px-4">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.cancel')}
-          onPress={onClose}
+          onPress={close}
           className="absolute inset-0 bg-black/40"
         />
         <View accessibilityViewIsModal className="w-full gap-4 rounded-xl bg-surface p-6">
@@ -100,9 +111,10 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
               variant="destructive"
               block
               disabled={!ready}
+              loading={busy}
               onPress={() => void confirm()}
             />
-            <Button label={t('common.cancel')} variant="secondary" block onPress={onClose} />
+            <Button label={t('common.cancel')} variant="secondary" block onPress={close} />
           </View>
         </View>
       </View>

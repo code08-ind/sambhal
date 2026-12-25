@@ -48,6 +48,8 @@ const config: ExpoConfig = {
     ],
     // Bills and the database stay on the phone: no copy in Google Drive or over a cable
     allowBackup: false,
+    // Reminders at their minute. Android 14 and later: only once the person allows it (Settings, Reminders)
+    permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
     // Drawing over other apps: asked for by the template, never used
     blockedPermissions: [
       'android.permission.SYSTEM_ALERT_WINDOW',

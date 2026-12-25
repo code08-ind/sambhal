@@ -40,6 +40,8 @@ import { type SourceTable, snoozeUntilTomorrow, useSnoozes } from './snoozes';
 
 let running: Promise<void> | null = null;
 let again = false;
+/** Set again once since the app started (ReconcileOptions.rearm) */
+let rearmed = false;
 
 /** Reschedules reminders now (one run at a time; a request during a run runs once more after it) */
 export async function rescheduleReminders(): Promise<void> {
@@ -56,15 +58,22 @@ export async function rescheduleReminders(): Promise<void> {
         if (!userId || !(await notificationsAllowed())) return;
         const t = i18n.t.bind(i18n);
         await setUpNotifications(t);
-        const wanted = wantedReminders(db, {
+        const now = localStamp(new Date());
+        const input = {
           userId,
           settings: getReminderSettings(db, userId),
-          now: localStamp(new Date()),
+          now,
           t,
           language: (i18n.language === 'hi' ? 'hi' : 'en') as Language,
           snoozes: useSnoozes.getState().at,
+        };
+        // Only today's: an older one would say the wrong number of days
+        const today = { ...input, now: `${now.slice(0, 10)}T00:00`, until: now, max: Infinity };
+        await reconcile(db, wantedReminders(db, input), nativeNotifications, {
+          past: () => wantedReminders(db, today),
+          rearm: !rearmed,
         });
-        await reconcile(db, wanted, nativeNotifications);
+        rearmed = true;
       } while (again);
     } catch (e) {
       // Never break the app over reminders; the next change or foreground tries again
@@ -74,6 +83,12 @@ export async function rescheduleReminders(): Promise<void> {
     }
   })();
   return running;
+}
+
+/** All of them again, once Android lets them come on time: those set before stay as they were */
+export function rearmReminders(): Promise<void> {
+  rearmed = false;
+  return rescheduleReminders();
 }
 
 /** What a tap on a reminder (or one of its buttons) does */

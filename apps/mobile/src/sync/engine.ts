@@ -55,7 +55,12 @@ export interface SyncReport {
   rejected: number;
   pulled: number;
   removedVaults: number;
+  /** Things and renewals taken off this phone */
+  removedRows: number;
 }
+
+/** Whether it changed anything a screen may show */
+export const changedAnything = (r: SyncReport): boolean => Object.values(r).some((n) => n > 0);
 
 export interface SyncEngine {
   /** Runs one full sync. Calls made while one is running wait for it instead of starting another. */
@@ -590,6 +595,7 @@ export function createSyncEngine(options: {
         applyPage(tx, page, report);
         removeVaults(tx, page.removed_vaults, report);
         removeRows(tx, page.removed_rows ?? []);
+        report.removedRows += page.removed_rows?.length ?? 0;
         const pendingVaults = [
           ...new Set([...state().pending_vaults, ...page.joined_vaults]),
         ].filter((v) => !page.removed_vaults.includes(v));
@@ -639,6 +645,7 @@ export function createSyncEngine(options: {
       rejected: 0,
       pulled: 0,
       removedVaults: 0,
+      removedRows: 0,
     };
     startedBy = options.account?.() ?? null;
     held = new Set();

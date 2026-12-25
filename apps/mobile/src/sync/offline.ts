@@ -44,9 +44,11 @@ export function useBackOnline(fn: () => void): void {
 export function useBackedUp(): { last: string | null; stale: boolean } {
   const version = useDataVersion((s) => s.version);
   const failing = useSyncStatus((s) => s.lastError !== null);
+  // A sync that brought nothing doesn't raise the version
+  const synced = useSyncStatus((s) => s.lastSyncedAt);
   return useMemo(
     () => backedUp(db, failing),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the signal to re-read
-    [version, failing],
+    [version, failing, synced],
   );
 }

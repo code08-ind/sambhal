@@ -7,9 +7,16 @@ import { cancelAll, type NotificationApi, reconcile } from '../scheduler';
 let db: Db;
 const api = () => {
   const scheduled = new Map<string, Date>();
-  const fake: NotificationApi & { scheduled: Map<string, Date>; cancelled: string[] } = {
+  const fake: NotificationApi & {
+    scheduled: Map<string, Date>;
+    cancelled: string[];
+    shown: string[];
+  } = {
     scheduled,
     cancelled: [],
+    shown: [],
+    show: jest.fn(async (r) => void fake.shown.push(r.id)),
+    pending: jest.fn(async () => new Set(scheduled.keys())),
     schedule: jest.fn(async (r, at) => void scheduled.set(r.id, at)),
     cancel: jest.fn(async (id) => {
       fake.cancelled.push(id);
@@ -42,6 +49,7 @@ describe('reconcile', () => {
       scheduled: 1,
       cancelled: 0,
       kept: 0,
+      late: 0,
     });
     const at = a.scheduled.get('renewals:r1:3')!;
     expect([at.getFullYear(), at.getMonth(), at.getDate(), at.getHours()]).toEqual([
@@ -68,7 +76,7 @@ describe('reconcile', () => {
       ],
       b,
     );
-    expect(result).toEqual({ scheduled: 1, cancelled: 1, kept: 1 });
+    expect(result).toEqual({ scheduled: 1, cancelled: 1, kept: 1, late: 0 });
     expect(b.cancelled).toEqual(['renewals:r1:0']);
 
     const c = api();
@@ -82,7 +90,51 @@ describe('reconcile', () => {
         ],
         c,
       ),
-    ).toEqual({ scheduled: 1, cancelled: 0, kept: 1 });
+    ).toEqual({ scheduled: 1, cancelled: 0, kept: 1, late: 0 });
+  });
+
+  describe('one whose time has passed', () => {
+    const nine = w('renewals:r1:0', '2026-12-25T09:00', 'PUC expires today');
+
+    it('is shown now if the phone still holds it, once', async () => {
+      const a = api();
+      await reconcile(db, [nine], a);
+      // The app is opened at 9:40, and Android has held the alarm back
+      expect(await reconcile(db, [], a, { past: () => [nine] })).toMatchObject({
+        late: 1,
+        cancelled: 0,
+      });
+      expect(a.shown).toEqual([nine.id]);
+      expect(a.scheduled.size).toBe(0); // the held-back alarm can't show it a second time
+      expect(await reconcile(db, [], a, { past: () => [nine] })).toMatchObject({ late: 0 });
+      expect(a.shown).toEqual([nine.id]);
+    });
+
+    it('is not shown again if it came on time', async () => {
+      const a = api();
+      await reconcile(db, [nine], a);
+      a.scheduled.delete(nine.id); // Android showed it
+      await reconcile(db, [], a, { past: () => [nine] });
+      expect(a.shown).toEqual([]);
+      expect(db.select().from(scheduled_notifications).all()).toEqual([]);
+    });
+
+    it('is not shown if this phone never had it, or it no longer applies', async () => {
+      const a = api();
+      await reconcile(db, [], a, { past: () => [nine] });
+      await reconcile(db, [nine], a);
+      await reconcile(db, [], a, { past: () => [] }); // marked renewed meanwhile
+      expect(a.shown).toEqual([]);
+      expect(a.scheduled.size).toBe(0);
+    });
+  });
+
+  it('sets unchanged ones again when the app starts: the phone may have dropped them', async () => {
+    const r = w('renewals:r1:3', '2026-12-13T09:00');
+    await reconcile(db, [r], api());
+    const a = api(); // the alarms are gone, our record of them is not
+    expect(await reconcile(db, [r], a, { rearm: true })).toMatchObject({ scheduled: 0, kept: 1 });
+    expect([...a.scheduled.keys()]).toEqual([r.id]);
   });
 
   it('cancels everything on sign-out', async () => {

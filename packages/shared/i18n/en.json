@@ -1048,7 +1048,17 @@
       "insurance": "insurance and PUC renewals",
       "other_renewal": "other renewals"
     },
-    "familyWhere": "Set in Family"
+    "familyWhere": "Set in Family",
+    "mayBeLate": "Your phone may show reminders late to save battery.",
+    "allowOnTime": "Allow on-time reminders",
+    "testHint": "Check that reminders reach this phone.",
+    "test": "Send a test reminder",
+    "testSent": "It comes in 1 minute. Lock your phone and wait.",
+    "testFailed": "Couldn't set the test reminder. Try again.",
+    "testTitle": "Reminders work on this phone",
+    "testBody": "This is a test from Sambhal.",
+    "testMissing": "Didn't come? In your phone's settings, let Sambhal run in the background and don't limit its battery use.",
+    "phoneSettings": "Open phone settings"
   },
   "remind": {
     "coverage": {
