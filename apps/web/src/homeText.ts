@@ -126,7 +126,7 @@ const en = {
     list: [
       {
         q: 'What does it cost?',
-        a: 'Nothing to start: the Free plan backs up 5 items and 5 renewals, and is free for as long as you like. It also has 5 tries of AI bill reading, AI letters, adding by voice and WhatsApp reminders, and 2 claim kits. Plus and Family have no limit on items or renewals, with 5 GB for bills on Plus and 20 GB on Family. They add a monthly summary email, a claim kit for every claim, and AI that reads up to 300 bills a month.',
+        a: 'Nothing to start: the Free plan backs up 5 items and 5 renewals, and is free for as long as you like. It also has 5 tries of AI bill reading, AI letters and adding by voice, and 2 claim kits. Plus and Family have no limit on items or renewals, with 5 GB for bills on Plus and 20 GB on Family. They add a monthly summary email, a claim kit for every claim, and AI that reads up to 300 bills a month.',
       },
       {
         q: 'Does it work without internet?',
@@ -149,7 +149,7 @@ const en = {
         'Scan bills, or add PDFs',
         'Up to 5 renewals, with reminders',
         '2 claim kits and 1 extra-private thing',
-        '5 free tries each: AI bill reading, AI letters, voice, WhatsApp reminders',
+        '5 free tries each: AI bill reading, AI letters, voice',
         'Join a family vault',
       ],
       [
@@ -303,7 +303,7 @@ const hi: typeof en = {
     list: [
       {
         q: 'इसकी कीमत क्या है?',
-        a: 'शुरू करने के लिए कुछ नहीं: फ़्री प्लान में 5 चीज़ों का बैकअप और 5 रिन्यूअल हैं, और यह हमेशा मुफ़्त है। साथ में AI बिल रीडिंग, AI पत्र, बोलकर जोड़ना और WhatsApp रिमाइंडर 5-5 बार आज़मा सकते हैं, और 2 क्लेम किट मिलती हैं। Plus और फ़ैमिली में चीज़ों और रिन्यूअल की कोई सीमा नहीं; बिलों के लिए Plus में 5 GB और फ़ैमिली में 20 GB जगह है। साथ में हर महीने का सारांश ईमेल, हर क्लेम की किट, और AI जो महीने में 300 तक बिल पढ़ता है।',
+        a: 'शुरू करने के लिए कुछ नहीं: फ़्री प्लान में 5 चीज़ों का बैकअप और 5 रिन्यूअल हैं, और यह हमेशा मुफ़्त है। साथ में AI बिल रीडिंग, AI पत्र और बोलकर जोड़ना 5-5 बार आज़मा सकते हैं, और 2 क्लेम किट मिलती हैं। Plus और फ़ैमिली में चीज़ों और रिन्यूअल की कोई सीमा नहीं; बिलों के लिए Plus में 5 GB और फ़ैमिली में 20 GB जगह है। साथ में हर महीने का सारांश ईमेल, हर क्लेम की किट, और AI जो महीने में 300 तक बिल पढ़ता है।',
       },
       {
         q: 'क्या यह बिना इंटरनेट चलता है?',
@@ -326,7 +326,7 @@ const hi: typeof en = {
         'बिल स्कैन करें या PDF जोड़ें',
         '5 रिन्यूअल तक, रिमाइंडर के साथ',
         '2 क्लेम किट और 1 अतिरिक्त निजी चीज़',
-        '5-5 बार मुफ़्त: AI बिल रीडिंग, AI पत्र, बोलकर जोड़ना, WhatsApp रिमाइंडर',
+        '5-5 बार मुफ़्त: AI बिल रीडिंग, AI पत्र, बोलकर जोड़ना',
         'परिवार वॉल्ट में जुड़ें',
       ],
       [

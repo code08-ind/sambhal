@@ -392,7 +392,8 @@ Build in this order, one step at a time (each roughly a week of work). Screens t
 - [x] Paid plans through Razorpay on the website: buying, cancelling, `subscription` and `webhook-razorpay`, the plan in the app (FR-SET-5, built 23 Dec 2026; tried with test keys 24 Dec 2026: bought, noticed, cancelled; still to do: live keys, after deploying `subscription` again).
 - [x] Service history (FR-ITEM-6), 19 Dec 2026: on Item Detail, a list with the total spent; add, edit and delete a record (date, work, cost, technician, note, receipt, under warranty). On the web dashboard (view only) and in the CSV export.
 - [x] Default warranty suggestions (FR-ITEM-4), 19 Dec 2026: Add item, in the app and on the web, offers the usual period for the brand or category when none is set.
-- [ ] Brand periods for the suggestions (`warranty_defaults`): only the 1-year category values are filled in. Add brands once checked against real warranty cards.
+- [x] Brand periods for the suggestions, 26 Dec 2026: Samsung, LG, Bosch and Daikin, by product, from their own websites (`packages/shared/src/brandWarranty.ts`, with the links). In code, not in `warranty_defaults`, which has no product. Read the pages again in December 2027.
+- [ ] More brands: Whirlpool, Voltas, Haier, Panasonic, Sony, Godrej, IFB (no clear page found, or an offer that needs registering).
 - [x] Resale handover PDF (FR-SHR-2), 19 Dec 2026: from Item actions, with the warranty left and service history; name, address and price can be hidden; then "Mark as sold".
 - [ ] Check on a real phone: the handover PDF with attached files (merging is native), and sharing it.
 - [x] Insights (FR-ORG-4), 19 Dec 2026: in Settings. Spending this year or all time by category, year and store, and a coverage summary.
