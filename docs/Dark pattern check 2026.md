@@ -12,8 +12,8 @@ Checked against the 13 patterns in the Guidelines for Prevention and Regulation 
 | # | Pattern | Finding | State |
 | --- | --- | --- | --- |
 | 1 | False urgency | "Most popular" on a plan, with no numbers behind it | Fixed 25 December (750907f), gone from the app's texts |
-| 2 | Bait and switch | The home page (Free plan, question about price) and the terms offer 5 tries of WhatsApp reminders, and the terms and privacy page name WhatsApp forwarding. Both are off on the live server. The Play listing's text says it too | **Open.** Take the words out, or switch the feature on, before the certificate is published |
-| 3 | Interface interference | On the website, Plus for a year is chosen when the plan list opens (`PlanCard.tsx`). It can be changed, the price is shown, and renewal is never chosen in advance | **Owner to decide.** Safer: nothing chosen |
+| 2 | Bait and switch | The home page, the terms and the privacy page offered WhatsApp reminders and bill forwarding, which are off on the live server. The Play listing's text did too | Fixed 26 December: taken out of all four, English and Hindi. Put back only when they work |
+| 3 | Interface interference | On the website, Plus for a year was chosen when the plan list opened (`PlanCard.tsx`) | Fixed 26 December: no plan, length or way of paying is chosen, and prices show before choosing (tested in `payments.spec.ts`) |
 
 Nothing was found under the other ten. The reasons are on the page itself.
 

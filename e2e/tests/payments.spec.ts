@@ -135,6 +135,17 @@ test('a plan is bought and cancelled', async ({ newApp, account }) => {
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
   const card = page.getByRole('region', { name: 'Your plan' });
   await expect(card.getByText('Test mode', { exact: false })).toBeVisible();
+
+  // No plan or length is chosen for them, and the prices are there before they choose
+  await expect(card.getByRole('radio')).toHaveCount(2);
+  await expect(card.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(card.getByText('Plus ₹1,199/year · Family ₹2,499/year')).toBeVisible();
+  await expect(card.getByText('Save 30%')).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Choose a plan' })).toBeDisabled();
+  await card.getByText('Yearly').click();
+  await expect(card.getByRole('radio', { checked: true })).toHaveCount(1);
+  await expect(card.getByRole('button', { name: 'Choose a plan' })).toBeDisabled();
+  await card.getByText('Plus', { exact: true }).click();
   await expect(card.getByText('₹1,199/year', { exact: true })).toBeVisible();
   await expect(card.getByText('Save 33%')).toBeVisible();
   await card.getByText('Family', { exact: true }).click();
@@ -263,6 +274,7 @@ test('moving between plans', async ({ newApp, account }) => {
     next: { plan: 'family', period: 'month', starts: ENDS, until: null, renews: true },
   });
   await card.getByRole('button', { name: 'Change or extend plan' }).click();
+  // Only one plan is left for a month, so there is nothing to choose
   await card.getByText('Monthly').click();
   await card.getByText('Renew automatically').click();
   await card.getByRole('button', { name: 'Agree to ₹299/month' }).click();
@@ -279,6 +291,8 @@ test('a payment that fails leads to the feedback form, filled in', async ({ newA
   await logIn(page, email, '/app');
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
   await page.evaluate(() => Object.assign(window, { refuse: true }));
+  await page.getByText('Yearly').click();
+  await page.getByText('Plus', { exact: true }).click();
   await page.getByText('Renew automatically').click();
   await page.getByRole('button', { name: 'Pay ₹1,199/year' }).click();
   const banner = page.getByRole('alert').filter({ hasText: 'Payment didn’t go through' });

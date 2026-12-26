@@ -54,9 +54,9 @@ export function PlanCard({
   const w = all.dash.buy;
   const [now, setNow] = useState<PlanStatus | null>(null);
   const [unknown, setUnknown] = useState(false);
-  const [plan, setPlan] = useState<PaidPlan>('plus');
-  const [period, setPeriod] = useState<Period>('year');
-  // Null until they choose: a renewal must never be agreed to by leaving a box as it was
+  // Null until they choose: nothing is bought or agreed to by leaving a box as it was
+  const [plan, setPlan] = useState<PaidPlan | null>(null);
+  const [period, setPeriod] = useState<Period | null>(null);
   const [once, setOnce] = useState<boolean | null>(null);
   // Somebody with a plan opens the choices first
   const [moving, setMoving] = useState(false);
@@ -91,9 +91,11 @@ export function PlanCard({
   // What the choices below stand for: some moves aren't there for every plan and period
   const offers = now.offers ?? [];
   const periods = PERIODS.filter((x) => offers.some((o) => o.period === x));
-  const per = periods.includes(period) ? period : (periods[0] ?? 'year');
+  const only = periods.length === 1 ? periods[0] : undefined;
+  const per = periods.find((x) => x === period) ?? only;
   const inPeriod = offers.filter((o) => o.period === per);
-  const offer = inPeriod.find((o) => o.plan === plan) ?? inPeriod[0];
+  const offer =
+    inPeriod.find((o) => o.plan === plan) ?? (inPeriod.length === 1 ? inPeriod[0] : undefined);
   const payOnce = offer && !offer.auto ? true : once;
   const price = (k: PaidPlan, per: Period) =>
     t(per === 'year' ? 'plans.perYear' : 'plans.perMonth', {
@@ -207,7 +209,7 @@ export function PlanCard({
       ) : null}
       {now.payment_failed ? <p className="text-body text-expiring-700">{w.failedBefore}</p> : null}
 
-      {offer && !free && !moving ? (
+      {offers.length > 0 && !free && !moving ? (
         <button
           type="button"
           onClick={() => {
@@ -219,7 +221,7 @@ export function PlanCard({
           {w.change}
         </button>
       ) : null}
-      {offer && (free || moving) ? (
+      {offers.length > 0 && (free || moving) ? (
         <div className="flex flex-col gap-4 border-t border-line pt-4">
           {now.test ? (
             <p className="rounded-md bg-expiring-50 px-4 py-3 text-label text-expiring-700">
@@ -237,52 +239,68 @@ export function PlanCard({
                   checked={per === x}
                   onChange={() => setPeriod(x)}
                 />
-                <span className="flex-1 text-body">
-                  {t(x === 'year' ? 'plans.yearly' : 'plans.monthly')}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body">
+                    {t(x === 'year' ? 'plans.yearly' : 'plans.monthly')}
+                  </span>
+                  {per ? null : (
+                    <span className="block text-label font-normal text-ink-600">
+                      {offers
+                        .filter((o) => o.period === x)
+                        .map((o) => `${t(`plans.${o.plan}`)} ${price(o.plan, x)}`)
+                        .join(' · ')}
+                    </span>
+                  )}
                 </span>
                 {x === 'year' ? (
                   <span className="text-label font-semibold text-covered-600">
-                    {t('plans.save', { percent: yearlySaving(offer.plan) })}
+                    {t('plans.save', {
+                      percent: offer
+                        ? yearlySaving(offer.plan)
+                        : Math.min(yearlySaving('plus'), yearlySaving('family')),
+                    })}
                   </span>
                 ) : null}
               </label>
             ))}
           </fieldset>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="pb-2 text-label font-semibold">{w.which}</legend>
-            {inPeriod.map((o) => (
-              <label key={o.plan} className={choice(offer === o)}>
-                <input
-                  type="radio"
-                  name="plan"
-                  className="size-5 shrink-0 accent-brand-600"
-                  checked={offer === o}
-                  onChange={() => setPlan(o.plan)}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-body font-semibold">{t(`plans.${o.plan}`)}</span>
-                  <span className="block text-label font-normal text-ink-600">
-                    {t(`plans.${o.plan}Line`)}
-                  </span>
-                  {o.starts ? (
+          {per ? (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="pb-2 text-label font-semibold">{w.which}</legend>
+              {inPeriod.map((o) => (
+                <label key={o.plan} className={choice(offer === o)}>
+                  <input
+                    type="radio"
+                    name="plan"
+                    className="size-5 shrink-0 accent-brand-600"
+                    checked={offer === o}
+                    onChange={() => setPlan(o.plan)}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-semibold">{t(`plans.${o.plan}`)}</span>
                     <span className="block text-label font-normal text-ink-600">
-                      {fill(w.startsOn, { date: from(o.starts) })}
+                      {t(`plans.${o.plan}Line`)}
                     </span>
-                  ) : null}
-                  {o.credit_paise ? (
-                    <span className="block text-label font-normal text-covered-600">
-                      {fill(w.credit, {
-                        price: price(o.plan, o.period),
-                        off: formatMoney(o.credit_paise),
-                      })}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="text-body font-semibold tabular-nums">{big(o)}</span>
-              </label>
-            ))}
-          </fieldset>
-          {offer.auto ? (
+                    {o.starts ? (
+                      <span className="block text-label font-normal text-ink-600">
+                        {fill(w.startsOn, { date: from(o.starts) })}
+                      </span>
+                    ) : null}
+                    {o.credit_paise ? (
+                      <span className="block text-label font-normal text-covered-600">
+                        {fill(w.credit, {
+                          price: price(o.plan, o.period),
+                          off: formatMoney(o.credit_paise),
+                        })}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="text-body font-semibold tabular-nums">{big(o)}</span>
+                </label>
+              ))}
+            </fieldset>
+          ) : null}
+          {offer?.auto ? (
             <fieldset className="flex flex-col gap-2">
               <legend className="pb-2 text-label font-semibold">{w.how}</legend>
               {[false, true].map((x) => (
@@ -306,14 +324,14 @@ export function PlanCard({
           ) : null}
           <button
             type="button"
-            disabled={busy || payOnce === null}
-            onClick={() => void pay(offer)}
+            disabled={busy || !offer || payOnce === null}
+            onClick={() => offer && void pay(offer)}
             className={primary}
           >
-            {busy ? w.opening : payOnce === null ? w.choose : act(offer)}
+            {busy ? w.opening : !offer ? w.choosePlan : payOnce === null ? w.choose : act(offer)}
           </button>
           <p className="text-label font-normal text-ink-600">
-            {payOnce === null ? null : `${small(offer)} `}
+            {!offer || payOnce === null ? null : `${small(offer)} `}
             {w.noGst}{' '}
             <Link href={href(lang, 'refunds')} className="underline underline-offset-4">
               {all.footer.refunds}

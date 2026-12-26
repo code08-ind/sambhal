@@ -1,5 +1,7 @@
 // Privacy policy, terms and support. DRAFT: needs a lawyer's review before the site is published
 // (docs/Progress.md, pending items). It describes what the app does today; change both together.
+// Before bill forwarding or anything on WhatsApp is switched on, put it back in the privacy policy and the
+// terms (it was taken out in the commit "what isn't switched on isn't promised").
 import { type Lang, site } from './site';
 
 export interface Doc {
@@ -20,8 +22,8 @@ const en: Record<LegalPage, Doc> = {
   privacy: {
     title: 'Privacy policy',
     description: 'What Sambhal keeps, why, for how long, and how to see, correct or erase it.',
-    version: '1.2',
-    updated: UPDATED,
+    version: '1.3',
+    updated: '2026-12-26',
     short: [
       'No ads. We never sell your data.',
       'AI reads your bills only if you turn it on.',
@@ -34,7 +36,6 @@ const en: Record<LegalPage, Doc> = {
           'Your account: email address, phone number if you sign in with one or give it to a family member you help, the name you choose, language and display settings. If you sign in with Google, Google gives us your name, email address and profile picture’s address, nothing else.',
           'What you add: bills and warranty cards, item details, prices, dates, renewals, claims and notes.',
           'Your family vault, if you join one: who is in it and what is shared there.',
-          'Bills you forward by email or WhatsApp. For WhatsApp, also the number you link.',
           'Feedback you send from the app or this website, with your app version and phone model, or your browser’s name, and your email if you give it. A screenshot, if you add one. Feedback sent without an account is deleted after a year, with its screenshot.',
           'If you buy a plan: the plan, the amount, the dates and the payment’s number. Never your card number or UPI PIN.',
           'On this website: your email, if you join the waitlist. If you log in here, your browser keeps the log-in until you close the tab.',
@@ -55,7 +56,6 @@ const en: Record<LegalPage, Doc> = {
           'AI reading, if you turn it on: an AI service reads a bill to find the shop, date and warranty, or a thing’s papers to answer your question about its warranty. It can also draft a complaint letter from your claim, without your name or phone number.',
           'Your location, only when you tap “Use my location” to find service centres. The exact place stays on your phone. A rough one, to about a kilometre, goes to Google Maps for the search, without your name, and isn’t kept.',
           'Adding by voice: your phone turns what you say into text. Some phones send the sound to Google or Apple for that, under their own privacy policies. We never get or keep the sound, or the sentence: only the details you save.',
-          'Bill forwarding: we take in bills you forward by email or WhatsApp. We never see your inbox or your other chats.',
           'Usage analytics: how the app is used, and technical reports when something in it breaks. Never your name, or what’s in your bills.',
         ],
       },
@@ -64,7 +64,7 @@ const en: Record<LegalPage, Doc> = {
         text: [
           'You, and the people in your family vault for what is shared there. They also see your name and email. If you help a family member in Simple Mode and add your phone number, only that person sees it. Your own things stay private.',
           'Anyone you send a share link to, for that one thing, until the link ends or you stop it. The page never shows your name, address, phone number or bill.',
-          `Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email${site.turnstileKey ? ', this website, and checking that a person and not a robot asks for a log-in code' : ' and this website'}), Meta, if you log in with a code on WhatsApp, forward bills or get reminders there, Resend, if you turn on the monthly email, Google, if you sign in with Google or turn on AI reading, Razorpay, if you buy a plan: it gets your email address or phone number, takes the payment, and keeps its own records as the law requires, and Sentry and PostHog (both in the European Union), if you turn on usage analytics. If a page on this website or one of our servers breaks, Sentry also gets a technical report of the error, without your name, email or things. Google reads the bill, or the papers and your question, once, and doesn’t keep them for us or train its AI on them. We don’t keep your questions or the answers either, only whether an answer helped, if you tell us. Reminders sent from our server go through Expo and then Google or Apple to your phone.`,
+          `Companies that run parts of Sambhal for us, only for that work: Supabase (accounts and database, in Mumbai), Cloudflare (files, email${site.turnstileKey ? ', this website, and checking that a person and not a robot asks for a log-in code' : ' and this website'}), Resend, if you turn on the monthly email, Google, if you sign in with Google or turn on AI reading, Razorpay, if you buy a plan: it gets your email address or phone number, takes the payment, and keeps its own records as the law requires, and Sentry and PostHog (both in the European Union), if you turn on usage analytics. If a page on this website or one of our servers breaks, Sentry also gets a technical report of the error, without your name, email or things. Google reads the bill, or the papers and your question, once, and doesn’t keep them for us or train its AI on them. We don’t keep your questions or the answers either, only whether an answer helped, if you tell us. Reminders sent from our server go through Expo and then Google or Apple to your phone.`,
           'Authorities, when the law requires it.',
         ],
       },
@@ -82,7 +82,6 @@ const en: Record<LegalPage, Doc> = {
           'Your account and things: until you delete them.',
           'After you delete your account: erased within 30 days, and from backups within 35 days.',
           'If you bought a plan: after you delete your account we keep the record of the sale, without your name, email or phone number.',
-          'Files you forward by email: up to 90 days.',
           'The waitlist: until we have written to you, or you ask us to remove you.',
         ],
       },
@@ -153,7 +152,7 @@ const en: Record<LegalPage, Doc> = {
         title: 'Plans and price',
         text: [
           'The Free plan costs nothing. Whether to buy a paid plan is your choice; they are sold on this website, and the price, renewal and how to cancel are shown first.',
-          'The Free plan has 5 items backed up, 5 renewals, 3 forwarded bills a month, 2 claim kits and 1 extra-private thing. It also has 5 tries each of AI bill reading, AI complaint letters, adding by voice and WhatsApp reminders. Claim kits and tries are given once, not every month. What you saved before a limit changed stays.',
+          'The Free plan has 5 items backed up, 5 renewals, 2 claim kits and 1 extra-private thing. It also has 5 tries each of AI bill reading, AI complaint letters and adding by voice. Claim kits and tries are given once, not every month. What you saved before a limit changed stays.',
           'Plus and Family have no limit on items or renewals. Bills can use 5 GB on Plus and 20 GB on Family, and AI reads up to 300 bills a month and answers or writes up to 100 questions and letters. On Family, everybody shares these limits.',
           'The price shown is the full price. The seller isn’t registered for GST, so no GST is charged. Your receipts are on this website, in Settings, under Your plan.',
           'You choose how to pay. A plan that renews automatically does so every month or every year, until you cancel it. A plan paid once runs for the month or year you paid for and is not charged again. Razorpay takes the payment; we never see your card number or UPI PIN. You can change plans: a bigger one starts at once, with the time left on your old plan taken off the price; any other change starts when the time you paid for ends. If a price changes, we tell you before it applies to you. Cancelling and refunds has its own page.',
@@ -255,7 +254,7 @@ const en: Record<LegalPage, Doc> = {
           'Confirm shaming: saying no is a plain button. No words to make you feel bad.',
           'Forced action: a paid plan isn’t needed to keep using what you saved, and AI, the monthly email and usage analytics are never a condition.',
           'Subscription trap: you cancel in Settings, under Your plan, without calling or explaining. There is no trial that turns into a paid plan: free tries end by themselves, and need no card.',
-          'Interface interference: Plus for a year is marked first in the list, and you can change it. Automatic renewal is never chosen for you.',
+          'Interface interference: no plan, length or way of paying is chosen for you. Automatic renewal is never chosen for you.',
           'Bait and switch: you get the plan and price you picked.',
           'Drip pricing: the first price shown is the full price.',
           'Disguised advertisement: there are no ads.',
@@ -370,8 +369,8 @@ const hi: Record<LegalPage, Doc> = {
   privacy: {
     title: 'प्राइवेसी पॉलिसी',
     description: 'संभाल क्या रखता है, क्यों, कितने समय तक, और इसे कैसे देखें, सुधारें या मिटाएँ।',
-    version: '1.2',
-    updated: UPDATED,
+    version: '1.3',
+    updated: '2026-12-26',
     short: [
       'कोई विज्ञापन नहीं। हम आपका डेटा कभी नहीं बेचते।',
       'AI आपके बिल तभी पढ़ता है जब आप इसे चालू करते हैं।',
@@ -384,7 +383,6 @@ const hi: Record<LegalPage, Doc> = {
           'आपका खाता: ईमेल पता, फ़ोन नंबर अगर आप उससे लॉग इन करते हैं, आपका चुना हुआ नाम, भाषा और डिस्प्ले सेटिंग्स। अगर आप Google से साइन इन करते हैं, तो Google हमें आपका नाम, ईमेल पता और प्रोफ़ाइल फ़ोटो का पता देता है, और कुछ नहीं।',
           'जो आप जोड़ते हैं: बिल और वारंटी कार्ड, चीज़ों की जानकारी, कीमतें, तारीखें, रिन्यूअल, क्लेम और नोट।',
           'आपका परिवार वॉल्ट, अगर आप किसी में हैं: उसमें कौन है और क्या शेयर है।',
-          'ईमेल या WhatsApp से फ़ॉरवर्ड किए गए बिल। WhatsApp के लिए, आपका जोड़ा हुआ नंबर भी।',
           'ऐप या इस वेबसाइट से आपकी भेजी हुई प्रतिक्रिया, ऐप के वर्ज़न और फ़ोन के मॉडल या ब्राउज़र के नाम के साथ, और आपका ईमेल और स्क्रीनशॉट अगर आप दें। बिना खाता भेजी गई प्रतिक्रिया, स्क्रीनशॉट समेत, एक साल बाद मिटा दी जाती है।',
           'अगर आप प्लान खरीदते हैं: प्लान, रकम, तारीखें और भुगतान का नंबर। आपका कार्ड नंबर या UPI पिन कभी नहीं।',
           'इस वेबसाइट पर: आपका ईमेल, अगर आप वेटलिस्ट में जुड़ते हैं। अगर आप यहाँ लॉग इन करते हैं, तो टैब बंद करने तक आपका ब्राउज़र लॉग इन याद रखता है।',
@@ -405,7 +403,6 @@ const hi: Record<LegalPage, Doc> = {
           'AI रीडिंग, अगर आप इसे चालू करें: एक AI सेवा बिल पढ़कर दुकान, तारीख और वारंटी ढूँढती है, या किसी चीज़ के कागज़ पढ़कर उसकी वारंटी के बारे में आपके सवाल का जवाब देती है। यह आपके क्लेम से शिकायत की चिट्ठी भी लिख सकती है, आपके नाम और फ़ोन नंबर के बिना।',
           'आपकी जगह, सिर्फ़ तब जब आप सर्विस सेंटर ढूँढने के लिए “मेरी जगह इस्तेमाल करें” दबाते हैं। सही जगह आपके फ़ोन पर ही रहती है। खोज के लिए Google Maps को आपके नाम के बिना सिर्फ़ मोटी जगह (लगभग एक किलोमीटर तक) जाती है, और उसे रखा नहीं जाता।',
           'बोलकर जोड़ना: आपका फ़ोन आपकी बात को शब्दों में बदलता है। कुछ फ़ोन इसके लिए आवाज़ Google या Apple को भेजते हैं, उनकी अपनी प्राइवेसी पॉलिसी के अनुसार। आवाज़ या पूरा वाक्य हमें नहीं मिलता और हम उसे नहीं रखते: सिर्फ़ वही जानकारी जो आप सेव करते हैं।',
-          'बिल फ़ॉरवर्डिंग: हम वे बिल लेते हैं जो आप ईमेल या WhatsApp से भेजते हैं। हम आपका इनबॉक्स या दूसरी चैट कभी नहीं देखते।',
           'इस्तेमाल के आँकड़े: ऐप कैसे इस्तेमाल होता है, और उसमें कुछ ख़राब होने पर तकनीकी रिपोर्ट। आपका नाम या आपके बिलों की जानकारी कभी नहीं।',
         ],
       },
@@ -414,7 +411,7 @@ const hi: Record<LegalPage, Doc> = {
         text: [
           'आप, और परिवार वॉल्ट में शेयर की गई चीज़ों के लिए उसके सदस्य। वे आपका नाम और ईमेल भी देखते हैं। अगर आप सिंपल मोड वाले किसी सदस्य की मदद करते हैं और अपना फ़ोन नंबर जोड़ते हैं, तो वह केवल उसी को दिखता है। आपकी अपनी चीज़ें प्राइवेट रहती हैं।',
           'जिसे आप किसी चीज़ का लिंक भेजते हैं, वह सिर्फ़ उसी चीज़ को देख सकता है, जब तक लिंक चले या आप उसे बंद न करें। उस पेज पर आपका नाम, पता, फ़ोन नंबर या बिल कभी नहीं दिखता।',
-          `वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (खाता और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल${site.turnstileKey ? ', यह वेबसाइट, और यह जाँच कि लॉग इन कोड कोई इंसान माँग रहा है, रोबोट नहीं' : ' और यह वेबसाइट'}), Meta, अगर आप WhatsApp पर आए कोड से लॉग इन करते हैं, वहाँ बिल भेजते हैं या रिमाइंडर पाते हैं, Resend, अगर आप मासिक ईमेल चालू करते हैं, Google, अगर आप Google से साइन इन करते हैं या AI रीडिंग चालू करते हैं, Razorpay, अगर आप प्लान खरीदते हैं: उसे आपका ईमेल पता या फ़ोन नंबर मिलता है, वह भुगतान लेता है और कानून के अनुसार अपना रिकॉर्ड रखता है, और Sentry और PostHog (दोनों यूरोपीय संघ में), अगर आप इस्तेमाल के आँकड़े चालू करते हैं। अगर इस वेबसाइट का कोई पेज या हमारा कोई सर्वर रुक जाए, तो Sentry को गड़बड़ी की तकनीकी रिपोर्ट भी जाती है, आपके नाम, ईमेल या चीज़ों के बिना। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।`,
+          `वे कंपनियाँ जो हमारे लिए संभाल के हिस्से चलाती हैं, सिर्फ़ उसी काम के लिए: Supabase (खाता और डेटाबेस, मुंबई में), Cloudflare (फ़ाइलें, ईमेल${site.turnstileKey ? ', यह वेबसाइट, और यह जाँच कि लॉग इन कोड कोई इंसान माँग रहा है, रोबोट नहीं' : ' और यह वेबसाइट'}), Resend, अगर आप मासिक ईमेल चालू करते हैं, Google, अगर आप Google से साइन इन करते हैं या AI रीडिंग चालू करते हैं, Razorpay, अगर आप प्लान खरीदते हैं: उसे आपका ईमेल पता या फ़ोन नंबर मिलता है, वह भुगतान लेता है और कानून के अनुसार अपना रिकॉर्ड रखता है, और Sentry और PostHog (दोनों यूरोपीय संघ में), अगर आप इस्तेमाल के आँकड़े चालू करते हैं। अगर इस वेबसाइट का कोई पेज या हमारा कोई सर्वर रुक जाए, तो Sentry को गड़बड़ी की तकनीकी रिपोर्ट भी जाती है, आपके नाम, ईमेल या चीज़ों के बिना। Google बिल को, या कागज़ों और आपके सवाल को, एक बार पढ़ता है, उन्हें हमारे लिए रखता नहीं और उनसे अपने AI को सिखाता नहीं। आपके सवाल और जवाब हम भी नहीं रखते, सिर्फ़ यह कि जवाब से मदद मिली या नहीं, अगर आप बताएँ। हमारे सर्वर से भेजे गए रिमाइंडर Expo और फिर Google या Apple के ज़रिए आपके फ़ोन तक पहुँचते हैं।`,
           'सरकारी अधिकारी, जब कानून के अनुसार ज़रूरी हो।',
         ],
       },
@@ -432,7 +429,6 @@ const hi: Record<LegalPage, Doc> = {
           'आपका खाता और चीज़ें: जब तक आप उन्हें न हटाएँ।',
           'खाता हटाने के बाद: 30 दिनों में मिटा दिया जाता है, और बैकअप से 35 दिनों में।',
           'अगर आपने प्लान खरीदा है: खाता हटाने के बाद हम बिक्री का रिकॉर्ड रखते हैं, आपके नाम, ईमेल और फ़ोन नंबर के बिना।',
-          'ईमेल से भेजी गई फ़ाइलें: 90 दिनों तक।',
           'वेटलिस्ट: जब तक हम आपको लिख न दें, या आप हटाने को न कहें।',
         ],
       },
@@ -501,7 +497,7 @@ const hi: Record<LegalPage, Doc> = {
         title: 'प्लान और कीमत',
         text: [
           'फ़्री प्लान का कोई पैसा नहीं लगता। पेड प्लान खरीदना या न खरीदना आपकी मर्ज़ी है; ये इस वेबसाइट पर मिलते हैं, और कीमत, रिन्यूअल और रद्द करने का तरीका पहले दिखाया जाता है।',
-          'फ़्री प्लान में 5 चीज़ों का बैकअप, 5 रिन्यूअल, महीने में 3 फ़ॉरवर्ड किए बिल, 2 क्लेम किट और 1 अतिरिक्त निजी चीज़ मिलती है। साथ में AI बिल रीडिंग, AI शिकायत पत्र, बोलकर जोड़ना और WhatsApp रिमाइंडर 5-5 बार आज़मा सकते हैं। क्लेम किट और ये मुफ़्त बार एक ही बार मिलते हैं, हर महीने नहीं। सीमा बदलने से पहले सहेजी हुई चीज़ें बनी रहती हैं।',
+          'फ़्री प्लान में 5 चीज़ों का बैकअप, 5 रिन्यूअल, 2 क्लेम किट और 1 अतिरिक्त निजी चीज़ मिलती है। साथ में AI बिल रीडिंग, AI शिकायत पत्र और बोलकर जोड़ना 5-5 बार आज़मा सकते हैं। क्लेम किट और ये मुफ़्त बार एक ही बार मिलते हैं, हर महीने नहीं। सीमा बदलने से पहले सहेजी हुई चीज़ें बनी रहती हैं।',
           'Plus और फ़ैमिली में चीज़ों और रिन्यूअल की कोई सीमा नहीं है। बिलों के लिए Plus में 5 GB और फ़ैमिली में 20 GB जगह है, और AI महीने में 300 तक बिल पढ़ता है और 100 तक सवालों के जवाब या पत्र लिखता है। फ़ैमिली में ये सीमाएँ सबकी मिलाकर हैं।',
           'दिखाई गई कीमत ही पूरी कीमत है। विक्रेता GST में रजिस्टर्ड नहीं है, इसलिए कोई GST नहीं लिया जाता। आपकी रसीदें इस वेबसाइट पर, सेटिंग्स में आपका प्लान के नीचे मिलेंगी।',
           'भुगतान का तरीका आप चुनते हैं। अपने आप रिन्यू होने वाला प्लान हर महीने या हर साल रिन्यू होता है, जब तक आप रद्द न करें। एक बार के भुगतान वाला प्लान उतने ही महीने या साल चलता है और दोबारा पैसा नहीं कटता। भुगतान Razorpay लेता है; आपका कार्ड नंबर या UPI पिन हमें कभी नहीं दिखता। आप प्लान बदल सकते हैं: बड़ा प्लान तुरंत शुरू होता है और पुराने प्लान के बचे समय का पैसा उसकी कीमत से घट जाता है; बाकी बदलाव तब शुरू होते हैं जब भुगतान किया हुआ समय ख़त्म हो। कीमत बदलने पर आप पर लागू होने से पहले बताया जाएगा। रद्द करने और रिफ़ंड का अलग पेज है।',
@@ -603,7 +599,7 @@ const hi: Record<LegalPage, Doc> = {
           'शर्मिंदा करना: मना करने का बटन सीधा है। बुरा महसूस कराने वाले शब्द नहीं।',
           'ज़बरदस्ती: सहेजी हुई चीज़ें इस्तेमाल करने के लिए पेड प्लान ज़रूरी नहीं, और AI, मासिक ईमेल या इस्तेमाल के आँकड़े कभी शर्त नहीं हैं।',
           'सब्सक्रिप्शन का जाल: सेटिंग्स में, आपका प्लान के नीचे, बिना फ़ोन किए या वजह बताए रद्द करें। ऐसा कोई ट्रायल नहीं जो पेड प्लान बन जाए: मुफ़्त बार अपने आप ख़त्म होते हैं, और कार्ड नहीं माँगते।',
-          'स्क्रीन से उलझाना: सूची में एक साल का Plus पहले से चुना दिखता है, और आप उसे बदल सकते हैं। अपने आप रिन्यू होना आपके लिए कभी पहले से नहीं चुना जाता।',
+          'स्क्रीन से उलझाना: प्लान, अवधि या भुगतान का तरीका आपके लिए पहले से नहीं चुना जाता। अपने आप रिन्यू होना आपके लिए कभी पहले से नहीं चुना जाता।',
           'दिखाना कुछ, देना कुछ: आपको वही प्लान और कीमत मिलती है जो आपने चुनी।',
           'धीरे-धीरे बढ़ती कीमत: पहली दिखी कीमत ही पूरी कीमत है।',
           'छिपा विज्ञापन: कोई विज्ञापन नहीं है।',
