@@ -224,20 +224,27 @@ const en: Record<LegalPage, Doc> = {
     ],
   },
   'fair-design': {
-    title: 'Fair design check',
-    description: 'Our yearly check that Sambhal doesn’t trick or push you.',
+    title: 'No dark patterns: our certificate',
+    description: 'Our yearly check and certificate that Sambhal doesn’t trick or push you.',
     sections: [
+      {
+        title: 'Certificate',
+        text: [
+          `${seller.business}, which makes and sells Sambhal, has checked the Sambhal app for Android and the website sambhal.roznio.com against India’s Guidelines for Prevention and Regulation of Dark Patterns, 2023. We certify that both are free from the 13 dark patterns the guidelines name.`,
+          `Checked on 26 December 2026. Next check: by December 2027. Certified by ${seller.name}, proprietor, ${seller.business}.`,
+          'This is our own certificate, as rule 4(15) of the Consumer Protection (E-Commerce) Rules, 2020 asks of every online seller. It was not issued by the government or an outside auditor.',
+        ],
+      },
       {
         title: 'What this is',
         text: [
           'India’s consumer rules name 13 “dark patterns”: tricks in an app or website that push people into something they didn’t choose. The seller of Sambhal checks the app and this website against them once a year, and after any change to how plans are sold.',
-          'Last checked: 25 December 2026. Next check: by December 2027. This is our own check, not a certificate from the government or an outside auditor.',
         ],
       },
       {
         title: 'What we found',
         text: [
-          'We found one thing and removed it: a “Most popular” label on a plan in the app, which we had no numbers to support. It goes with the app’s next update. After that we know of no dark pattern in Sambhal.',
+          'We found one thing and removed it: a “Most popular” label on a plan in the app, which we had no numbers to support.',
         ],
       },
       {
@@ -565,20 +572,27 @@ const hi: Record<LegalPage, Doc> = {
     ],
   },
   'fair-design': {
-    title: 'फ़ेयर डिज़ाइन जाँच',
+    title: 'कोई डार्क पैटर्न नहीं: हमारा सर्टिफ़िकेट',
     description: 'हर साल की हमारी जाँच कि संभाल आपको न फुसलाए, न मजबूर करे।',
     sections: [
+      {
+        title: 'सर्टिफ़िकेट',
+        text: [
+          `संभाल बनाने और बेचने वाले ${seller.business} ने Android के संभाल ऐप और वेबसाइट sambhal.roznio.com को भारत की डार्क पैटर्न गाइडलाइंस, 2023 के हिसाब से जाँचा है। हम प्रमाणित करते हैं कि दोनों में गाइडलाइंस में बताए 13 डार्क पैटर्न में से कोई नहीं है।`,
+          `जाँच की तारीख: 26 दिसंबर 2026। अगली जाँच: दिसंबर 2027 तक। प्रमाणित करने वाले: ${seller.name}, प्रोपराइटर, ${seller.business}।`,
+          'यह हमारा अपना सर्टिफ़िकेट है, जैसा उपभोक्ता संरक्षण (ई-कॉमर्स) नियम, 2020 का नियम 4(15) हर ऑनलाइन विक्रेता से कहता है। इसे सरकार या किसी बाहरी ऑडिटर ने जारी नहीं किया है।',
+        ],
+      },
       {
         title: 'यह क्या है',
         text: [
           'भारत के उपभोक्ता नियम 13 “डार्क पैटर्न” बताते हैं: ऐप या वेबसाइट की ऐसी चालें जो लोगों से वह करवाती हैं जो उन्होंने चुना नहीं। संभाल का विक्रेता साल में एक बार, और प्लान बेचने के तरीके में हर बदलाव के बाद, ऐप और इस वेबसाइट को इनके हिसाब से जाँचता है।',
-          'पिछली जाँच: 25 दिसंबर 2026। अगली जाँच: दिसंबर 2027 तक। यह हमारी अपनी जाँच है, सरकार या किसी बाहरी ऑडिटर का सर्टिफ़िकेट नहीं।',
         ],
       },
       {
         title: 'हमें क्या मिला',
         text: [
-          'एक चीज़ मिली और हमने उसे हटा दिया: ऐप में एक प्लान पर “सबसे लोकप्रिय” जैसा लेबल, जिसके लिए हमारे पास आँकड़े नहीं थे। यह ऐप के अगले अपडेट से हट जाएगा। उसके बाद संभाल में हमारी जानकारी में कोई डार्क पैटर्न नहीं है।',
+          'एक चीज़ मिली और हमने उसे हटा दिया: ऐप में एक प्लान पर “सबसे लोकप्रिय” जैसा लेबल, जिसके लिए हमारे पास आँकड़े नहीं थे।',
         ],
       },
       {
