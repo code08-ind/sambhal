@@ -8,6 +8,8 @@ export const site = {
    * they are set, and publishing stops until then (scripts/check-settings.mjs).
    */
   seller: {
+    /** The registered business (Udyam), a sole proprietorship of the person named below */
+    business: 'Roznio',
     name: process.env.NEXT_PUBLIC_SELLER_NAME || '[Seller’s legal name]',
     address: process.env.NEXT_PUBLIC_SELLER_ADDRESS || '[Address]',
     phone: process.env.NEXT_PUBLIC_SELLER_PHONE || '[Phone number]',
