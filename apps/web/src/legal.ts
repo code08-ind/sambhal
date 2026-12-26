@@ -110,8 +110,8 @@ const en: Record<LegalPage, Doc> = {
   terms: {
     title: 'Terms of use',
     description: 'The rules for using Sambhal, in plain words.',
-    version: '1.2',
-    updated: UPDATED,
+    version: '1.3',
+    updated: '2026-12-26',
     short: [
       'Your bills stay yours.',
       'Keep the originals: some shops and brands ask for them.',
@@ -121,7 +121,7 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'What Sambhal is',
         text: [
-          `Sambhal is made and sold by ${seller.name}, an individual, at ${seller.address}. “We” in these terms means the seller.`,
+          `Sambhal is made and sold by ${seller.business}, a sole proprietorship of ${seller.name}, at ${seller.address}. “We” in these terms means the seller.`,
           'An app to keep bills, warranties and renewals, and be reminded of them. We are not a shop, a brand, an insurer or a lawyer. We don’t decide claims, and the app’s messages are not legal advice.',
         ],
       },
@@ -280,7 +280,7 @@ const en: Record<LegalPage, Doc> = {
       {
         title: 'Who we are',
         text: [
-          'Sambhal is made in India by a small independent team. Seller details are on the Contact us page.',
+          'Sambhal is a product of Roznio, a small independent business in India. Seller details are on the Contact us page.',
         ],
       },
     ],
@@ -295,7 +295,7 @@ const en: Record<LegalPage, Doc> = {
         list: [
           `Email: ${site.contact}`,
           `Phone: ${seller.phone}`,
-          `Address: ${seller.name}, ${seller.address}`,
+          `Address: ${seller.business} (${seller.name}), ${seller.address}`,
         ],
       },
       {
@@ -451,8 +451,8 @@ const hi: Record<LegalPage, Doc> = {
   terms: {
     title: 'उपयोग की शर्तें',
     description: 'संभाल इस्तेमाल करने के नियम, आसान शब्दों में।',
-    version: '1.2',
-    updated: UPDATED,
+    version: '1.3',
+    updated: '2026-12-26',
     short: [
       'आपके बिल आपके ही रहते हैं।',
       'असली बिल संभालकर रखें: कुछ दुकानें और कंपनियाँ उन्हें माँगती हैं।',
@@ -462,7 +462,7 @@ const hi: Record<LegalPage, Doc> = {
       {
         title: 'संभाल क्या है',
         text: [
-          `संभाल को ${seller.name} बनाते और बेचते हैं, जो एक व्यक्ति हैं, कंपनी नहीं। पता: ${seller.address}। इन शर्तों में “हम” का मतलब विक्रेता है।`,
+          `संभाल को ${seller.business} बनाता और बेचता है, जो ${seller.name} की एकल स्वामित्व वाली फ़र्म है। पता: ${seller.address}। इन शर्तों में “हम” का मतलब विक्रेता है।`,
           'बिल, वारंटी और रिन्यूअल रखने और उन्हें याद दिलाने का ऐप। हम दुकान, ब्रांड, बीमा कंपनी या वकील नहीं हैं। क्लेम का फ़ैसला हम नहीं करते, और ऐप के संदेश कानूनी सलाह नहीं हैं।',
         ],
       },
@@ -620,7 +620,9 @@ const hi: Record<LegalPage, Doc> = {
       },
       {
         title: 'हम कौन हैं',
-        text: ['संभाल को भारत में एक छोटी स्वतंत्र टीम बनाती है। विक्रेता की जानकारी “संपर्क करें” पेज पर है।'],
+        text: [
+          'संभाल, Roznio का प्रोडक्ट है, जो भारत का एक छोटा स्वतंत्र बिज़नेस है। विक्रेता की जानकारी “संपर्क करें” पेज पर है।',
+        ],
       },
     ],
   },
@@ -634,7 +636,7 @@ const hi: Record<LegalPage, Doc> = {
         list: [
           `ईमेल: ${site.contact}`,
           `फ़ोन: ${seller.phone}`,
-          `पता: ${seller.name}, ${seller.address}`,
+          `पता: ${seller.business} (${seller.name}), ${seller.address}`,
         ],
       },
       {

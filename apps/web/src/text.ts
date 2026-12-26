@@ -21,7 +21,7 @@ const en = {
   theme: 'Light or dark',
   footer: {
     label: 'Legal and help',
-    made: '© 2026 Sambhal · Made in India',
+    made: '© 2026 Roznio · Made in India',
     privacy: 'Privacy policy',
     terms: 'Terms of use',
     refunds: 'Cancelling and refunds',
@@ -444,7 +444,7 @@ const hi: Text = {
   theme: 'लाइट या डार्क',
   footer: {
     label: 'कानूनी जानकारी और मदद',
-    made: '© 2026 संभाल · भारत में निर्मित',
+    made: '© 2026 Roznio · भारत में निर्मित',
     privacy: 'प्राइवेसी पॉलिसी',
     terms: 'उपयोग की शर्तें',
     refunds: 'रद्द करना और रिफ़ंड',

@@ -100,7 +100,9 @@ export function ReceiptView({
   ui: Pick<Ui, 't' | 'lang'>;
 }) {
   const w = text[lang].dash.buy;
-  const paper = receiptPaper(receipt, { ...site.seller, email: site.contact }, customer, lang, t);
+  const { business, ...person } = site.seller;
+  const seller = { ...person, name: `${business} (${person.name})`, email: site.contact };
+  const paper = receiptPaper(receipt, seller, customer, lang, t);
   function print() {
     // Browsers name the PDF after the page's title
     const title = document.title;
